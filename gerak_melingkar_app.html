@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Belajar Gerak Melingkar — Modul Interaktif</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .nav-btn.active {
+      background-color: #0891b2;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(8, 145, 178, 0.25);
+    }
+    .page-section {
+      display: none;
+      animation: fadeIn 0.22s ease-out;
+    }
+    .page-section.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    input[type="range"] {
+      accent-color: #0891b2;
+    }
+    .formula-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Header & Navigation -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-cyan-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+            ω
+          </div>
+          <div>
+            <h1 class="text-base font-bold text-slate-900 leading-tight">Akademi Gerak Melingkar</h1>
+            <p class="text-xs text-slate-500 hidden sm:block">GMB, Gaya Sentripetal &amp; Roda-Roda</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <div id="header-progress-wrap" class="hidden md:flex items-center gap-2 text-xs font-medium text-slate-600">
+            <span id="header-progress-text">0/6 selesai</span>
+            <div class="w-24 h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div id="header-progress-bar" class="h-full bg-cyan-600 transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+          <div id="header-user-wrap" class="hidden items-center gap-2">
+            <span id="header-user-badge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700"></span>
+            <button id="logout-btn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">Keluar</button>
+          </div>
+          <button id="mobile-menu-btn" type="button" class="hidden lg:hidden px-3 py-1.5 rounded-lg border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50">
+            Menu
+          </button>
+        </div>
+      </div>
+
+      <!-- Desktop Nav -->
+      <nav id="desktop-nav" class="hidden items-center gap-1.5 pb-3 overflow-x-auto" aria-label="Navigasi Halaman">
+        <button type="button" class="nav-btn active px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition whitespace-nowrap" data-page="beranda">Beranda</button>
+        <button type="button" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition whitespace-nowrap" data-page="konsep">1. Konsep &amp; Besaran</button>
+        <button type="button" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition whitespace-nowrap" data-page="simulasi">2. Simulasi GMB</button>
+        <button type="button" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition whitespace-nowrap" data-page="sentripetal">3. Gaya Sentripetal</button>
+        <button type="button" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition whitespace-nowrap" data-page="roda">4. Hubungan Roda-Roda</button>
+        <button type="button" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition whitespace-nowrap" data-page="latihan">5. Latihan Soal</button>
+        <button type="button" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition whitespace-nowrap" data-page="kuis">6. Kuis</button>
+        <button type="button" class="nav-btn hidden px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition whitespace-nowrap" data-page="guru" id="nav-guru-desktop">Dashboard Guru</button>
+      </nav>
+
+      <!-- Mobile Nav -->
+      <nav id="mobile-nav" class="hidden lg:hidden pb-3 grid grid-cols-2 sm:grid-cols-3 gap-2" aria-label="Navigasi Mobile">
+        <button type="button" class="nav-btn active px-3 py-2 rounded-lg text-sm font-medium text-slate-600 bg-slate-50 text-left" data-page="beranda">Beranda</button>
+        <button type="button" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-600 bg-slate-50 text-left" data-page="konsep">1. Konsep</button>
+        <button type="button" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-600 bg-slate-50 text-left" data-page="simulasi">2. Simulasi GMB</button>
+        <button type="button" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-600 bg-slate-50 text-left" data-page="sentripetal">3. Sentripetal</button>
+        <button type="button" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-600 bg-slate-50 text-left" data-page="roda">4. Roda-Roda</button>
+        <button type="button" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-600 bg-slate-50 text-left" data-page="latihan">5. Latihan</button>
+        <button type="button" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-600 bg-slate-50 text-left" data-page="kuis">6. Kuis</button>
+        <button type="button" class="nav-btn hidden px-3 py-2 rounded-lg text-sm font-medium text-slate-600 bg-slate-50 text-left" data-page="guru" id="nav-guru-mobile">Dashboard Guru</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== PAGE 0: LOGIN ==================== -->
+    <section id="page-login" class="page-section active">
+      <div class="max-w-lg mx-auto mt-4 sm:mt-8">
+        <div class="text-center mb-6">
+          <div class="w-12 h-12 rounded-2xl bg-cyan-600 text-white flex items-center justify-center font-bold text-2xl shadow-sm mx-auto mb-3">
+            ω
+          </div>
+          <h2 class="text-2xl font-bold text-slate-900">Masuk ke Akademi Gerak Melingkar</h2>
+          <p class="text-sm text-slate-600 mt-1">Pilih peranmu untuk belajar gerak melingkar atau memantau progres kelas.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50" role="tablist">
+            <button id="tab-login-siswa" type="button" class="py-3 text-sm font-semibold border-b-2 border-cyan-600 text-cyan-700 bg-white transition">
+              Masuk sebagai Siswa
+            </button>
+            <button id="tab-login-guru" type="button" class="py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition">
+              Masuk sebagai Guru
+            </button>
+          </div>
+
+          <form id="form-login-siswa" class="p-6 space-y-4">
+            <div>
+              <label for="login-siswa-nama" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Lengkap</label>
+              <input id="login-siswa-nama" type="text" required placeholder="Contoh: Raka Pratama" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="login-siswa-kelas" class="block text-xs font-semibold text-slate-700 mb-1.5">Kelas</label>
+                <select id="login-siswa-kelas" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500"></select>
+              </div>
+              <div>
+                <label for="login-siswa-nis" class="block text-xs font-semibold text-slate-700 mb-1.5">NIS / Kode Siswa</label>
+                <input id="login-siswa-nis" type="text" required placeholder="102704" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500">
+              </div>
+            </div>
+            <div id="login-siswa-err" class="hidden text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-cyan-600 text-white text-sm font-semibold hover:bg-cyan-700 transition shadow-sm">
+              Mulai Belajar →
+            </button>
+          </form>
+
+          <form id="form-login-guru" class="hidden p-6 space-y-4">
+            <div>
+              <label for="login-guru-nama" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Guru</label>
+              <input id="login-guru-nama" type="text" value="Pak Khoir" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500">
+            </div>
+            <div>
+              <label for="login-guru-pin" class="block text-xs font-semibold text-slate-700 mb-1.5">Kode Akses Guru</label>
+              <input id="login-guru-pin" type="password" placeholder="Masukkan kode akses" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500">
+              <p class="text-[11px] text-slate-500 mt-1.5">Kode akses demo: <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">GURU123</code></p>
+            </div>
+            <div id="login-guru-err" class="hidden text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition shadow-sm">
+              Buka Dashboard Guru →
+            </button>
+          </form>
+        </div>
+
+        <p class="text-center text-xs text-slate-500 mt-4">
+          Mode lokal: progres dan nilai siswa tersimpan di peramban ini tanpa memerlukan server.
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 1: BERANDA ==================== -->
+    <section id="page-beranda" class="page-section">
+      <div class="bg-gradient-to-br from-cyan-600 to-blue-700 text-white rounded-2xl p-6 sm:p-8 shadow-sm mb-6">
+        <p class="text-cyan-100 text-sm font-medium mb-2">Peta Belajar Gerak Rotasi Dasar</p>
+        <h2 class="text-2xl sm:text-3xl font-bold mb-3">Kuasai Gerak Melingkar (GMB) dalam 6 Modul</h2>
+        <p class="text-cyan-50 max-w-2xl text-sm sm:text-base leading-relaxed mb-5">
+          Mulai dari besaran periode, frekuensi, dan kecepatan sudut, lalu jelajahi simulasi vektor sentripetal, hubungan roda-roda, latihan soal, dan kuis pemahaman.
+        </p>
+        <div class="flex flex-wrap gap-3 items-center">
+          <button type="button" data-goto="konsep" class="px-5 py-2.5 bg-white text-cyan-700 font-semibold rounded-xl text-sm hover:bg-cyan-50 transition shadow-sm">
+            Mulai dari Modul 1 →
+          </button>
+          <button type="button" id="reset-progress-btn" class="px-4 py-2.5 bg-cyan-500/30 text-white border border-white/30 font-medium rounded-xl text-sm hover:bg-cyan-500/40 transition">
+            Atur Ulang Progres
+          </button>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4" id="roadmap-cards"></div>
+    </section>
+
+    <!-- ==================== PAGE 2: KONSEP & BESARAN ==================== -->
+    <section id="page-konsep" class="page-section">
+      <div class="mb-6">
+        <span class="text-xs font-semibold uppercase tracking-wide text-cyan-600">Modul 1 dari 6</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-1">Konsep, Penurunan Rumus &amp; Penerapan GMB</h2>
+        <p class="text-slate-600 text-sm mt-1">Pada Gerak Melingkar Beraturan (GMB), besar kelajuan tetap tetapi arah kecepatan selalu berubah mengikuti lintasan lingkaran.</p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-4 mb-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="text-xs font-semibold text-cyan-700 mb-2">Periode (T) &amp; Frekuensi (f)</div>
+          <div class="formula-box text-lg font-bold text-slate-900 mb-1">T = t / n &nbsp;|&nbsp; f = n / t</div>
+          <p class="text-xs text-slate-500">Periode = waktu 1 putaran (sekon). Frekuensi = banyak putaran per detik (Hz). Hubungannya: T = 1/f.</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="text-xs font-semibold text-cyan-700 mb-2">Kecepatan Sudut (ω)</div>
+          <div class="formula-box text-lg font-bold text-slate-900 mb-1">ω = 2πf = 2π / T</div>
+          <p class="text-xs text-slate-500">Besar sudut yang ditempuh per detik dalam satuan rad/s (1 putaran penuh = 360° = 2π rad).</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="text-xs font-semibold text-cyan-700 mb-2">Kelajuan Linear (v)</div>
+          <div class="formula-box text-lg font-bold text-slate-900 mb-1">v = ω · r = 2πr / T</div>
+          <p class="text-xs text-slate-500">Panjang busur yang ditempuh per detik (m/s), arahnya selalu menyinggung lingkaran.</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm mb-6">
+        <h3 class="text-base font-bold text-slate-900 mb-3">Bagaimana Rumus GMB Diturunkan?</h3>
+        <div class="grid md:grid-cols-3 gap-3 text-xs text-slate-600 leading-relaxed">
+          <div class="bg-slate-50 rounded-xl p-3.5">
+            <div class="font-semibold text-slate-800 mb-1">1. Asal Rumus ω = 2π / T</div>
+            <p>Untuk 1 putaran penuh, sudut yang ditempuh <span class="formula-box">θ = 2π rad</span> dalam waktu <span class="formula-box">t = T</span>. Dari definisi <span class="formula-box">ω = θ / t</span> diperoleh <span class="formula-box font-semibold text-cyan-700">ω = 2π / T = 2πf</span>.</p>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3.5">
+            <div class="font-semibold text-slate-800 mb-1">2. Asal Rumus v = ω · r</div>
+            <p>Panjang 1 keliling lingkaran adalah <span class="formula-box">s = 2πr</span>. Dibagi periode <span class="formula-box">T</span>: <span class="formula-box">v = 2πr / T = (2π / T)·r</span> → <span class="formula-box font-semibold text-cyan-700">v = ω · r</span>.</p>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3.5">
+            <div class="font-semibold text-slate-800 mb-1">3. Percepatan Sentripetal (as)</div>
+            <p>Perubahan arah vektor <span class="formula-box">v</span> selalu mengarah ke pusat lingkaran dengan besar <span class="formula-box font-semibold text-cyan-700">as = v² / r = ω² · r</span> (tegak lurus vektor v).</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <h3 class="text-base font-bold text-slate-900 mb-3">Penerapan Gerak Melingkar dalam Kehidupan Sehari-hari</h3>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs text-slate-600 leading-relaxed">
+          <div class="bg-cyan-50/60 border border-cyan-100 rounded-xl p-3.5">
+            <div class="font-semibold text-slate-800 mb-1">Jarum Jam &amp; Kincir</div>
+            <p>Jarum detik jam dinding memiliki periode tetap T = 60 s, sedangkan baling-baling kipas berputar dengan frekuensi konstan.</p>
+          </div>
+          <div class="bg-cyan-50/60 border border-cyan-100 rounded-xl p-3.5">
+            <div class="font-semibold text-slate-800 mb-1">Bianglala (Ferris Wheel)</div>
+            <p>Kabin bianglala bergerak melingkar beraturan sehingga penumpang dapat menikmati pemandangan dengan laju nyaman.</p>
+          </div>
+          <div class="bg-cyan-50/60 border border-cyan-100 rounded-xl p-3.5">
+            <div class="font-semibold text-slate-800 mb-1">Orbit Satelit &amp; Bulan</div>
+            <p>Gaya gravitasi berperan sebagai gaya sentripetal yang menahan satelit tetap berada pada orbit melingkarnya mengelilingi Bumi.</p>
+          </div>
+          <div class="bg-cyan-50/60 border border-cyan-100 rounded-xl p-3.5">
+            <div class="font-semibold text-slate-800 mb-1">Roda &amp; Gir Sepeda</div>
+            <p>Rantai menghubungkan gir depan dan belakang agar gaya kayuhan berubah menjadi putaran roda yang lebih cepat.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-between items-center gap-3">
+        <button type="button" data-goto="beranda" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">← Beranda</button>
+        <button type="button" class="complete-next-btn px-5 py-2.5 rounded-xl bg-cyan-600 text-white text-sm font-semibold hover:bg-cyan-700 transition" data-complete="konsep" data-next="simulasi">Selesai &amp; Lanjut ke Simulasi →</button>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 3: SIMULASI GMB ==================== -->
+    <section id="page-simulasi" class="page-section">
+      <div class="mb-6">
+        <span class="text-xs font-semibold uppercase tracking-wide text-cyan-600">Modul 2 dari 6</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-1">Simulasi Vektor GMB</h2>
+        <p class="text-slate-600 text-sm mt-1">Amati vektor kecepatan linear (v, biru) yang menyinggung lingkaran dan percepatan sentripetal (as, merah) yang selalu menuju pusat.</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <div class="grid md:grid-cols-2 gap-6 items-center">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden flex items-center justify-center">
+            <svg viewBox="0 0 320 300" class="w-full max-w-[320px] h-auto block" role="img" aria-label="Simulasi gerak melingkar beraturan">
+              <defs>
+                <marker id="gmb-v" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0284c7"/>
+                </marker>
+                <marker id="gmb-a" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#dc2626"/>
+                </marker>
+              </defs>
+              <circle id="gmb-orbit" cx="160" cy="150" r="90" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 4"/>
+              <circle cx="160" cy="150" r="4" fill="#334155"/>
+              <line id="gmb-rad" x1="160" y1="150" x2="250" y2="150" stroke="#64748b" stroke-width="1.5"/>
+              <line id="gmb-vec-a" x1="250" y1="150" x2="205" y2="150" stroke="#dc2626" stroke-width="2.5" marker-end="url(#gmb-a)"/>
+              <line id="gmb-vec-v" x1="250" y1="150" x2="250" y2="100" stroke="#0284c7" stroke-width="2.5" marker-end="url(#gmb-v)"/>
+              <circle id="gmb-dot" cx="250" cy="150" r="9" fill="#0891b2" stroke="#ffffff" stroke-width="2"/>
+              <text x="16" y="24" font-size="11" font-weight="600" fill="#0284c7">→ v (singgung)</text>
+              <text x="16" y="42" font-size="11" font-weight="600" fill="#dc2626">→ as (ke pusat)</text>
+            </svg>
+          </div>
+
+          <div class="space-y-4">
+            <div class="grid grid-cols-2 gap-3 text-center">
+              <div class="bg-sky-50 rounded-xl p-3">
+                <div class="text-xs text-sky-700 font-medium">Kelajuan Linear (v)</div>
+                <div id="gmb-out-v" class="text-lg font-bold text-sky-900 tabular-nums">6,0 m/s</div>
+              </div>
+              <div class="bg-rose-50 rounded-xl p-3">
+                <div class="text-xs text-rose-700 font-medium">Percepatan (as)</div>
+                <div id="gmb-out-as" class="text-lg font-bold text-rose-900 tabular-nums">12,0 m/s²</div>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-3">
+                <div class="text-xs text-slate-500">Periode (T)</div>
+                <div id="gmb-out-t" class="text-lg font-bold text-slate-900 tabular-nums">3,14 s</div>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-3">
+                <div class="text-xs text-slate-500">Frekuensi (f)</div>
+                <div id="gmb-out-f" class="text-lg font-bold text-slate-900 tabular-nums">0,32 Hz</div>
+              </div>
+            </div>
+
+            <label class="block">
+              <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                <span>Jari-jari lintasan (r)</span>
+                <span id="gmb-val-r" class="font-bold text-cyan-700">3,0 m</span>
+              </div>
+              <input id="gmb-in-r" type="range" min="1" max="5" step="0.5" value="3" class="w-full">
+            </label>
+            <label class="block">
+              <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                <span>Kecepatan sudut (ω)</span>
+                <span id="gmb-val-w" class="font-bold text-cyan-700">2,0 rad/s</span>
+              </div>
+              <input id="gmb-in-w" type="range" min="0.5" max="5" step="0.5" value="2" class="w-full">
+            </label>
+
+            <div class="flex gap-2">
+              <button type="button" id="gmb-play" class="px-4 py-2 bg-cyan-600 text-white text-sm font-semibold rounded-xl hover:bg-cyan-700 transition">Putar</button>
+              <button type="button" id="gmb-reset" class="px-4 py-2 bg-slate-100 text-slate-700 text-sm font-medium rounded-xl hover:bg-slate-200 transition">Ulangi</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-between items-center gap-3">
+        <button type="button" data-goto="konsep" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">← Konsep</button>
+        <button type="button" class="complete-next-btn px-5 py-2.5 rounded-xl bg-cyan-600 text-white text-sm font-semibold hover:bg-cyan-700 transition" data-complete="simulasi" data-next="sentripetal">Selesai &amp; Lanjut ke Gaya Sentripetal →</button>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 4: GAYA SENTRIPETAL ==================== -->
+    <section id="page-sentripetal" class="page-section">
+      <div class="mb-6">
+        <span class="text-xs font-semibold uppercase tracking-wide text-cyan-600">Modul 3 dari 6</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-1">Gaya Sentripetal (Fs)</h2>
+        <p class="text-slate-600 text-sm mt-1">Dari Hukum II Newton (F = m · a), gaya sentripetal adalah gaya total menuju pusat yang menjaga benda tetap berbelok melingkar.</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm mb-5">
+        <div class="formula-box text-lg font-bold text-cyan-700 mb-3">Fs = m · as = (m · v²) / r = m · ω² · r</div>
+        <div class="grid sm:grid-cols-3 gap-4 mb-4">
+          <label class="block">
+            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+              <span>Massa (m)</span>
+              <span id="fs-val-m" class="font-bold text-cyan-700">1000 kg</span>
+            </div>
+            <input id="fs-in-m" type="range" min="100" max="2000" step="100" value="1000" class="w-full">
+          </label>
+          <label class="block">
+            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+              <span>Kelajuan (v)</span>
+              <span id="fs-val-v" class="font-bold text-cyan-700">10 m/s</span>
+            </div>
+            <input id="fs-in-v" type="range" min="2" max="30" step="1" value="10" class="w-full">
+          </label>
+          <label class="block">
+            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+              <span>Jari-jari (r)</span>
+              <span id="fs-val-r" class="font-bold text-cyan-700">50 m</span>
+            </div>
+            <input id="fs-in-r" type="range" min="10" max="100" step="5" value="50" class="w-full">
+          </label>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3 text-center">
+          <div class="bg-cyan-50 rounded-xl p-4">
+            <div class="text-xs text-cyan-700 font-medium">Gaya Sentripetal (Fs)</div>
+            <div id="fs-out-fs" class="text-2xl font-bold text-cyan-900 tabular-nums mt-1">2.000 N</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-4">
+            <div class="text-xs text-slate-500 font-medium">Percepatan Sentripetal (as)</div>
+            <div id="fs-out-as" class="text-2xl font-bold text-slate-900 tabular-nums mt-1">2,0 m/s²</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-4 text-xs text-slate-600 leading-relaxed">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="font-bold text-slate-900 mb-1">Mobil di Tikungan Datar</div>
+          <p>Gaya gesek statis antara ban dan aspal berperan sebagai gaya sentripetal: <span class="formula-box font-semibold">fs = m·v² / r</span>.</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="font-bold text-slate-900 mb-1">Batu Diputar dengan Tali</div>
+          <p>Tegangan tali (T) yang menarik batu ke tangan berperan langsung sebagai gaya sentripetal penahan orbit.</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="font-bold text-slate-900 mb-1">Catatan Jebakan</div>
+          <p>Gaya sentripetal bukanlah jenis gaya baru—ia hanyalah nama untuk resultan gaya yang mengarah ke pusat lingkaran.</p>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-between items-center gap-3">
+        <button type="button" data-goto="simulasi" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">← Simulasi GMB</button>
+        <button type="button" class="complete-next-btn px-5 py-2.5 rounded-xl bg-cyan-600 text-white text-sm font-semibold hover:bg-cyan-700 transition" data-complete="sentripetal" data-next="roda">Selesai &amp; Lanjut ke Roda-Roda →</button>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 5: HUBUNGAN RODA-RODA ==================== -->
+    <section id="page-roda" class="page-section">
+      <div class="mb-6">
+        <span class="text-xs font-semibold uppercase tracking-wide text-cyan-600">Modul 4 dari 6</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-1">Hubungan Roda-Roda</h2>
+        <p class="text-slate-600 text-sm mt-1">Pilih jenis hubungan dua roda A dan B, lalu ubah jari-jari dan kecepatan sudut roda A untuk melihat kecepatan roda B.</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm mb-5">
+        <div class="flex flex-wrap gap-2 mb-5">
+          <button type="button" data-gear="sepusat" class="gear-btn px-4 py-2 rounded-xl text-sm font-semibold bg-cyan-600 text-white transition">Sepusat (ωA = ωB)</button>
+          <button type="button" data-gear="sabuk" class="gear-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Sabuk / Rantai (vA = vB)</button>
+          <button type="button" data-gear="singgung" class="gear-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Bersinggungan (vA = vB)</button>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden mb-4">
+          <svg id="gear-svg" viewBox="0 0 600 220" class="w-full h-auto block" role="img" aria-label="Simulasi animasi hubungan roda-roda">
+            <!-- Belt lines (shown only in sabuk mode) -->
+            <line id="belt-top" x1="200" y1="80" x2="400" y2="55" stroke="#334155" stroke-width="3" stroke-dasharray="8 6" style="display: none;"/>
+            <line id="belt-bot" x1="200" y1="140" x2="400" y2="165" stroke="#334155" stroke-width="3" stroke-dasharray="8 6" style="display: none;"/>
+
+            <!-- Wheel B (drawn first so smaller Wheel A stays visible on top in sepusat) -->
+            <g id="wheel-b-grp" transform="translate(300, 110)">
+              <circle id="wheel-b-ring" cx="0" cy="0" r="65" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+              <line id="wheel-b-s1" x1="0" y1="-65" x2="0" y2="65" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <line id="wheel-b-s2" x1="-65" y1="0" x2="65" y2="0" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <circle id="wheel-b-mark" cx="65" cy="0" r="6" fill="#0284c7" stroke="#ffffff" stroke-width="2"/>
+              <circle cx="0" cy="0" r="5" fill="#0f172a"/>
+            </g>
+
+            <!-- Wheel A -->
+            <g id="wheel-a-grp" transform="translate(300, 110)">
+              <circle id="wheel-a-ring" cx="0" cy="0" r="35" fill="#cffafe" fill-opacity="0.85" stroke="#0891b2" stroke-width="3"/>
+              <line id="wheel-a-s1" x1="0" y1="-35" x2="0" y2="35" stroke="#0891b2" stroke-width="1.5"/>
+              <line id="wheel-a-s2" x1="-35" y1="0" x2="35" y2="0" stroke="#0891b2" stroke-width="1.5"/>
+              <circle id="wheel-a-mark" cx="35" cy="0" r="6" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
+              <circle cx="0" cy="0" r="4" fill="#0f172a"/>
+            </g>
+
+            <!-- Labels -->
+            <text id="lbl-wheel-a" x="300" y="206" text-anchor="middle" font-size="12" font-weight="600" fill="#0891b2">Roda A (titik merah)</text>
+            <text id="lbl-wheel-b" x="300" y="24" text-anchor="middle" font-size="12" font-weight="600" fill="#0284c7">Roda B (titik biru)</text>
+          </svg>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 mb-5">
+          <button type="button" id="gear-play" class="px-4 py-2 bg-cyan-600 text-white text-sm font-semibold rounded-xl hover:bg-cyan-700 transition">Putar Roda</button>
+          <button type="button" id="gear-reset" class="px-4 py-2 bg-slate-100 text-slate-700 text-sm font-medium rounded-xl hover:bg-slate-200 transition">Ulangi</button>
+          <span id="gear-dir-badge" class="ml-auto text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-700">Arah putar: Searah</span>
+        </div>
+
+        <div class="grid sm:grid-cols-3 gap-4 mb-5">
+          <label class="block">
+            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+              <span>Jari-jari roda A (rA)</span>
+              <span id="gear-val-ra" class="font-bold text-cyan-700">10 cm</span>
+            </div>
+            <input id="gear-in-ra" type="range" min="5" max="40" step="5" value="10" class="w-full">
+          </label>
+          <label class="block">
+            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+              <span>Jari-jari roda B (rB)</span>
+              <span id="gear-val-rb" class="font-bold text-cyan-700">20 cm</span>
+            </div>
+            <input id="gear-in-rb" type="range" min="5" max="40" step="5" value="20" class="w-full">
+          </label>
+          <label class="block">
+            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+              <span>Kecepatan sudut A (ωA)</span>
+              <span id="gear-val-wa" class="font-bold text-cyan-700">12 rad/s</span>
+            </div>
+            <input id="gear-in-wa" type="range" min="2" max="30" step="2" value="12" class="w-full">
+          </label>
+        </div>
+
+        <div class="grid sm:grid-cols-3 gap-3 text-center">
+          <div class="bg-slate-50 rounded-xl p-4">
+            <div class="text-xs text-slate-500">Kecepatan Sudut B (ωB)</div>
+            <div id="gear-out-wb" class="text-xl font-bold text-cyan-700 tabular-nums mt-1">12,0 rad/s</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-4">
+            <div class="text-xs text-slate-500">Kelajuan Linear A (vA)</div>
+            <div id="gear-out-va" class="text-xl font-bold text-slate-900 tabular-nums mt-1">1,2 m/s</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-4">
+            <div class="text-xs text-slate-500">Kelajuan Linear B (vB)</div>
+            <div id="gear-out-vb" class="text-xl font-bold text-slate-900 tabular-nums mt-1">2,4 m/s</div>
+          </div>
+        </div>
+        <p id="gear-note" class="mt-4 text-xs text-slate-600 bg-cyan-50/70 border border-cyan-100 rounded-xl p-3">
+          <strong>Sepusat:</strong> Arah putar kedua roda sama dan kecepatan sudutnya sama (ωA = ωB).
+        </p>
+      </div>
+
+      <div class="mt-6 flex justify-between items-center gap-3">
+        <button type="button" data-goto="sentripetal" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">← Gaya Sentripetal</button>
+        <button type="button" class="complete-next-btn px-5 py-2.5 rounded-xl bg-cyan-600 text-white text-sm font-semibold hover:bg-cyan-700 transition" data-complete="roda" data-next="latihan">Selesai &amp; Lanjut ke Latihan →</button>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 6: LATIHAN SOAL ==================== -->
+    <section id="page-latihan" class="page-section">
+      <div class="mb-6">
+        <span class="text-xs font-semibold uppercase tracking-wide text-cyan-600">Modul 5 dari 6</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-1">Latihan Soal Gerak Melingkar</h2>
+        <p class="text-slate-600 text-sm mt-1">Masukkan jawaban angkanya, klik Cek, lalu buka pembahasan untuk memeriksa langkahnya.</p>
+      </div>
+
+      <div class="space-y-4" id="practice-list"></div>
+
+      <div class="mt-6 flex justify-between items-center gap-3">
+        <button type="button" data-goto="roda" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">← Roda-Roda</button>
+        <button type="button" class="complete-next-btn px-5 py-2.5 rounded-xl bg-cyan-600 text-white text-sm font-semibold hover:bg-cyan-700 transition" data-complete="latihan" data-next="kuis">Selesai &amp; Lanjut ke Kuis →</button>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 7: KUIS ==================== -->
+    <section id="page-kuis" class="page-section">
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wide text-cyan-600">Modul 6 dari 6</span>
+          <h2 class="text-2xl font-bold text-slate-900 mt-1">Kuis Pemahaman Gerak Melingkar</h2>
+          <p class="text-slate-600 text-sm mt-1">Pilih jawaban terbaik untuk setiap pertanyaan berikut.</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl px-4 py-2 text-sm font-semibold text-slate-800 shadow-sm">
+          Skor: <span id="quiz-score" class="text-cyan-700">0</span> / <span id="quiz-total">6</span>
+        </div>
+      </div>
+
+      <div id="quiz-container" class="space-y-4"></div>
+
+      <div class="mt-6 flex flex-wrap justify-between items-center gap-3">
+        <button type="button" data-goto="latihan" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">← Latihan Soal</button>
+        <div class="flex gap-2">
+          <button type="button" id="quiz-reset-btn" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">Ulangi Kuis</button>
+          <button type="button" class="complete-next-btn px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition" data-complete="kuis" data-next="beranda">Selesaikan Modul</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 8: DASHBOARD GURU ==================== -->
+    <section id="page-guru" class="page-section">
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wide text-indigo-600">Panel Pemantauan</span>
+          <h2 class="text-2xl font-bold text-slate-900 mt-1">Dashboard Progres Siswa (Gerak Melingkar)</h2>
+          <p class="text-slate-600 text-sm mt-1">Pantau penyelesaian 6 modul, latihan hitungan, dan skor kuis setiap siswa.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="guru-export-csv" type="button" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50 transition shadow-sm">
+            Ekspor CSV
+          </button>
+          <button id="guru-export-xls" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition shadow-sm">
+            Ekspor XLS
+          </button>
+          <button id="guru-download-xls" type="button" class="px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition shadow-sm">
+            Download XLS
+          </button>
+          <button id="guru-preview-siswa" type="button" class="px-4 py-2 rounded-xl bg-cyan-600 text-white text-sm font-semibold hover:bg-cyan-700 transition shadow-sm">
+            Lihat Materi Siswa
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs text-slate-500 font-medium">Total Siswa</div>
+          <div id="guru-kpi-total" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs text-slate-500 font-medium">Rata-rata Progres</div>
+          <div id="guru-kpi-avg-prog" class="text-2xl font-bold text-cyan-700 mt-1 tabular-nums">0%</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs text-slate-500 font-medium">Tuntas (6/6 Modul)</div>
+          <div id="guru-kpi-done" class="text-2xl font-bold text-emerald-700 mt-1 tabular-nums">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs text-slate-500 font-medium">Rata-rata Skor Kuis</div>
+          <div id="guru-kpi-avg-quiz" class="text-2xl font-bold text-indigo-700 mt-1 tabular-nums">—</div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-200 flex flex-wrap gap-3 items-center justify-between bg-slate-50/70">
+          <div class="flex flex-wrap gap-2 items-center flex-1 min-w-[200px]">
+            <input id="guru-search" type="text" placeholder="Cari nama atau NIS..." class="w-full sm:w-64 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <select id="guru-filter-kelas" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          </div>
+          <button id="guru-reset-demo" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-800 underline">
+            Muat ulang data contoh
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500 bg-slate-50">
+                <th class="py-3 px-4 font-semibold">Siswa</th>
+                <th class="py-3 px-4 font-semibold">Kelas</th>
+                <th class="py-3 px-4 font-semibold">Progres Modul</th>
+                <th class="py-3 px-4 font-semibold">Latihan</th>
+                <th class="py-3 px-4 font-semibold">Skor Kuis</th>
+                <th class="py-3 px-4 font-semibold">Aktivitas</th>
+                <th class="py-3 px-4 font-semibold text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="guru-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+        <div id="guru-empty-state" class="hidden p-8 text-center text-sm text-slate-500">
+          Tidak ada data siswa yang cocok dengan filter saat ini.
+        </div>
+      </div>
+
+      <!-- Modal Detail Siswa -->
+      <div id="guru-detail-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[1px]">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6">
+          <div class="flex items-start justify-between gap-3 mb-4">
+            <div>
+              <h3 id="modal-siswa-nama" class="text-lg font-bold text-slate-900"></h3>
+              <p id="modal-siswa-meta" class="text-xs text-slate-500 mt-0.5"></p>
+            </div>
+            <button id="modal-close-btn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold hover:bg-slate-200">Tutup</button>
+          </div>
+          <div id="modal-siswa-body" class="space-y-3 text-sm"></div>
+        </div>
+      </div>
+
+      <!-- Modal Ekspor CSV -->
+      <div id="guru-csv-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[1px]">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-lg w-full p-6">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Ekspor Data CSV</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Salin teks CSV atau unduh <code class="px-1 py-0.5 rounded bg-slate-100">progres_gerak_melingkar.csv</code>.</p>
+            </div>
+            <button id="csv-close-btn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold hover:bg-slate-200">Tutup</button>
+          </div>
+          <textarea id="csv-preview-text" readonly rows="7" class="w-full p-3 rounded-xl border border-slate-300 bg-slate-50 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          <div id="csv-status-msg" class="hidden mt-2 text-xs font-medium text-emerald-700"></div>
+          <div class="mt-4 flex flex-wrap gap-2 justify-end">
+            <button id="csv-copy-btn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition">Salin CSV</button>
+            <button id="csv-download-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-800 text-sm font-medium hover:bg-slate-200 transition">Coba Unduh File</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Ekspor XLS -->
+      <div id="guru-xls-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[1px]">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-2xl w-full p-6">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Ekspor Laporan Excel (.xls)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Pratinjau tabel laporan siswa. Salin ke Excel/Sheets atau download <code class="px-1 py-0.5 rounded bg-slate-100">progres_gerak_melingkar.xls</code>.</p>
+            </div>
+            <button id="xls-close-btn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold hover:bg-slate-200">Tutup</button>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-64">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-emerald-600 text-white">
+                  <th class="py-2 px-3 font-semibold">NIS</th>
+                  <th class="py-2 px-3 font-semibold">Nama</th>
+                  <th class="py-2 px-3 font-semibold">Kelas</th>
+                  <th class="py-2 px-3 font-semibold">Modul Selesai</th>
+                  <th class="py-2 px-3 font-semibold">Latihan Benar</th>
+                  <th class="py-2 px-3 font-semibold">Skor Kuis</th>
+                  <th class="py-2 px-3 font-semibold">Aktivitas Terakhir</th>
+                </tr>
+              </thead>
+              <tbody id="xls-preview-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+          <div id="xls-status-msg" class="hidden mt-2.5 text-xs font-medium text-emerald-700"></div>
+          <div class="mt-4 flex flex-wrap gap-2 justify-end">
+            <button id="xls-copy-btn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition">Salin Tabel untuk Excel</button>
+            <button id="xls-download-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-800 text-sm font-medium hover:bg-slate-200 transition">Download .xls</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white py-4 mt-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center text-xs text-slate-500">
+      Akademi Gerak Melingkar · Modul fisika interaktif Pak Khoir.
+    </div>
+  </footer>
+
+  <script>
+    function fmtId(num, dec = 1) { return Number(num).toFixed(dec).replace('.', ','); }
+    function escHtml(str) { return String(str).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
+
+    // 30 Classes (X 1-10, XI 1-10, XII 1-10)
+    const CLASSES = ['X', 'XI', 'XII'].flatMap(g => Array.from({ length: 10 }, (_, i) => `${g} ${i + 1}`));
+    document.getElementById('login-siswa-kelas').innerHTML = CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
+    document.getElementById('guru-filter-kelas').innerHTML = '<option value="ALL">Semua Kelas</option>' + CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
+
+    const MODULES = [
+      { id: 'konsep', num: '1', title: 'Konsep & Penurunan Rumus', desc: 'Periode, frekuensi, ω, v, penurunan rumus lengkap, serta penerapan sehari-hari.' },
+      { id: 'simulasi', num: '2', title: 'Simulasi Vektor GMB', desc: 'Lihat animasi arah vektor kecepatan linear (v) dan percepatan sentripetal (as).' },
+      { id: 'sentripetal', num: '3', title: 'Gaya Sentripetal', desc: 'Kalkulator Fs = m·v² / r lengkap dengan contoh tikungan datar dan tali.' },
+      { id: 'roda', num: '4', title: 'Hubungan Roda-Roda', desc: 'Bandingkan sistem sepusat, bersinggungan, dan sabuk/rantai secara interaktif.' },
+      { id: 'latihan', num: '5', title: 'Latihan Soal Bertingkat', desc: '3 soal hitungan frekuensi, kelajuan linear, dan gaya sentripetal.' },
+      { id: 'kuis', num: '6', title: 'Kuis Pemahaman', desc: '6 soal konsep gerak melingkar dengan umpan balik langsung.' }
+    ];
+
+    const STUDENTS_KEY = 'melingkar_app_students_v1';
+    const SESSION_KEY = 'melingkar_app_session_v1';
+    const DEFAULT_STUDENTS = [
+      {
+        nis: '102701', name: 'Naila Azizah', kelas: 'X 1',
+        completed: { konsep: true, simulasi: true, sentripetal: true, roda: true, latihan: true, kuis: true },
+        practiceCorrect: { p1: true, p2: true, p3: true },
+        quizAnswers: { 0: 'B', 1: 'A', 2: 'C', 3: 'B', 4: 'A', 5: 'C' },
+        quizScore: 6, quizAnswered: 6, lastActive: 'Hari ini, 15:05'
+      },
+      {
+        nis: '102702', name: 'Bagas Kurnia', kelas: 'X 2',
+        completed: { konsep: true, simulasi: true, sentripetal: true },
+        practiceCorrect: { p1: true, p2: true },
+        quizAnswers: { 0: 'B', 1: 'C', 2: 'C' },
+        quizScore: 2, quizAnswered: 3, lastActive: 'Hari ini, 13:20'
+      },
+      {
+        nis: '102703', name: 'Salsa Bila', kelas: 'XI 3',
+        completed: { konsep: true, simulasi: true },
+        practiceCorrect: { p1: true },
+        quizAnswers: {},
+        quizScore: null, quizAnswered: 0, lastActive: 'Kemarin, 20:10'
+      }
+    ];
+
+    function cloneDefaults() { return JSON.parse(JSON.stringify(DEFAULT_STUDENTS)); }
+    let students = cloneDefaults();
+    try { const raw = localStorage.getItem(STUDENTS_KEY); if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) students = p; } } catch (e) {}
+    let session = null;
+    try { const rs = localStorage.getItem(SESSION_KEY); if (rs) session = JSON.parse(rs); } catch (e) {}
+    let completed = {}, practiceCorrect = {}, quizAnswers = {};
+
+    function nowStamp() { const d = new Date(); return `Hari ini, ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
+    function saveStudents() { try { localStorage.setItem(STUDENTS_KEY, JSON.stringify(students)); } catch (e) {} }
+    function saveSession() { try { if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session)); else localStorage.removeItem(SESSION_KEY); } catch (e) {} }
+
+    const QUIZ_DATA = [
+      { q: 'Pada GMB, besar kelajuan linear tetap tetapi benda tetap mengalami percepatan karena...', opts: { A: 'Massa benda berubah', B: 'Arah kecepatan selalu berubah', C: 'Jari-jari lintasan membesar' }, ans: 'B', exp: 'Perubahan arah vektor kecepatan menimbulkan percepatan sentripetal ke arah pusat.' },
+      { q: 'Arah vektor percepatan sentripetal (as) pada benda yang bergerak melingkar adalah...', opts: { A: 'Menuju pusat lingkaran', B: 'Menjauhi pusat lingkaran', C: 'Menyinggung lingkaran' }, ans: 'A', exp: 'Sentripetal berarti "mencari pusat", selalu tegak lurus terhadap vektor v.' },
+      { q: 'Dua roda yang saling dihubungkan oleh rantai atau sabuk (tanpa selip) selalu memiliki kesamaan pada...', opts: { A: 'Periode (T)', B: 'Kecepatan sudut (ω)', C: 'Kelajuan linear (v)' }, ans: 'C', exp: 'Setiap titik pada rantai/sabuk bergerak dengan kelajuan linear sama (vA = vB).' },
+      { q: 'Dua roda yang dipasang sepusat (satu poros) selalu memiliki kesamaan pada...', opts: { A: 'Kelajuan linear (v)', B: 'Kecepatan sudut (ω)', C: 'Percepatan sentripetal (as)' }, ans: 'B', exp: 'Karena satu poros, keduanya menempuh sudut sama dalam waktu yang sama (ωA = ωB).' },
+      { q: 'Jika jari-jari tetap dan kelajuan benda digandakan menjadi 2 kali semula, gaya sentripetalnya menjadi...', opts: { A: '4 kali semula', B: '2 kali semula', C: '½ kali semula' }, ans: 'A', exp: 'Fs = m·v² / r sebanding dengan v², sehingga 2² = 4 kali lipat.' },
+      { q: 'Satuan SI untuk kecepatan sudut (ω) adalah...', opts: { A: 'm/s', B: 'Hz', C: 'rad/s' }, ans: 'C', exp: 'Kecepatan sudut menyatakan perubahan sudut (radian) per detik (s).' }
+    ];
+
+    function syncActiveStudent() {
+      if (!session || session.role !== 'siswa') return;
+      const idx = students.findIndex(st => st.nis === session.nis);
+      const qAnswered = Object.keys(quizAnswers).length;
+      let qScore = 0;
+      QUIZ_DATA.forEach((item, i) => { if (quizAnswers[i] === item.ans) qScore++; });
+      const updated = {
+        nis: session.nis, name: session.name, kelas: session.kelas,
+        completed: { ...completed }, practiceCorrect: { ...practiceCorrect }, quizAnswers: { ...quizAnswers },
+        quizScore: qAnswered > 0 ? qScore : null, quizAnswered: qAnswered, lastActive: nowStamp()
+      };
+      if (idx >= 0) students[idx] = updated; else students.unshift(updated);
+      saveStudents();
+    }
+    function saveProgress() { syncActiveStudent(); renderGuruDashboard(); }
+
+    function updateHeaderForSession() {
+      const deskNav = document.getElementById('desktop-nav');
+      const mobBtn = document.getElementById('mobile-menu-btn');
+      const progWrap = document.getElementById('header-progress-wrap');
+      const userWrap = document.getElementById('header-user-wrap');
+      const badge = document.getElementById('header-user-badge');
+      const navGuruD = document.getElementById('nav-guru-desktop');
+      const navGuruM = document.getElementById('nav-guru-mobile');
+      if (!session) { deskNav.className = 'hidden items-center gap-1.5 pb-3 overflow-x-auto'; mobBtn.classList.add('hidden'); progWrap.className = 'hidden'; userWrap.className = 'hidden items-center gap-2'; return; }
+      deskNav.className = 'hidden lg:flex items-center gap-1.5 pb-3 overflow-x-auto';
+      mobBtn.classList.remove('hidden');
+      userWrap.className = 'flex items-center gap-2';
+      if (session.role === 'guru') {
+        badge.textContent = `Guru · ${session.name}`;
+        badge.className = 'hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700';
+        progWrap.className = 'hidden'; navGuruD.classList.remove('hidden'); navGuruM.classList.remove('hidden');
+      } else {
+        badge.textContent = `${session.name} · ${session.kelas}`;
+        badge.className = 'hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-cyan-50 text-cyan-700';
+        progWrap.className = 'hidden md:flex items-center gap-2 text-xs font-medium text-slate-600';
+        navGuruD.classList.add('hidden'); navGuruM.classList.add('hidden');
+      }
+    }
+
+    function renderRoadmap() {
+      const doneCount = MODULES.filter(m => completed[m.id]).length;
+      document.getElementById('header-progress-text').textContent = `${doneCount}/${MODULES.length} selesai`;
+      document.getElementById('header-progress-bar').style.width = `${(doneCount / MODULES.length) * 100}%`;
+      const container = document.getElementById('roadmap-cards');
+      container.innerHTML = MODULES.map(m => {
+        const isDone = !!completed[m.id];
+        return `
+          <button type="button" data-goto="${m.id}" class="text-left bg-white border ${isDone ? 'border-emerald-200' : 'border-slate-200'} rounded-2xl p-5 shadow-sm hover:border-cyan-400 hover:shadow transition flex flex-col gap-2">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-xs font-bold text-cyan-600 uppercase tracking-wide">Modul ${m.num}</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${isDone ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${isDone ? 'Selesai' : 'Belum dimulai'}</span>
+            </div>
+            <h3 class="font-bold text-slate-900">${m.title}</h3>
+            <p class="text-xs text-slate-600 leading-relaxed flex-1">${m.desc}</p>
+            <span class="text-xs font-semibold text-cyan-600 mt-1">Buka halaman →</span>
+          </button>
+        `;
+      }).join('');
+      container.querySelectorAll('[data-goto]').forEach(btn => btn.addEventListener('click', () => goToPage(btn.getAttribute('data-goto'))));
+    }
+
+    function goToPage(pageId) {
+      document.querySelectorAll('.page-section').forEach(sec => sec.classList.toggle('active', sec.id === `page-${pageId}`));
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-page') === pageId));
+      document.getElementById('mobile-nav').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => goToPage(btn.getAttribute('data-page'))));
+    document.querySelectorAll('[data-goto]').forEach(btn => btn.addEventListener('click', () => goToPage(btn.getAttribute('data-goto'))));
+    document.querySelectorAll('.complete-next-btn').forEach(btn => btn.addEventListener('click', () => {
+      completed[btn.getAttribute('data-complete')] = true; saveProgress(); renderRoadmap(); goToPage(btn.getAttribute('data-next'));
+    }));
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => document.getElementById('mobile-nav').classList.toggle('hidden'));
+    document.getElementById('reset-progress-btn').addEventListener('click', () => {
+      completed = {}; practiceCorrect = {}; quizAnswers = {}; saveProgress(); renderRoadmap(); renderQuiz();
+    });
+
+    // -------- Simulasi GMB --------
+    (function initGmb() {
+      const inR = document.getElementById('gmb-in-r');
+      const inW = document.getElementById('gmb-in-w');
+      const playBtn = document.getElementById('gmb-play');
+      const resetBtn = document.getElementById('gmb-reset');
+      let theta = 0, playing = false, raf = 0, lastTs = 0;
+
+      function render() {
+        const r = parseFloat(inR.value);
+        const w = parseFloat(inW.value);
+        const v = w * r;
+        const as = w * w * r;
+        const T = (2 * Math.PI) / w;
+        const f = 1 / T;
+
+        document.getElementById('gmb-val-r').textContent = `${fmtId(r)} m`;
+        document.getElementById('gmb-val-w').textContent = `${fmtId(w)} rad/s`;
+        document.getElementById('gmb-out-v').textContent = `${fmtId(v)} m/s`;
+        document.getElementById('gmb-out-as').textContent = `${fmtId(as)} m/s²`;
+        document.getElementById('gmb-out-t').textContent = `${fmtId(T, 2)} s`;
+        document.getElementById('gmb-out-f').textContent = `${fmtId(f, 2)} Hz`;
+
+        const pxR = 45 + (r / 5) * 60;
+        const cx = 160, cy = 150;
+        const x = cx + pxR * Math.cos(theta);
+        const y = cy - pxR * Math.sin(theta);
+
+        document.getElementById('gmb-orbit').setAttribute('r', pxR.toFixed(1));
+        document.getElementById('gmb-rad').setAttribute('x2', x.toFixed(1));
+        document.getElementById('gmb-rad').setAttribute('y2', y.toFixed(1));
+        document.getElementById('gmb-dot').setAttribute('cx', x.toFixed(1));
+        document.getElementById('gmb-dot').setAttribute('cy', y.toFixed(1));
+
+        // Tangential vector v (CCW)
+        const vLen = Math.min(58, Math.max(24, v * 3.5));
+        const vx = -Math.sin(theta) * vLen;
+        const vy = -Math.cos(theta) * vLen;
+        document.getElementById('gmb-vec-v').setAttribute('x1', x.toFixed(1));
+        document.getElementById('gmb-vec-v').setAttribute('y1', y.toFixed(1));
+        document.getElementById('gmb-vec-v').setAttribute('x2', (x + vx).toFixed(1));
+        document.getElementById('gmb-vec-v').setAttribute('y2', (y + vy).toFixed(1));
+
+        // Centripetal vector as (towards center)
+        const aLen = Math.min(pxR - 14, Math.max(20, as * 1.4));
+        const ax = -Math.cos(theta) * aLen;
+        const ay = Math.sin(theta) * aLen;
+        document.getElementById('gmb-vec-a').setAttribute('x1', x.toFixed(1));
+        document.getElementById('gmb-vec-a').setAttribute('y1', y.toFixed(1));
+        document.getElementById('gmb-vec-a').setAttribute('x2', (x + ax).toFixed(1));
+        document.getElementById('gmb-vec-a').setAttribute('y2', (y + ay).toFixed(1));
+      }
+
+      function tick(ts) {
+        if (!playing) return;
+        const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 1 / 60;
+        lastTs = ts;
+        theta += parseFloat(inW.value) * dt * 0.7;
+        render();
+        raf = requestAnimationFrame(tick);
+      }
+
+      [inR, inW].forEach(el => el.addEventListener('input', render));
+      playBtn.addEventListener('click', () => {
+        playing = !playing;
+        playBtn.textContent = playing ? 'Jeda' : 'Putar';
+        if (playing) { lastTs = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
+        else cancelAnimationFrame(raf);
+      });
+      resetBtn.addEventListener('click', () => { playing = false; cancelAnimationFrame(raf); playBtn.textContent = 'Putar'; theta = 0; render(); });
+      render();
+    })();
+
+    // -------- Gaya Sentripetal --------
+    (function initFs() {
+      const inM = document.getElementById('fs-in-m');
+      const inV = document.getElementById('fs-in-v');
+      const inR = document.getElementById('fs-in-r');
+      function update() {
+        const m = parseFloat(inM.value);
+        const v = parseFloat(inV.value);
+        const r = parseFloat(inR.value);
+        const as = (v * v) / r;
+        const fs = m * as;
+        document.getElementById('fs-val-m').textContent = `${m} kg`;
+        document.getElementById('fs-val-v').textContent = `${v} m/s`;
+        document.getElementById('fs-val-r').textContent = `${r} m`;
+        document.getElementById('fs-out-as').textContent = `${fmtId(as)} m/s²`;
+        document.getElementById('fs-out-fs').textContent = `${Math.round(fs).toLocaleString('id-ID')} N`;
+      }
+      [inM, inV, inR].forEach(el => el.addEventListener('input', update));
+      update();
+    })();
+
+    // -------- Hubungan Roda-Roda (Simulasi Animasi) --------
+    (function initGear() {
+      let mode = 'sepusat';
+      let angA = 0, angB = 0, beltOff = 0;
+      let playing = false, raf = 0, lastTs = 0;
+
+      const inRa = document.getElementById('gear-in-ra');
+      const inRb = document.getElementById('gear-in-rb');
+      const inWa = document.getElementById('gear-in-wa');
+      const playBtn = document.getElementById('gear-play');
+      const resetBtn = document.getElementById('gear-reset');
+
+      function getState() {
+        const raCm = parseFloat(inRa.value);
+        const rbCm = parseFloat(inRb.value);
+        const ra = raCm / 100;
+        const rb = rbCm / 100;
+        const wa = parseFloat(inWa.value);
+        const va = wa * ra;
+        let wb = wa, vb = va, dirB = 1;
+        if (mode === 'sepusat') {
+          wb = wa; vb = wb * rb; dirB = 1;
+        } else if (mode === 'sabuk') {
+          vb = va; wb = vb / rb; dirB = 1;
+        } else {
+          vb = va; wb = vb / rb; dirB = -1;
+        }
+        return { raCm, rbCm, ra, rb, wa, wb, va, vb, dirB };
+      }
+
+      function render() {
+        const st = getState();
+        document.getElementById('gear-val-ra').textContent = `${st.raCm} cm`;
+        document.getElementById('gear-val-rb').textContent = `${st.rbCm} cm`;
+        document.getElementById('gear-val-wa').textContent = `${st.wa} rad/s`;
+        document.getElementById('gear-out-wb').textContent = `${fmtId(st.wb)} rad/s`;
+        document.getElementById('gear-out-va').textContent = `${fmtId(st.va, 2)} m/s`;
+        document.getElementById('gear-out-vb').textContent = `${fmtId(st.vb, 2)} m/s`;
+
+        const pxRa = 24 + (st.raCm / 40) * 48;
+        const pxRb = 24 + (st.rbCm / 40) * 48;
+
+        let cxA = 300, cxB = 300;
+        const cy = 110;
+        const beltTop = document.getElementById('belt-top');
+        const beltBot = document.getElementById('belt-bot');
+        const lblA = document.getElementById('lbl-wheel-a');
+        const lblB = document.getElementById('lbl-wheel-b');
+        const dirBadge = document.getElementById('gear-dir-badge');
+
+        if (mode === 'sepusat') {
+          cxA = 300; cxB = 300;
+          beltTop.style.display = 'none';
+          beltBot.style.display = 'none';
+          lblA.setAttribute('x', '300'); lblA.setAttribute('y', '208');
+          lblB.setAttribute('x', '300'); lblB.setAttribute('y', '22');
+          dirBadge.textContent = 'Arah putar: Searah (ωA = ωB)';
+          document.getElementById('gear-note').innerHTML = '<strong>Sepusat:</strong> Arah putar kedua roda sama dan kecepatan sudutnya sama (ωA = ωB).';
+        } else if (mode === 'sabuk') {
+          cxA = 190; cxB = 410;
+          beltTop.style.display = '';
+          beltBot.style.display = '';
+          beltTop.setAttribute('x1', cxA); beltTop.setAttribute('y1', (cy - pxRa).toFixed(1));
+          beltTop.setAttribute('x2', cxB); beltTop.setAttribute('y2', (cy - pxRb).toFixed(1));
+          beltBot.setAttribute('x1', cxA); beltBot.setAttribute('y1', (cy + pxRa).toFixed(1));
+          beltBot.setAttribute('x2', cxB); beltBot.setAttribute('y2', (cy + pxRb).toFixed(1));
+          beltTop.setAttribute('stroke-dashoffset', beltOff.toFixed(1));
+          beltBot.setAttribute('stroke-dashoffset', (-beltOff).toFixed(1));
+          lblA.setAttribute('x', cxA); lblA.setAttribute('y', '208');
+          lblB.setAttribute('x', cxB); lblB.setAttribute('y', '208');
+          dirBadge.textContent = 'Arah putar: Searah (vA = vB)';
+          document.getElementById('gear-note').innerHTML = '<strong>Sabuk / Rantai:</strong> Arah putar sama dan kelajuan linear kedua roda sama (vA = vB).';
+        } else {
+          cxA = 300 - pxRa;
+          cxB = 300 + pxRb;
+          beltTop.style.display = 'none';
+          beltBot.style.display = 'none';
+          lblA.setAttribute('x', cxA.toFixed(1)); lblA.setAttribute('y', '208');
+          lblB.setAttribute('x', cxB.toFixed(1)); lblB.setAttribute('y', '208');
+          dirBadge.textContent = 'Arah putar: Berlawanan (vA = vB)';
+          document.getElementById('gear-note').innerHTML = '<strong>Bersinggungan:</strong> Arah putar berlawanan, namun kelajuan linear di titik sentuh sama (vA = vB).';
+        }
+
+        // Update wheel radii & spokes
+        document.getElementById('wheel-a-ring').setAttribute('r', pxRa.toFixed(1));
+        document.getElementById('wheel-a-s1').setAttribute('y1', (-pxRa).toFixed(1));
+        document.getElementById('wheel-a-s1').setAttribute('y2', pxRa.toFixed(1));
+        document.getElementById('wheel-a-s2').setAttribute('x1', (-pxRa).toFixed(1));
+        document.getElementById('wheel-a-s2').setAttribute('x2', pxRa.toFixed(1));
+        document.getElementById('wheel-a-mark').setAttribute('cx', pxRa.toFixed(1));
+
+        document.getElementById('wheel-b-ring').setAttribute('r', pxRb.toFixed(1));
+        document.getElementById('wheel-b-s1').setAttribute('y1', (-pxRb).toFixed(1));
+        document.getElementById('wheel-b-s1').setAttribute('y2', pxRb.toFixed(1));
+        document.getElementById('wheel-b-s2').setAttribute('x1', (-pxRb).toFixed(1));
+        document.getElementById('wheel-b-s2').setAttribute('x2', pxRb.toFixed(1));
+        document.getElementById('wheel-b-mark').setAttribute('cx', pxRb.toFixed(1));
+
+        // Rotate groups (degrees)
+        const degA = (angA * 180) / Math.PI;
+        const degB = (angB * 180) / Math.PI;
+        document.getElementById('wheel-a-grp').setAttribute('transform', `translate(${cxA.toFixed(1)}, ${cy}) rotate(${degA.toFixed(1)})`);
+        document.getElementById('wheel-b-grp').setAttribute('transform', `translate(${cxB.toFixed(1)}, ${cy}) rotate(${degB.toFixed(1)})`);
+      }
+
+      function tick(ts) {
+        if (!playing) return;
+        const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 1 / 60;
+        lastTs = ts;
+        const st = getState();
+        const speedScale = 0.25;
+        angA += st.wa * speedScale * dt;
+        angB += st.dirB * st.wb * speedScale * dt;
+        beltOff -= st.va * 40 * dt;
+        render();
+        raf = requestAnimationFrame(tick);
+      }
+
+      document.querySelectorAll('.gear-btn').forEach(btn => btn.addEventListener('click', () => {
+        mode = btn.getAttribute('data-gear');
+        document.querySelectorAll('.gear-btn').forEach(b => {
+          b.className = b === btn
+            ? 'gear-btn px-4 py-2 rounded-xl text-sm font-semibold bg-cyan-600 text-white transition'
+            : 'gear-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        });
+        render();
+      }));
+
+      [inRa, inRb, inWa].forEach(el => el.addEventListener('input', render));
+
+      playBtn.addEventListener('click', () => {
+        playing = !playing;
+        playBtn.textContent = playing ? 'Jeda' : 'Putar Roda';
+        if (playing) { lastTs = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
+        else cancelAnimationFrame(raf);
+      });
+
+      resetBtn.addEventListener('click', () => {
+        playing = false; cancelAnimationFrame(raf); playBtn.textContent = 'Putar Roda';
+        angA = 0; angB = 0; beltOff = 0;
+        render();
+      });
+
+      render();
+    })();
+
+    // -------- Latihan Soal --------
+    const PRACTICE_ITEMS = [
+      { id: 'p1', level: 'Mudah · Frekuensi', question: 'Sebuah roda berputar sebanyak 60 kali dalam waktu 15 detik. Berapa frekuensi putaran roda tersebut (Hz)?', answer: 4, unit: 'Hz', steps: ['Diketahui: n = 60 putaran, t = 15 s.', 'Rumus: f = n / t.', 'Hitung: f = 60 / 15 = 4 Hz.'] },
+      { id: 'p2', level: 'Sedang · Kelajuan Linear', question: 'Sebuah benda bergerak melingkar beraturan dengan jari-jari 2 m dan kecepatan sudut 5 rad/s. Berapa kelajuan linearnya (m/s)?', answer: 10, unit: 'm/s', steps: ['Diketahui: r = 2 m, ω = 5 rad/s.', 'Rumus: v = ω · r.', 'Hitung: v = 5 × 2 = 10 m/s.'] },
+      { id: 'p3', level: 'Menengah · Gaya Sentripetal', question: 'Sebuah mobil bermassa 1000 kg melaju di tikungan datar berjari-jari 50 m dengan kelajuan 10 m/s. Berapa besar gaya sentripetalnya (N)?', answer: 2000, unit: 'N', steps: ['Rumus: Fs = (m · v²) / r.', 'Substitusi: Fs = (1000 × 10²) / 50.', 'Hitung: Fs = 100000 / 50 = 2000 N.'] }
+    ];
+
+    (function renderPractice() {
+      const container = document.getElementById('practice-list');
+      container.innerHTML = PRACTICE_ITEMS.map(item => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 mb-2">${item.level}</div>
+          <p class="text-sm text-slate-800 leading-relaxed mb-4">${item.question}</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5">
+              <input id="ans-${item.id}" type="number" step="any" placeholder="Jawaban" class="w-28 px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500">
+              <span class="text-sm text-slate-500 font-medium">${item.unit}</span>
+            </div>
+            <button type="button" data-check="${item.id}" class="px-4 py-2 rounded-xl bg-cyan-600 text-white text-sm font-semibold hover:bg-cyan-700 transition">Cek</button>
+            <button type="button" data-sol="${item.id}" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-medium hover:bg-slate-200 transition">Lihat Pembahasan</button>
+          </div>
+          <div id="fb-${item.id}" class="hidden mt-3 text-sm font-medium"></div>
+          <div id="sol-${item.id}" class="hidden mt-3 p-4 rounded-xl bg-cyan-50/70 border border-cyan-100 text-sm text-slate-700 space-y-1">
+            ${item.steps.map(s => `<p>• ${s}</p>`).join('')}
+          </div>
+        </div>
+      `).join('');
+      PRACTICE_ITEMS.forEach(item => {
+        container.querySelector(`[data-check="${item.id}"]`).addEventListener('click', () => {
+          const val = parseFloat(document.getElementById(`ans-${item.id}`).value);
+          const fb = document.getElementById(`fb-${item.id}`);
+          fb.classList.remove('hidden', 'text-emerald-700', 'text-rose-700');
+          if (isNaN(val)) { fb.textContent = 'Masukkan angka terlebih dahulu.'; fb.classList.add('text-rose-700'); return; }
+          if (Math.abs(val - item.answer) < 0.05) { fb.textContent = `Tepat sekali! Jawabannya adalah ${item.answer} ${item.unit}.`; fb.classList.add('text-emerald-700'); practiceCorrect[item.id] = true; saveProgress(); }
+          else { fb.textContent = 'Belum tepat. Coba periksa kembali atau buka pembahasan.'; fb.classList.add('text-rose-700'); }
+        });
+        container.querySelector(`[data-sol="${item.id}"]`).addEventListener('click', e => {
+          const box = document.getElementById(`sol-${item.id}`);
+          const hidden = box.classList.toggle('hidden');
+          e.currentTarget.textContent = hidden ? 'Lihat Pembahasan' : 'Tutup Pembahasan';
+        });
+      });
+    })();
+
+    // -------- Kuis --------
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      document.getElementById('quiz-total').textContent = QUIZ_DATA.length;
+      let score = 0;
+      container.innerHTML = QUIZ_DATA.map((item, idx) => {
+        const picked = quizAnswers[idx];
+        const isCorrect = picked === item.ans;
+        if (picked && isCorrect) score++;
+        const btns = Object.entries(item.opts).map(([k, txt]) => {
+          let cls = 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+          if (picked === k) cls = isCorrect ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-rose-600 text-white border-rose-600';
+          else if (picked && k === item.ans) cls = 'bg-emerald-50 text-emerald-700 border-emerald-300';
+          return `<button type="button" data-q="${idx}" data-opt="${k}" class="px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-medium text-left transition ${cls}"><strong>${k}.</strong> ${txt}</button>`;
+        }).join('');
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <p class="text-sm font-medium text-slate-800 mb-3">${idx + 1}. ${item.q}</p>
+            <div class="flex flex-col sm:flex-row flex-wrap gap-2">${btns}</div>
+            ${picked ? `<div class="mt-3 text-xs leading-relaxed p-3 rounded-xl ${isCorrect ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'}"><strong>${isCorrect ? 'Benar!' : `Kurang tepat (jawaban ${item.ans}).`}</strong> ${item.exp}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+      document.getElementById('quiz-score').textContent = score;
+      container.querySelectorAll('[data-q]').forEach(btn => btn.addEventListener('click', () => {
+        quizAnswers[parseInt(btn.getAttribute('data-q'), 10)] = btn.getAttribute('data-opt');
+        saveProgress(); renderQuiz();
+      }));
+    }
+    document.getElementById('quiz-reset-btn').addEventListener('click', () => { quizAnswers = {}; saveProgress(); renderQuiz(); });
+
+    // -------- Login & Logout --------
+    const tabSiswa = document.getElementById('tab-login-siswa');
+    const tabGuru = document.getElementById('tab-login-guru');
+    const formSiswa = document.getElementById('form-login-siswa');
+    const formGuru = document.getElementById('form-login-guru');
+    tabSiswa.addEventListener('click', () => {
+      tabSiswa.className = 'py-3 text-sm font-semibold border-b-2 border-cyan-600 text-cyan-700 bg-white transition';
+      tabGuru.className = 'py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition';
+      formSiswa.classList.remove('hidden'); formGuru.classList.add('hidden');
+    });
+    tabGuru.addEventListener('click', () => {
+      tabGuru.className = 'py-3 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-700 bg-white transition';
+      tabSiswa.className = 'py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition';
+      formGuru.classList.remove('hidden'); formSiswa.classList.add('hidden');
+    });
+    function loadStudentStateByNis(nis) {
+      const found = students.find(st => st.nis === nis);
+      completed = found ? { ...(found.completed || {}) } : {};
+      practiceCorrect = found ? { ...(found.practiceCorrect || {}) } : {};
+      quizAnswers = found ? { ...(found.quizAnswers || {}) } : {};
+      renderRoadmap(); renderQuiz();
+    }
+    formSiswa.addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('login-siswa-nama').value.trim();
+      const kelas = document.getElementById('login-siswa-kelas').value;
+      const nis = document.getElementById('login-siswa-nis').value.trim();
+      const err = document.getElementById('login-siswa-err');
+      if (!name || !nis) { err.textContent = 'Nama lengkap dan NIS wajib diisi.'; err.classList.remove('hidden'); return; }
+      err.classList.add('hidden');
+      session = { role: 'siswa', name, kelas, nis };
+      saveSession(); loadStudentStateByNis(nis); syncActiveStudent(); updateHeaderForSession(); goToPage('beranda');
+    });
+    formGuru.addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('login-guru-nama').value.trim() || 'Pak Khoir';
+      const pin = document.getElementById('login-guru-pin').value.trim();
+      const err = document.getElementById('login-guru-err');
+      if (pin !== 'GURU123') { err.textContent = 'Kode akses guru salah. Gunakan kode demo: GURU123'; err.classList.remove('hidden'); return; }
+      err.classList.add('hidden');
+      session = { role: 'guru', name };
+      saveSession(); updateHeaderForSession(); renderGuruDashboard(); goToPage('guru');
+    });
+    document.getElementById('logout-btn').addEventListener('click', () => { session = null; saveSession(); updateHeaderForSession(); goToPage('login'); });
+
+    // -------- Dashboard Guru + CSV + XLS --------
+    function renderGuruDashboard() {
+      const tbody = document.getElementById('guru-table-body');
+      const empty = document.getElementById('guru-empty-state');
+      const search = (document.getElementById('guru-search').value || '').trim().toLowerCase();
+      const filterKelas = document.getElementById('guru-filter-kelas').value;
+      const total = students.length;
+      const doneAll = students.filter(st => MODULES.every(m => st.completed && st.completed[m.id])).length;
+      const avgProg = total > 0 ? Math.round(students.reduce((sum, st) => sum + (MODULES.filter(m => st.completed && st.completed[m.id]).length / MODULES.length) * 100, 0) / total) : 0;
+      const qTaken = students.filter(st => st.quizScore !== null && st.quizScore !== undefined);
+      const avgQ = qTaken.length > 0 ? (qTaken.reduce((sum, st) => sum + st.quizScore, 0) / qTaken.length).toFixed(1).replace('.', ',') : '—';
+      document.getElementById('guru-kpi-total').textContent = total;
+      document.getElementById('guru-kpi-avg-prog').textContent = `${avgProg}%`;
+      document.getElementById('guru-kpi-done').textContent = doneAll;
+      document.getElementById('guru-kpi-avg-quiz').textContent = qTaken.length > 0 ? `${avgQ}/${QUIZ_DATA.length}` : '—';
+
+      const filtered = students.filter(st => (filterKelas === 'ALL' || st.kelas === filterKelas) && (!search || st.name.toLowerCase().includes(search) || st.nis.toLowerCase().includes(search)));
+      if (filtered.length === 0) { tbody.innerHTML = ''; empty.classList.remove('hidden'); return; }
+      empty.classList.add('hidden');
+      tbody.innerHTML = filtered.map(st => {
+        const count = MODULES.filter(m => st.completed && st.completed[m.id]).length;
+        const pct = Math.round((count / MODULES.length) * 100);
+        const prac = Object.keys(st.practiceCorrect || {}).filter(k => st.practiceCorrect[k]).length;
+        const qText = st.quizAnswered > 0 ? `${st.quizScore}/${QUIZ_DATA.length}` : '—';
+        const qCls = st.quizAnswered > 0 ? (st.quizScore >= 4 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700') : 'bg-slate-100 text-slate-500';
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-4"><div class="font-semibold text-slate-900">${escHtml(st.name)}</div><div class="text-xs text-slate-500">NIS: ${escHtml(st.nis)}</div></td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-700">${escHtml(st.kelas)}</span></td>
+            <td class="py-3 px-4 min-w-[160px]"><div class="flex items-center gap-2"><div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${pct === 100 ? 'bg-emerald-500' : 'bg-cyan-600'}" style="width: ${pct}%;"></div></div><span class="text-xs font-semibold text-slate-700 tabular-nums">${count}/${MODULES.length}</span></div></td>
+            <td class="py-3 px-4 text-xs font-medium text-slate-700 tabular-nums">${prac}/3 benar</td>
+            <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold tabular-nums ${qCls}">${qText}</span></td>
+            <td class="py-3 px-4 text-xs text-slate-500 whitespace-nowrap">${escHtml(st.lastActive || '—')}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              <button type="button" data-detail-nis="${escHtml(st.nis)}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 mr-2.5">Detail</button>
+              <button type="button" data-del-nis="${escHtml(st.nis)}" class="text-xs font-medium text-rose-600 hover:text-rose-800">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      tbody.querySelectorAll('[data-detail-nis]').forEach(btn => btn.addEventListener('click', () => openDetailModal(btn.getAttribute('data-detail-nis'))));
+      tbody.querySelectorAll('[data-del-nis]').forEach(btn => btn.addEventListener('click', () => {
+        students = students.filter(st => st.nis !== btn.getAttribute('data-del-nis')); saveStudents(); renderGuruDashboard();
+      }));
+    }
+
+    function openDetailModal(nis) {
+      const st = students.find(x => x.nis === nis);
+      if (!st) return;
+      document.getElementById('modal-siswa-nama').textContent = st.name;
+      document.getElementById('modal-siswa-meta').textContent = `NIS: ${st.nis} · Kelas ${st.kelas} · Aktivitas: ${st.lastActive || '—'}`;
+      const modRows = MODULES.map(m => {
+        const ok = st.completed && st.completed[m.id];
+        return `<div class="flex items-center justify-between py-1.5 border-b border-slate-100 last:border-0"><span class="text-slate-700">Modul ${m.num}: ${m.title}</span><span class="text-xs font-semibold px-2 py-0.5 rounded-full ${ok ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">${ok ? 'Selesai' : 'Belum'}</span></div>`;
+      }).join('');
+      const prac = Object.keys(st.practiceCorrect || {}).filter(k => st.practiceCorrect[k]).length;
+      const qText = st.quizAnswered > 0 ? `${st.quizScore}/${QUIZ_DATA.length} (${st.quizAnswered} dijawab)` : 'Belum dikerjakan';
+      document.getElementById('modal-siswa-body').innerHTML = `<div class="bg-slate-50 rounded-xl p-3">${modRows}</div><div class="grid grid-cols-2 gap-3 text-xs"><div class="bg-cyan-50 rounded-xl p-3"><div class="text-cyan-700 font-medium">Latihan Hitungan</div><div class="text-base font-bold text-cyan-900 mt-0.5">${prac}/3 benar</div></div><div class="bg-indigo-50 rounded-xl p-3"><div class="text-indigo-700 font-medium">Skor Kuis Akhir</div><div class="text-base font-bold text-indigo-900 mt-0.5">${qText}</div></div></div>`;
+      document.getElementById('guru-detail-modal').classList.remove('hidden');
+    }
+
+    document.getElementById('modal-close-btn').addEventListener('click', () => document.getElementById('guru-detail-modal').classList.add('hidden'));
+    document.getElementById('guru-detail-modal').addEventListener('click', e => { if (e.target.id === 'guru-detail-modal') e.target.classList.add('hidden'); });
+    document.getElementById('guru-search').addEventListener('input', renderGuruDashboard);
+    document.getElementById('guru-filter-kelas').addEventListener('change', renderGuruDashboard);
+    document.getElementById('guru-preview-siswa').addEventListener('click', () => goToPage('beranda'));
+    document.getElementById('guru-reset-demo').addEventListener('click', () => { students = cloneDefaults(); saveStudents(); renderGuruDashboard(); });
+
+    const EXPORT_HEADER = ['NIS', 'Nama', 'Kelas', 'Modul Selesai', 'Latihan Benar', 'Skor Kuis', 'Aktivitas Terakhir'];
+    function getExportRows() {
+      return students.map(st => {
+        const count = MODULES.filter(m => st.completed && st.completed[m.id]).length;
+        const prac = Object.keys(st.practiceCorrect || {}).filter(k => st.practiceCorrect[k]).length;
+        const q = st.quizAnswered > 0 ? `${st.quizScore}/${QUIZ_DATA.length}` : '-';
+        return [st.nis, st.name, st.kelas, `${count}/${MODULES.length}`, `${prac}/3`, q, st.lastActive || '-'];
+      });
+    }
+
+    let latestCsvText = '';
+    function showCsvStatus(msg, isErr) { const el = document.getElementById('csv-status-msg'); el.textContent = msg; el.className = `mt-2 text-xs font-medium ${isErr ? 'text-rose-700' : 'text-emerald-700'}`; }
+    document.getElementById('guru-export-csv').addEventListener('click', () => {
+      latestCsvText = [EXPORT_HEADER.join(','), ...getExportRows().map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))].join('\r\n');
+      document.getElementById('csv-preview-text').value = latestCsvText;
+      document.getElementById('csv-status-msg').classList.add('hidden');
+      document.getElementById('guru-csv-modal').classList.remove('hidden');
+    });
+    document.getElementById('csv-close-btn').addEventListener('click', () => document.getElementById('guru-csv-modal').classList.add('hidden'));
+    document.getElementById('guru-csv-modal').addEventListener('click', e => { if (e.target.id === 'guru-csv-modal') e.target.classList.add('hidden'); });
+    document.getElementById('csv-copy-btn').addEventListener('click', () => {
+      const ta = document.getElementById('csv-preview-text');
+      const done = () => showCsvStatus('CSV berhasil disalin.', false);
+      const fallback = () => { try { ta.select(); document.execCommand('copy'); done(); } catch (e) { showCsvStatus('Pilih teks lalu tekan Ctrl+C.', true); } };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(latestCsvText).then(done).catch(fallback);
+      else fallback();
+    });
+    document.getElementById('csv-download-btn').addEventListener('click', () => {
+      try {
+        const a = document.createElement('a');
+        a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent('\uFEFF' + latestCsvText);
+        a.setAttribute('download', 'progres_gerak_melingkar.csv');
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        showCsvStatus('Permintaan unduh dikirim. Jika dibatasi, gunakan tombol Salin CSV.', false);
+      } catch (e) { showCsvStatus('Gunakan tombol Salin CSV.', true); }
+    });
+
+    let latestXlsHtml = '', latestTsvText = '';
+    function showXlsStatus(msg, isErr) { const el = document.getElementById('xls-status-msg'); el.textContent = msg; el.className = `mt-2.5 text-xs font-medium ${isErr ? 'text-rose-700' : 'text-emerald-700'}`; }
+    function prepareXlsData() {
+      const rows = getExportRows();
+      document.getElementById('xls-preview-body').innerHTML = rows.map(r => `<tr class="odd:bg-white even:bg-slate-50">${r.map(v => `<td class="py-1.5 px-3 text-slate-700 whitespace-nowrap">${escHtml(v)}</td>`).join('')}</tr>`).join('');
+      latestTsvText = [EXPORT_HEADER.join('\t'), ...rows.map(r => r.join('\t'))].join('\r\n');
+      latestXlsHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"></head><body><table border="1" cellspacing="0" cellpadding="6"><thead><tr style="background:#059669;color:#ffffff;font-weight:bold;">${EXPORT_HEADER.map(h => `<th>${escHtml(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(v => `<td>${escHtml(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></body></html>`;
+    }
+    function triggerXlsDownload() {
+      prepareXlsData();
+      try {
+        const blob = new Blob(['\uFEFF' + latestXlsHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.setAttribute('download', 'progres_gerak_melingkar.xls');
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showXlsStatus('Permintaan download progres_gerak_melingkar.xls dikirim. Jika dibatasi, gunakan tombol Salin Tabel untuk Excel.', false);
+      } catch (e) { showXlsStatus('Gunakan tombol Salin Tabel untuk Excel.', true); }
+    }
+    document.getElementById('guru-export-xls').addEventListener('click', () => { prepareXlsData(); document.getElementById('xls-status-msg').classList.add('hidden'); document.getElementById('guru-xls-modal').classList.remove('hidden'); });
+    document.getElementById('guru-download-xls').addEventListener('click', () => { document.getElementById('guru-xls-modal').classList.remove('hidden'); triggerXlsDownload(); });
+    document.getElementById('xls-download-btn').addEventListener('click', triggerXlsDownload);
+    document.getElementById('xls-close-btn').addEventListener('click', () => document.getElementById('guru-xls-modal').classList.add('hidden'));
+    document.getElementById('guru-xls-modal').addEventListener('click', e => { if (e.target.id === 'guru-xls-modal') e.target.classList.add('hidden'); });
+    document.getElementById('xls-copy-btn').addEventListener('click', () => {
+      const done = () => showXlsStatus('Tabel berhasil disalin! Tempel (Ctrl+V) ke Excel atau Google Sheets.', false);
+      const fallback = () => {
+        try { const temp = document.createElement('textarea'); temp.value = latestTsvText; temp.style.position = 'fixed'; temp.style.left = '-9999px'; document.body.appendChild(temp); temp.select(); document.execCommand('copy'); document.body.removeChild(temp); done(); }
+        catch (e) { showXlsStatus('Blok tabel lalu tekan Ctrl+C.', true); }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(latestTsvText).then(done).catch(fallback);
+      else fallback();
+    });
+
+    renderRoadmap(); renderQuiz();
+    if (session && session.role === 'siswa') { loadStudentStateByNis(session.nis); updateHeaderForSession(); goToPage('beranda'); }
+    else if (session && session.role === 'guru') { updateHeaderForSession(); renderGuruDashboard(); goToPage('guru'); }
+    else { updateHeaderForSession(); goToPage('login'); }
+  </script>
+</body>
+</html>

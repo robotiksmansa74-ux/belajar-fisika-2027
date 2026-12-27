@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Akademi Fluida Dinamis — Fisika SMA Interaktif</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .nav-btn.active {
+      background-color: #0e7490;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(14, 116, 144, 0.25);
+    }
+    .scale-btn.active {
+      background-color: #0e7490;
+      color: #ffffff;
+    }
+    @keyframes streamMove {
+      0% { stroke-dashoffset: 32; }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes jetFlow {
+      0% { stroke-dashoffset: 24; }
+      100% { stroke-dashoffset: 0; }
+    }
+    .stream-slow { stroke-dasharray: 10 6; animation: streamMove 1.8s linear infinite; }
+    .stream-fast { stroke-dasharray: 10 6; animation: streamMove 0.65s linear infinite; }
+    .jet-anim { stroke-dasharray: 8 4; animation: jetFlow 0.7s linear infinite; }
+    .formula-box {
+      font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-xl"></div>
+
+  <!-- LOGIN VIEW -->
+  <div id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-cyan-50 via-white to-teal-50">
+    <div class="w-full max-w-lg bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+      <div class="bg-gradient-to-r from-cyan-700 to-teal-600 px-6 py-6 text-white">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center shrink-0">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h13m0 0l-4-4m4 4l-4 4m5-9c1.5 1.5 1.5 8.5 0 10"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-2xl font-extrabold tracking-tight">Akademi Fluida Dinamis</h1>
+            <p class="text-cyan-100 text-sm">Fisika SMA Interaktif • Kontinuitas, Bernoulli &amp; Aerodinamika</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-6">
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl mb-5">
+          <button type="button" id="tab-login-siswa" class="py-2.5 px-3 rounded-lg text-sm font-semibold bg-white text-cyan-700 shadow-sm transition">Siswa</button>
+          <button type="button" id="tab-login-guru" class="py-2.5 px-3 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition">Guru</button>
+        </div>
+
+        <form id="form-login-siswa" class="space-y-4">
+          <div>
+            <label for="input-siswa-nama" class="block text-sm font-semibold text-slate-700 mb-1">Nama Lengkap</label>
+            <input id="input-siswa-nama" type="text" required placeholder="Contoh: Taufik Hidayat" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-cyan-600 focus:ring-2 focus:ring-cyan-200 outline-none" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="input-siswa-kelas" class="block text-sm font-semibold text-slate-700 mb-1">Kelas</label>
+              <select id="input-siswa-kelas" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm bg-white focus:border-cyan-600 focus:ring-2 focus:ring-cyan-200 outline-none"></select>
+            </div>
+            <div>
+              <label for="input-siswa-nis" class="block text-sm font-semibold text-slate-700 mb-1">NIS / Kode Siswa</label>
+              <input id="input-siswa-nis" type="text" required placeholder="Contoh: 105204" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-cyan-600 focus:ring-2 focus:ring-cyan-200 outline-none" />
+            </div>
+          </div>
+          <button type="submit" class="w-full rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold py-3 transition shadow-md">Masuk sebagai Siswa</button>
+        </form>
+
+        <form id="form-login-guru" class="space-y-4 hidden">
+          <div>
+            <label for="input-guru-nama" class="block text-sm font-semibold text-slate-700 mb-1">Nama Guru</label>
+            <input id="input-guru-nama" type="text" value="Pak Khoir" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-cyan-600 focus:ring-2 focus:ring-cyan-200 outline-none" />
+          </div>
+          <div>
+            <label for="input-guru-kode" class="block text-sm font-semibold text-slate-700 mb-1">Kode Akses Guru</label>
+            <input id="input-guru-kode" type="password" required placeholder="Masukkan kode akses" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-cyan-600 focus:ring-2 focus:ring-cyan-200 outline-none" />
+            <p class="text-xs text-slate-500 mt-1.5">Kode demo guru: <span class="font-mono font-semibold text-slate-700">GURU123</span></p>
+          </div>
+          <p id="login-guru-error" class="hidden text-sm text-rose-600 font-medium"></p>
+          <button type="submit" class="w-full rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 transition shadow-md">Masuk ke Dashboard Guru</button>
+        </form>
+
+        <p class="mt-5 text-xs text-center text-slate-500">Data progres tersimpan lokal di browser ini. Asumsi standar: fluida ideal &amp; <span class="font-semibold">g = 10 m/s²</span>.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app-view" class="hidden flex-col min-h-screen">
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-cyan-700 text-white flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h13m0 0l-4-4m4 4l-4 4"/>
+            </svg>
+          </div>
+          <div class="truncate">
+            <div class="font-extrabold text-slate-900 leading-tight truncate">Akademi Fluida Dinamis</div>
+            <div id="user-badge" class="text-xs text-slate-500 truncate">Siswa</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="flex items-center gap-1 bg-slate-100 rounded-xl p-1 border border-slate-200" title="Ukuran tampilan (Mode Proyektor)">
+            <span class="hidden sm:inline text-[11px] font-semibold text-slate-500 px-1.5">Layar:</span>
+            <button type="button" data-scale="16" class="scale-btn px-2 py-1 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition">A</button>
+            <button type="button" data-scale="18" class="scale-btn px-2 py-1 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition">A+</button>
+            <button type="button" data-scale="20" class="scale-btn px-2 py-1 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition">A++</button>
+          </div>
+          <button type="button" id="btn-logout" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">Keluar</button>
+        </div>
+      </div>
+
+      <nav class="border-t border-slate-100 bg-slate-50/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-2 overflow-x-auto">
+          <button type="button" data-page="beranda" class="nav-btn active shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">Beranda</button>
+          <button type="button" data-page="debit" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">1. Kontinuitas</button>
+          <button type="button" data-page="bernoulli" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">2. Bernoulli</button>
+          <button type="button" data-page="torricelli" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">3. Torricelli</button>
+          <button type="button" data-page="venturi" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">4. Venturi &amp; Pitot</button>
+          <button type="button" data-page="sayap" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">5. Sayap Pesawat</button>
+          <button type="button" data-page="latihan" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">6. Latihan Soal</button>
+          <button type="button" data-page="kuis" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">7. Kuis</button>
+          <button type="button" data-page="guru" id="nav-guru-btn" class="nav-btn hidden shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">Dashboard Guru</button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+      <!-- BERANDA -->
+      <section id="page-beranda" class="page-section space-y-6">
+        <div class="bg-gradient-to-br from-cyan-800 via-cyan-700 to-teal-600 rounded-3xl p-6 sm:p-8 text-white shadow-lg">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="max-w-2xl space-y-3">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold">Peta Belajar • 7 Modul Interaktif</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Bagaimana air memancar jauh dari tangki bocor dan pesawat bisa terbang?</h2>
+              <p class="text-cyan-100 leading-relaxed">Eksplorasi debit, persamaan kontinuitas, hukum Bernoulli, teorema Torricelli, venturimeter &amp; tabung Pitot, hingga gaya angkat sayap pesawat dengan simulasi aliran SVG animasi, penurunan rumus, dan evaluasi lengkap.</p>
+            </div>
+            <div class="bg-white/15 backdrop-blur rounded-2xl p-5 min-w-[240px] border border-white/20">
+              <div class="text-xs font-semibold text-cyan-100 uppercase tracking-wider">Progres Belajar</div>
+              <div class="flex items-end gap-2 mt-1">
+                <span id="home-progress-count" class="text-3xl font-extrabold">0/7</span>
+                <span class="text-sm text-cyan-100 pb-1">modul selesai</span>
+              </div>
+              <div class="w-full h-2.5 bg-white/20 rounded-full overflow-hidden mt-3">
+                <div id="home-progress-bar" class="h-full bg-teal-300 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <button type="button" id="btn-reset-progress" class="mt-4 w-full py-2 px-3 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold transition">Atur Ulang Progres</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="home-module-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- MODUL 1: DEBIT & KONTINUITAS -->
+      <section id="page-debit" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-cyan-700">Modul 1</div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Debit &amp; Persamaan Kontinuitas</h2>
+          </div>
+          <button type="button" data-complete="debit" class="complete-btn px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+              <h3 class="font-bold text-lg text-slate-900">Penurunan Rumus</h3>
+              <ol class="space-y-2.5 text-sm text-slate-700 list-decimal pl-5">
+                <li><strong>Debit aliran (Q)</strong> adalah volume fluida yang mengalir tiap satuan waktu: <span class="formula-box font-bold text-cyan-800">Q = V / t</span> (satuan m³/s).</li>
+                <li>Karena volume dalam pipa adalah <span class="formula-box">V = A · L = A · (v · t)</span>, maka: <span class="formula-box font-bold text-cyan-800">Q = A · v</span>.</li>
+                <li>Pada fluida ideal (tak termampatkan), debit di setiap penampang selalu konstan (<span class="formula-box">Q₁ = Q₂</span>), sehingga diperoleh <strong>Persamaan Kontinuitas</strong>: <span class="formula-box font-bold text-cyan-800">A₁ · v₁ = A₂ · v₂</span>.</li>
+                <li>Karena luas penampang pipa lingkaran <span class="formula-box">A ∝ d²</span>, maka <span class="formula-box font-bold">v₂ = v₁ · (d₁ / d₂)²</span>.</li>
+              </ol>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+              <h3 class="font-bold text-lg text-slate-900">Penerapan Sehari-hari</h3>
+              <ul class="space-y-2 text-sm text-slate-700 list-disc pl-5">
+                <li><strong>Selang air:</strong> Menekan ujung selang memperkecil luas <span class="font-semibold">A</span> sehingga laju semprotan air <span class="font-semibold">v</span> melonjak.</li>
+                <li><strong>Penyempitan sungai:</strong> Arus sungai bergerak jauh lebih deras saat melewati celah bebatuan yang sempit.</li>
+                <li><strong>Pembuluh darah:</strong> Penyempitan arteri (aterosklerosis) meningkatkan kecepatan aliran darah lokal.</li>
+              </ul>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+              <h3 class="font-bold text-lg text-slate-900">Pendalaman: Fluida Ideal, Laminar vs Turbulen &amp; Debit Massa</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-700">
+                <div class="bg-cyan-50/70 border border-cyan-200 rounded-xl p-3 space-y-1">
+                  <div class="font-bold text-cyan-900">4 Ciri Fluida Ideal</div>
+                  <ul class="list-disc pl-4 space-y-0.5">
+                    <li><strong>Tak termampatkan:</strong> massa jenis <span class="formula-box">ρ</span> konstan.</li>
+                    <li><strong>Tak kental (non-viskos):</strong> tidak ada gesekan internal.</li>
+                    <li><strong>Aliran tunak (steady):</strong> kecepatan di tiap titik konstan terhadap waktu.</li>
+                    <li><strong>Irrotasional:</strong> tidak membentuk pusaran/olakan.</li>
+                  </ul>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+                  <div class="font-bold text-slate-900">Laminar vs Turbulen &amp; Debit Massa</div>
+                  <p>Aliran <strong>laminar</strong> teratur sejajar garis arus, sedangkan <strong>turbulen</strong> kacau dan berpusar. Jenis aliran ditentukan bilangan Reynolds (<span class="formula-box font-semibold">Re = ρvd/η</span>).</p>
+                  <p class="pt-1"><strong>Debit massa:</strong> <span class="formula-box font-bold text-cyan-800">ṁ = ρ · Q = ρ · A · v</span> (kg/s).</p>
+                </div>
+              </div>
+              <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-950 space-y-1">
+                <div class="font-bold">Contoh Soal Terselesaikan (Konversi Satuan)</div>
+                <p>Pipa air berdiameter d₁ = 6 cm mengalirkan air dengan laju 1 m/s menuju pipa sempit berdiameter d₂ = 3 cm. Hitung debit Q (L/s) dan laju v₂!</p>
+                <p class="font-mono text-[11px] bg-white/70 rounded-lg p-2 border border-amber-200">
+                  A₁ = ¼π(0,06)² ≈ 2,83 × 10⁻³ m² → Q = A₁·v₁ ≈ 2,83 L/s<br/>
+                  v₂ = v₁·(d₁/d₂)² = 1 × (6/3)² = <strong>4 m/s</strong>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <h3 class="font-bold text-lg text-slate-900">Simulasi Pipa Menyempit</h3>
+            <svg viewBox="0 0 460 220" class="w-full h-auto rounded-xl border border-slate-200 bg-slate-50">
+              <!-- Pipe outline -->
+              <path id="cont-pipe-fill" d="M 20 55 L 180 55 L 260 85 L 440 85 L 440 135 L 260 135 L 180 165 L 20 165 Z" fill="#06b6d4" fill-opacity="0.28" stroke="#0e7490" stroke-width="3" />
+              <!-- Streamlines -->
+              <line x1="30" y1="88" x2="178" y2="88" stroke="#0369a1" stroke-width="3" class="stream-slow" />
+              <line x1="30" y1="110" x2="178" y2="110" stroke="#0369a1" stroke-width="3" class="stream-slow" />
+              <line x1="30" y1="132" x2="178" y2="132" stroke="#0369a1" stroke-width="3" class="stream-slow" />
+              <line x1="262" y1="98" x2="430" y2="98" stroke="#dc2626" stroke-width="3" class="stream-fast" />
+              <line x1="262" y1="110" x2="430" y2="110" stroke="#dc2626" stroke-width="3" class="stream-fast" />
+              <line x1="262" y1="122" x2="430" y2="122" stroke="#dc2626" stroke-width="3" class="stream-fast" />
+              <text x="100" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#0e7490" id="cont-svg-v1">v₁ = 2,0 m/s</text>
+              <text x="350" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b" id="cont-svg-v2">v₂ = 8,0 m/s</text>
+              <text x="100" y="190" text-anchor="middle" font-size="12" fill="#334155" font-weight="600" id="cont-svg-a1">A₁ = 40 cm²</text>
+              <text x="350" y="190" text-anchor="middle" font-size="12" fill="#334155" font-weight="600" id="cont-svg-a2">A₂ = 10 cm²</text>
+            </svg>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="cont-a1" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Luas A₁</span><span id="cont-a1-val" class="text-cyan-700">40 cm²</span></label>
+                <input id="cont-a1" type="range" min="20" max="80" step="5" value="40" class="w-full accent-cyan-700" />
+              </div>
+              <div>
+                <label for="cont-a2" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Luas A₂</span><span id="cont-a2-val" class="text-cyan-700">10 cm²</span></label>
+                <input id="cont-a2" type="range" min="5" max="40" step="1" value="10" class="w-full accent-cyan-700" />
+              </div>
+              <div>
+                <label for="cont-v1" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Laju v₁</span><span id="cont-v1-val" class="text-cyan-700">2,0 m/s</span></label>
+                <input id="cont-v1" type="range" min="0.5" max="6" step="0.5" value="2" class="w-full accent-cyan-700" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 text-center">
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+                <div class="text-xs text-slate-500">Debit Konstan (Q)</div>
+                <div id="cont-out-q" class="text-base font-extrabold text-cyan-800">8,0 L/s</div>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+                <div class="text-xs text-slate-500">Kecepatan Keluar (v₂)</div>
+                <div id="cont-out-v2" class="text-base font-extrabold text-rose-700">8,0 m/s</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 2: ASAS & PERSAMAAN BERNOULLI -->
+      <section id="page-bernoulli" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-cyan-700">Modul 2</div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Asas &amp; Persamaan Bernoulli</h2>
+          </div>
+          <button type="button" data-complete="bernoulli" class="complete-btn px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+              <h3 class="font-bold text-lg text-slate-900">Penurunan Rumus</h3>
+              <ol class="space-y-2.5 text-sm text-slate-700 list-decimal pl-5">
+                <li>Dari teorema usaha-energi (<span class="formula-box">W_total = ΔE_k + ΔE_p</span>), usaha akibat beda tekanan adalah <span class="formula-box">(P₁ − P₂)·V</span>.</li>
+                <li>Bagi kedua ruas dengan volume <span class="formula-box">V</span> (ingat <span class="formula-box">m/V = ρ</span>): <span class="formula-box font-bold">P₁ − P₂ = ½ρ(v₂² − v₁²) + ρg(h₂ − h₁)</span>.</li>
+                <li>Susun kembali sehingga diperoleh <strong>Persamaan Bernoulli</strong>: <span class="formula-box font-bold text-cyan-800">P₁ + ½ρv₁² + ρgh₁ = P₂ + ½ρv₂² + ρgh₂</span>.</li>
+                <li>Untuk pipa mendatar (<span class="formula-box">h₁ = h₂</span>): makin besar laju fluida <span class="formula-box">v</span>, makin kecil tekanannya <span class="formula-box">P</span>.</li>
+              </ol>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+              <h3 class="font-bold text-lg text-slate-900">Penerapan Sehari-hari</h3>
+              <ul class="space-y-2 text-sm text-slate-700 list-disc pl-5">
+                <li><strong>Atap seng terangkat saat badai:</strong> Angin kencang di atas atap menurunkan tekanan udara luar sehingga tekanan udara dalam rumah mendorong atap ke atas.</li>
+                <li><strong>Alat semprot parfum / karburator:</strong> Udara cepat di ujung nosel menyedot cairan ke atas karena penurunan tekanan.</li>
+              </ul>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+              <h3 class="font-bold text-lg text-slate-900">Makna Fisis &amp; Kasus Pipa Miring</h3>
+              <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                <div class="bg-cyan-50 border border-cyan-200 rounded-xl p-2.5">
+                  <div class="formula-box font-bold text-cyan-900 text-sm">P</div>
+                  <div class="text-slate-600 mt-0.5">Tekanan statis (energi tekanan/V)</div>
+                </div>
+                <div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5">
+                  <div class="formula-box font-bold text-rose-900 text-sm">½ρv²</div>
+                  <div class="text-slate-600 mt-0.5">Tekanan dinamis (energi kinetik/V)</div>
+                </div>
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5">
+                  <div class="formula-box font-bold text-amber-900 text-sm">ρgh</div>
+                  <div class="text-slate-600 mt-0.5">Tekanan hidrostatis (energi potensial/V)</div>
+                </div>
+              </div>
+              <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-950 space-y-1">
+                <div class="font-bold">Contoh Pipa Miring (h₁ ≠ h₂)</div>
+                <p>Air (ρ = 1.000 kg/m³) mengalir ke atas dari ketinggian h₁ = 0 m (P₁ = 200 kPa, v₁ = 2 m/s) ke h₂ = 5 m (v₂ = 4 m/s). Hitung tekanan P₂ (g = 10 m/s²)!</p>
+                <p class="font-mono text-[11px] bg-white/70 rounded-lg p-2 border border-amber-200">
+                  P₂ = P₁ − ½ρ(v₂² − v₁²) − ρg(h₂ − h₁)<br/>
+                  P₂ = 200.000 − 500(16 − 4) − 1.000(10)(5) = 200.000 − 6.000 − 50.000 = <strong>144 kPa</strong>
+                </p>
+              </div>
+              <p class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3"><strong>Catatan penting:</strong> Persamaan Bernoulli pada dasarnya adalah <em>hukum kekekalan energi mekanik per satuan volume</em> untuk fluida ideal. Ia tidak berlaku jika terjadi kehilangan energi gesekan besar atau ada pompa/turbin di antara titik 1 dan 2.</p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <h3 class="font-bold text-lg text-slate-900">Simulasi Pipa Mendatar &amp; Manometer</h3>
+            <svg viewBox="0 0 460 230" class="w-full h-auto rounded-xl border border-slate-200 bg-slate-50">
+              <!-- Vertical pressure gauge tubes -->
+              <rect x="98" y="30" width="24" height="105" fill="#e2e8f0" stroke="#334155" stroke-width="2" />
+              <rect id="bern-col1" x="100" y="55" width="20" height="80" fill="#0284c7" fill-opacity="0.7" />
+              <rect x="278" y="30" width="24" height="118" fill="#e2e8f0" stroke="#334155" stroke-width="2" />
+              <rect id="bern-col2" x="280" y="88" width="20" height="60" fill="#0284c7" fill-opacity="0.7" />
+              <!-- Horizontal pipe -->
+              <path d="M 20 130 L 180 130 L 230 145 L 360 145 L 440 145 L 440 185 L 230 185 L 180 200 L 20 200 Z" fill="#06b6d4" fill-opacity="0.3" stroke="#0e7490" stroke-width="3" />
+              <line x1="30" y1="165" x2="178" y2="165" stroke="#0369a1" stroke-width="3" class="stream-slow" />
+              <line x1="232" y1="165" x2="430" y2="165" stroke="#dc2626" stroke-width="3" class="stream-fast" />
+              <text id="bern-svg-p1" x="110" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="#0e7490">P₁ = 150 kPa</text>
+              <text id="bern-svg-p2" x="290" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">P₂ = 132 kPa</text>
+            </svg>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="bern-p1" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Tekanan P₁</span><span id="bern-p1-val" class="text-cyan-700">150 kPa</span></label>
+                <input id="bern-p1" type="range" min="100" max="250" step="5" value="150" class="w-full accent-cyan-700" />
+              </div>
+              <div>
+                <label for="bern-v1" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Laju v₁</span><span id="bern-v1-val" class="text-cyan-700">2 m/s</span></label>
+                <input id="bern-v1" type="range" min="1" max="5" step="0.5" value="2" class="w-full accent-cyan-700" />
+              </div>
+              <div>
+                <label for="bern-v2" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Laju v₂</span><span id="bern-v2-val" class="text-cyan-700">6 m/s</span></label>
+                <input id="bern-v2" type="range" min="2" max="12" step="0.5" value="6" class="w-full accent-rose-600" />
+              </div>
+            </div>
+
+            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 flex items-center justify-between">
+              <span class="text-sm font-semibold text-slate-700">Tekanan di Pipa Sempit (P₂, air ρ = 1.000):</span>
+              <span id="bern-out-p2" class="text-lg font-extrabold text-cyan-800">134 kPa</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 3: TEOREMA TORRICELLI -->
+      <section id="page-torricelli" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-cyan-700">Modul 3</div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Teorema Torricelli (Tangki Bocor)</h2>
+          </div>
+          <button type="button" data-complete="torricelli" class="complete-btn px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+              <h3 class="font-bold text-lg text-slate-900">Penurunan Rumus</h3>
+              <ol class="space-y-2.5 text-sm text-slate-700 list-decimal pl-5">
+                <li>Terapkan persamaan Bernoulli antara permukaan air (1) dan lubang kecil (2) yang sama-sama terbuka ke udara (<span class="formula-box">P₁ = P₂ = P₀</span>).</li>
+                <li>Karena luas permukaan jauh lebih besar dari lubang, <span class="formula-box">v₁ ≈ 0</span>, sehingga <span class="formula-box">ρgh = ½ρv₂²</span>.</li>
+                <li>Didapat kelajuan semburan: <span class="formula-box font-bold text-cyan-800">v = √(2 · g · h)</span> (dengan <span class="font-semibold">h</span> kedalaman lubang dari permukaan air).</li>
+                <li>Jika tinggi lubang dari tanah adalah <span class="font-semibold">H</span>, waktu jatuh <span class="formula-box">t = √(2H / g)</span>, maka jangkauan mendatar air: <span class="formula-box font-bold text-cyan-800">x = v · t = 2√(h · H)</span>.</li>
+              </ol>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+              <h3 class="font-bold text-lg text-slate-900">Pembuktian Jangkauan Maksimum &amp; Simetri Lubang</h3>
+              <ol class="space-y-2 text-xs text-slate-700 list-decimal pl-5">
+                <li>Misalkan tinggi total air adalah <span class="formula-box font-semibold">H_tot = h + H</span>, sehingga <span class="formula-box">x = 2√[h(H_tot − h)]</span>.</li>
+                <li>Agar <span class="formula-box">x</span> maksimum, turunan <span class="formula-box">d/dh [h·H_tot − h²] = 0</span> ⇒ <span class="formula-box font-bold text-cyan-800">h = H_tot / 2 = H</span>, sehingga <span class="formula-box font-bold text-cyan-800">x_maks = H_tot</span>.</li>
+                <li><strong>Simetri dua lubang:</strong> Lubang pada kedalaman <span class="formula-box">h₁ = a</span> dan lubang kedua pada <span class="formula-box">h₂ = H_tot − a</span> menghasilkan nilai perkalian <span class="formula-box">h·H</span> yang sama persis, sehingga keduanya jatuh di titik tanah yang sama!</li>
+              </ol>
+              <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-950 space-y-1">
+                <div class="font-bold">Contoh Soal Tangki di Atas Panggung</div>
+                <p>Tangki berisi air setinggi 2 m diletakkan di atas panggung setinggi 3 m. Lubang bocor berada 0,5 m di atas dasar tangki. Tentukan laju v dan jangkauan x!</p>
+                <p class="font-mono text-[11px] bg-white/70 rounded-lg p-2 border border-amber-200">
+                  h (dari permukaan) = 2 − 0,5 = 1,5 m | H (dari tanah) = 3 + 0,5 = 3,5 m<br/>
+                  v = √(2·10·1,5) = √30 ≈ <strong>5,48 m/s</strong> | x = 2√(1,5 × 3,5) = 2√5,25 ≈ <strong>4,58 m</strong>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <h3 class="font-bold text-lg text-slate-900">Simulasi Pancaran Tangki Bocor</h3>
+            <svg viewBox="0 0 460 230" class="w-full h-auto rounded-xl border border-slate-200 bg-slate-50">
+              <!-- Ground -->
+              <line x1="15" y1="200" x2="445" y2="200" stroke="#334155" stroke-width="3" />
+              <!-- Tank -->
+              <rect x="40" y="40" width="90" height="160" fill="#0ea5e9" fill-opacity="0.35" stroke="#1e293b" stroke-width="3" />
+              <!-- Jet path -->
+              <path id="torr-jet" d="M 130 120 Q 220 120 290 200" fill="none" stroke="#0284c7" stroke-width="5" stroke-linecap="round" class="jet-anim" />
+              <!-- Hole marker -->
+              <circle id="torr-hole" cx="130" cy="120" r="5" fill="#dc2626" />
+              <line x1="130" y1="200" x2="290" y2="200" id="torr-x-line" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="4 3" />
+              <text id="torr-svg-x" x="210" y="218" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">x = 8,0 m</text>
+              <text id="torr-svg-v" x="150" y="106" font-size="12" font-weight="700" fill="#0e7490">v = 8,9 m/s</text>
+            </svg>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="torr-h" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Kedalaman Lubang (h)</span><span id="torr-h-val" class="text-cyan-700">4,0 m</span></label>
+                <input id="torr-h" type="range" min="1" max="8" step="0.5" value="4" class="w-full accent-cyan-700" />
+              </div>
+              <div>
+                <label for="torr-H" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Tinggi dari Tanah (H)</span><span id="torr-H-val" class="text-cyan-700">4,0 m</span></label>
+                <input id="torr-H" type="range" min="1" max="8" step="0.5" value="4" class="w-full accent-teal-600" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 text-center">
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+                <div class="text-xs text-slate-500">Laju Semburan (v)</div>
+                <div id="torr-out-v" class="text-base font-extrabold text-cyan-800">8,9 m/s</div>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+                <div class="text-xs text-slate-500">Waktu Jatuh (t)</div>
+                <div id="torr-out-t" class="text-base font-extrabold text-slate-900">0,89 s</div>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+                <div class="text-xs text-slate-500">Jangkauan (x)</div>
+                <div id="torr-out-x" class="text-base font-extrabold text-rose-700">8,0 m</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 4: VENTURIMETER & TABUNG PITOT -->
+      <section id="page-venturi" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-cyan-700">Modul 4</div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Venturimeter &amp; Tabung Pitot</h2>
+          </div>
+          <button type="button" data-complete="venturi" class="complete-btn px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+              <h3 class="font-bold text-lg text-slate-900">Rumus Alat Ukur Laju Fluida</h3>
+              <ol class="space-y-2.5 text-sm text-slate-700 list-decimal pl-5">
+                <li><strong>Venturimeter tanpa manometer:</strong> Mengukur laju zat cair menggunakan beda tinggi kolom fluida <span class="font-semibold">h</span>: <span class="formula-box font-bold text-cyan-800">v₁ = √[ 2gh / ((A₁/A₂)² − 1) ]</span>.</li>
+                <li><strong>Venturimeter dengan manometer raksa (ρ'):</strong> <span class="formula-box font-bold text-cyan-800">v₁ = √[ 2(ρ' − ρ)gh / (ρ((A₁/A₂)² − 1)) ]</span>.</li>
+                <li><strong>Tabung Pitot:</strong> Mengukur laju gas/udara dengan fluida manometer bermassa jenis <span class="font-semibold">ρ'</span>: <span class="formula-box font-bold text-cyan-800">v = √[ 2 ρ' g h / ρ ]</span>.</li>
+              </ol>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+              <h3 class="font-bold text-lg text-slate-900">Penerapan Sehari-hari</h3>
+              <ul class="space-y-2 text-sm text-slate-700 list-disc pl-5">
+                <li><strong>Pesawat terbang:</strong> Tabung Pitot di badan pesawat mengukur kecepatan relatif pesawat terhadap udara (airspeed).</li>
+                <li><strong>Pipa industri &amp; PDAM:</strong> Venturimeter memantau laju aliran air dalam pipa tanpa menghambat terlalu banyak energi.</li>
+              </ul>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+              <h3 class="font-bold text-lg text-slate-900">Langkah Penurunan Venturimeter</h3>
+              <ol class="space-y-1.5 text-xs text-slate-700 list-decimal pl-5">
+                <li>Dari kontinuitas: <span class="formula-box font-semibold">v₂ = (A₁/A₂)·v₁</span>.</li>
+                <li>Dari Bernoulli (pipa mendatar): <span class="formula-box font-semibold">P₁ − P₂ = ½ρ(v₂² − v₁²) = ½ρv₁²[(A₁/A₂)² − 1]</span>.</li>
+                <li>Substitusi selisih tekanan hidrostatis <span class="formula-box font-semibold">P₁ − P₂ = ρgh</span> (tanpa manometer) atau <span class="formula-box font-semibold">(ρ' − ρ)gh</span> (dengan manometer raksa).</li>
+                <li>Selesaikan untuk <span class="formula-box font-bold text-cyan-800">v₁</span>.</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <h3 class="font-bold text-lg text-slate-900">Simulasi &amp; Kalkulator Venturimeter / Tabung Pitot</h3>
+            <svg viewBox="0 0 460 155" class="w-full h-auto rounded-xl border border-slate-200 bg-slate-50">
+              <g id="svg-venturi-group">
+                <rect x="112" y="18" width="18" height="62" fill="#e2e8f0" stroke="#334155" stroke-width="2" />
+                <rect x="114" y="34" width="14" height="46" fill="#0284c7" fill-opacity="0.7" />
+                <rect x="252" y="18" width="18" height="72" fill="#e2e8f0" stroke="#334155" stroke-width="2" />
+                <rect x="254" y="56" width="14" height="34" fill="#0284c7" fill-opacity="0.7" />
+                <path d="M 20 75 L 170 75 L 220 90 L 300 90 L 350 75 L 440 75 L 440 125 L 350 125 L 300 110 L 220 110 L 170 125 L 20 125 Z" fill="#06b6d4" fill-opacity="0.3" stroke="#0e7490" stroke-width="2.5" />
+                <line x1="30" y1="100" x2="170" y2="100" stroke="#0369a1" stroke-width="2.5" class="stream-slow" />
+                <line x1="220" y1="100" x2="300" y2="100" stroke="#dc2626" stroke-width="2.5" class="stream-fast" />
+                <line x1="350" y1="100" x2="430" y2="100" stroke="#0369a1" stroke-width="2.5" class="stream-slow" />
+                <line x1="145" y1="34" x2="245" y2="34" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3" />
+                <line x1="145" y1="56" x2="245" y2="56" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3" />
+                <text x="195" y="49" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b" id="vent-svg-h">h = 15 cm</text>
+              </g>
+              <g id="svg-pitot-group" class="hidden">
+                <line x1="20" y1="38" x2="170" y2="38" stroke="#0369a1" stroke-width="2.5" class="stream-fast" />
+                <line x1="20" y1="62" x2="170" y2="62" stroke="#0369a1" stroke-width="2.5" class="stream-fast" />
+                <path d="M 180 50 L 360 50 L 360 115 L 250 115 L 250 85" fill="none" stroke="#334155" stroke-width="6" stroke-linejoin="round" />
+                <path d="M 250 96 L 250 115 L 360 115 L 360 76" fill="none" stroke="#64748b" stroke-width="4" />
+                <text x="200" y="34" font-size="11" font-weight="700" fill="#0e7490">Aliran udara (v)</text>
+                <text x="372" y="96" font-size="11" font-weight="700" fill="#334155" id="pitot-svg-h">h = 2 cm</text>
+                <text x="235" y="138" font-size="11" font-weight="600" fill="#475569">Manometer Raksa (ρ' = 13.600 kg/m³)</text>
+              </g>
+            </svg>
+            <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+              <button type="button" id="vp-tab-venturi" class="py-2 rounded-lg text-sm font-bold bg-white text-cyan-700 shadow-sm">Venturimeter</button>
+              <button type="button" id="vp-tab-pitot" class="py-2 rounded-lg text-sm font-bold text-slate-600">Tabung Pitot</button>
+            </div>
+
+            <div id="vp-panel-venturi" class="space-y-3">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="vent-ratio" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Rasio A₁/A₂</span><span id="vent-ratio-val" class="text-cyan-700">2,0</span></label>
+                  <input id="vent-ratio" type="range" min="1.5" max="4" step="0.1" value="2" class="w-full accent-cyan-700" />
+                </div>
+                <div>
+                  <label for="vent-h" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Beda Tinggi (h)</span><span id="vent-h-val" class="text-cyan-700">15 cm</span></label>
+                  <input id="vent-h" type="range" min="5" max="60" step="1" value="15" class="w-full accent-cyan-700" />
+                </div>
+              </div>
+              <div class="bg-cyan-50 border border-cyan-200 rounded-xl p-4 text-center">
+                <div class="text-xs text-cyan-700 font-semibold">Kecepatan Fluida (v₁)</div>
+                <div id="vent-out-v1" class="text-2xl font-extrabold text-cyan-900 mt-1">1,00 m/s</div>
+              </div>
+            </div>
+
+            <div id="vp-panel-pitot" class="hidden space-y-3">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="pitot-h" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Beda Raksa (h)</span><span id="pitot-h-val" class="text-cyan-700">2 cm</span></label>
+                  <input id="pitot-h" type="range" min="0.5" max="10" step="0.5" value="2" class="w-full accent-cyan-700" />
+                </div>
+                <div>
+                  <label for="pitot-rho" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>ρ udara (kg/m³)</span><span id="pitot-rho-val" class="text-cyan-700">1,2</span></label>
+                  <input id="pitot-rho" type="range" min="0.8" max="2.0" step="0.1" value="1.2" class="w-full accent-cyan-700" />
+                </div>
+              </div>
+              <div class="bg-teal-50 border border-teal-200 rounded-xl p-4 text-center">
+                <div class="text-xs text-teal-700 font-semibold">Kecepatan Aliran Udara (v)</div>
+                <div id="pitot-out-v" class="text-2xl font-extrabold text-teal-900 mt-1">67,3 m/s</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 5: GAYA ANGKAT SAYAP PESAWAT -->
+      <section id="page-sayap" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-cyan-700">Modul 5</div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Gaya Angkat Sayap Pesawat (Aerodinamika)</h2>
+          </div>
+          <button type="button" data-complete="sayap" class="complete-btn px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+              <h3 class="font-bold text-lg text-slate-900">Penurunan Rumus</h3>
+              <ol class="space-y-2.5 text-sm text-slate-700 list-decimal pl-5">
+                <li>Penampang sayap (<em>airfoil</em>) melengkung di atas sehingga udara di atas mengalir lebih cepat (<span class="formula-box">v_atas &gt; v_bawah</span>).</li>
+                <li>Sesuai asas Bernoulli (abaikan beda tinggi tipis sayap): <span class="formula-box">P_bawah − P_atas = ½ ρ (v_atas² − v_bawah²)</span>.</li>
+                <li>Kalikan beda tekanan dengan luas sayap <span class="font-semibold">A</span>: <span class="formula-box font-bold text-cyan-800">F_angkat = ½ ρ (v_atas² − v_bawah²) · A</span>.</li>
+              </ol>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+              <h3 class="font-bold text-lg text-slate-900">Kondisi Terbang, Hukum III Newton &amp; Pengaruh Ketinggian</h3>
+              <ul class="space-y-2 text-xs text-slate-700 list-disc pl-5">
+                <li><strong>Lepas landas / menanjak:</strong> <span class="formula-box font-bold">F_angkat &gt; w</span> &nbsp;|&nbsp; <strong>Terbang datar stabil:</strong> <span class="formula-box font-bold">F_angkat = w</span> &nbsp;|&nbsp; <strong>Mendarat / turun:</strong> <span class="formula-box font-bold">F_angkat &lt; w</span>.</li>
+                <li><strong>Peran sudut serang (angle of attack) &amp; Hukum III Newton:</strong> Sayap juga mengarahkan aliran udara ke bawah (<em>downwash</em>). Sesuai aksi-reaksi, udara memberikan gaya dorong ke atas pada sayap melengkapi efek Bernoulli.</li>
+                <li><strong>Pengaruh ketinggian:</strong> Makin tinggi dari permukaan laut, kerapatan udara <span class="formula-box">ρ</span> makin kecil sehingga pesawat memerlukan kecepatan lebih tinggi untuk menghasilkan gaya angkat yang sama.</li>
+              </ul>
+              <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-950 space-y-1">
+                <div class="font-bold">Contoh Soal Massa Maksimum Pesawat</div>
+                <p>Dua sayap pesawat memiliki luas total 50 m². Laju udara di atas 80 m/s dan di bawah 60 m/s (ρ = 1,2 kg/m³, g = 10 m/s²). Hitung massa maksimum pesawat agar dapat terbang datar!</p>
+                <p class="font-mono text-[11px] bg-white/70 rounded-lg p-2 border border-amber-200">
+                  F_angkat = ½(1,2)(80² − 60²)(50) = 0,6 × 2.800 × 50 = 84.000 N<br/>
+                  m = F_angkat / g = 84.000 / 10 = <strong>8.400 kg</strong>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <h3 class="font-bold text-lg text-slate-900">Simulasi Aliran Udara Sayap (Airfoil)</h3>
+            <svg viewBox="0 0 460 220" class="w-full h-auto rounded-xl border border-slate-200 bg-sky-50">
+              <!-- Top streamlines (faster) -->
+              <path d="M 20 82 Q 180 40 440 82" fill="none" stroke="#dc2626" stroke-width="2.5" class="stream-fast" />
+              <path d="M 20 98 Q 180 56 440 98" fill="none" stroke="#dc2626" stroke-width="2.5" class="stream-fast" />
+              <!-- Bottom streamlines (slower) -->
+              <path d="M 20 132 Q 180 144 440 132" fill="none" stroke="#0369a1" stroke-width="2.5" class="stream-slow" />
+              <path d="M 20 148 Q 180 156 440 148" fill="none" stroke="#0369a1" stroke-width="2.5" class="stream-slow" />
+              <!-- Airfoil shape -->
+              <path d="M 110 118 Q 160 72 340 112 Q 200 126 110 118 Z" fill="#334155" stroke="#0f172a" stroke-width="2" />
+              <!-- Lift arrow -->
+              <line x1="215" y1="88" x2="215" y2="26" stroke="#059669" stroke-width="4" />
+              <polygon points="215,18 207,32 223,32" fill="#059669" />
+              <text x="230" y="34" font-size="12" font-weight="700" fill="#065f46" id="wing-svg-f">F_angkat</text>
+              <text x="35" y="64" font-size="12" font-weight="700" fill="#991b1b">v_atas cepat (P rendah)</text>
+              <text x="35" y="178" font-size="12" font-weight="700" fill="#0369a1">v_bawah lambat (P tinggi)</text>
+            </svg>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="wing-va" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>v_atas</span><span id="wing-va-val" class="text-rose-600">70 m/s</span></label>
+                <input id="wing-va" type="range" min="40" max="120" step="5" value="70" class="w-full accent-rose-600" />
+              </div>
+              <div>
+                <label for="wing-vb" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>v_bawah</span><span id="wing-vb-val" class="text-cyan-700">50 m/s</span></label>
+                <input id="wing-vb" type="range" min="20" max="90" step="5" value="50" class="w-full accent-cyan-700" />
+              </div>
+              <div>
+                <label for="wing-a" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Luas Sayap (A)</span><span id="wing-a-val" class="text-slate-800">40 m²</span></label>
+                <input id="wing-a" type="range" min="10" max="100" step="5" value="40" class="w-full accent-slate-700" />
+              </div>
+            </div>
+
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 flex items-center justify-between">
+              <span class="text-sm font-semibold text-emerald-900">Gaya Angkat Total (ρ udara = 1,2 kg/m³):</span>
+              <span id="wing-out-f" class="text-lg font-extrabold text-emerald-800">57,6 kN</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 6: LATIHAN SOAL -->
+      <section id="page-latihan" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-cyan-700">Modul 6</div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Latihan Soal Bertingkat</h2>
+          </div>
+          <button type="button" data-complete="latihan" class="complete-btn px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+        <div id="practice-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- MODUL 7: KUIS -->
+      <section id="page-kuis" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-cyan-700">Modul 7</div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Kuis Pemahaman Fluida Dinamis</h2>
+          </div>
+          <div id="quiz-score-pill" class="px-4 py-2 rounded-xl bg-cyan-50 border border-cyan-200 text-cyan-800 text-sm font-bold">Skor: 0/8</div>
+        </div>
+        <div id="quiz-list" class="space-y-4"></div>
+      </section>
+
+      <!-- DASHBOARD GURU -->
+      <section id="page-guru" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-cyan-700">Panel Pengajar</div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Dashboard Guru — Progres Kelas</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-export-csv" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-sm font-semibold text-slate-700 transition">Ekspor CSV</button>
+            <button type="button" id="btn-export-xls" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-sm font-semibold text-slate-700 transition">Ekspor XLS</button>
+            <button type="button" id="btn-download-xls" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">Download XLS</button>
+            <button type="button" id="btn-reset-demo" class="px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100 text-sm font-semibold text-rose-700 transition">Reset Data</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <div class="text-xs font-semibold text-slate-500">Total Siswa</div>
+            <div id="kpi-total" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <div class="text-xs font-semibold text-slate-500">Rata-rata Progres</div>
+            <div id="kpi-progress" class="text-2xl font-extrabold text-cyan-700 mt-1">0%</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <div class="text-xs font-semibold text-slate-500">Selesai Semua Modul</div>
+            <div id="kpi-done" class="text-2xl font-extrabold text-emerald-700 mt-1">0</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <div class="text-xs font-semibold text-slate-500">Rata-rata Skor Kuis</div>
+            <div id="kpi-quiz" class="text-2xl font-extrabold text-amber-600 mt-1">0%</div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center gap-3">
+          <input id="guru-search" type="text" placeholder="Cari nama atau NIS siswa..." class="flex-1 min-w-[200px] rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-cyan-600" />
+          <select id="guru-filter-kelas" class="rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-white outline-none focus:border-cyan-600">
+            <option value="">Semua Kelas</option>
+          </select>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+                <tr>
+                  <th class="px-4 py-3">Siswa</th>
+                  <th class="px-4 py-3">Kelas</th>
+                  <th class="px-4 py-3">NIS</th>
+                  <th class="px-4 py-3">Progres</th>
+                  <th class="px-4 py-3">Kuis</th>
+                  <th class="px-4 py-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="guru-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Export Modal -->
+  <div id="export-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="export-modal-title" class="font-bold text-slate-900">Ekspor Data</h3>
+        <button type="button" id="export-modal-close" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-4 max-h-[70vh] overflow-y-auto">
+        <textarea id="export-textarea" rows="8" readonly class="hidden w-full rounded-xl border border-slate-300 p-3 font-mono text-xs bg-slate-50"></textarea>
+        <div id="export-table-preview" class="hidden overflow-x-auto rounded-xl border border-slate-200"></div>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-end gap-2">
+        <button type="button" id="export-copy-btn" class="px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-sm font-semibold text-slate-700">Salin</button>
+        <button type="button" id="export-download-btn" class="px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-sm font-bold text-white">Unduh File</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student Detail Modal -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="detail-modal-title" class="font-bold text-slate-900">Detail Siswa</h3>
+        <button type="button" id="detail-modal-close" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 font-bold">✕</button>
+      </div>
+      <div id="detail-modal-body" class="p-5 space-y-3 text-sm text-slate-700"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_STUDENTS = 'fluida_dinamis_students_v1';
+      const STORAGE_SESSION = 'fluida_dinamis_session_v1';
+      const STORAGE_SCALE = 'fluida_dinamis_scale_v1';
+
+      const CLASSES = [];
+      ['X', 'XI', 'XII'].forEach(g => {
+        for (let i = 1; i <= 10; i++) CLASSES.push(`${g} ${i}`);
+      });
+
+      const MODULES = [
+        { id: 'debit', num: 1, title: 'Debit & Kontinuitas', desc: 'Hubungan luas penampang dan laju aliran pada pipa menyempit.' },
+        { id: 'bernoulli', num: 2, title: 'Asas & Persamaan Bernoulli', desc: 'Simulasi manometer pipa mendatar dan penurunan tekanan.' },
+        { id: 'torricelli', num: 3, title: 'Teorema Torricelli', desc: 'Animasi lintasan semburan tangki bocor dan jangkauan maksimum.' },
+        { id: 'venturi', num: 4, title: 'Venturimeter & Tabung Pitot', desc: 'Kalkulator alat ukur laju zat cair dan udara.' },
+        { id: 'sayap', num: 5, title: 'Gaya Angkat Sayap Pesawat', desc: 'Simulasi airfoil aerodinamis dan perhitungan gaya angkat.' },
+        { id: 'latihan', num: 6, title: 'Latihan Soal Bertingkat', desc: '8 soal hitungan (Dasar–HOTS) lengkap dengan pembahasan.' },
+        { id: 'kuis', num: 7, title: 'Kuis Pemahaman', desc: '8 soal pilihan ganda cepat dengan skor langsung.' }
+      ];
+
+      const SEED_STUDENTS = [
+        { nis: '105201', name: 'Taufik Hidayat', kelas: 'XI 2', completed: MODULES.map(m => m.id), quizAnswers: { 0: 1, 1: 0, 2: 2, 3: 1, 4: 0, 5: 2, 6: 2, 7: 1 } },
+        { nis: '105202', name: 'Alya Rahma', kelas: 'XI 5', completed: ['debit', 'bernoulli', 'torricelli', 'venturi'], quizAnswers: { 0: 1, 1: 2, 2: 2 } },
+        { nis: '105203', name: 'Bima Sakti', kelas: 'XII 1', completed: ['debit', 'bernoulli'], quizAnswers: {} }
+      ];
+
+      const PRACTICE_PROBLEMS = [
+        { level: 'Dasar', q: 'Air mengalir dalam pipa berluas 20 cm² dengan kecepatan 3 m/s. Berapakah debit aliran air tersebut (dalam liter/detik)?', answer: 6, tol: 0.2, unit: 'L/s', sol: 'Q = A·v = (20 × 10⁻⁴ m²) × 3 m/s = 6 × 10⁻³ m³/s = 6 L/s.' },
+        { level: 'Dasar', q: 'Pipa berluas penampang A₁ = 40 cm² menyempit menjadi A₂ = 10 cm². Jika laju air di penampang lebar v₁ = 2 m/s, berapa laju v₂ (dalam m/s)?', answer: 8, tol: 0.2, unit: 'm/s', sol: 'A₁·v₁ = A₂·v₂ ⇒ 40 × 2 = 10 × v₂ ⇒ v₂ = 8 m/s.' },
+        { level: 'Menengah', q: 'Lubang kecil berada pada kedalaman h = 5 m dari permukaan air di sebuah tangki besar (g = 10 m/s²). Berapa kelajuan semburan air dari lubang (dalam m/s)?', answer: 10, tol: 0.2, unit: 'm/s', sol: 'v = √(2gh) = √(2 × 10 × 5) = √100 = 10 m/s.' },
+        { level: 'Menengah', q: 'Pada soal tangki bocor, jika kedalaman lubang h = 4 m dan tinggi lubang dari tanah H = 9 m, berapakah jarak mendatar jatuh air x (dalam meter)?', answer: 12, tol: 0.2, unit: 'm', sol: 'x = 2√(h·H) = 2√(4 × 9) = 2 × 6 = 12 m.' },
+        { level: 'HOTS', q: 'Air (ρ = 1.000 kg/m³) mengalir di pipa mendatar. Di bagian lebar tekanan P₁ = 150 kPa dan v₁ = 2 m/s. Di bagian sempit v₂ = 6 m/s. Berapa tekanan P₂ (dalam kPa)?', answer: 134, tol: 1, unit: 'kPa', sol: 'P₂ = P₁ − ½ρ(v₂² − v₁²) = 150.000 − 500(36 − 4) = 150.000 − 16.000 = 134.000 Pa = 134 kPa.' },
+        { level: 'HOTS', q: 'Sayap pesawat seluas 40 m² memiliki laju udara di atas 60 m/s dan di bawah 40 m/s (ρ udara = 1,2 kg/m³). Berapa gaya angkat sayap tersebut (dalam kN)?', answer: 48, tol: 1, unit: 'kN', sol: 'F = ½ρ(v_a² − v_b²)·A = 0,6 × (3.600 − 1.600) × 40 = 48.000 N = 48 kN.' },
+        { level: 'HOTS', q: 'Air (ρ = 1.000 kg/m³) mengalir dalam pipa miring dari h₁ = 0 m (P₁ = 200 kPa, v₁ = 2 m/s) naik ke h₂ = 5 m (v₂ = 4 m/s). Hitung tekanan P₂ (dalam kPa, g = 10 m/s²).', answer: 144, tol: 1, unit: 'kPa', sol: 'P₂ = P₁ − ½ρ(v₂² − v₁²) − ρg(h₂ − h₁) = 200.000 − 6.000 − 50.000 = 144.000 Pa = 144 kPa.' },
+        { level: 'HOTS', q: 'Dua lubang pada tangki air setinggi H_tot = 10 m menghasilkan jangkauan jatuh yang sama. Jika lubang pertama berada 2 m dari permukaan air, berapa kedalaman lubang kedua dari permukaan (dalam meter)?', answer: 8, tol: 0.2, unit: 'm', sol: 'Syarat simetri jangkauan sama: h₁ + h₂ = H_tot ⇒ h₂ = 10 − 2 = 8 m.' }
+      ];
+
+      const QUIZ_ITEMS = [
+        { q: 'Saat air mengalir dari pipa lebar ke pipa sempit, bagaimanakah debit dan kelajuannya?', opts: ['Debit membesar, laju tetap', 'Debit tetap, laju membesar', 'Debit mengecil, laju mengecil', 'Keduanya tetap'], correct: 1, exp: 'Pada fluida ideal berlaku persamaan kontinuitas: debit Q konstan, sehingga saat A mengecil, laju v membesar.' },
+        { q: 'Menurut asas Bernoulli pada pipa mendatar, di bagian yang kecepatan fluidanya paling besar, tekanannya adalah...', opts: ['Paling kecil', 'Paling besar', 'Tetap sama', 'Sama dengan tekanan atmosfer'], correct: 0, exp: 'Dari P + ½ρv² = konstan, kecepatan besar berarti tekanan statis kecil.' },
+        { q: 'Jangkauan pancaran air terjauh dari tangki bocor tercapai ketika lubang berada pada posisi...', opts: ['Di dasar tangki', 'Dekat permukaan air', 'Tepat di tengah tinggi permukaan air (h = H)', 'Tergantung massa jenis cairan'], correct: 2, exp: 'Nilai maksimum x = 2√(h·H) dengan h + H tetap tercapai saat h = H.' },
+        { q: 'Alat yang digunakan untuk mengukur laju aliran udara pada pesawat terbang adalah...', opts: ['Hidrometer', 'Tabung Pitot', 'Manometer terbuka', 'Barometer'], correct: 1, exp: 'Tabung Pitot mengukur selisih tekanan stagnasi dan tekanan statis untuk menghitung airspeed.' },
+        { q: 'Mengapa penampang sayap pesawat (airfoil) dirancang lebih melengkung di bagian atas?', opts: ['Agar aliran udara di atas lebih cepat dan tekanannya lebih rendah', 'Agar aliran udara di atas lebih lambat dan tekanannya lebih tinggi', 'Untuk memperkecil gaya gesek roda', 'Agar berat pesawat berkurang'], correct: 0, exp: 'Aliran cepat di atas menghasilkan tekanan lebih rendah dibanding di bawah sayap sehingga muncul gaya angkat ke atas.' },
+        { q: 'Jika diameter pipa diperkecil menjadi ½ kali semula, kelajuan fluida menjadi...', opts: ['2 kali semula', '½ kali semula', '4 kali semula', 'Tetap'], correct: 2, exp: 'Karena v berbanding terbalik dengan A ∝ d², diameter ½ kali membuat laju menjadi (2)² = 4 kali.' },
+        { q: 'Manakah yang BUKAN merupakan ciri fluida ideal dalam pembahasan kontinuitas & Bernoulli?', opts: ['Tak termampatkan (ρ konstan)', 'Tidak memiliki kekentalan (non-viskos)', 'Aliran berpusar/turbulen', 'Aliran tunak (steady)'], correct: 2, exp: 'Fluida ideal diasumsikan irrotasional (tidak berpusar/laminar), bukan turbulen.' },
+        { q: 'Saat pesawat terbang di ketinggian sangat tinggi dengan udara lebih tipis (ρ kecil), agar gaya angkat tetap sama maka pesawat perlu...', opts: ['Memperkecil laju terbang', 'Meningkatkan laju aliran udara melewati sayap', 'Menambah massa pesawat', 'Mematikan mesin jet'], correct: 1, exp: 'Dari F = ½ρ(v_a² − v_b²)A, saat ρ mengecil, kecepatan v harus lebih besar agar F tetap mencukupi.' }
+      ];
+
+      function safeGet(key, fallback) {
+        try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; }
+      }
+      function safeSet(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+      }
+
+      let students = safeGet(STORAGE_STUDENTS, null);
+      if (!Array.isArray(students) || students.length === 0) {
+        students = JSON.parse(JSON.stringify(SEED_STUDENTS));
+        safeSet(STORAGE_STUDENTS, students);
+      }
+      let session = safeGet(STORAGE_SESSION, null);
+      let currentExportMode = 'csv';
+
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2600);
+      }
+
+      function applyScale(px) {
+        const val = String(px);
+        document.documentElement.style.fontSize = val + 'px';
+        document.querySelectorAll('.scale-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.scale === val));
+        safeSet(STORAGE_SCALE, val);
+      }
+
+      function populateClassSelects() {
+        document.getElementById('input-siswa-kelas').innerHTML = CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
+        document.getElementById('guru-filter-kelas').innerHTML = '<option value="">Semua Kelas</option>' + CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
+      }
+
+      function getCurrentStudent() {
+        if (!session || session.role !== 'siswa') return null;
+        let s = students.find(x => x.nis === session.nis);
+        if (!s) {
+          s = { nis: session.nis, name: session.name, kelas: session.kelas, completed: [], quizAnswers: {} };
+          students.push(s);
+          safeSet(STORAGE_STUDENTS, students);
+        }
+        return s;
+      }
+
+      function calcQuizScore(s) {
+        if (!s || !s.quizAnswers) return { correct: 0, answered: 0 };
+        let correct = 0, answered = 0;
+        QUIZ_ITEMS.forEach((item, idx) => {
+          if (s.quizAnswers[idx] !== undefined) {
+            answered++;
+            if (Number(s.quizAnswers[idx]) === item.correct) correct++;
+          }
+        });
+        return { correct, answered };
+      }
+
+      function renderHome() {
+        const s = getCurrentStudent();
+        const completed = s ? s.completed : [];
+        const pct = Math.round((completed.length / MODULES.length) * 100);
+        document.getElementById('home-progress-count').textContent = `${completed.length}/${MODULES.length}`;
+        document.getElementById('home-progress-bar').style.width = `${pct}%`;
+
+        const grid = document.getElementById('home-module-grid');
+        grid.innerHTML = MODULES.map(m => {
+          const done = completed.includes(m.id);
+          return `
+            <button type="button" data-open="${m.id}" class="text-left bg-white rounded-2xl border ${done ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-200'} p-5 hover:shadow-md hover:border-cyan-400 transition flex flex-col gap-2">
+              <div class="flex items-center justify-between w-full">
+                <span class="text-xs font-bold uppercase tracking-wider text-cyan-700">Modul ${m.num}</span>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${done ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">${done ? 'Selesai' : 'Belum'}</span>
+              </div>
+              <div class="font-bold text-slate-900">${m.title}</div>
+              <p class="text-sm text-slate-600">${m.desc}</p>
+            </button>
+          `;
+        }).join('');
+        grid.querySelectorAll('[data-open]').forEach(btn => btn.addEventListener('click', () => switchPage(btn.dataset.open)));
+
+        document.querySelectorAll('.complete-btn').forEach(btn => {
+          const isDone = completed.includes(btn.dataset.complete);
+          btn.textContent = isDone ? '✓ Selesai' : 'Tandai Selesai';
+          btn.classList.toggle('bg-emerald-600', isDone);
+          btn.classList.toggle('bg-cyan-700', !isDone);
+        });
+      }
+
+      function toggleComplete(id) {
+        if (!session || session.role !== 'siswa') { showToast('Progres modul dicatat pada akun siswa.'); return; }
+        const s = getCurrentStudent();
+        if (!s.completed.includes(id)) { s.completed.push(id); showToast('Modul ditandai selesai!'); }
+        else { s.completed = s.completed.filter(x => x !== id); showToast('Status modul diperbarui.'); }
+        safeSet(STORAGE_STUDENTS, students);
+        renderHome();
+      }
+
+      function switchPage(page) {
+        document.querySelectorAll('.page-section').forEach(sec => sec.classList.toggle('hidden', sec.id !== `page-${page}`));
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.page === page));
+        if (page === 'beranda') renderHome();
+        if (page === 'guru') renderGuru();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function updateAuthUI() {
+        const loginView = document.getElementById('login-view');
+        const appView = document.getElementById('app-view');
+        if (!session) {
+          loginView.classList.remove('hidden');
+          appView.classList.add('hidden');
+          appView.classList.remove('flex');
+          return;
+        }
+        loginView.classList.add('hidden');
+        appView.classList.remove('hidden');
+        appView.classList.add('flex');
+        const badge = document.getElementById('user-badge');
+        const navGuru = document.getElementById('nav-guru-btn');
+        if (session.role === 'guru') {
+          badge.textContent = `Guru • ${session.name}`;
+          navGuru.classList.remove('hidden');
+        } else {
+          badge.textContent = `${session.name} • ${session.kelas} (${session.nis})`;
+          navGuru.classList.add('hidden');
+        }
+        renderHome();
+        renderQuiz();
+        switchPage(session.role === 'guru' ? 'guru' : 'beranda');
+      }
+
+      // Simulations
+      function updateKontinuitas() {
+        const a1 = Number(document.getElementById('cont-a1').value);
+        const a2 = Number(document.getElementById('cont-a2').value);
+        const v1 = Number(document.getElementById('cont-v1').value);
+        const v2 = (a1 * v1) / a2;
+        const qLs = (a1 / 10000) * v1 * 1000;
+        document.getElementById('cont-a1-val').textContent = `${a1} cm²`;
+        document.getElementById('cont-a2-val').textContent = `${a2} cm²`;
+        document.getElementById('cont-v1-val').textContent = `${v1.toFixed(1).replace('.', ',')} m/s`;
+        document.getElementById('cont-out-q').textContent = `${qLs.toFixed(1).replace('.', ',')} L/s`;
+        document.getElementById('cont-out-v2').textContent = `${v2.toFixed(1).replace('.', ',')} m/s`;
+        document.getElementById('cont-svg-v1').textContent = `v₁ = ${v1.toFixed(1).replace('.', ',')} m/s`;
+        document.getElementById('cont-svg-v2').textContent = `v₂ = ${v2.toFixed(1).replace('.', ',')} m/s`;
+        document.getElementById('cont-svg-a1').textContent = `A₁ = ${a1} cm²`;
+        document.getElementById('cont-svg-a2').textContent = `A₂ = ${a2} cm²`;
+        const h1 = 22 + (a1 / 80) * 44;
+        const h2 = 10 + (a2 / 40) * 38;
+        document.getElementById('cont-pipe-fill').setAttribute('d', `M 20 ${110 - h1} L 180 ${110 - h1} L 260 ${110 - h2} L 440 ${110 - h2} L 440 ${110 + h2} L 260 ${110 + h2} L 180 ${110 + h1} L 20 ${110 + h1} Z`);
+      }
+
+      function updateBernoulli() {
+        const p1 = Number(document.getElementById('bern-p1').value);
+        const v1 = Number(document.getElementById('bern-v1').value);
+        const v2 = Number(document.getElementById('bern-v2').value);
+        const p2 = p1 - 0.5 * (v2 * v2 - v1 * v1); // kPa for rho=1000
+        document.getElementById('bern-p1-val').textContent = `${p1} kPa`;
+        document.getElementById('bern-v1-val').textContent = `${v1} m/s`;
+        document.getElementById('bern-v2-val').textContent = `${v2} m/s`;
+        document.getElementById('bern-out-p2').textContent = `${p2.toFixed(1).replace('.', ',')} kPa`;
+        document.getElementById('bern-svg-p1').textContent = `P₁ = ${p1} kPa`;
+        document.getElementById('bern-svg-p2').textContent = `P₂ = ${p2.toFixed(0)} kPa`;
+        const c1 = Math.max(18, Math.min(95, (p1 / 250) * 90));
+        const c2 = Math.max(10, Math.min(95, (Math.max(0, p2) / 250) * 90));
+        document.getElementById('bern-col1').setAttribute('y', String(135 - c1));
+        document.getElementById('bern-col1').setAttribute('height', String(c1));
+        document.getElementById('bern-col2').setAttribute('y', String(148 - c2));
+        document.getElementById('bern-col2').setAttribute('height', String(c2));
+      }
+
+      function updateTorricelli() {
+        const h = Number(document.getElementById('torr-h').value);
+        const H = Number(document.getElementById('torr-H').value);
+        const v = Math.sqrt(2 * 10 * h);
+        const t = Math.sqrt((2 * H) / 10);
+        const x = 2 * Math.sqrt(h * H);
+        document.getElementById('torr-h-val').textContent = `${h.toFixed(1).replace('.', ',')} m`;
+        document.getElementById('torr-H-val').textContent = `${H.toFixed(1).replace('.', ',')} m`;
+        document.getElementById('torr-out-v').textContent = `${v.toFixed(1).replace('.', ',')} m/s`;
+        document.getElementById('torr-out-t').textContent = `${t.toFixed(2).replace('.', ',')} s`;
+        document.getElementById('torr-out-x').textContent = `${x.toFixed(1).replace('.', ',')} m`;
+        document.getElementById('torr-svg-v').textContent = `v = ${v.toFixed(1).replace('.', ',')} m/s`;
+        document.getElementById('torr-svg-x').textContent = `x = ${x.toFixed(1).replace('.', ',')} m`;
+
+        const yHole = 45 + (h / (h + H)) * 145;
+        const xLand = Math.min(430, 130 + x * 17);
+        document.getElementById('torr-hole').setAttribute('cy', String(yHole));
+        document.getElementById('torr-svg-v').setAttribute('y', String(yHole - 10));
+        document.getElementById('torr-jet').setAttribute('d', `M 130 ${yHole} Q ${(130 + xLand) / 2} ${yHole} ${xLand} 200`);
+        document.getElementById('torr-x-line').setAttribute('x2', String(xLand));
+        document.getElementById('torr-svg-x').setAttribute('x', String((130 + xLand) / 2));
+      }
+
+      function updateVenturiPitot() {
+        const r = Number(document.getElementById('vent-ratio').value);
+        const hCm = Number(document.getElementById('vent-h').value);
+        const hM = hCm / 100;
+        const v1 = Math.sqrt((2 * 10 * hM) / (r * r - 1));
+        document.getElementById('vent-ratio-val').textContent = r.toFixed(1).replace('.', ',');
+        document.getElementById('vent-h-val').textContent = `${hCm} cm`;
+        document.getElementById('vent-out-v1').textContent = `${v1.toFixed(2).replace('.', ',')} m/s`;
+        const vSvgH = document.getElementById('vent-svg-h');
+        if (vSvgH) vSvgH.textContent = `h = ${hCm} cm`;
+
+        const phCm = Number(document.getElementById('pitot-h').value);
+        const rhoAir = Number(document.getElementById('pitot-rho').value);
+        const vp = Math.sqrt((2 * 13600 * 10 * (phCm / 100)) / rhoAir);
+        document.getElementById('pitot-h-val').textContent = `${phCm.toFixed(1).replace('.', ',')} cm`;
+        const pSvgH = document.getElementById('pitot-svg-h');
+        if (pSvgH) pSvgH.textContent = `h = ${phCm.toFixed(1).replace('.', ',')} cm`;
+        document.getElementById('pitot-rho-val').textContent = rhoAir.toFixed(1).replace('.', ',');
+        document.getElementById('pitot-out-v').textContent = `${vp.toFixed(1).replace('.', ',')} m/s`;
+      }
+
+      function updateWing() {
+        const va = Number(document.getElementById('wing-va').value);
+        const vb = Number(document.getElementById('wing-vb').value);
+        const a = Number(document.getElementById('wing-a').value);
+        const f = 0.5 * 1.2 * (va * va - vb * vb) * a;
+        document.getElementById('wing-va-val').textContent = `${va} m/s`;
+        document.getElementById('wing-vb-val').textContent = `${vb} m/s`;
+        document.getElementById('wing-a-val').textContent = `${a} m²`;
+        document.getElementById('wing-out-f').textContent = `${(f / 1000).toFixed(1).replace('.', ',')} kN`;
+        document.getElementById('wing-svg-f').textContent = `F = ${(f / 1000).toFixed(1).replace('.', ',')} kN`;
+      }
+
+      function renderPractice() {
+        const c = document.getElementById('practice-list');
+        c.innerHTML = PRACTICE_PROBLEMS.map((p, i) => `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-500">Soal ${i + 1}</span>
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${p.level === 'Dasar' ? 'bg-emerald-50 text-emerald-700' : p.level === 'Menengah' ? 'bg-cyan-50 text-cyan-700' : 'bg-amber-50 text-amber-700'}">${p.level}</span>
+            </div>
+            <p class="text-sm text-slate-800 leading-relaxed">${p.q}</p>
+            <div class="flex items-center gap-2">
+              <input type="number" step="any" data-prac-input="${i}" placeholder="Jawaban (${p.unit})" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-cyan-600" />
+              <button type="button" data-prac-check="${i}" class="px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white text-sm font-bold">Cek</button>
+              <button type="button" data-prac-toggle="${i}" class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700">Pembahasan</button>
+            </div>
+            <div id="prac-fb-${i}" class="hidden text-sm font-semibold"></div>
+            <div id="prac-sol-${i}" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-700">${p.sol}</div>
+          </div>
+        `).join('');
+        c.querySelectorAll('[data-prac-check]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.pracCheck);
+            const val = parseFloat(c.querySelector(`[data-prac-input="${idx}"]`).value);
+            const fb = document.getElementById(`prac-fb-${idx}`);
+            const p = PRACTICE_PROBLEMS[idx];
+            if (isNaN(val)) { fb.textContent = 'Masukkan angka terlebih dahulu.'; fb.className = 'text-sm font-semibold text-amber-700'; return; }
+            if (Math.abs(val - p.answer) <= p.tol) { fb.textContent = `✓ Benar! (${p.answer} ${p.unit})`; fb.className = 'text-sm font-semibold text-emerald-700'; }
+            else { fb.textContent = '✕ Belum tepat. Periksa kembali perhitungan atau klik Pembahasan.'; fb.className = 'text-sm font-semibold text-rose-600'; }
+          });
+        });
+        c.querySelectorAll('[data-prac-toggle]').forEach(btn => {
+          btn.addEventListener('click', () => document.getElementById(`prac-sol-${btn.dataset.pracToggle}`).classList.toggle('hidden'));
+        });
+      }
+
+      function renderQuiz() {
+        const s = getCurrentStudent();
+        const ans = s ? (s.quizAnswers || {}) : {};
+        const score = calcQuizScore(s);
+        document.getElementById('quiz-score-pill').textContent = `Skor: ${score.correct}/${QUIZ_ITEMS.length}`;
+        const list = document.getElementById('quiz-list');
+        list.innerHTML = QUIZ_ITEMS.map((item, qi) => {
+          const picked = ans[qi];
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+              <div class="font-bold text-slate-900">${qi + 1}. ${item.q}</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${item.opts.map((opt, oi) => {
+                  let cls = 'border-slate-200 hover:border-cyan-400 bg-white text-slate-700';
+                  if (picked !== undefined) {
+                    if (oi === item.correct) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
+                    else if (oi === Number(picked)) cls = 'border-rose-400 bg-rose-50 text-rose-900';
+                  }
+                  return `<button type="button" data-quiz-q="${qi}" data-quiz-o="${oi}" class="text-left px-4 py-2.5 rounded-xl border text-sm transition ${cls}">${opt}</button>`;
+                }).join('')}
+              </div>
+              ${picked !== undefined ? `<div class="text-xs rounded-xl p-3 bg-cyan-50 border border-cyan-200 text-cyan-900"><strong>Penjelasan:</strong> ${item.exp}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+        list.querySelectorAll('[data-quiz-q]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (!session || session.role !== 'siswa') { showToast('Masuk sebagai siswa untuk menyimpan skor kuis.'); return; }
+            const st = getCurrentStudent();
+            st.quizAnswers[Number(btn.dataset.quizQ)] = Number(btn.dataset.quizO);
+            if (Object.keys(st.quizAnswers).length === QUIZ_ITEMS.length && !st.completed.includes('kuis')) st.completed.push('kuis');
+            safeSet(STORAGE_STUDENTS, students);
+            renderQuiz();
+            renderHome();
+          });
+        });
+      }
+
+      // Dashboard Guru
+      function getFilteredStudents() {
+        const q = (document.getElementById('guru-search').value || '').toLowerCase().trim();
+        const k = document.getElementById('guru-filter-kelas').value;
+        return students.filter(s => (!q || s.name.toLowerCase().includes(q) || s.nis.toLowerCase().includes(q)) && (!k || s.kelas === k));
+      }
+
+      function renderGuru() {
+        const list = getFilteredStudents();
+        const total = students.length;
+        const avgPct = total ? Math.round(students.reduce((a, s) => a + (s.completed.length / MODULES.length) * 100, 0) / total) : 0;
+        const allDone = students.filter(s => s.completed.length === MODULES.length).length;
+        const ql = students.filter(s => calcQuizScore(s).answered > 0);
+        const avgQ = ql.length ? Math.round(ql.reduce((a, s) => a + (calcQuizScore(s).correct / QUIZ_ITEMS.length) * 100, 0) / ql.length) : 0;
+        document.getElementById('kpi-total').textContent = String(total);
+        document.getElementById('kpi-progress').textContent = `${avgPct}%`;
+        document.getElementById('kpi-done').textContent = String(allDone);
+        document.getElementById('kpi-quiz').textContent = `${avgQ}%`;
+
+        const tbody = document.getElementById('guru-table-body');
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-500">Tidak ada data siswa.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = list.map(s => {
+          const q = calcQuizScore(s);
+          const pct = Math.round((s.completed.length / MODULES.length) * 100);
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3 font-semibold text-slate-900">${s.name}</td>
+              <td class="px-4 py-3 text-slate-600">${s.kelas}</td>
+              <td class="px-4 py-3 font-mono text-xs text-slate-600">${s.nis}</td>
+              <td class="px-4 py-3">
+                <div class="flex items-center gap-2">
+                  <div class="w-24 h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-cyan-600" style="width:${pct}%"></div></div>
+                  <span class="text-xs font-semibold">${s.completed.length}/${MODULES.length}</span>
+                </div>
+              </td>
+              <td class="px-4 py-3 font-semibold text-slate-700">${q.answered ? `${q.correct}/${QUIZ_ITEMS.length}` : 'Belum'}</td>
+              <td class="px-4 py-3 text-right space-x-2">
+                <button type="button" data-detail="${s.nis}" class="text-xs font-semibold text-cyan-700 hover:underline">Detail</button>
+                <button type="button" data-del="${s.nis}" class="text-xs font-semibold text-rose-600 hover:underline">Hapus</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+        tbody.querySelectorAll('[data-detail]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const st = students.find(x => x.nis === btn.dataset.detail);
+            if (!st) return;
+            const q = calcQuizScore(st);
+            document.getElementById('detail-modal-title').textContent = `${st.name} (${st.kelas})`;
+            document.getElementById('detail-modal-body').innerHTML = `
+              <div><strong>NIS:</strong> ${st.nis}</div>
+              <div><strong>Progres:</strong> ${st.completed.length}/${MODULES.length}</div>
+              <div><strong>Kuis:</strong> ${q.answered ? `${q.correct}/${QUIZ_ITEMS.length}` : 'Belum mengerjakan'}</div>
+              <div class="pt-2 border-t border-slate-200 space-y-1">
+                ${MODULES.map(m => `<div class="flex justify-between"><span>${m.title}</span><span class="font-semibold ${st.completed.includes(m.id) ? 'text-emerald-700' : 'text-slate-400'}">${st.completed.includes(m.id) ? 'Selesai' : 'Belum'}</span></div>`).join('')}
+              </div>
+            `;
+            document.getElementById('detail-modal').classList.remove('hidden');
+            document.getElementById('detail-modal').classList.add('flex');
+          });
+        });
+        tbody.querySelectorAll('[data-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            students = students.filter(x => x.nis !== btn.dataset.del);
+            safeSet(STORAGE_STUDENTS, students);
+            renderGuru();
+            showToast('Data siswa dihapus.');
+          });
+        });
+      }
+
+      function buildRows() {
+        const header = ['Nama', 'Kelas', 'NIS', 'Modul Selesai', 'Total Modul', 'Persentase', 'Skor Kuis'];
+        const rows = getFilteredStudents().map(s => {
+          const q = calcQuizScore(s);
+          const pct = Math.round((s.completed.length / MODULES.length) * 100);
+          return [s.name, s.kelas, s.nis, s.completed.length, MODULES.length, `${pct}%`, q.answered ? `${q.correct}/${QUIZ_ITEMS.length}` : 'Belum'];
+        });
+        return { header, rows };
+      }
+      function buildCSV() {
+        const { header, rows } = buildRows();
+        const esc = v => `"${String(v).replace(/"/g, '""')}"`;
+        return [header.map(esc).join(','), ...rows.map(r => r.map(esc).join(','))].join('\n');
+      }
+      function buildTSV() {
+        const { header, rows } = buildRows();
+        return [header.join('\t'), ...rows.map(r => r.join('\t'))].join('\n');
+      }
+      function buildXLSHTML() {
+        const { header, rows } = buildRows();
+        return `<table border="1" style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:12px;"><thead><tr style="background:#0e7490;color:#fff;">${header.map(h => `<th style="padding:6px 10px;">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td style="padding:6px 10px;">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+      }
+      function downloadBlob(content, mime, filename) {
+        try {
+          const blob = new Blob([content], { type: mime });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast(`Mengunduh ${filename}`);
+        } catch (e) { showToast('Unduhan otomatis diblokir — silakan gunakan Salin.'); }
+      }
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Disalin ke clipboard!')).catch(() => fallbackCopy(text));
+        } else fallbackCopy(text);
+      }
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); showToast('Disalin ke clipboard!'); } catch (e) { showToast('Gagal menyalin.'); }
+        ta.remove();
+      }
+      function openExportModal(mode) {
+        currentExportMode = mode;
+        const ta = document.getElementById('export-textarea');
+        const prev = document.getElementById('export-table-preview');
+        const title = document.getElementById('export-modal-title');
+        const copyBtn = document.getElementById('export-copy-btn');
+        if (mode === 'csv') {
+          title.textContent = 'Ekspor Laporan CSV';
+          ta.value = buildCSV(); ta.classList.remove('hidden'); prev.classList.add('hidden'); copyBtn.textContent = 'Salin CSV';
+        } else {
+          title.textContent = 'Ekspor Laporan Excel (XLS)';
+          prev.innerHTML = buildXLSHTML(); prev.classList.remove('hidden'); ta.classList.add('hidden'); copyBtn.textContent = 'Salin Tabel (Excel)';
+        }
+        document.getElementById('export-modal').classList.remove('hidden');
+        document.getElementById('export-modal').classList.add('flex');
+      }
+
+      // Bindings
+      populateClassSelects();
+      applyScale(safeGet(STORAGE_SCALE, '16'));
+      document.querySelectorAll('.scale-btn').forEach(btn => btn.addEventListener('click', () => applyScale(btn.dataset.scale)));
+
+      document.getElementById('tab-login-siswa').addEventListener('click', () => {
+        document.getElementById('form-login-siswa').classList.remove('hidden');
+        document.getElementById('form-login-guru').classList.add('hidden');
+        document.getElementById('tab-login-siswa').classList.add('bg-white', 'text-cyan-700', 'shadow-sm');
+        document.getElementById('tab-login-guru').classList.remove('bg-white', 'text-cyan-700', 'shadow-sm');
+      });
+      document.getElementById('tab-login-guru').addEventListener('click', () => {
+        document.getElementById('form-login-guru').classList.remove('hidden');
+        document.getElementById('form-login-siswa').classList.add('hidden');
+        document.getElementById('tab-login-guru').classList.add('bg-white', 'text-cyan-700', 'shadow-sm');
+        document.getElementById('tab-login-siswa').classList.remove('bg-white', 'text-cyan-700', 'shadow-sm');
+      });
+
+      document.getElementById('form-login-siswa').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('input-siswa-nama').value.trim();
+        const kelas = document.getElementById('input-siswa-kelas').value;
+        const nis = document.getElementById('input-siswa-nis').value.trim();
+        if (!name || !nis) return;
+        session = { role: 'siswa', name, kelas, nis };
+        safeSet(STORAGE_SESSION, session);
+        getCurrentStudent();
+        updateAuthUI();
+      });
+      document.getElementById('form-login-guru').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('input-guru-nama').value.trim() || 'Pak Khoir';
+        const code = document.getElementById('input-guru-kode').value.trim();
+        const err = document.getElementById('login-guru-error');
+        if (code !== 'GURU123') { err.textContent = 'Kode akses salah. Gunakan GURU123.'; err.classList.remove('hidden'); return; }
+        err.classList.add('hidden');
+        session = { role: 'guru', name };
+        safeSet(STORAGE_SESSION, session);
+        updateAuthUI();
+      });
+      document.getElementById('btn-logout').addEventListener('click', () => { session = null; safeSet(STORAGE_SESSION, null); updateAuthUI(); });
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchPage(btn.dataset.page)));
+      document.querySelectorAll('.complete-btn').forEach(btn => btn.addEventListener('click', () => toggleComplete(btn.dataset.complete)));
+      document.getElementById('btn-reset-progress').addEventListener('click', () => {
+        if (!session || session.role !== 'siswa') return;
+        const s = getCurrentStudent(); s.completed = []; s.quizAnswers = {};
+        safeSet(STORAGE_STUDENTS, students); renderHome(); renderQuiz(); showToast('Progres diatur ulang.');
+      });
+
+      ['cont-a1', 'cont-a2', 'cont-v1'].forEach(id => document.getElementById(id).addEventListener('input', updateKontinuitas));
+      ['bern-p1', 'bern-v1', 'bern-v2'].forEach(id => document.getElementById(id).addEventListener('input', updateBernoulli));
+      ['torr-h', 'torr-H'].forEach(id => document.getElementById(id).addEventListener('input', updateTorricelli));
+      ['vent-ratio', 'vent-h', 'pitot-h', 'pitot-rho'].forEach(id => document.getElementById(id).addEventListener('input', updateVenturiPitot));
+      ['wing-va', 'wing-vb', 'wing-a'].forEach(id => document.getElementById(id).addEventListener('input', updateWing));
+
+      document.getElementById('vp-tab-venturi').addEventListener('click', () => {
+        document.getElementById('vp-panel-venturi').classList.remove('hidden');
+        document.getElementById('vp-panel-pitot').classList.add('hidden');
+        document.getElementById('svg-venturi-group').classList.remove('hidden');
+        document.getElementById('svg-pitot-group').classList.add('hidden');
+        document.getElementById('vp-tab-venturi').classList.add('bg-white', 'text-cyan-700', 'shadow-sm');
+        document.getElementById('vp-tab-pitot').classList.remove('bg-white', 'text-cyan-700', 'shadow-sm');
+      });
+      document.getElementById('vp-tab-pitot').addEventListener('click', () => {
+        document.getElementById('vp-panel-pitot').classList.remove('hidden');
+        document.getElementById('vp-panel-venturi').classList.add('hidden');
+        document.getElementById('svg-pitot-group').classList.remove('hidden');
+        document.getElementById('svg-venturi-group').classList.add('hidden');
+        document.getElementById('vp-tab-pitot').classList.add('bg-white', 'text-cyan-700', 'shadow-sm');
+        document.getElementById('vp-tab-venturi').classList.remove('bg-white', 'text-cyan-700', 'shadow-sm');
+      });
+
+      document.getElementById('guru-search').addEventListener('input', renderGuru);
+      document.getElementById('guru-filter-kelas').addEventListener('change', renderGuru);
+      document.getElementById('btn-export-csv').addEventListener('click', () => openExportModal('csv'));
+      document.getElementById('btn-export-xls').addEventListener('click', () => openExportModal('xls'));
+      document.getElementById('btn-download-xls').addEventListener('click', () => downloadBlob('\uFEFF' + buildXLSHTML(), 'application/vnd.ms-excel;charset=utf-8', 'Laporan_Fluida_Dinamis.xls'));
+      document.getElementById('btn-reset-demo').addEventListener('click', () => { students = JSON.parse(JSON.stringify(SEED_STUDENTS)); safeSet(STORAGE_STUDENTS, students); renderGuru(); showToast('Data contoh dikembalikan.'); });
+      document.getElementById('export-modal-close').addEventListener('click', () => { document.getElementById('export-modal').classList.add('hidden'); document.getElementById('export-modal').classList.remove('flex'); });
+      document.getElementById('export-copy-btn').addEventListener('click', () => copyText(currentExportMode === 'csv' ? buildCSV() : buildTSV()));
+      document.getElementById('export-download-btn').addEventListener('click', () => {
+        if (currentExportMode === 'csv') downloadBlob('\uFEFF' + buildCSV(), 'text/csv;charset=utf-8', 'Laporan_Fluida_Dinamis.csv');
+        else downloadBlob('\uFEFF' + buildXLSHTML(), 'application/vnd.ms-excel;charset=utf-8', 'Laporan_Fluida_Dinamis.xls');
+      });
+      document.getElementById('detail-modal-close').addEventListener('click', () => { document.getElementById('detail-modal').classList.add('hidden'); document.getElementById('detail-modal').classList.remove('flex'); });
+
+      updateKontinuitas();
+      updateBernoulli();
+      updateTorricelli();
+      updateVenturiPitot();
+      updateWing();
+      renderPractice();
+      renderQuiz();
+      updateAuthUI();
+    })();
+  </script>
+</body>
+</html>

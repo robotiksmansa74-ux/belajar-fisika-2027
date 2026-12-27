@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Akademi Listrik Statis — Fisika SMA Interaktif</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .nav-btn.active { background-color: #6d28d9; color: #ffffff; box-shadow: 0 4px 12px rgba(109, 40, 217, 0.25); }
+    .scale-btn.active { background-color: #6d28d9; color: #ffffff; }
+    @keyframes sparkPulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+    @keyframes fieldFlow { 0% { stroke-dashoffset: 24; } 100% { stroke-dashoffset: 0; } }
+    .spark-anim { animation: sparkPulse 1.6s ease-in-out infinite; }
+    .field-line { stroke-dasharray: 6 4; animation: fieldFlow 1.2s linear infinite; }
+    .field-line-rev { stroke-dasharray: 6 4; animation: fieldFlow 1.2s linear infinite reverse; }
+    @keyframes ringPulse { 0% { transform: scale(0.92); opacity: 0.7; } 100% { transform: scale(1.22); opacity: 0; } }
+    @keyframes wireFlow { 0% { stroke-dashoffset: 24; } 100% { stroke-dashoffset: 0; } }
+    @keyframes moveTestQ { 0%, 100% { transform: translateX(0px); } 50% { transform: translateX(18px); } }
+    .wire-anim { stroke-dasharray: 6 6; animation: wireFlow 1s linear infinite; }
+    .testq-anim { animation: moveTestQ 2s ease-in-out infinite; }
+    .aura-anim { transform-origin: center; animation: ringPulse 2s ease-out infinite; }
+    .formula-box { font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-xl"></div>
+
+  <!-- LOGIN VIEW -->
+  <div id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-violet-50 via-white to-indigo-50">
+    <div class="w-full max-w-lg bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+      <div class="bg-gradient-to-r from-violet-700 to-indigo-600 px-6 py-6 text-white">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center shrink-0">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-2xl font-extrabold tracking-tight">Akademi Listrik Statis</h1>
+            <p class="text-violet-100 text-sm">Fisika SMA Interaktif • Coulomb, Medan Listrik &amp; Kapasitor</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-6">
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl mb-5">
+          <button type="button" id="tab-login-siswa" class="py-2.5 px-3 rounded-lg text-sm font-semibold bg-white text-violet-700 shadow-sm transition">Siswa</button>
+          <button type="button" id="tab-login-guru" class="py-2.5 px-3 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition">Guru</button>
+        </div>
+        <form id="form-login-siswa" class="space-y-4">
+          <div><label for="input-siswa-nama" class="block text-sm font-semibold text-slate-700 mb-1">Nama Lengkap</label><input id="input-siswa-nama" type="text" required placeholder="Contoh: Kartika Sari" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-violet-600 focus:ring-2 focus:ring-violet-200 outline-none" /></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div><label for="input-siswa-kelas" class="block text-sm font-semibold text-slate-700 mb-1">Kelas</label><select id="input-siswa-kelas" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm bg-white focus:border-violet-600 focus:ring-2 focus:ring-violet-200 outline-none"></select></div>
+            <div><label for="input-siswa-nis" class="block text-sm font-semibold text-slate-700 mb-1">NIS / Kode Siswa</label><input id="input-siswa-nis" type="text" required placeholder="Contoh: 105504" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-violet-600 focus:ring-2 focus:ring-violet-200 outline-none" /></div>
+          </div>
+          <button type="submit" class="w-full rounded-xl bg-violet-700 hover:bg-violet-800 text-white font-bold py-3 transition shadow-md">Masuk sebagai Siswa</button>
+        </form>
+        <form id="form-login-guru" class="space-y-4 hidden">
+          <div><label for="input-guru-nama" class="block text-sm font-semibold text-slate-700 mb-1">Nama Guru</label><input id="input-guru-nama" type="text" value="Pak Khoir" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-violet-600 focus:ring-2 focus:ring-violet-200 outline-none" /></div>
+          <div><label for="input-guru-kode" class="block text-sm font-semibold text-slate-700 mb-1">Kode Akses Guru</label><input id="input-guru-kode" type="password" required placeholder="Masukkan kode akses" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-violet-600 focus:ring-2 focus:ring-violet-200 outline-none" /><p class="text-xs text-slate-500 mt-1.5">Kode demo guru: <span class="font-mono font-semibold text-slate-700">GURU123</span></p></div>
+          <p id="login-guru-error" class="hidden text-sm text-rose-600 font-medium"></p>
+          <button type="submit" class="w-full rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 transition shadow-md">Masuk ke Dashboard Guru</button>
+        </form>
+        <p class="mt-5 text-xs text-center text-slate-500">Konstanta Coulomb: <span class="font-semibold">k = 9 × 10⁹ N·m²/C²</span>, <span class="font-semibold">ε₀ = 8,85 × 10⁻¹² C²/N·m²</span>.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app-view" class="hidden flex-col min-h-screen">
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-violet-700 text-white flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          </div>
+          <div class="truncate">
+            <div class="font-extrabold text-slate-900 leading-tight truncate">Akademi Listrik Statis</div>
+            <div id="user-badge" class="text-xs text-slate-500 truncate">Siswa</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="flex items-center gap-1 bg-slate-100 rounded-xl p-1 border border-slate-200" title="Ukuran tampilan (Mode Proyektor)">
+            <span class="hidden sm:inline text-[11px] font-semibold text-slate-500 px-1.5">Layar:</span>
+            <button type="button" data-scale="16" class="scale-btn px-2 py-1 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition">A</button>
+            <button type="button" data-scale="18" class="scale-btn px-2 py-1 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition">A+</button>
+            <button type="button" data-scale="20" class="scale-btn px-2 py-1 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition">A++</button>
+          </div>
+          <button type="button" id="btn-logout" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">Keluar</button>
+        </div>
+      </div>
+      <nav class="border-t border-slate-100 bg-slate-50/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-2 overflow-x-auto">
+          <button type="button" data-page="beranda" class="nav-btn active shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">Beranda</button>
+          <button type="button" data-page="coulomb" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">1. Gaya Coulomb</button>
+          <button type="button" data-page="medan" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">2. Medan &amp; Gauss</button>
+          <button type="button" data-page="potensial" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">3. Potensial</button>
+          <button type="button" data-page="kapasitor" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">4. Kapasitor</button>
+          <button type="button" data-page="rangkaian" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">5. Seri &amp; Paralel</button>
+          <button type="button" data-page="latihan" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">6. Latihan Soal</button>
+          <button type="button" data-page="kuis" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">7. Kuis</button>
+          <button type="button" data-page="guru" id="nav-guru-btn" class="nav-btn hidden shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">Dashboard Guru</button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+      <!-- BERANDA -->
+      <section id="page-beranda" class="page-section space-y-6">
+        <div class="bg-gradient-to-br from-violet-800 via-violet-700 to-indigo-600 rounded-3xl p-6 sm:p-8 text-white shadow-lg">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="max-w-2xl space-y-3">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold">Peta Belajar • 7 Modul Lengkap</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Bagaimana petir terbentuk, mesin fotokopi bekerja, dan kapasitor menyimpan energi listrik?</h2>
+              <p class="text-violet-100 leading-relaxed">Eksplorasi Gaya Coulomb, medan listrik &amp; Hukum Gauss, potensial listrik, serta kapasitor keping sejajar dan rangkaiannya — lengkap dengan keterangan simbol &amp; satuan, penerapan sehari-hari, simulasi animasi SVG, 8 latihan soal, dan 8 soal kuis.</p>
+            </div>
+            <div class="bg-white/15 backdrop-blur rounded-2xl p-5 min-w-[240px] border border-white/20">
+              <div class="text-xs font-semibold text-violet-100 uppercase tracking-wider">Progres Belajar</div>
+              <div class="flex items-end gap-2 mt-1"><span id="home-progress-count" class="text-3xl font-extrabold">0/7</span><span class="text-sm text-violet-100 pb-1">modul selesai</span></div>
+              <div class="w-full h-2.5 bg-white/20 rounded-full overflow-hidden mt-3"><div id="home-progress-bar" class="h-full bg-fuchsia-300 rounded-full transition-all duration-300" style="width: 0%"></div></div>
+              <button type="button" id="btn-reset-progress" class="mt-4 w-full py-2 px-3 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold transition">Atur Ulang Progres</button>
+            </div>
+          </div>
+        </div>
+        <div id="home-module-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- MODUL 1: GAYA COULOMB -->
+      <section id="page-coulomb" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-violet-700">Modul 1</div><h2 class="text-2xl font-extrabold text-slate-900">Hukum &amp; Gaya Coulomb</h2></div>
+          <button type="button" data-complete="coulomb" class="complete-btn px-4 py-2 rounded-xl bg-violet-700 hover:bg-violet-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 text-sm text-slate-700">
+              <h3 class="font-bold text-lg text-slate-900">Rumus &amp; Keterangan Simbol</h3>
+              <div class="bg-violet-50 border border-violet-200 rounded-xl p-3 text-center formula-box text-xl font-bold text-violet-900">F = k · |q₁ · q₂| / r²</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs bg-slate-50 border border-slate-200 rounded-xl p-3">
+                <div><strong>F</strong> = gaya Coulomb (N)</div>
+                <div><strong>k</strong> = tetapan Coulomb (9 × 10⁹ N·m²/C²)</div>
+                <div><strong>q₁, q₂</strong> = besar muatan listrik (C; 1 μC = 10⁻⁶ C)</div>
+                <div><strong>r</strong> = jarak pisah antar muatan (m)</div>
+              </div>
+              <div class="pt-1 space-y-1">
+                <div class="font-bold text-slate-900">Penerapan Sehari-hari</div>
+                <ul class="list-disc pl-5 text-xs sm:text-sm space-y-1">
+                  <li><strong>Penggaris plastik &amp; kertas:</strong> Penggaris bermuatan menarik potongan kertas kecil lewat gaya elektrostatis.</li>
+                  <li><strong>Penangkal petir &amp; printer laser:</strong> Menarik serbuk toner bermuatan ke pola dokumen pada drum.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="flex items-center justify-between"><h3 class="font-bold text-lg text-slate-900">Simulasi Interaksi Dua Muatan</h3><span id="coul-type" class="text-xs font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-800">TOLAK-MENOLAK</span></div>
+            <svg viewBox="0 0 460 175" class="w-full h-auto rounded-xl border border-slate-200 bg-slate-50">
+              <line id="coul-dist-line" x1="140" y1="88" x2="320" y2="88" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4" />
+              <line id="coul-arrow1" x1="115" y1="88" x2="65" y2="88" stroke="#dc2626" stroke-width="4" class="field-line" />
+              <line id="coul-arrow2" x1="345" y1="88" x2="395" y2="88" stroke="#dc2626" stroke-width="4" class="field-line" />
+              <circle id="coul-c1" cx="140" cy="88" r="22" fill="#dc2626" /><text id="coul-t1" x="140" y="93" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">q₁+</text>
+              <circle id="coul-c2" cx="320" cy="88" r="22" fill="#dc2626" /><text id="coul-t2" x="320" y="93" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">q₂+</text>
+              <text id="coul-svg-f" x="230" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#5b21b6">F = 0,40 N</text>
+              <text id="coul-svg-r" x="230" y="148" text-anchor="middle" font-size="12" font-weight="600" fill="#475569">r = 0,30 m</text>
+            </svg>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div><label for="coul-q1" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>q₁ (μC)</span><span id="coul-q1-val" class="text-violet-700">+2 μC</span></label><input id="coul-q1" type="range" min="-6" max="6" step="1" value="2" class="w-full accent-violet-600" /></div>
+              <div><label for="coul-q2" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>q₂ (μC)</span><span id="coul-q2-val" class="text-violet-700">+2 μC</span></label><input id="coul-q2" type="range" min="-6" max="6" step="1" value="2" class="w-full accent-indigo-600" /></div>
+              <div><label for="coul-r" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Jarak r (m)</span><span id="coul-r-val" class="text-violet-700">0,30 m</span></label><input id="coul-r" type="range" min="0.1" max="1" step="0.05" value="0.3" class="w-full accent-slate-700" /></div>
+            </div>
+            <div class="bg-violet-50 border border-violet-200 rounded-xl p-3 flex items-center justify-between"><span class="text-sm font-semibold text-violet-950">Besar Gaya Coulomb (F):</span><span id="coul-out-f" class="text-lg font-extrabold text-violet-800">0,40 N</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 2: MEDAN LISTRIK & GAUSS -->
+      <section id="page-medan" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-violet-700">Modul 2</div><h2 class="text-2xl font-extrabold text-slate-900">Kuat Medan Listrik &amp; Hukum Gauss</h2></div>
+          <button type="button" data-complete="medan" class="complete-btn px-4 py-2 rounded-xl bg-violet-700 hover:bg-violet-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-3 text-sm text-slate-700">
+            <h3 class="font-bold text-lg text-slate-900">Rumus &amp; Keterangan Simbol</h3>
+            <ul class="space-y-1.5 list-disc pl-5">
+              <li><strong>Kuat medan listrik:</strong> <span class="formula-box font-bold text-violet-800">E = F / q_uji = k · |Q| / r²</span> (N/C).</li>
+              <li><strong>Fluks listrik &amp; Hukum Gauss:</strong> <span class="formula-box font-bold text-violet-800">Φ = E · A · cos θ = Q_dalam / ε₀</span>.</li>
+            </ul>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div><strong>E</strong> = kuat medan listrik (N/C)</div>
+              <div><strong>Q</strong> = muatan sumber (C)</div>
+              <div><strong>r</strong> = jarak titik ke muatan (m)</div>
+              <div><strong>Φ</strong> = fluks listrik (N·m²/C atau Wb)</div>
+              <div><strong>A</strong> = luas bidang tembus (m²)</div>
+              <div><strong>ε₀</strong> = permitivitas vakum (8,85×10⁻¹² C²/Nm²)</div>
+            </div>
+            <div class="pt-1 space-y-1">
+              <div class="font-bold text-slate-900">Penerapan Sehari-hari</div>
+              <ul class="list-disc pl-5 text-xs sm:text-sm space-y-1">
+                <li><strong>Sangkar Faraday:</strong> Mobil logam melindungi penumpang dari sambaran petir karena medan listrik di dalam rongga konduktor bernilai nol.</li>
+                <li><strong>Pengendap debu elektrostatis (ESP):</strong> Cerobong pabrik menangkap asap/debu memakai medan listrik kuat.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <h3 class="font-bold text-lg text-slate-900">Visualisasi Garis Medan Listrik</h3>
+            <svg viewBox="0 0 460 185" class="w-full h-auto rounded-xl border border-slate-200 bg-slate-50">
+              <g id="field-rays" stroke="#7c3aed" stroke-width="2.5" class="field-line">
+                <line x1="230" y1="92" x2="230" y2="20" /><line x1="230" y1="92" x2="230" y2="165" />
+                <line x1="230" y1="92" x2="145" y2="92" /><line x1="230" y1="92" x2="315" y2="92" />
+                <line x1="230" y1="92" x2="170" y2="35" /><line x1="230" y1="92" x2="290" y2="35" />
+                <line x1="230" y1="92" x2="170" y2="150" /><line x1="230" y1="92" x2="290" y2="150" />
+              </g>
+              <circle id="field-aura" cx="230" cy="92" r="32" fill="none" stroke="#7c3aed" stroke-width="2" class="aura-anim" />
+              <circle id="field-charge" cx="230" cy="92" r="24" fill="#dc2626" />
+              <text id="field-sign" x="230" y="99" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">+</text>
+              <text id="field-svg-dir" x="20" y="28" font-size="11" font-weight="700" fill="#5b21b6">Arah: Keluar dari muatan (+)</text>
+            </svg>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div><label for="med-sign" class="block text-xs font-bold text-slate-700 mb-1">Jenis Muatan</label><select id="med-sign" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white"><option value="+" selected>Positif (+)</option><option value="-">Negatif (−)</option></select></div>
+              <div><label for="med-q" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>|Q| (μC)</span><span id="med-q-val" class="text-violet-700">4 μC</span></label><input id="med-q" type="range" min="1" max="10" step="1" value="4" class="w-full accent-violet-600" /></div>
+              <div><label for="med-r" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Jarak r (m)</span><span id="med-r-val" class="text-violet-700">0,2 m</span></label><input id="med-r" type="range" min="0.1" max="1" step="0.1" value="0.2" class="w-full accent-indigo-600" /></div>
+            </div>
+            <div class="bg-violet-50 border border-violet-200 rounded-xl p-3 flex items-center justify-between"><span class="text-sm font-semibold text-violet-950">Kuat Medan Listrik (E):</span><span id="med-out-e" class="text-lg font-extrabold text-violet-800">9,0 × 10⁵ N/C</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 3: POTENSIAL LISTRIK -->
+      <section id="page-potensial" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-violet-700">Modul 3</div><h2 class="text-2xl font-extrabold text-slate-900">Energi Potensial &amp; Potensial Listrik</h2></div>
+          <button type="button" data-complete="potensial" class="complete-btn px-4 py-2 rounded-xl bg-violet-700 hover:bg-violet-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-3 text-sm text-slate-700">
+            <h3 class="font-bold text-lg text-slate-900">Rumus &amp; Keterangan Simbol</h3>
+            <ul class="space-y-1.5 list-disc pl-5">
+              <li><strong>Energi potensial listrik:</strong> <span class="formula-box font-bold text-violet-800">E_p = k · q₁ · q₂ / r</span> (besaran skalar, tanda +/− dimasukkan!).</li>
+              <li><strong>Potensial listrik:</strong> <span class="formula-box font-bold text-violet-800">V = E_p / q = k · Q / r</span> (Volt = J/C).</li>
+              <li><strong>Usaha memindahkan muatan:</strong> <span class="formula-box font-bold text-violet-800">W = q · ΔV</span>.</li>
+            </ul>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div><strong>E_p</strong> = energi potensial listrik (J)</div>
+              <div><strong>V</strong> = potensial listrik (Volt)</div>
+              <div><strong>ΔV</strong> = beda potensial (V₂ − V₁)</div>
+              <div><strong>W</strong> = usaha listrik (J)</div>
+            </div>
+            <div class="pt-1 space-y-1">
+              <div class="font-bold text-slate-900">Penerapan Sehari-hari</div>
+              <ul class="list-disc pl-5 text-xs sm:text-sm space-y-1">
+                <li><strong>Sambaran petir:</strong> Beda potensial jutaan Volt antara awan dan tanah memicu loncatan muatan listrik (petir).</li>
+                <li><strong>Baterai &amp; tabung sinar-X:</strong> Beda potensial mempercepat elektron sehingga menghasilkan energi kinetik tinggi.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <h3 class="font-bold text-lg text-slate-900">Simulasi Garis Ekuipotensial &amp; Usaha</h3>
+            <svg viewBox="0 0 460 155" class="w-full h-auto rounded-xl border border-slate-200 bg-slate-50">
+              <circle cx="130" cy="78" r="28" fill="none" stroke="#8b5cf6" stroke-width="1.5" stroke-dasharray="4 3" />
+              <circle cx="130" cy="78" r="50" fill="none" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="4 3" />
+              <circle cx="130" cy="78" r="70" fill="none" stroke="#6d28d9" stroke-width="1.5" stroke-dasharray="4 3" />
+              <circle cx="130" cy="78" r="18" fill="#dc2626" />
+              <text x="130" y="83" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">Q+</text>
+              <g id="pot-test-group" class="testq-anim">
+                <line x1="200" y1="78" x2="290" y2="78" stroke="#6d28d9" stroke-width="2" class="wire-anim" />
+                <circle id="pot-q-dot" cx="245" cy="78" r="10" fill="#059669" />
+                <text id="pot-q-lbl" x="245" y="82" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">q</text>
+              </g>
+              <text id="pot-svg-v" x="355" y="65" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">V = 36,0 kV</text>
+              <text x="355" y="86" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">Lingkaran Ekuipotensial</text>
+            </svg>
+            <div class="grid grid-cols-2 gap-4">
+              <div><label for="pot-q" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Muatan Sumber Q (μC)</span><span id="pot-q-val" class="text-violet-700">2 μC</span></label><input id="pot-q" type="range" min="1" max="10" step="1" value="2" class="w-full accent-violet-600" /></div>
+              <div><label for="pot-r" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Jarak r (m)</span><span id="pot-r-val" class="text-violet-700">0,5 m</span></label><input id="pot-r" type="range" min="0.1" max="2" step="0.1" value="0.5" class="w-full accent-indigo-600" /></div>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-center">
+              <div class="bg-violet-50 border border-violet-200 rounded-xl p-4"><div class="text-xs text-violet-700 font-semibold">Potensial Listrik (V)</div><div id="pot-out-v" class="text-xl font-extrabold text-violet-900 mt-1">36,0 kV</div></div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-4"><div class="text-xs text-slate-600 font-semibold">Usaha q_uji = 1 μC dari ∞</div><div id="pot-out-w" class="text-xl font-extrabold text-slate-900 mt-1">0,036 J</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 4: KAPASITOR -->
+      <section id="page-kapasitor" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-violet-700">Modul 4</div><h2 class="text-2xl font-extrabold text-slate-900">Kapasitor Keping Sejajar</h2></div>
+          <button type="button" data-complete="kapasitor" class="complete-btn px-4 py-2 rounded-xl bg-violet-700 hover:bg-violet-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-3 text-sm text-slate-700">
+            <h3 class="font-bold text-lg text-slate-900">Rumus &amp; Keterangan Simbol</h3>
+            <ul class="space-y-1.5 list-disc pl-5">
+              <li><strong>Kapasitansi:</strong> <span class="formula-box font-bold text-violet-800">C = Q / V = ε_r · ε₀ · A / d</span> (Farad, F).</li>
+              <li><strong>Energi tersimpan:</strong> <span class="formula-box font-bold text-violet-800">W = ½ C V² = ½ Q V = ½ Q² / C</span> (J).</li>
+            </ul>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div><strong>C</strong> = kapasitansi (Farad, F)</div>
+              <div><strong>Q</strong> = muatan tersimpan (C)</div>
+              <div><strong>A</strong> = luas tiap keping (m²)</div>
+              <div><strong>d</strong> = jarak antarkeping (m)</div>
+              <div><strong>ε_r</strong> = konstanta dielektrik bahan</div>
+              <div><strong>W</strong> = energi listrik tersimpan (J)</div>
+            </div>
+            <div class="pt-1 space-y-1">
+              <div class="font-bold text-slate-900">Penerapan Sehari-hari</div>
+              <ul class="list-disc pl-5 text-xs sm:text-sm space-y-1">
+                <li><strong>Flash kamera &amp; defibrilator:</strong> Menyimpan energi lalu melepaskannya cepat dalam hitungan milidetik.</li>
+                <li><strong>Layar sentuh kapasitif (smartphone):</strong> Mendeteksi perubahan kapasitansi saat disentuh jari.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <h3 class="font-bold text-lg text-slate-900">Simulasi Keping Sejajar</h3>
+            <svg viewBox="0 0 460 155" class="w-full h-auto rounded-xl border border-slate-200 bg-slate-50">
+              <rect id="cap-plate-l" x="150" y="25" width="16" height="105" rx="3" fill="#dc2626" />
+              <rect id="cap-diel" x="166" y="25" width="128" height="105" fill="#c4b5fd" fill-opacity="0.35" />
+              <rect id="cap-plate-r" x="294" y="25" width="16" height="105" rx="3" fill="#2563eb" />
+              <g stroke="#7c3aed" stroke-width="2" class="field-line">
+                <line x1="172" y1="45" x2="288" y2="45" />
+                <line x1="172" y1="78" x2="288" y2="78" />
+                <line x1="172" y1="110" x2="288" y2="110" />
+              </g>
+              <text x="158" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">+Q</text>
+              <text x="302" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">−Q</text>
+              <text id="cap-svg-c" x="230" y="148" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">C = 8,85 pF</text>
+            </svg>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div><label for="cap-er" class="block text-xs font-bold text-slate-700 mb-1">Dielektrik (ε_r)</label><select id="cap-er" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white"><option value="1" selected>Udara (1)</option><option value="3">Kertas (3)</option><option value="6">Mika (6)</option></select></div>
+              <div><label for="cap-d" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Jarak d (mm)</span><span id="cap-d-val" class="text-violet-700">2 mm</span></label><input id="cap-d" type="range" min="1" max="10" step="1" value="2" class="w-full accent-violet-600" /></div>
+              <div><label for="cap-v" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Tegangan (V)</span><span id="cap-v-val" class="text-violet-700">12 V</span></label><input id="cap-v" type="range" min="5" max="50" step="5" value="12" class="w-full accent-indigo-600" /></div>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-center">
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-200"><div class="text-xs text-slate-500">Kapasitansi (A = 20 cm²)</div><div id="cap-out-c" class="text-base font-extrabold text-violet-800">8,85 pF</div></div>
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-200"><div class="text-xs text-slate-500">Energi Tersimpan (W)</div><div id="cap-out-w" class="text-base font-extrabold text-slate-900">0,64 nJ</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 5: RANGKAIAN SERI & PARALEL -->
+      <section id="page-rangkaian" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-violet-700">Modul 5</div><h2 class="text-2xl font-extrabold text-slate-900">Rangkaian Kapasitor (Seri &amp; Paralel)</h2></div>
+          <button type="button" data-complete="rangkaian" class="complete-btn px-4 py-2 rounded-xl bg-violet-700 hover:bg-violet-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-3 text-sm text-slate-700">
+            <h3 class="font-bold text-lg text-slate-900">Perbandingan Seri &amp; Paralel</h3>
+            <ul class="space-y-1.5 list-disc pl-5">
+              <li><strong>Seri:</strong> <span class="formula-box font-bold text-violet-800">1/C_s = 1/C₁ + 1/C₂</span>, muatan sama (<span class="formula-box">Q₁ = Q₂ = Q_s</span>), tegangan terbagi.</li>
+              <li><strong>Paralel:</strong> <span class="formula-box font-bold text-violet-800">C_p = C₁ + C₂</span>, tegangan sama (<span class="formula-box">V₁ = V₂ = V_p</span>), muatan terbagi.</li>
+            </ul>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950"><strong>Kebalikan resistor:</strong> Untuk kapasitor, rangkaian paralel memperbesar kapasitas total, sedangkan seri memperkecil kapasitas total.</div>
+          </div>
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-lg text-slate-900">Kalkulator Rangkaian</h3>
+              <div class="flex gap-1 p-1 bg-slate-100 rounded-xl">
+                <button type="button" id="rc-tab-seri" class="px-3 py-1 rounded-lg text-xs font-bold bg-white text-violet-700 shadow-sm">Seri</button>
+                <button type="button" id="rc-tab-paralel" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600">Paralel</button>
+              </div>
+            </div>
+            <svg viewBox="0 0 460 150" class="w-full h-auto rounded-xl border border-slate-200 bg-slate-50">
+              <g id="rc-svg-seri">
+                <polyline points="60,40 400,40 400,118 60,118 60,40" fill="none" stroke="#334155" stroke-width="3" />
+                <polyline points="60,40 400,40 400,118 60,118 60,40" fill="none" stroke="#7c3aed" stroke-width="2.5" class="wire-anim" />
+                <!-- C1 -->
+                <rect x="165" y="26" width="20" height="28" fill="#f8fafc" />
+                <line x1="168" y1="24" x2="168" y2="56" stroke="#6d28d9" stroke-width="4" />
+                <line x1="182" y1="24" x2="182" y2="56" stroke="#6d28d9" stroke-width="4" />
+                <text x="175" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#5b21b6">C₁</text>
+                <!-- C2 -->
+                <rect x="275" y="26" width="20" height="28" fill="#f8fafc" />
+                <line x1="278" y1="24" x2="278" y2="56" stroke="#4f46e5" stroke-width="4" />
+                <line x1="292" y1="24" x2="292" y2="56" stroke="#4f46e5" stroke-width="4" />
+                <text x="285" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#3730a3">C₂</text>
+                <!-- Battery -->
+                <rect x="214" y="104" width="32" height="28" fill="#f8fafc" />
+                <line x1="222" y1="104" x2="222" y2="132" stroke="#0f172a" stroke-width="3" />
+                <line x1="238" y1="110" x2="238" y2="126" stroke="#0f172a" stroke-width="5" />
+                <text x="230" y="144" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Sumber V (Seri: Q sama)</text>
+              </g>
+              <g id="rc-svg-paralel" class="hidden">
+                <polyline points="80,28 380,28 380,120 80,120 80,28" fill="none" stroke="#334155" stroke-width="3" />
+                <polyline points="80,28 380,28 380,120 80,120 80,28" fill="none" stroke="#7c3aed" stroke-width="2.5" class="wire-anim" />
+                <line x1="80" y1="74" x2="380" y2="74" stroke="#334155" stroke-width="3" />
+                <line x1="80" y1="74" x2="380" y2="74" stroke="#4f46e5" stroke-width="2.5" class="wire-anim" />
+                <!-- C1 -->
+                <rect x="220" y="14" width="20" height="28" fill="#f8fafc" />
+                <line x1="223" y1="12" x2="223" y2="44" stroke="#6d28d9" stroke-width="4" />
+                <line x1="237" y1="12" x2="237" y2="44" stroke="#6d28d9" stroke-width="4" />
+                <text x="255" y="20" font-size="11" font-weight="700" fill="#5b21b6">C₁</text>
+                <!-- C2 -->
+                <rect x="220" y="60" width="20" height="28" fill="#f8fafc" />
+                <line x1="223" y1="58" x2="223" y2="90" stroke="#4f46e5" stroke-width="4" />
+                <line x1="237" y1="58" x2="237" y2="90" stroke="#4f46e5" stroke-width="4" />
+                <text x="255" y="66" font-size="11" font-weight="700" fill="#3730a3">C₂</text>
+                <!-- Battery -->
+                <rect x="214" y="106" width="32" height="28" fill="#f8fafc" />
+                <line x1="222" y1="106" x2="222" y2="134" stroke="#0f172a" stroke-width="3" />
+                <line x1="238" y1="112" x2="238" y2="128" stroke="#0f172a" stroke-width="5" />
+                <text x="230" y="145" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Sumber V (Paralel: V sama)</text>
+              </g>
+            </svg>
+            <div class="grid grid-cols-3 gap-3">
+              <div><label for="rc-c1" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>C₁ (μF)</span><span id="rc-c1-val" class="text-violet-700">6 μF</span></label><input id="rc-c1" type="range" min="1" max="20" step="1" value="6" class="w-full accent-violet-600" /></div>
+              <div><label for="rc-c2" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>C₂ (μF)</span><span id="rc-c2-val" class="text-violet-700">3 μF</span></label><input id="rc-c2" type="range" min="1" max="20" step="1" value="3" class="w-full accent-indigo-600" /></div>
+              <div><label for="rc-v" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>V (Volt)</span><span id="rc-v-val" class="text-violet-700">12 V</span></label><input id="rc-v" type="range" min="6" max="48" step="6" value="12" class="w-full accent-slate-700" /></div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="bg-violet-50 border border-violet-200 rounded-xl p-3"><div class="text-xs text-violet-700">C_total</div><div id="rc-out-ct" class="text-base font-extrabold text-violet-900">2,00 μF</div></div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3"><div class="text-xs text-slate-500">Muatan Total (Q)</div><div id="rc-out-q" class="text-base font-extrabold text-slate-900">24 μC</div></div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3"><div class="text-xs text-slate-500">Energi (W)</div><div id="rc-out-w" class="text-base font-extrabold text-emerald-700">144 μJ</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 6: LATIHAN -->
+      <section id="page-latihan" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-violet-700">Modul 6</div><h2 class="text-2xl font-extrabold text-slate-900">Latihan Soal Bertingkat</h2></div>
+          <button type="button" data-complete="latihan" class="complete-btn px-4 py-2 rounded-xl bg-violet-700 hover:bg-violet-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+        <div id="practice-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- MODUL 7: KUIS -->
+      <section id="page-kuis" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-violet-700">Modul 7</div><h2 class="text-2xl font-extrabold text-slate-900">Kuis Pemahaman Listrik Statis</h2></div>
+          <div id="quiz-score-pill" class="px-4 py-2 rounded-xl bg-violet-50 border border-violet-200 text-violet-800 text-sm font-bold">Skor: 0/8</div>
+        </div>
+        <div id="quiz-list" class="space-y-4"></div>
+      </section>
+
+      <!-- DASHBOARD GURU -->
+      <section id="page-guru" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-violet-700">Panel Pengajar</div><h2 class="text-2xl font-extrabold text-slate-900">Dashboard Guru — Progres Kelas</h2></div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-export-csv" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-sm font-semibold text-slate-700 transition">Ekspor CSV</button>
+            <button type="button" id="btn-export-xls" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-sm font-semibold text-slate-700 transition">Ekspor XLS</button>
+            <button type="button" id="btn-download-xls" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">Download XLS</button>
+            <button type="button" id="btn-reset-demo" class="px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100 text-sm font-semibold text-rose-700 transition">Reset Data</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs font-semibold text-slate-500">Total Siswa</div><div id="kpi-total" class="text-2xl font-extrabold text-slate-900 mt-1">0</div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs font-semibold text-slate-500">Rata-rata Progres</div><div id="kpi-progress" class="text-2xl font-extrabold text-violet-700 mt-1">0%</div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs font-semibold text-slate-500">Selesai Semua Modul</div><div id="kpi-done" class="text-2xl font-extrabold text-emerald-700 mt-1">0</div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs font-semibold text-slate-500">Rata-rata Skor Kuis</div><div id="kpi-quiz" class="text-2xl font-extrabold text-amber-600 mt-1">0%</div></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center gap-3">
+          <input id="guru-search" type="text" placeholder="Cari nama atau NIS siswa..." class="flex-1 min-w-[200px] rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-violet-600" />
+          <select id="guru-filter-kelas" class="rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-white outline-none focus:border-violet-600"><option value="">Semua Kelas</option></select>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500"><tr><th class="px-4 py-3">Siswa</th><th class="px-4 py-3">Kelas</th><th class="px-4 py-3">NIS</th><th class="px-4 py-3">Progres</th><th class="px-4 py-3">Kuis</th><th class="px-4 py-3 text-right">Aksi</th></tr></thead><tbody id="guru-table-body" class="divide-y divide-slate-100"></tbody></table></div></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Export Modal -->
+  <div id="export-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between"><h3 id="export-modal-title" class="font-bold text-slate-900">Ekspor Data</h3><button type="button" id="export-modal-close" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 font-bold">✕</button></div>
+      <div class="p-5 space-y-4 max-h-[70vh] overflow-y-auto"><textarea id="export-textarea" rows="8" readonly class="hidden w-full rounded-xl border border-slate-300 p-3 font-mono text-xs bg-slate-50"></textarea><div id="export-table-preview" class="hidden overflow-x-auto rounded-xl border border-slate-200"></div></div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-end gap-2"><button type="button" id="export-copy-btn" class="px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-sm font-semibold text-slate-700">Salin</button><button type="button" id="export-download-btn" class="px-4 py-2 rounded-xl bg-violet-700 hover:bg-violet-800 text-sm font-bold text-white">Unduh File</button></div>
+    </div>
+  </div>
+
+  <!-- Detail Modal -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between"><h3 id="detail-modal-title" class="font-bold text-slate-900">Detail Siswa</h3><button type="button" id="detail-modal-close" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 font-bold">✕</button></div>
+      <div id="detail-modal-body" class="p-5 space-y-3 text-sm text-slate-700"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_STUDENTS = 'listrik_statis_students_v1';
+      const STORAGE_SESSION = 'listrik_statis_session_v1';
+      const STORAGE_SCALE = 'listrik_statis_scale_v1';
+      const CLASSES = [];
+      ['X', 'XI', 'XII'].forEach(g => { for (let i = 1; i <= 10; i++) CLASSES.push(`${g} ${i}`); });
+
+      const MODULES = [
+        { id: 'coulomb', num: 1, title: 'Gaya Coulomb', desc: 'Simulasi gaya tarik-menarik dan tolak-menolak dua muatan.' },
+        { id: 'medan', num: 2, title: 'Medan Listrik & Gauss', desc: 'Garis gaya listrik, Hukum Gauss, dan sangkar Faraday.' },
+        { id: 'potensial', num: 3, title: 'Potensial & Energi', desc: 'Potensial listrik V = kQ/r dan usaha memindahkan muatan.' },
+        { id: 'kapasitor', num: 4, title: 'Kapasitor Keping Sejajar', desc: 'Simulasi pengaruh jarak d, dielektrik, dan energi tersimpan.' },
+        { id: 'rangkaian', num: 5, title: 'Rangkaian Seri & Paralel', desc: 'Kalkulator kapasitas pengganti, muatan, dan energi.' },
+        { id: 'latihan', num: 6, title: 'Latihan Soal Bertingkat', desc: '8 soal hitungan (Dasar–HOTS) lengkap dengan pembahasan.' },
+        { id: 'kuis', num: 7, title: 'Kuis Pemahaman', desc: '8 soal pilihan ganda cepat dengan penjelasan instan.' }
+      ];
+
+      const SEED_STUDENTS = [
+        { nis: '105501', name: 'Kartika Sari', kelas: 'XII 1', completed: MODULES.map(m => m.id), quizAnswers: { 0: 1, 1: 2, 2: 0, 3: 1, 4: 0, 5: 2, 6: 1, 7: 2 } },
+        { nis: '105502', name: 'Luthfi Hakim', kelas: 'XII 5', completed: ['coulomb', 'medan', 'potensial', 'kapasitor'], quizAnswers: { 0: 1, 1: 0, 2: 0 } },
+        { nis: '105503', name: 'Mila Anggraini', kelas: 'XII 9', completed: ['coulomb', 'medan'], quizAnswers: {} }
+      ];
+
+      const PRACTICE_PROBLEMS = [
+        { level: 'Dasar', q: 'Dua muatan q₁ = 2 μC dan q₂ = 2 μC terpisah sejauh 0,3 m di udara (k = 9×10⁹). Berapa gaya Coulombnya (dalam N)?', answer: 0.4, tol: 0.02, unit: 'N', sol: 'F = 9×10⁹ × (2×10⁻⁶)(2×10⁻⁶) / (0,3)² = 0,036 / 0,09 = 0,4 N.' },
+        { level: 'Dasar', q: 'Berapakah kuat medan listrik (dalam kN/C) pada jarak 1 m dari muatan Q = 5 μC?', answer: 45, tol: 1, unit: 'kN/C', sol: 'E = 9×10⁹ × 5×10⁻⁶ / 1² = 45.000 N/C = 45 kN/C.' },
+        { level: 'Menengah', q: 'Tentukan potensial listrik (dalam kV) pada jarak 0,5 m dari muatan sumber Q = 2 μC.', answer: 36, tol: 1, unit: 'kV', sol: 'V = k·Q/r = 9×10⁹ × 2×10⁻⁶ / 0,5 = 36.000 V = 36 kV.' },
+        { level: 'Menengah', q: 'Dua kapasitor C₁ = 6 μF dan C₂ = 3 μF dirangkai SERI. Berapakah kapasitas penggantinya (dalam μF)?', answer: 2, tol: 0.1, unit: 'μF', sol: '1/C_s = 1/6 + 1/3 = 3/6 ⇒ C_s = 2 μF.' },
+        { level: 'Menengah', q: 'Jika dua kapasitor 6 μF dan 3 μF tersebut dirangkai PARALEL, berapakah kapasitas penggantinya (dalam μF)?', answer: 9, tol: 0.1, unit: 'μF', sol: 'C_p = C₁ + C₂ = 6 + 3 = 9 μF.' },
+        { level: 'HOTS', q: 'Kapasitor 4 μF dihubungkan ke tegangan 10 V. Berapakah energi listrik yang tersimpan (dalam μJ)?', answer: 200, tol: 2, unit: 'μJ', sol: 'W = ½·C·V² = ½ × 4 × 10² = 200 μJ.' },
+        { level: 'HOTS', q: 'Dua muatan mula-mula memiliki gaya Coulomb 36 N. Jika jarak keduanya diperbesar menjadi 3 kali semula, berapa gaya barunya (dalam N)?', answer: 4, tol: 0.2, unit: 'N', sol: 'F ∝ 1/r² ⇒ F\' = 36 / 3² = 4 N.' },
+        { level: 'HOTS', q: 'Berapakah usaha (dalam Joule) untuk memindahkan muatan 2 μC melewati beda potensial 50 kV?', answer: 0.1, tol: 0.005, unit: 'J', sol: 'W = q·ΔV = (2×10⁻⁶) × (50.000) = 0,1 J.' }
+      ];
+
+      const QUIZ_ITEMS = [
+        { q: 'Dua muatan sejenis (+ dengan +) yang didekatkan akan saling...', opts: ['Tarik-menarik', 'Tolak-menolak', 'Tidak berinteraksi', 'Menjadi netral'], correct: 1, exp: 'Muatan sejenis selalu saling tolak-menolak.' },
+        { q: 'Arah garis gaya listrik yang benar adalah...', opts: ['Keluar dari negatif, masuk ke positif', 'Selalu membentuk lingkaran tertutup', 'Keluar dari muatan positif, masuk ke negatif', 'Sejajar dengan arah gravitasi'], correct: 2, exp: 'Secara konvensi, garis medan listrik berasal dari muatan positif dan berakhir di negatif.' },
+        { q: 'Besar kuat medan listrik di dalam rongga konduktor bola berongga (Sangkar Faraday) adalah...', opts: ['Nol (0)', 'Maksimum', 'Tak terhingga', 'Sama dengan di permukaan'], correct: 0, exp: 'Karena tidak ada muatan bebas di dalam rongga, Hukum Gauss menghasilkan E = 0.' },
+        { q: 'Jika jarak antar dua keping kapasitor sejajar diperkecil setengahnya, kapasitansinya menjadi...', opts: ['Setengah kali', 'Dua kali semula', 'Empat kali semula', 'Tetap'], correct: 1, exp: 'Dari C = ε₀A/d, C berbanding terbalik dengan jarak d.' },
+        { q: 'Pada rangkaian kapasitor yang disusun SERI, besaran yang nilainya sama pada tiap kapasitor adalah...', opts: ['Muatan (Q)', 'Tegangan (V)', 'Kapasitansi (C)', 'Energi (W)'], correct: 0, exp: 'Pada rangkaian seri, muatan yang tersimpan di setiap kapasitor sama besar.' },
+        { q: 'Satuan Sistem Internasional (SI) untuk kapasitansi kapasitor adalah...', opts: ['Coulomb', 'Volt', 'Farad', 'Ohm'], correct: 2, exp: 'Kapasitansi dinyatakan dalam satuan Farad (F = C/V).' },
+        { q: 'Berbeda dengan gaya dan medan listrik (vektor), potensial listrik V merupakan besaran...', opts: ['Vektor', 'Skalar', 'Dimensi', 'Konstanta'], correct: 1, exp: 'Potensial listrik adalah besaran skalar sehingga penjumlahannya aljabar biasa.' },
+        { q: 'Memasukkan bahan dielektrik (ε_r > 1) di antara keping kapasitor akan...', opts: ['Memperkecil kapasitansi', 'Menghilangkan muatan', 'Memperbesar kapasitansi menjadi ε_r kali semula', 'Membuat tegangan nol'], correct: 2, exp: 'Dielektrik mengurangi medan efektif sehingga C meningkat menjadi C = ε_r · C₀.' }
+      ];
+
+      function safeGet(k, fb) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; } }
+      function safeSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+      let students = safeGet(STORAGE_STUDENTS, null);
+      if (!Array.isArray(students) || !students.length) { students = JSON.parse(JSON.stringify(SEED_STUDENTS)); safeSet(STORAGE_STUDENTS, students); }
+      let session = safeGet(STORAGE_SESSION, null);
+      let currentExportMode = 'csv', rcMode = 'seri';
+
+      const toastEl = document.getElementById('toast'); let toastTimer = null;
+      function showToast(m) { toastEl.textContent = m; toastEl.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2600); }
+      function applyScale(px) { const v = String(px); document.documentElement.style.fontSize = v + 'px'; document.querySelectorAll('.scale-btn').forEach(b => b.classList.toggle('active', b.dataset.scale === v)); safeSet(STORAGE_SCALE, v); }
+      function populateClassSelects() {
+        document.getElementById('input-siswa-kelas').innerHTML = CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
+        document.getElementById('guru-filter-kelas').innerHTML = '<option value="">Semua Kelas</option>' + CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
+      }
+      function getCurrentStudent() {
+        if (!session || session.role !== 'siswa') return null;
+        let s = students.find(x => x.nis === session.nis);
+        if (!s) { s = { nis: session.nis, name: session.name, kelas: session.kelas, completed: [], quizAnswers: {} }; students.push(s); safeSet(STORAGE_STUDENTS, students); }
+        return s;
+      }
+      function calcQuizScore(s) {
+        if (!s || !s.quizAnswers) return { correct: 0, answered: 0 };
+        let correct = 0, answered = 0;
+        QUIZ_ITEMS.forEach((it, i) => { if (s.quizAnswers[i] !== undefined) { answered++; if (Number(s.quizAnswers[i]) === it.correct) correct++; } });
+        return { correct, answered };
+      }
+
+      function renderHome() {
+        const s = getCurrentStudent(), completed = s ? s.completed : [], pct = Math.round((completed.length / MODULES.length) * 100);
+        document.getElementById('home-progress-count').textContent = `${completed.length}/${MODULES.length}`;
+        document.getElementById('home-progress-bar').style.width = `${pct}%`;
+        const grid = document.getElementById('home-module-grid');
+        grid.innerHTML = MODULES.map(m => {
+          const done = completed.includes(m.id);
+          return `<button type="button" data-open="${m.id}" class="text-left bg-white rounded-2xl border ${done ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-200'} p-5 hover:shadow-md hover:border-violet-400 transition flex flex-col gap-2"><div class="flex items-center justify-between w-full"><span class="text-xs font-bold uppercase tracking-wider text-violet-700">Modul ${m.num}</span><span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${done ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">${done ? 'Selesai' : 'Belum'}</span></div><div class="font-bold text-slate-900">${m.title}</div><p class="text-sm text-slate-600">${m.desc}</p></button>`;
+        }).join('');
+        grid.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => switchPage(b.dataset.open)));
+        document.querySelectorAll('.complete-btn').forEach(b => {
+          const d = completed.includes(b.dataset.complete);
+          b.textContent = d ? '✓ Selesai' : 'Tandai Selesai';
+          b.classList.toggle('bg-emerald-600', d); b.classList.toggle('bg-violet-700', !d);
+        });
+      }
+      function toggleComplete(id) {
+        if (!session || session.role !== 'siswa') { showToast('Progres modul dicatat pada akun siswa.'); return; }
+        const s = getCurrentStudent();
+        if (!s.completed.includes(id)) { s.completed.push(id); showToast('Modul ditandai selesai!'); }
+        else { s.completed = s.completed.filter(x => x !== id); showToast('Status modul diperbarui.'); }
+        safeSet(STORAGE_STUDENTS, students); renderHome();
+      }
+      function switchPage(page) {
+        document.querySelectorAll('.page-section').forEach(sec => sec.classList.toggle('hidden', sec.id !== `page-${page}`));
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.page === page));
+        if (page === 'beranda') renderHome(); if (page === 'guru') renderGuru(); window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      function updateAuthUI() {
+        const lv = document.getElementById('login-view'), av = document.getElementById('app-view');
+        if (!session) { lv.classList.remove('hidden'); av.classList.add('hidden'); av.classList.remove('flex'); return; }
+        lv.classList.add('hidden'); av.classList.remove('hidden'); av.classList.add('flex');
+        const badge = document.getElementById('user-badge'), ng = document.getElementById('nav-guru-btn');
+        if (session.role === 'guru') { badge.textContent = `Guru • ${session.name}`; ng.classList.remove('hidden'); }
+        else { badge.textContent = `${session.name} • ${session.kelas} (${session.nis})`; ng.classList.add('hidden'); }
+        renderHome(); renderQuiz(); switchPage(session.role === 'guru' ? 'guru' : 'beranda');
+      }
+
+      // Simulations
+      function updateCoulomb() {
+        const q1 = Number(document.getElementById('coul-q1').value), q2 = Number(document.getElementById('coul-q2').value), r = Number(document.getElementById('coul-r').value);
+        const f = 9e9 * Math.abs(q1 * 1e-6 * q2 * 1e-6) / (r * r);
+        document.getElementById('coul-q1-val').textContent = `${q1 >= 0 ? '+' : ''}${q1} μC`;
+        document.getElementById('coul-q2-val').textContent = `${q2 >= 0 ? '+' : ''}${q2} μC`;
+        document.getElementById('coul-r-val').textContent = `${r.toFixed(2).replace('.', ',')} m`;
+        document.getElementById('coul-out-f').textContent = `${f.toFixed(2).replace('.', ',')} N`;
+        document.getElementById('coul-svg-f').textContent = `F = ${f.toFixed(2).replace('.', ',')} N`;
+        document.getElementById('coul-svg-r').textContent = `r = ${r.toFixed(2).replace('.', ',')} m`;
+        const same = q1 * q2 >= 0;
+        const badge = document.getElementById('coul-type');
+        badge.textContent = q1 === 0 || q2 === 0 ? 'NOL' : same ? 'TOLAK-MENOLAK' : 'TARIK-MENARIK';
+        badge.className = `text-xs font-bold px-3 py-1 rounded-full ${same ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}`;
+        document.getElementById('coul-c1').setAttribute('fill', q1 >= 0 ? '#dc2626' : '#2563eb');
+        document.getElementById('coul-c2').setAttribute('fill', q2 >= 0 ? '#dc2626' : '#2563eb');
+        document.getElementById('coul-t1').textContent = q1 >= 0 ? 'q₁+' : 'q₁−';
+        document.getElementById('coul-t2').textContent = q2 >= 0 ? 'q₂+' : 'q₂−';
+        const dx = 45 + r * 95;
+        const x1 = 230 - dx, x2 = 230 + dx;
+        document.getElementById('coul-c1').setAttribute('cx', String(x1)); document.getElementById('coul-t1').setAttribute('x', String(x1));
+        document.getElementById('coul-c2').setAttribute('cx', String(x2)); document.getElementById('coul-t2').setAttribute('x', String(x2));
+        document.getElementById('coul-dist-line').setAttribute('x1', String(x1)); document.getElementById('coul-dist-line').setAttribute('x2', String(x2));
+        document.getElementById('coul-arrow1').setAttribute('x1', String(x1)); document.getElementById('coul-arrow1').setAttribute('x2', String(same ? x1 - 36 : x1 + 36));
+        document.getElementById('coul-arrow2').setAttribute('x1', String(x2)); document.getElementById('coul-arrow2').setAttribute('x2', String(same ? x2 + 36 : x2 - 36));
+        const ac = same ? '#dc2626' : '#059669';
+        document.getElementById('coul-arrow1').setAttribute('stroke', ac); document.getElementById('coul-arrow2').setAttribute('stroke', ac);
+      }
+
+      function updateMedan() {
+        const sgn = document.getElementById('med-sign').value, q = Number(document.getElementById('med-q').value), r = Number(document.getElementById('med-r').value);
+        const E = 9e9 * (q * 1e-6) / (r * r);
+        document.getElementById('med-q-val').textContent = `${q} μC`; document.getElementById('med-r-val').textContent = `${r.toFixed(1).replace('.', ',')} m`;
+        document.getElementById('med-out-e').textContent = E >= 1e6 ? `${(E / 1e6).toFixed(2).replace('.', ',')} × 10⁶ N/C` : `${(E / 1e3).toFixed(0)} kN/C`;
+        document.getElementById('field-charge').setAttribute('fill', sgn === '+' ? '#dc2626' : '#2563eb');
+        document.getElementById('field-sign').textContent = sgn === '+' ? '+' : '−';
+        document.getElementById('field-svg-dir').textContent = sgn === '+' ? 'Arah: Keluar dari muatan (+)' : 'Arah: Masuk menuju muatan (−)';
+        document.getElementById('field-rays').setAttribute('class', sgn === '+' ? 'field-line' : 'field-line-rev');
+      }
+
+      function updatePotensial() {
+        const q = Number(document.getElementById('pot-q').value), r = Number(document.getElementById('pot-r').value);
+        const V = 9e9 * (q * 1e-6) / r;
+        document.getElementById('pot-q-val').textContent = `${q} μC`; document.getElementById('pot-r-val').textContent = `${r.toFixed(1).replace('.', ',')} m`;
+        document.getElementById('pot-out-v').textContent = `${(V / 1000).toFixed(1).replace('.', ',')} kV`;
+        document.getElementById('pot-out-w').textContent = `${(V * 1e-6).toFixed(3).replace('.', ',')} J`;
+        document.getElementById('pot-svg-v').textContent = `V = ${(V / 1000).toFixed(1).replace('.', ',')} kV`;
+      }
+
+      function updateKapasitor() {
+        const er = Number(document.getElementById('cap-er').value), dMm = Number(document.getElementById('cap-d').value), V = Number(document.getElementById('cap-v').value);
+        const C = (er * 8.85e-12 * 0.002) / (dMm / 1000); // F
+        const W = 0.5 * C * V * V;
+        document.getElementById('cap-d-val').textContent = `${dMm} mm`; document.getElementById('cap-v-val').textContent = `${V} V`;
+        document.getElementById('cap-out-c').textContent = `${(C * 1e12).toFixed(2).replace('.', ',')} pF`;
+        document.getElementById('cap-out-w').textContent = `${(W * 1e9).toFixed(2).replace('.', ',')} nJ`;
+        document.getElementById('cap-svg-c').textContent = `C = ${(C * 1e12).toFixed(2).replace('.', ',')} pF`;
+        const gap = 36 + dMm * 14;
+        document.getElementById('cap-plate-l').setAttribute('x', String(230 - gap / 2 - 16));
+        document.getElementById('cap-plate-r').setAttribute('x', String(230 + gap / 2));
+        document.getElementById('cap-diel').setAttribute('x', String(230 - gap / 2));
+        document.getElementById('cap-diel').setAttribute('width', String(gap));
+      }
+
+      function updateRangkaian() {
+        const c1 = Number(document.getElementById('rc-c1').value), c2 = Number(document.getElementById('rc-c2').value), v = Number(document.getElementById('rc-v').value);
+        const ct = rcMode === 'seri' ? (c1 * c2) / (c1 + c2) : c1 + c2;
+        const q = ct * v, w = 0.5 * ct * v * v;
+        document.getElementById('rc-c1-val').textContent = `${c1} μF`; document.getElementById('rc-c2-val').textContent = `${c2} μF`; document.getElementById('rc-v-val').textContent = `${v} V`;
+        document.getElementById('rc-out-ct').textContent = `${ct.toFixed(2).replace('.', ',')} μF`;
+        document.getElementById('rc-out-q').textContent = `${q.toFixed(1).replace('.', ',')} μC`;
+        document.getElementById('rc-out-w').textContent = `${w.toFixed(0)} μJ`;
+      }
+
+      function renderPractice() {
+        const c = document.getElementById('practice-list');
+        c.innerHTML = PRACTICE_PROBLEMS.map((p, i) => `<div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3"><div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-500">Soal ${i + 1}</span><span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${p.level === 'Dasar' ? 'bg-emerald-50 text-emerald-700' : p.level === 'Menengah' ? 'bg-violet-50 text-violet-700' : 'bg-amber-50 text-amber-700'}">${p.level}</span></div><p class="text-sm text-slate-800 leading-relaxed">${p.q}</p><div class="flex items-center gap-2"><input type="number" step="any" data-prac-input="${i}" placeholder="Jawaban (${p.unit})" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-violet-600" /><button type="button" data-prac-check="${i}" class="px-4 py-2 rounded-xl bg-violet-700 hover:bg-violet-800 text-white text-sm font-bold">Cek</button><button type="button" data-prac-toggle="${i}" class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700">Pembahasan</button></div><div id="prac-fb-${i}" class="hidden text-sm font-semibold"></div><div id="prac-sol-${i}" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-700">${p.sol}</div></div>`).join('');
+        c.querySelectorAll('[data-prac-check]').forEach(btn => btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.pracCheck), val = parseFloat(c.querySelector(`[data-prac-input="${i}"]`).value), fb = document.getElementById(`prac-fb-${i}`), p = PRACTICE_PROBLEMS[i];
+          if (isNaN(val)) { fb.textContent = 'Masukkan angka terlebih dahulu.'; fb.className = 'text-sm font-semibold text-amber-700'; return; }
+          if (Math.abs(val - p.answer) <= p.tol) { fb.textContent = `✓ Benar! (${p.answer} ${p.unit})`; fb.className = 'text-sm font-semibold text-emerald-700'; }
+          else { fb.textContent = '✕ Belum tepat. Periksa kembali atau buka Pembahasan.'; fb.className = 'text-sm font-semibold text-rose-600'; }
+        }));
+        c.querySelectorAll('[data-prac-toggle]').forEach(btn => btn.addEventListener('click', () => document.getElementById(`prac-sol-${btn.dataset.pracToggle}`).classList.toggle('hidden')));
+      }
+
+      function renderQuiz() {
+        const s = getCurrentStudent(), ans = s ? (s.quizAnswers || {}) : {}, score = calcQuizScore(s);
+        document.getElementById('quiz-score-pill').textContent = `Skor: ${score.correct}/${QUIZ_ITEMS.length}`;
+        const list = document.getElementById('quiz-list');
+        list.innerHTML = QUIZ_ITEMS.map((item, qi) => {
+          const picked = ans[qi];
+          return `<div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3"><div class="font-bold text-slate-900">${qi + 1}. ${item.q}</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${item.opts.map((opt, oi) => {
+            let cls = 'border-slate-200 hover:border-violet-400 bg-white text-slate-700';
+            if (picked !== undefined) { if (oi === item.correct) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold'; else if (oi === Number(picked)) cls = 'border-rose-400 bg-rose-50 text-rose-900'; }
+            return `<button type="button" data-quiz-q="${qi}" data-quiz-o="${oi}" class="text-left px-4 py-2.5 rounded-xl border text-sm transition ${cls}">${opt}</button>`;
+          }).join('')}</div>${picked !== undefined ? `<div class="text-xs rounded-xl p-3 bg-violet-50 border border-violet-200 text-violet-950"><strong>Penjelasan:</strong> ${item.exp}</div>` : ''}</div>`;
+        }).join('');
+        list.querySelectorAll('[data-quiz-q]').forEach(btn => btn.addEventListener('click', () => {
+          if (!session || session.role !== 'siswa') { showToast('Masuk sebagai siswa untuk menyimpan skor.'); return; }
+          const st = getCurrentStudent(); st.quizAnswers[Number(btn.dataset.quizQ)] = Number(btn.dataset.quizO);
+          if (Object.keys(st.quizAnswers).length === QUIZ_ITEMS.length && !st.completed.includes('kuis')) st.completed.push('kuis');
+          safeSet(STORAGE_STUDENTS, students); renderQuiz(); renderHome();
+        }));
+      }
+
+      function getFilteredStudents() {
+        const q = (document.getElementById('guru-search').value || '').toLowerCase().trim(), k = document.getElementById('guru-filter-kelas').value;
+        return students.filter(s => (!q || s.name.toLowerCase().includes(q) || s.nis.toLowerCase().includes(q)) && (!k || s.kelas === k));
+      }
+      function renderGuru() {
+        const list = getFilteredStudents(), total = students.length;
+        const avgPct = total ? Math.round(students.reduce((a, s) => a + (s.completed.length / MODULES.length) * 100, 0) / total) : 0;
+        const allDone = students.filter(s => s.completed.length === MODULES.length).length;
+        const ql = students.filter(s => calcQuizScore(s).answered > 0);
+        const avgQ = ql.length ? Math.round(ql.reduce((a, s) => a + (calcQuizScore(s).correct / QUIZ_ITEMS.length) * 100, 0) / ql.length) : 0;
+        document.getElementById('kpi-total').textContent = String(total); document.getElementById('kpi-progress').textContent = `${avgPct}%`;
+        document.getElementById('kpi-done').textContent = String(allDone); document.getElementById('kpi-quiz').textContent = `${avgQ}%`;
+        const tbody = document.getElementById('guru-table-body');
+        if (!list.length) { tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-500">Tidak ada data siswa.</td></tr>'; return; }
+        tbody.innerHTML = list.map(s => {
+          const q = calcQuizScore(s), pct = Math.round((s.completed.length / MODULES.length) * 100);
+          return `<tr class="hover:bg-slate-50"><td class="px-4 py-3 font-semibold text-slate-900">${s.name}</td><td class="px-4 py-3 text-slate-600">${s.kelas}</td><td class="px-4 py-3 font-mono text-xs text-slate-600">${s.nis}</td><td class="px-4 py-3"><div class="flex items-center gap-2"><div class="w-24 h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-violet-600" style="width:${pct}%"></div></div><span class="text-xs font-semibold">${s.completed.length}/${MODULES.length}</span></div></td><td class="px-4 py-3 font-semibold text-slate-700">${q.answered ? `${q.correct}/${QUIZ_ITEMS.length}` : 'Belum'}</td><td class="px-4 py-3 text-right space-x-2"><button type="button" data-detail="${s.nis}" class="text-xs font-semibold text-violet-700 hover:underline">Detail</button><button type="button" data-del="${s.nis}" class="text-xs font-semibold text-rose-600 hover:underline">Hapus</button></td></tr>`;
+        }).join('');
+        tbody.querySelectorAll('[data-detail]').forEach(btn => btn.addEventListener('click', () => {
+          const st = students.find(x => x.nis === btn.dataset.detail); if (!st) return; const q = calcQuizScore(st);
+          document.getElementById('detail-modal-title').textContent = `${st.name} (${st.kelas})`;
+          document.getElementById('detail-modal-body').innerHTML = `<div><strong>NIS:</strong> ${st.nis}</div><div><strong>Progres:</strong> ${st.completed.length}/${MODULES.length}</div><div><strong>Kuis:</strong> ${q.answered ? `${q.correct}/${QUIZ_ITEMS.length}` : 'Belum mengerjakan'}</div><div class="pt-2 border-t border-slate-200 space-y-1">${MODULES.map(m => `<div class="flex justify-between"><span>${m.title}</span><span class="font-semibold ${st.completed.includes(m.id) ? 'text-emerald-700' : 'text-slate-400'}">${st.completed.includes(m.id) ? 'Selesai' : 'Belum'}</span></div>`).join('')}</div>`;
+          document.getElementById('detail-modal').classList.remove('hidden'); document.getElementById('detail-modal').classList.add('flex');
+        }));
+        tbody.querySelectorAll('[data-del]').forEach(btn => btn.addEventListener('click', () => {
+          students = students.filter(x => x.nis !== btn.dataset.del); safeSet(STORAGE_STUDENTS, students); renderGuru(); showToast('Data siswa dihapus.');
+        }));
+      }
+
+      function buildRows() {
+        const header = ['Nama', 'Kelas', 'NIS', 'Modul Selesai', 'Total Modul', 'Persentase', 'Skor Kuis'];
+        const rows = getFilteredStudents().map(s => { const q = calcQuizScore(s); return [s.name, s.kelas, s.nis, s.completed.length, MODULES.length, `${Math.round((s.completed.length / MODULES.length) * 100)}%`, q.answered ? `${q.correct}/${QUIZ_ITEMS.length}` : 'Belum']; });
+        return { header, rows };
+      }
+      function buildCSV() { const { header, rows } = buildRows(); const esc = v => `"${String(v).replace(/"/g, '""')}"`; return [header.map(esc).join(','), ...rows.map(r => r.map(esc).join(','))].join('\n'); }
+      function buildTSV() { const { header, rows } = buildRows(); return [header.join('\t'), ...rows.map(r => r.join('\t'))].join('\n'); }
+      function buildXLSHTML() { const { header, rows } = buildRows(); return `<table border="1" style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:12px;"><thead><tr style="background:#6d28d9;color:#fff;">${header.map(h => `<th style="padding:6px 10px;">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td style="padding:6px 10px;">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }
+      function downloadBlob(c, m, f) { try { const b = new Blob([c], { type: m }), u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = f; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000); showToast(`Mengunduh ${f}`); } catch (e) { showToast('Unduhan otomatis diblokir — silakan gunakan Salin.'); } }
+      function copyText(t) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => showToast('Disalin!')).catch(() => fallbackCopy(t)); else fallbackCopy(t); }
+      function fallbackCopy(t) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); showToast('Disalin!'); } catch (e) { showToast('Gagal menyalin.'); } ta.remove(); }
+      function openExportModal(mode) {
+        currentExportMode = mode;
+        const ta = document.getElementById('export-textarea'), prev = document.getElementById('export-table-preview'), title = document.getElementById('export-modal-title'), cb = document.getElementById('export-copy-btn');
+        if (mode === 'csv') { title.textContent = 'Ekspor Laporan CSV'; ta.value = buildCSV(); ta.classList.remove('hidden'); prev.classList.add('hidden'); cb.textContent = 'Salin CSV'; }
+        else { title.textContent = 'Ekspor Laporan Excel (XLS)'; prev.innerHTML = buildXLSHTML(); prev.classList.remove('hidden'); ta.classList.add('hidden'); cb.textContent = 'Salin Tabel (Excel)'; }
+        document.getElementById('export-modal').classList.remove('hidden'); document.getElementById('export-modal').classList.add('flex');
+      }
+
+      // Bindings
+      populateClassSelects(); applyScale(safeGet(STORAGE_SCALE, '16'));
+      document.querySelectorAll('.scale-btn').forEach(b => b.addEventListener('click', () => applyScale(b.dataset.scale)));
+      document.getElementById('tab-login-siswa').addEventListener('click', () => { document.getElementById('form-login-siswa').classList.remove('hidden'); document.getElementById('form-login-guru').classList.add('hidden'); document.getElementById('tab-login-siswa').classList.add('bg-white', 'text-violet-700', 'shadow-sm'); document.getElementById('tab-login-guru').classList.remove('bg-white', 'text-violet-700', 'shadow-sm'); });
+      document.getElementById('tab-login-guru').addEventListener('click', () => { document.getElementById('form-login-guru').classList.remove('hidden'); document.getElementById('form-login-siswa').classList.add('hidden'); document.getElementById('tab-login-guru').classList.add('bg-white', 'text-violet-700', 'shadow-sm'); document.getElementById('tab-login-siswa').classList.remove('bg-white', 'text-violet-700', 'shadow-sm'); });
+      document.getElementById('form-login-siswa').addEventListener('submit', e => { e.preventDefault(); const n = document.getElementById('input-siswa-nama').value.trim(), k = document.getElementById('input-siswa-kelas').value, nis = document.getElementById('input-siswa-nis').value.trim(); if (!n || !nis) return; session = { role: 'siswa', name: n, kelas: k, nis }; safeSet(STORAGE_SESSION, session); getCurrentStudent(); updateAuthUI(); });
+      document.getElementById('form-login-guru').addEventListener('submit', e => { e.preventDefault(); const n = document.getElementById('input-guru-nama').value.trim() || 'Pak Khoir', c = document.getElementById('input-guru-kode').value.trim(), err = document.getElementById('login-guru-error'); if (c !== 'GURU123') { err.textContent = 'Kode akses salah. Gunakan GURU123.'; err.classList.remove('hidden'); return; } err.classList.add('hidden'); session = { role: 'guru', name: n }; safeSet(STORAGE_SESSION, session); updateAuthUI(); });
+      document.getElementById('btn-logout').addEventListener('click', () => { session = null; safeSet(STORAGE_SESSION, null); updateAuthUI(); });
+      document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchPage(b.dataset.page)));
+      document.querySelectorAll('.complete-btn').forEach(b => b.addEventListener('click', () => toggleComplete(b.dataset.complete)));
+      document.getElementById('btn-reset-progress').addEventListener('click', () => { if (!session || session.role !== 'siswa') return; const s = getCurrentStudent(); s.completed = []; s.quizAnswers = {}; safeSet(STORAGE_STUDENTS, students); renderHome(); renderQuiz(); showToast('Progres diatur ulang.'); });
+      ['coul-q1', 'coul-q2', 'coul-r'].forEach(id => document.getElementById(id).addEventListener('input', updateCoulomb));
+      ['med-sign', 'med-q', 'med-r'].forEach(id => document.getElementById(id).addEventListener('input', updateMedan));
+      ['pot-q', 'pot-r'].forEach(id => document.getElementById(id).addEventListener('input', updatePotensial));
+      ['cap-er', 'cap-d', 'cap-v'].forEach(id => document.getElementById(id).addEventListener('input', updateKapasitor));
+      ['rc-c1', 'rc-c2', 'rc-v'].forEach(id => document.getElementById(id).addEventListener('input', updateRangkaian));
+      document.getElementById('rc-tab-seri').addEventListener('click', () => { rcMode = 'seri'; document.getElementById('rc-svg-seri').classList.remove('hidden'); document.getElementById('rc-svg-paralel').classList.add('hidden'); document.getElementById('rc-tab-seri').classList.add('bg-white', 'text-violet-700', 'shadow-sm'); document.getElementById('rc-tab-paralel').classList.remove('bg-white', 'text-violet-700', 'shadow-sm'); updateRangkaian(); });
+      document.getElementById('rc-tab-paralel').addEventListener('click', () => { rcMode = 'paralel'; document.getElementById('rc-svg-paralel').classList.remove('hidden'); document.getElementById('rc-svg-seri').classList.add('hidden'); document.getElementById('rc-tab-paralel').classList.add('bg-white', 'text-violet-700', 'shadow-sm'); document.getElementById('rc-tab-seri').classList.remove('bg-white', 'text-violet-700', 'shadow-sm'); updateRangkaian(); });
+      document.getElementById('guru-search').addEventListener('input', renderGuru);
+      document.getElementById('guru-filter-kelas').addEventListener('change', renderGuru);
+      document.getElementById('btn-export-csv').addEventListener('click', () => openExportModal('csv'));
+      document.getElementById('btn-export-xls').addEventListener('click', () => openExportModal('xls'));
+      document.getElementById('btn-download-xls').addEventListener('click', () => downloadBlob('\uFEFF' + buildXLSHTML(), 'application/vnd.ms-excel;charset=utf-8', 'Laporan_Listrik_Statis.xls'));
+      document.getElementById('btn-reset-demo').addEventListener('click', () => { students = JSON.parse(JSON.stringify(SEED_STUDENTS)); safeSet(STORAGE_STUDENTS, students); renderGuru(); showToast('Data contoh dikembalikan.'); });
+      document.getElementById('export-modal-close').addEventListener('click', () => { document.getElementById('export-modal').classList.add('hidden'); document.getElementById('export-modal').classList.remove('flex'); });
+      document.getElementById('export-copy-btn').addEventListener('click', () => copyText(currentExportMode === 'csv' ? buildCSV() : buildTSV()));
+      document.getElementById('export-download-btn').addEventListener('click', () => { if (currentExportMode === 'csv') downloadBlob('\uFEFF' + buildCSV(), 'text/csv;charset=utf-8', 'Laporan_Listrik_Statis.csv'); else downloadBlob('\uFEFF' + buildXLSHTML(), 'application/vnd.ms-excel;charset=utf-8', 'Laporan_Listrik_Statis.xls'); });
+      document.getElementById('detail-modal-close').addEventListener('click', () => { document.getElementById('detail-modal').classList.add('hidden'); document.getElementById('detail-modal').classList.remove('flex'); });
+
+      updateCoulomb(); updateMedan(); updatePotensial(); updateKapasitor(); updateRangkaian(); renderPractice(); renderQuiz(); updateAuthUI();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Belajar Gelombang Bunyi — Modul Interaktif</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    html { font-size: 16px; transition: font-size 0.15s ease; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .scale-btn.active { background-color: #ea580c; color: #ffffff; }
+    .page-section { display: none; }
+    .page-section.active { display: block; animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    input[type="range"] { accent-color: #ea580c; }
+    .nav-pill.active { background-color: #fff7ed; color: #9a3412; font-weight: 600; }
+    .modal-backdrop { background-color: rgba(15, 23, 42, 0.55); }
+    .formula-box { background: linear-gradient(135deg, #fff7ed 0%, #f8fafc 100%); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header id="app-header" class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-orange-600 text-white flex items-center justify-center font-bold text-sm shrink-0">GB</div>
+        <div class="min-w-0">
+          <div class="font-bold text-sm sm:text-base text-slate-900 truncate">Akademi Gelombang Bunyi</div>
+          <div class="text-[11px] text-slate-500 hidden sm:block">Fisika SMA · 7 Modul Interaktif</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div id="student-progress-wrap" class="hidden sm:flex items-center gap-2">
+          <span id="progress-label" class="text-xs font-medium text-slate-600 whitespace-nowrap">0/7 modul</span>
+          <div class="w-20 h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-orange-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+        <div id="user-badge" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700"></div>
+        <div class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-[11px] font-semibold" role="group" aria-label="Ukuran tampilan">
+          <button type="button" data-scale="16" title="Normal (100%)" class="scale-btn active px-2 py-1 rounded-md text-slate-700 hover:bg-white transition">A</button>
+          <button type="button" data-scale="18" title="Besar (112,5%)" class="scale-btn px-2 py-1 rounded-md text-slate-700 hover:bg-white transition">A+</button>
+          <button type="button" data-scale="20" title="Mode Proyektor (125%)" class="scale-btn px-2 py-1 rounded-md text-slate-700 hover:bg-white transition">A++</button>
+        </div>
+        <button type="button" id="btn-logout" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition">Keluar</button>
+      </div>
+    </div>
+
+    <!-- Student Nav -->
+    <nav id="student-nav" class="border-t border-slate-100 bg-white overflow-x-auto hidden">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 flex items-center gap-1 py-1.5 min-w-max">
+        <button type="button" data-page="beranda" class="nav-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">Beranda</button>
+        <button type="button" data-page="konsep" class="nav-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">1. Konsep</button>
+        <button type="button" data-page="dawai" class="nav-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">2. Dawai &amp; Pipa</button>
+        <button type="button" data-page="intensitas" class="nav-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">3. Intensitas (dB)</button>
+        <button type="button" data-page="doppler" class="nav-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">4. Efek Doppler</button>
+        <button type="button" data-page="pelayangan" class="nav-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">5. Pelayangan</button>
+        <button type="button" data-page="latihan" class="nav-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">6. Latihan</button>
+        <button type="button" data-page="kuis" class="nav-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">7. Kuis</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== LOGIN ==================== -->
+    <section id="page-login" class="page-section active">
+      <div class="max-w-xl mx-auto mt-4 sm:mt-10">
+        <div class="text-center mb-7">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-orange-600 text-white flex items-center justify-center font-bold text-xl shadow-md mb-4">GB</div>
+          <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">Akademi Gelombang Bunyi</h1>
+          <p class="text-sm text-slate-600 mt-2">Platform belajar interaktif Fisika SMA — 7 modul lengkap dengan simulasi Efek Doppler, pipa organa, taraf intensitas dB, pelayangan bunyi, dan mode proyektor.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50">
+            <button type="button" id="tab-siswa" class="py-3 text-sm font-semibold text-orange-700 bg-white border-b-2 border-orange-600 transition">Masuk Siswa</button>
+            <button type="button" id="tab-guru" class="py-3 text-sm font-medium text-slate-500 hover:text-slate-700 transition">Masuk Guru</button>
+          </div>
+
+          <form id="form-login-siswa" class="p-6 space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="siswa-nama">Nama Lengkap</label>
+              <input id="siswa-nama" type="text" required placeholder="Contoh: Eka Wijaya" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1" for="siswa-nis">NIS / Absen</label>
+                <input id="siswa-nis" type="text" required placeholder="Contoh: 104104" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1" for="siswa-kelas">Kelas</label>
+                <select id="siswa-kelas" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-orange-500"></select>
+              </div>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-orange-600 text-white text-sm font-semibold hover:bg-orange-700 transition">Masuk ke Modul Siswa</button>
+            <p class="text-[11px] text-slate-500 text-center">Progres &amp; nilai kuis otomatis tersimpan di perangkat ini dan muncul di Dashboard Guru.</p>
+          </form>
+
+          <form id="form-login-guru" class="p-6 space-y-4 hidden">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="guru-nama">Nama Guru</label>
+              <input id="guru-nama" type="text" required value="Pak Khoir" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="guru-kode">Kode Akses Guru</label>
+              <input id="guru-kode" type="password" required placeholder="Masukkan kode akses" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+              <p class="text-[11px] text-slate-500 mt-1">Kode demo: <span class="font-mono font-semibold text-slate-700">GURU123</span></p>
+            </div>
+            <p id="guru-error" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">Kode akses salah. Gunakan GURU123 untuk mode demo.</p>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition">Buka Dashboard Guru</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BERANDA ==================== -->
+    <section id="page-beranda" class="page-section">
+      <div class="bg-gradient-to-br from-orange-600 to-amber-700 rounded-3xl p-6 sm:p-8 text-white shadow-sm mb-6">
+        <span class="inline-block text-xs font-semibold uppercase tracking-wide bg-white/15 px-3 py-1 rounded-full mb-3">Fisika SMA · 7 Modul Interaktif</span>
+        <h2 class="text-2xl sm:text-3xl font-bold">Gelombang Bunyi</h2>
+        <p class="text-orange-50 text-sm sm:text-base mt-2 max-w-3xl">Pahami sifat gelombang longitudinal bunyi, nada pada dawai dan pipa organa, skala desibel (dB), hingga simulasi Efek Doppler saat ambulans melintas mendekat dan menjauh.</p>
+        <div class="mt-5 flex flex-wrap gap-3">
+          <button type="button" data-goto="konsep" class="px-5 py-2.5 rounded-xl bg-white text-orange-800 text-sm font-semibold hover:bg-orange-50 transition">Mulai Belajar →</button>
+          <button type="button" data-goto="doppler" class="px-5 py-2.5 rounded-xl bg-white/20 text-white border border-white/30 text-sm font-semibold hover:bg-white/30 transition">Buka Simulasi Efek Doppler</button>
+        </div>
+      </div>
+
+      <h3 class="text-base font-bold text-slate-900 mb-3">Peta Belajar (7 Modul)</h3>
+      <div id="roadmap-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- ==================== MODUL 1: KONSEP ==================== -->
+    <section id="page-konsep" class="page-section">
+      <div class="mb-6">
+        <span class="text-xs font-semibold uppercase tracking-wide text-orange-600">Modul 1 dari 7</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-1">Sifat &amp; Cepat Rambat Bunyi</h2>
+        <p class="text-slate-600 text-sm mt-1">Bunyi adalah gelombang longitudinal mekanik yang dihasilkan oleh benda bergetar dan merambat melalui medium padat, cair, atau gas.</p>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-5 mb-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <h3 class="font-bold text-slate-900 mb-3">Klasifikasi Frekuensi &amp; Cepat Rambat</h3>
+          <ul class="text-sm text-slate-700 space-y-2 mb-4">
+            <li>• <strong>Infrasonik</strong> (&lt; 20 Hz): dapat didengar gajah dan paus.</li>
+            <li>• <strong>Audiosonik</strong> (20 – 20.000 Hz): rentang pendengaran manusia.</li>
+            <li>• <strong>Ultrasonik</strong> (&gt; 20.000 Hz): dipakai kelelawar, sonar kapal, dan USG medis.</li>
+          </ul>
+          <div class="formula-box border border-orange-100 rounded-xl p-4 text-center">
+            <div class="text-xl font-bold text-orange-800">v_padat &gt; v_cair &gt; v_gas</div>
+            <div class="text-xs text-slate-600 mt-1">Di udara (20 °C): v ≈ 340 m/s</div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <h3 class="font-bold text-slate-900 mb-3">Rumus Pantulan (Sonar / Gema)</h3>
+          <div class="formula-box border border-orange-100 rounded-xl p-4 text-center mb-4">
+            <div class="text-2xl font-bold text-orange-800">s = (v · t) / 2</div>
+            <div class="text-xs text-slate-600 mt-1">Faktor 2 karena bunyi menempuh perjalanan pulang-pergi</div>
+          </div>
+          <p class="text-sm text-slate-600 mb-3">Penurunan: jarak total pulang-pergi adalah <span class="font-mono">2s = v · t</span>, sehingga jarak ke pemantul <span class="font-mono">s = v · t / 2</span>.</p>
+          <div class="grid sm:grid-cols-2 gap-3 text-xs">
+            <div class="bg-slate-50 rounded-xl p-3"><strong>Gema:</strong> bunyi pantul terdengar jelas setelah bunyi asli selesai (dinding jauh).</div>
+            <div class="bg-slate-50 rounded-xl p-3"><strong>Gaung:</strong> bunyi pantul datang bersamaan sehingga mengganggu bunyi asli (gedung tertutup).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-between items-center gap-3">
+        <button type="button" data-goto="beranda" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">← Beranda</button>
+        <button type="button" class="complete-next-btn px-5 py-2.5 rounded-xl bg-orange-600 text-white text-sm font-semibold hover:bg-orange-700 transition" data-complete="konsep" data-next="dawai">Selesai &amp; Lanjut ke Dawai &amp; Pipa →</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODUL 2: DAWAI & PIPA ORGANA ==================== -->
+    <section id="page-dawai" class="page-section">
+      <div class="mb-6">
+        <span class="text-xs font-semibold uppercase tracking-wide text-orange-600">Modul 2 dari 7</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-1">Dawai &amp; Pipa Organa</h2>
+        <p class="text-slate-600 text-sm mt-1">Pilih jenis sumber bunyi dan nada atas (n) untuk menghitung frekuensi harmonik serta perbandingan nada.</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm mb-5">
+        <div class="flex flex-wrap gap-2 mb-5">
+          <button type="button" data-pipe="terbuka" class="pipe-btn px-4 py-2 rounded-xl text-sm font-semibold bg-orange-600 text-white transition">Dawai / Pipa Terbuka</button>
+          <button type="button" data-pipe="tertutup" class="pipe-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Pipa Organa Tertutup</button>
+        </div>
+
+        <div class="grid sm:grid-cols-3 gap-4 mb-5">
+          <label class="block">
+            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1"><span>Panjang (L)</span><span id="dp-val-l" class="font-bold text-orange-700">0,50 m</span></div>
+            <input id="dp-in-l" type="range" min="0.2" max="2.0" step="0.1" value="0.5" class="w-full" />
+          </label>
+          <label class="block">
+            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1"><span>Cepat Rambat (v)</span><span id="dp-val-v" class="font-bold text-orange-700">340 m/s</span></div>
+            <input id="dp-in-v" type="range" min="200" max="400" step="10" value="340" class="w-full" />
+          </label>
+          <label class="block">
+            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1"><span>Nada ke- (n)</span><span id="dp-val-n" class="font-bold text-orange-700">n = 0 (Dasar)</span></div>
+            <input id="dp-in-n" type="range" min="0" max="3" step="1" value="0" class="w-full" />
+          </label>
+        </div>
+
+        <div class="grid sm:grid-cols-3 gap-3 text-center mb-4">
+          <div class="bg-orange-50 rounded-xl p-4"><div class="text-xs text-orange-700">Frekuensi Nada (fₙ)</div><div id="dp-out-fn" class="text-2xl font-bold text-orange-900 tabular-nums mt-1">340,0 Hz</div></div>
+          <div class="bg-slate-50 rounded-xl p-4"><div class="text-xs text-slate-500">Rumus Aktif</div><div id="dp-out-fml" class="text-sm font-bold text-slate-800 font-mono mt-2">fₙ = (n+1)v / (2L)</div></div>
+          <div class="bg-slate-50 rounded-xl p-4"><div class="text-xs text-slate-500">Perbandingan Harmonik</div><div id="dp-out-ratio" class="text-sm font-bold text-slate-800 mt-2">1 : 2 : 3 : 4</div></div>
+        </div>
+
+        <p class="text-xs text-slate-600 bg-orange-50/70 border border-orange-100 rounded-xl p-3"><strong>Penerapan:</strong> Seruling dan saksofon bekerja seperti pipa organa terbuka, sedangkan botol yang ditiup di mulut botol bekerja seperti pipa organa tertutup (hanya menghasilkan harmonik ganjil).</p>
+      </div>
+
+      <div class="mt-6 flex justify-between items-center gap-3">
+        <button type="button" data-goto="konsep" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">← Konsep</button>
+        <button type="button" class="complete-next-btn px-5 py-2.5 rounded-xl bg-orange-600 text-white text-sm font-semibold hover:bg-orange-700 transition" data-complete="dawai" data-next="intensitas">Selesai &amp; Lanjut ke Intensitas →</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODUL 3: INTENSITAS & dB ==================== -->
+    <section id="page-intensitas" class="page-section">
+      <div class="mb-6">
+        <span class="text-xs font-semibold uppercase tracking-wide text-orange-600">Modul 3 dari 7</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-1">Intensitas &amp; Taraf Intensitas (dB)</h2>
+        <p class="text-slate-600 text-sm mt-1">Skala logaritma desibel digunakan agar rentang intensitas bunyi yang sangat luas (10⁻¹² hingga 1 W/m²) mudah dibaca.</p>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-5 mb-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <h3 class="font-bold text-slate-900 mb-3">Rumus Utama</h3>
+          <div class="formula-box border border-orange-100 rounded-xl p-4 text-center space-y-2 mb-4">
+            <div class="text-lg font-bold text-orange-800">I = P / (4πr²) &nbsp;·&nbsp; TI = 10 log(I / I₀)</div>
+            <div class="text-sm font-bold text-slate-700">TI_n = TI₁ + 10 log(n)</div>
+            <div class="text-xs text-slate-500">I₀ = 10⁻¹² W/m² (ambang pendengaran manusia)</div>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">Setiap kali jumlah sumber bunyi identik menjadi <strong>10 kali lipat</strong>, taraf intensitas naik sebesar <strong>10 dB</strong>. Jika jarak menjadi 10 kali lebih jauh, taraf intensitas turun <strong>20 dB</strong>.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <h3 class="font-bold text-slate-900 mb-3">Kalkulator Gabungan Sumber Identik</h3>
+          <div class="space-y-4 mb-5">
+            <label class="block">
+              <div class="flex justify-between text-xs font-medium text-slate-700 mb-1"><span>Taraf 1 Sumber (TI₁)</span><span id="ti-val-1" class="font-bold text-orange-700">60 dB</span></div>
+              <input id="ti-in-1" type="range" min="20" max="110" step="5" value="60" class="w-full" />
+            </label>
+            <label class="block">
+              <div class="flex justify-between text-xs font-medium text-slate-700 mb-1"><span>Jumlah Sumber Identik (n)</span><span id="ti-val-n" class="font-bold text-orange-700">10 sumber</span></div>
+              <input id="ti-in-n" type="range" min="1" max="100" step="1" value="10" class="w-full" />
+            </label>
+          </div>
+          <div class="bg-orange-50 rounded-xl p-4 text-center">
+            <div class="text-xs text-orange-700">Taraf Intensitas Total (TI_n)</div>
+            <div id="ti-out-tot" class="text-3xl font-bold text-orange-900 tabular-nums mt-1">70,0 dB</div>
+            <div id="ti-out-note" class="text-xs text-orange-700 mt-1">Kenaikan: +10,0 dB</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-between items-center gap-3">
+        <button type="button" data-goto="dawai" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">← Dawai &amp; Pipa</button>
+        <button type="button" class="complete-next-btn px-5 py-2.5 rounded-xl bg-orange-600 text-white text-sm font-semibold hover:bg-orange-700 transition" data-complete="intensitas" data-next="doppler">Selesai &amp; Lanjut ke Efek Doppler →</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODUL 4: EFEK DOPPLER (SIMULASI ANIMASI) ==================== -->
+    <section id="page-doppler" class="page-section">
+      <div class="mb-6">
+        <span class="text-xs font-semibold uppercase tracking-wide text-orange-600">Modul 4 dari 7</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-1">Efek Doppler (Simulasi Interaktif)</h2>
+        <p class="text-slate-600 text-sm mt-1">Perubahan frekuensi yang didengar pengamat akibat gerak relatif antara sumber bunyi (sirene) dan pendengar.</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm mb-5">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden mb-4">
+          <svg id="dop-svg" viewBox="0 0 680 180" class="w-full h-auto block" role="img" aria-label="Simulasi animasi Efek Doppler">
+            <rect x="0" y="135" width="680" height="45" fill="#e2e8f0" />
+            <line x1="20" y1="158" x2="660" y2="158" stroke="#94a3b8" stroke-width="2" stroke-dasharray="14 10" />
+            <!-- Expanding wave rings emitted behind & ahead -->
+            <g id="dop-waves"></g>
+            <!-- Ambulance (Source) -->
+            <g id="dop-src" transform="translate(140, 112)">
+              <rect x="-34" y="-20" width="68" height="36" rx="8" fill="#ea580c" stroke="#ffffff" stroke-width="2" />
+              <text x="0" y="4" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">Sumber</text>
+              <circle cx="-18" cy="18" r="6" fill="#0f172a" />
+              <circle cx="18" cy="18" r="6" fill="#0f172a" />
+            </g>
+            <!-- Listener -->
+            <g transform="translate(590, 108)">
+              <circle cx="0" cy="-16" r="10" fill="#0284c7" />
+              <rect x="-12" y="-4" width="24" height="32" rx="6" fill="#0284c7" />
+              <text x="0" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#075985">Pendengar</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 mb-5">
+          <button type="button" id="dop-play" class="px-4 py-2 bg-orange-600 text-white text-sm font-semibold rounded-xl hover:bg-orange-700 transition">Jalankan Sumber</button>
+          <button type="button" id="dop-reset" class="px-4 py-2 bg-slate-100 text-slate-700 text-sm font-medium rounded-xl hover:bg-slate-200 transition">Ulangi</button>
+          <span id="dop-status" class="ml-auto text-xs font-semibold px-3 py-1.5 rounded-full bg-orange-50 text-orange-800">Sumber mendekat: gelombang merapat, f_p naik!</span>
+        </div>
+
+        <div class="grid sm:grid-cols-3 gap-4 mb-4">
+          <label class="block">
+            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1"><span>Frekuensi Sumber (f_s)</span><span id="dop-val-fs" class="font-bold text-orange-700">300 Hz</span></div>
+            <input id="dop-in-fs" type="range" min="100" max="800" step="20" value="300" class="w-full" />
+          </label>
+          <label class="block">
+            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1"><span>Kecepatan Sumber (v_s)</span><span id="dop-val-vs" class="font-bold text-orange-700">+40 m/s (mendekat)</span></div>
+            <input id="dop-in-vs" type="range" min="-80" max="80" step="10" value="40" class="w-full" />
+          </label>
+          <label class="block">
+            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1"><span>Cepat Rambat Bunyi (v)</span><span id="dop-val-v" class="font-bold text-orange-700">340 m/s</span></div>
+            <input id="dop-in-v" type="range" min="320" max="360" step="5" value="340" class="w-full" />
+          </label>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-3 text-center">
+          <div class="bg-orange-50 rounded-xl p-4"><div class="text-xs text-orange-700">Frekuensi Terdengar (f_p)</div><div id="dop-out-fp" class="text-2xl font-bold text-orange-900 tabular-nums mt-1">340,0 Hz</div></div>
+          <div class="formula-box border border-orange-100 rounded-xl p-4 flex flex-col justify-center">
+            <div class="text-sm font-bold text-orange-900 font-mono">f_p = [(v ± v_p) / (v ∓ v_s)] · f_s</div>
+            <div class="text-[11px] text-slate-600 mt-1">Pendengar mendekat (+) · Sumber mendekat (−)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-between items-center gap-3">
+        <button type="button" data-goto="intensitas" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">← Intensitas</button>
+        <button type="button" class="complete-next-btn px-5 py-2.5 rounded-xl bg-orange-600 text-white text-sm font-semibold hover:bg-orange-700 transition" data-complete="doppler" data-next="pelayangan">Selesai &amp; Lanjut ke Pelayangan →</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODUL 5: PELAYANGAN BUNYI ==================== -->
+    <section id="page-pelayangan" class="page-section">
+      <div class="mb-6">
+        <span class="text-xs font-semibold uppercase tracking-wide text-orange-600">Modul 5 dari 7</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-1">Pelayangan Bunyi &amp; Resonansi</h2>
+        <p class="text-slate-600 text-sm mt-1">Interferensi dua bunyi berfrekuensi hampir sama menimbulkan bunyi keras-lemah secara periodik yang disebut pelayangan.</p>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-5 mb-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <h3 class="font-bold text-slate-900 mb-3">Rumus &amp; Penerapan</h3>
+          <div class="formula-box border border-orange-100 rounded-xl p-4 text-center mb-4">
+            <div class="text-2xl font-bold text-orange-800">f_pel = |f₁ − f₂|</div>
+            <div class="text-xs text-slate-600 mt-1">Jumlah bunyi keras-lemah yang terdengar setiap sekon</div>
+          </div>
+          <p class="text-sm text-slate-600 mb-3"><strong>Resonansi</strong> terjadi saat suatu benda ikut bergetar karena frekuensi getar sumber sama dengan frekuensi alaminya.</p>
+          <div class="bg-slate-50 rounded-xl p-3 text-xs text-slate-600"><strong>Penerapan:</strong> Penyetem gitar mendengar pelayangan; jika pelayangan hilang (<span class="font-mono">f_pel = 0</span>), kedua senar sudah selaras tepat!</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <h3 class="font-bold text-slate-900 mb-3">Kalkulator Frekuensi Pelayangan</h3>
+          <div class="space-y-4 mb-5">
+            <label class="block">
+              <div class="flex justify-between text-xs font-medium text-slate-700 mb-1"><span>Frekuensi 1 (f₁)</span><span id="pl-val-f1" class="font-bold text-orange-700">440 Hz</span></div>
+              <input id="pl-in-f1" type="range" min="400" max="460" step="1" value="440" class="w-full" />
+            </label>
+            <label class="block">
+              <div class="flex justify-between text-xs font-medium text-slate-700 mb-1"><span>Frekuensi 2 (f₂)</span><span id="pl-val-f2" class="font-bold text-orange-700">434 Hz</span></div>
+              <input id="pl-in-f2" type="range" min="400" max="460" step="1" value="434" class="w-full" />
+            </label>
+          </div>
+          <div class="bg-orange-50 rounded-xl p-4 text-center">
+            <div class="text-xs text-orange-700">Frekuensi Pelayangan (f_pel)</div>
+            <div id="pl-out-fp" class="text-3xl font-bold text-orange-900 tabular-nums mt-1">6 Hz</div>
+            <div id="pl-out-note" class="text-xs text-orange-700 mt-1">6 denyut keras-lemah per detik</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-between items-center gap-3">
+        <button type="button" data-goto="doppler" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">← Efek Doppler</button>
+        <button type="button" class="complete-next-btn px-5 py-2.5 rounded-xl bg-orange-600 text-white text-sm font-semibold hover:bg-orange-700 transition" data-complete="pelayangan" data-next="latihan">Selesai &amp; Lanjut ke Latihan →</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODUL 6: LATIHAN ==================== -->
+    <section id="page-latihan" class="page-section">
+      <div class="mb-6">
+        <span class="text-xs font-semibold uppercase tracking-wide text-orange-600">Modul 6 dari 7</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-1">Latihan Soal Bertingkat</h2>
+        <p class="text-slate-600 text-sm mt-1">Masukkan angka saja (gunakan titik atau koma untuk desimal).</p>
+      </div>
+      <div id="practice-list" class="space-y-4"></div>
+      <div class="mt-6 flex justify-between items-center gap-3">
+        <button type="button" data-goto="pelayangan" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">← Pelayangan</button>
+        <button type="button" class="complete-next-btn px-5 py-2.5 rounded-xl bg-orange-600 text-white text-sm font-semibold hover:bg-orange-700 transition" data-complete="latihan" data-next="kuis">Selesai &amp; Lanjut ke Kuis →</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODUL 7: KUIS ==================== -->
+    <section id="page-kuis" class="page-section">
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wide text-orange-600">Modul 7 dari 7</span>
+          <h2 class="text-2xl font-bold text-slate-900 mt-1">Kuis Evaluasi Gelombang Bunyi</h2>
+          <p class="text-slate-600 text-sm mt-1">Pilih satu jawaban terbaik untuk melihat umpan balik langsung dan menyimpan skor ke Dashboard Guru.</p>
+        </div>
+        <div class="bg-orange-50 border border-orange-200 rounded-xl px-4 py-2 text-right">
+          <div class="text-[11px] font-medium text-orange-700">Skor Kuis</div>
+          <div id="quiz-score-live" class="text-lg font-bold text-orange-900 tabular-nums">0/0</div>
+        </div>
+      </div>
+      <div id="quiz-list" class="space-y-4"></div>
+      <div class="mt-6 flex justify-between items-center gap-3">
+        <button type="button" data-goto="latihan" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">← Latihan</button>
+        <button type="button" id="btn-reset-quiz" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">Ulangi Kuis</button>
+      </div>
+    </section>
+
+    <!-- ==================== DASHBOARD GURU ==================== -->
+    <section id="page-guru" class="page-section">
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wide text-orange-600">Panel Guru · Pak Khoir</span>
+          <h2 class="text-2xl font-bold text-slate-900 mt-1">Dashboard Nilai &amp; Progres Siswa</h2>
+          <p class="text-slate-600 text-sm mt-1">Pantau ketuntasan 7 modul Gelombang Bunyi dan unduh rekap nilai.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="btn-export-csv" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">Ekspor CSV</button>
+          <button type="button" id="btn-export-xls" class="px-3.5 py-2 rounded-xl border border-orange-200 bg-orange-50 text-xs sm:text-sm font-semibold text-orange-700 hover:bg-orange-100 transition">Ekspor XLS</button>
+          <button type="button" id="btn-download-xls" class="px-3.5 py-2 rounded-xl bg-orange-600 text-white text-xs sm:text-sm font-semibold hover:bg-orange-700 transition">Download XLS</button>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-4 gap-3 mb-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm"><div class="text-xs text-slate-500">Total Siswa</div><div id="guru-stat-total" class="text-2xl font-bold text-slate-900 tabular-nums mt-1">0</div></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm"><div class="text-xs text-slate-500">Tuntas (7/7 Modul)</div><div id="guru-stat-done" class="text-2xl font-bold text-emerald-700 tabular-nums mt-1">0</div></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm"><div class="text-xs text-slate-500">Rata-rata Progres</div><div id="guru-stat-avgprog" class="text-2xl font-bold text-orange-700 tabular-nums mt-1">0%</div></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm"><div class="text-xs text-slate-500">Rata-rata Kuis</div><div id="guru-stat-avgquiz" class="text-2xl font-bold text-slate-900 tabular-nums mt-1">-</div></div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-100 flex flex-wrap gap-3 items-center justify-between">
+          <input id="guru-search" type="text" placeholder="Cari nama atau NIS siswa..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          <select id="guru-filter-kelas" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-orange-500"><option value="SEMUA">Semua Kelas</option></select>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-xs font-semibold uppercase text-slate-500 border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3">Siswa</th><th class="px-4 py-3">Kelas</th><th class="px-4 py-3">Progres Modul</th><th class="px-4 py-3">Nilai Kuis</th><th class="px-4 py-3">Terakhir Aktif</th><th class="px-4 py-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="guru-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modals -->
+  <div id="modal-detail" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6">
+      <div class="flex items-start justify-between mb-4">
+        <div><h3 id="detail-nama" class="text-lg font-bold text-slate-900">Nama Siswa</h3><p id="detail-meta" class="text-xs text-slate-500">NIS · Kelas</p></div>
+        <button type="button" id="detail-close" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+      <div id="detail-body" class="space-y-2 text-sm"></div>
+    </div>
+  </div>
+  <div id="modal-csv" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-2xl w-full p-6">
+      <div class="flex items-start justify-between mb-3"><h3 class="text-lg font-bold text-slate-900">Ekspor Data CSV</h3><button type="button" id="csv-close" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button></div>
+      <textarea id="csv-preview" readonly rows="8" class="w-full font-mono text-xs bg-slate-50 border border-slate-300 rounded-xl p-3 mb-3"></textarea>
+      <div id="csv-status" class="hidden text-xs font-medium rounded-lg px-3 py-2 mb-3"></div>
+      <div class="flex flex-wrap gap-2 justify-end">
+        <button type="button" id="csv-copy" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Salin CSV</button>
+        <button type="button" id="csv-download" class="px-4 py-2 rounded-xl bg-orange-600 text-white text-xs font-semibold hover:bg-orange-700">Unduh .csv</button>
+      </div>
+    </div>
+  </div>
+  <div id="modal-xls" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-3xl w-full p-6">
+      <div class="flex items-start justify-between mb-3"><h3 class="text-lg font-bold text-slate-900">Ekspor Data XLS (Excel)</h3><button type="button" id="xls-close" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button></div>
+      <div id="xls-table-preview" class="max-h-64 overflow-auto border border-slate-200 rounded-xl mb-3 text-xs"></div>
+      <div id="xls-status" class="hidden text-xs font-medium rounded-lg px-3 py-2 mb-3"></div>
+      <div class="flex flex-wrap gap-2 justify-end">
+        <button type="button" id="xls-copy" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Salin Tabel untuk Excel</button>
+        <button type="button" id="xls-download" class="px-4 py-2 rounded-xl bg-orange-600 text-white text-xs font-semibold hover:bg-orange-700">Download .xls</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TEACHER_CODE = 'GURU123';
+    const STORAGE_STUDENTS = 'bunyi_app_students_v1';
+    const STORAGE_SESSION = 'bunyi_app_session_v1';
+
+    const CLASSES = [];
+    ['X', 'XI', 'XII'].forEach(lvl => { for (let i = 1; i <= 10; i++) CLASSES.push(`${lvl} ${i}`); });
+
+    const MODULES = [
+      { id: 'konsep', title: 'Sifat & Pantulan', desc: 'Infrasonik, audiosonik, ultrasonik, gema/gaung, dan sonar s = vt/2.' },
+      { id: 'dawai', title: 'Dawai & Pipa Organa', desc: 'Kalkulator frekuensi harmonik pipa terbuka dan pipa tertutup.' },
+      { id: 'intensitas', title: 'Intensitas (dB)', desc: 'Skala logaritma desibel dan gabungan sumber bunyi identik.' },
+      { id: 'doppler', title: 'Efek Doppler', desc: 'Simulasi animasi sirene bergerak mendekat dan menjauh dari pendengar.' },
+      { id: 'pelayangan', title: 'Pelayangan & Resonansi', desc: 'Kalkulator beat frequency f_pel = |f₁ − f₂| dan penerapannya.' },
+      { id: 'latihan', title: 'Latihan Bertingkat', desc: '4 soal numerik lengkap dengan Cek Jawaban dan pembahasan.' },
+      { id: 'kuis', title: 'Kuis Evaluasi', desc: '6 soal pilihan ganda dengan umpan balik instan & rekap skor.' }
+    ];
+
+    const DEFAULT_STUDENTS = [
+      { nis: '104101', nama: 'Eka Wijaya', kelas: 'XI 3', completed: ['konsep','dawai','intensitas','doppler','pelayangan','latihan','kuis'], quizCorrect: 6, quizAnswered: 6, lastActive: '26/12/2026 11:20' },
+      { nis: '104102', nama: 'Farah Diba', kelas: 'XI 7', completed: ['konsep','dawai','intensitas','doppler'], quizCorrect: 2, quizAnswered: 3, lastActive: '26/12/2026 11:55' },
+      { nis: '104103', nama: 'Gilang Ramadhan', kelas: 'X 9', completed: ['konsep','dawai'], quizCorrect: 0, quizAnswered: 0, lastActive: '25/12/2026 19:00' }
+    ];
+
+    function fmtId(num, dec = 1) { return Number(num).toFixed(dec).replace('.', ','); }
+    function escHtml(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+    function cloneDefaults() { return DEFAULT_STUDENTS.map(s => ({ ...s, completed: [...s.completed] })); }
+    function nowStamp() { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`; }
+
+    let students = cloneDefaults(), session = null, completed = new Set(), quizAnswers = {};
+    try { const s = localStorage.getItem(STORAGE_STUDENTS); if (s) students = JSON.parse(s); const ss = localStorage.getItem(STORAGE_SESSION); if (ss) session = JSON.parse(ss); } catch (e) {}
+    function saveStudents() { try { localStorage.setItem(STORAGE_STUDENTS, JSON.stringify(students)); } catch (e) {} }
+    function saveSession() { try { localStorage.setItem(STORAGE_SESSION, JSON.stringify(session)); } catch (e) {} }
+    function syncActiveStudent() {
+      if (!session || session.role !== 'siswa') return;
+      const idx = students.findIndex(s => s.nis === session.nis);
+      const quizCorrect = Object.entries(quizAnswers).filter(([qid, ans]) => QUIZ_ITEMS[qid] && ans === QUIZ_ITEMS[qid].ans).length;
+      const rec = { nis: session.nis, nama: session.nama, kelas: session.kelas, completed: Array.from(completed), quizCorrect, quizAnswered: Object.keys(quizAnswers).length, lastActive: nowStamp() };
+      if (idx >= 0) students[idx] = rec; else students.push(rec); saveStudents();
+    }
+    function saveProgress() {
+      const c = completed.size;
+      document.getElementById('progress-label').textContent = `${c}/${MODULES.length} modul`;
+      document.getElementById('progress-bar').style.width = `${Math.round((c / MODULES.length) * 100)}%`;
+      renderRoadmap(); syncActiveStudent();
+    }
+
+    const siswaKelasEl = document.getElementById('siswa-kelas'), guruFilterEl = document.getElementById('guru-filter-kelas');
+    CLASSES.forEach(k => { const o1 = document.createElement('option'); o1.value = k; o1.textContent = k; siswaKelasEl.appendChild(o1); const o2 = document.createElement('option'); o2.value = k; o2.textContent = k; guruFilterEl.appendChild(o2); });
+
+    function updateHeaderForSession() {
+      const header = document.getElementById('app-header'), nav = document.getElementById('student-nav'), prog = document.getElementById('student-progress-wrap'), badge = document.getElementById('user-badge');
+      if (!session) { header.classList.add('hidden'); return; }
+      header.classList.remove('hidden'); badge.classList.remove('hidden');
+      if (session.role === 'guru') { nav.classList.add('hidden'); prog.classList.add('hidden'); badge.textContent = `Guru: ${session.nama}`; }
+      else { nav.classList.remove('hidden'); prog.classList.remove('hidden'); badge.textContent = `${session.nama} · ${session.kelas}`; }
+    }
+    function renderRoadmap() {
+      const grid = document.getElementById('roadmap-grid'); if (!grid) return;
+      grid.innerHTML = MODULES.map((m, i) => {
+        const done = completed.has(m.id);
+        return `<button type="button" data-goto="${m.id}" class="text-left bg-white rounded-2xl border ${done ? 'border-emerald-200' : 'border-slate-200'} p-5 shadow-sm hover:border-orange-300 hover:shadow transition flex flex-col gap-2">
+          <div class="flex items-center justify-between"><span class="text-xs font-semibold text-orange-600">Modul ${i+1}</span><span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${done ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">${done ? 'Selesai' : 'Belum'}</span></div>
+          <div class="font-bold text-slate-900">${escHtml(m.title)}</div><p class="text-xs text-slate-600 leading-relaxed">${escHtml(m.desc)}</p>
+        </button>`;
+      }).join('');
+      grid.querySelectorAll('[data-goto]').forEach(el => el.addEventListener('click', () => goToPage(el.getAttribute('data-goto'))));
+    }
+    function goToPage(id) {
+      document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+      const t = document.getElementById(`page-${id}`); if (t) t.classList.add('active');
+      document.querySelectorAll('.nav-pill').forEach(b => b.classList.toggle('active', b.getAttribute('data-page') === id));
+      if (id === 'guru') renderGuruDashboard(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('tab-siswa').addEventListener('click', () => {
+      document.getElementById('form-login-siswa').classList.remove('hidden'); document.getElementById('form-login-guru').classList.add('hidden');
+      document.getElementById('tab-siswa').className = 'py-3 text-sm font-semibold text-orange-700 bg-white border-b-2 border-orange-600 transition';
+      document.getElementById('tab-guru').className = 'py-3 text-sm font-medium text-slate-500 hover:text-slate-700 transition';
+    });
+    document.getElementById('tab-guru').addEventListener('click', () => {
+      document.getElementById('form-login-guru').classList.remove('hidden'); document.getElementById('form-login-siswa').classList.add('hidden');
+      document.getElementById('tab-guru').className = 'py-3 text-sm font-semibold text-orange-700 bg-white border-b-2 border-orange-600 transition';
+      document.getElementById('tab-siswa').className = 'py-3 text-sm font-medium text-slate-500 hover:text-slate-700 transition';
+    });
+    function loadStudentStateByNis(nis) { const f = students.find(s => s.nis === nis); completed = new Set(f ? f.completed : []); quizAnswers = {}; saveProgress(); renderQuiz(); }
+    document.getElementById('form-login-siswa').addEventListener('submit', e => {
+      e.preventDefault(); const nama = document.getElementById('siswa-nama').value.trim(), nis = document.getElementById('siswa-nis').value.trim(), kelas = siswaKelasEl.value;
+      if (!nama || !nis) return; session = { role: 'siswa', nama, nis, kelas }; saveSession(); loadStudentStateByNis(nis); updateHeaderForSession(); goToPage('beranda');
+    });
+    document.getElementById('form-login-guru').addEventListener('submit', e => {
+      e.preventDefault(); const nama = document.getElementById('guru-nama').value.trim() || 'Pak Khoir', kode = document.getElementById('guru-kode').value.trim(), err = document.getElementById('guru-error');
+      if (kode !== TEACHER_CODE) { err.classList.remove('hidden'); return; } err.classList.add('hidden');
+      session = { role: 'guru', nama }; saveSession(); updateHeaderForSession(); goToPage('guru');
+    });
+    document.getElementById('btn-logout').addEventListener('click', () => { session = null; saveSession(); updateHeaderForSession(); goToPage('login'); });
+    document.querySelectorAll('.nav-pill').forEach(b => b.addEventListener('click', () => goToPage(b.getAttribute('data-page'))));
+    document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => goToPage(b.getAttribute('data-goto'))));
+    document.querySelectorAll('.complete-next-btn').forEach(b => b.addEventListener('click', () => { completed.add(b.getAttribute('data-complete')); saveProgress(); goToPage(b.getAttribute('data-next')); }));
+
+    // -------- Modul 2: Dawai & Pipa Organa --------
+    (function initPipe() {
+      let mode = 'terbuka';
+      const lEl = document.getElementById('dp-in-l'), vEl = document.getElementById('dp-in-v'), nEl = document.getElementById('dp-in-n');
+      function update() {
+        const L = parseFloat(lEl.value), v = parseFloat(vEl.value), n = parseInt(nEl.value, 10);
+        const fn = mode === 'terbuka' ? ((n + 1) * v) / (2 * L) : ((2 * n + 1) * v) / (4 * L);
+        document.getElementById('dp-val-l').textContent = `${fmtId(L, 2)} m`;
+        document.getElementById('dp-val-v').textContent = `${v} m/s`;
+        document.getElementById('dp-val-n').textContent = n === 0 ? 'n = 0 (Dasar)' : `n = ${n} (Atas ke-${n})`;
+        document.getElementById('dp-out-fn').textContent = `${fmtId(fn, 1)} Hz`;
+        document.getElementById('dp-out-fml').textContent = mode === 'terbuka' ? 'fₙ = (n+1)v / (2L)' : 'fₙ = (2n+1)v / (4L)';
+        document.getElementById('dp-out-ratio').textContent = mode === 'terbuka' ? '1 : 2 : 3 : 4' : '1 : 3 : 5 : 7';
+      }
+      document.querySelectorAll('.pipe-btn').forEach(btn => btn.addEventListener('click', () => {
+        mode = btn.getAttribute('data-pipe');
+        document.querySelectorAll('.pipe-btn').forEach(b => { b.className = b === btn ? 'pipe-btn px-4 py-2 rounded-xl text-sm font-semibold bg-orange-600 text-white transition' : 'pipe-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition'; });
+        update();
+      }));
+      [lEl, vEl, nEl].forEach(el => el.addEventListener('input', update)); update();
+    })();
+
+    // -------- Modul 3: Taraf Intensitas --------
+    (function initTI() {
+      const t1El = document.getElementById('ti-in-1'), nEl = document.getElementById('ti-in-n');
+      function update() {
+        const ti1 = parseFloat(t1El.value), n = parseInt(nEl.value, 10);
+        const add = 10 * Math.log10(n), tot = ti1 + add;
+        document.getElementById('ti-val-1').textContent = `${ti1} dB`;
+        document.getElementById('ti-val-n').textContent = `${n} sumber`;
+        document.getElementById('ti-out-tot').textContent = `${fmtId(tot, 1)} dB`;
+        document.getElementById('ti-out-note').textContent = `Kenaikan: +${fmtId(add, 1)} dB`;
+      }
+      [t1El, nEl].forEach(el => el.addEventListener('input', update)); update();
+    })();
+
+    // -------- Modul 4: Efek Doppler (Animasi SVG) --------
+    (function initDoppler() {
+      const fsEl = document.getElementById('dop-in-fs'), vsEl = document.getElementById('dop-in-vs'), vEl = document.getElementById('dop-in-v');
+      const playBtn = document.getElementById('dop-play'), resetBtn = document.getElementById('dop-reset');
+      const srcGrp = document.getElementById('dop-src'), wavesGrp = document.getElementById('dop-waves');
+      let srcX = 140, playing = false, raf = 0, lastTs = 0, emitAcc = 0, rings = [];
+
+      function updateReadout() {
+        const fs = parseFloat(fsEl.value), vs = parseFloat(vsEl.value), v = parseFloat(vEl.value);
+        // Positive vs means moving right (toward listener at x=590) -> denominator (v - vs)
+        const fp = (v / (v - vs)) * fs;
+        document.getElementById('dop-val-fs').textContent = `${fs} Hz`;
+        document.getElementById('dop-val-vs').textContent = vs > 0 ? `+${vs} m/s (mendekat)` : vs < 0 ? `${vs} m/s (menjauh)` : `0 m/s (diam)`;
+        document.getElementById('dop-val-v').textContent = `${v} m/s`;
+        document.getElementById('dop-out-fp').textContent = `${fmtId(fp, 1)} Hz`;
+        document.getElementById('dop-status').textContent = vs > 0 ? 'Sumber mendekat: gelombang merapat, f_p naik!' : vs < 0 ? 'Sumber menjauh: gelombang meregang, f_p turun!' : 'Sumber diam: frekuensi tetap sama (f_p = f_s).';
+      }
+
+      function renderRings() {
+        wavesGrp.innerHTML = rings.map(r => `<circle cx="${r.x.toFixed(1)}" cy="108" r="${r.r.toFixed(1)}" fill="none" stroke="#ea580c" stroke-width="1.6" stroke-opacity="${Math.max(0.08, 0.7 - r.r / 240).toFixed(2)}" />`).join('');
+        srcGrp.setAttribute('transform', `translate(${srcX.toFixed(1)}, 112)`);
+      }
+
+      function resetSim() {
+        playing = false; cancelAnimationFrame(raf);
+        const vs = parseFloat(vsEl.value);
+        srcX = vs >= 0 ? 120 : 420;
+        rings = [{ x: srcX, r: 10 }]; emitAcc = 0;
+        playBtn.textContent = 'Jalankan Sumber';
+        updateReadout(); renderRings();
+      }
+
+      function tick(ts) {
+        if (!playing) return;
+        const dt = lastTs ? Math.min(0.04, (ts - lastTs) / 1000) : 1 / 60;
+        lastTs = ts;
+        const vs = parseFloat(vsEl.value);
+        srcX += vs * 0.9 * dt;
+        emitAcc += dt;
+        if (emitAcc >= 0.24) { emitAcc = 0; rings.push({ x: srcX, r: 8 }); }
+        rings.forEach(r => { r.r += 110 * dt; });
+        rings = rings.filter(r => r.r < 230);
+        if (srcX > 540 || srcX < 60) { playing = false; playBtn.textContent = 'Jalankan Sumber'; }
+        renderRings();
+        if (playing) raf = requestAnimationFrame(tick);
+      }
+
+      playBtn.addEventListener('click', () => {
+        if (playing) { playing = false; cancelAnimationFrame(raf); playBtn.textContent = 'Lanjutkan'; }
+        else { if (srcX > 535 || srcX < 65) resetSim(); playing = true; lastTs = 0; playBtn.textContent = 'Jeda'; raf = requestAnimationFrame(tick); }
+      });
+      resetBtn.addEventListener('click', resetSim);
+      [fsEl, vsEl, vEl].forEach(el => el.addEventListener('input', () => { updateReadout(); if (!playing) resetSim(); }));
+      resetSim();
+    })();
+
+    // -------- Modul 5: Pelayangan --------
+    (function initBeat() {
+      const f1El = document.getElementById('pl-in-f1'), f2El = document.getElementById('pl-in-f2');
+      function update() {
+        const f1 = parseInt(f1El.value, 10), f2 = parseInt(f2El.value, 10), fp = Math.abs(f1 - f2);
+        document.getElementById('pl-val-f1').textContent = `${f1} Hz`;
+        document.getElementById('pl-val-f2').textContent = `${f2} Hz`;
+        document.getElementById('pl-out-fp').textContent = `${fp} Hz`;
+        document.getElementById('pl-out-note').textContent = fp === 0 ? 'Bunyi selaras tepat (tidak ada pelayangan)!' : `${fp} denyut keras-lemah per detik`;
+      }
+      [f1El, f2El].forEach(el => el.addEventListener('input', update)); update();
+    })();
+
+    // -------- Modul 6: Latihan --------
+    const PRACTICE_ITEMS = [
+      { level: 'Mudah · Sonar', q: 'Kapal memancarkan sinyal sonar dan gema terdengar kembali setelah 2 s. Jika cepat rambat bunyi di air 340 m/s, berapa kedalaman dasar (m)?', ans: 340, tol: 1, sol: 's = (v · t) / 2 = (340 × 2) / 2 = 340 m.' },
+      { level: 'Sedang · Taraf Intensitas', q: 'Satu sirine menghasilkan taraf intensitas 60 dB. Berapa taraf intensitas 10 sirine identik yang berbunyi bersama (dB)?', ans: 70, tol: 0.2, sol: 'TI_n = TI₁ + 10 log(10) = 60 + 10(1) = 70 dB.' },
+      { level: 'Menengah · Efek Doppler', q: 'Sumber bunyi (300 Hz) mendekati pendengar diam dengan kecepatan 40 m/s. Jika v = 340 m/s, berapa frekuensi yang terdengar (Hz)?', ans: 340, tol: 1, sol: 'f_p = [340 / (340 − 40)] × 300 = (340 / 300) × 300 = 340 Hz.' },
+      { level: 'Menantang · Pelayangan', q: 'Dua garpu tala berfrekuensi 440 Hz dan 434 Hz dibunyikan bersama. Berapa frekuensi pelayangannya (Hz)?', ans: 6, tol: 0.1, sol: 'f_pel = |440 − 434| = 6 Hz.' }
+    ];
+    function renderPractice() {
+      const wrap = document.getElementById('practice-list');
+      wrap.innerHTML = PRACTICE_ITEMS.map((item, idx) => `<div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="text-xs font-semibold text-orange-600 mb-1">Soal ${idx+1} · ${escHtml(item.level)}</div><p class="text-sm text-slate-800 mb-3">${escHtml(item.q)}</p>
+        <div class="flex flex-wrap gap-2 items-center"><input id="prac-in-${idx}" type="text" placeholder="Jawaban angka..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm w-44 focus:outline-none focus:ring-2 focus:ring-orange-500" /><button type="button" data-prac-check="${idx}" class="px-4 py-2 rounded-xl bg-orange-600 text-white text-sm font-semibold hover:bg-orange-700 transition">Cek Jawaban</button></div>
+        <div id="prac-fb-${idx}" class="hidden mt-3 text-xs rounded-xl p-3 border"></div>
+      </div>`).join('');
+      wrap.querySelectorAll('[data-prac-check]').forEach(btn => btn.addEventListener('click', () => {
+        const idx = parseInt(btn.getAttribute('data-prac-check'), 10), item = PRACTICE_ITEMS[idx];
+        const val = parseFloat(document.getElementById(`prac-in-${idx}`).value.trim().replace(',', '.'));
+        const fb = document.getElementById(`prac-fb-${idx}`); fb.classList.remove('hidden');
+        if (Number.isNaN(val)) { fb.className = 'mt-3 text-xs rounded-xl p-3 border bg-amber-50 border-amber-200 text-amber-800'; fb.textContent = 'Masukkan angka yang valid terlebih dahulu.'; return; }
+        const ok = Math.abs(val - item.ans) <= item.tol;
+        fb.className = ok ? 'mt-3 text-xs rounded-xl p-3 border bg-emerald-50 border-emerald-200 text-emerald-800' : 'mt-3 text-xs rounded-xl p-3 border bg-rose-50 border-rose-200 text-rose-800';
+        fb.innerHTML = ok ? `<strong>Benar!</strong> Pembahasan: ${escHtml(item.sol)}` : `<strong>Belum tepat.</strong> Jawaban benar: <strong>${item.ans}</strong>. Pembahasan: ${escHtml(item.sol)}`;
+      }));
+    }
+
+    // -------- Modul 7: Kuis --------
+    const QUIZ_ITEMS = [
+      { q: 'Bunyi merambat paling cepat pada medium ...', opts: ['Ruang hampa', 'Udara (gas)', 'Air (cair)', 'Besi (padat)'], ans: 3, exp: 'Partikel zat padat paling rapat sehingga rambatan bunyi paling cepat.' },
+      { q: 'Frekuensi bunyi yang dapat didengar manusia (audiosonik) adalah ...', opts: ['< 20 Hz', '20 – 20.000 Hz', '> 20.000 Hz', '0 – 10 Hz'], ans: 1, exp: 'Rentang pendengaran manusia normal adalah 20 Hz hingga 20.000 Hz.' },
+      { q: 'Perbandingan frekuensi nada dasar hingga nada atas ke-2 pada pipa organa tertutup adalah ...', opts: ['1 : 2 : 3', '1 : 3 : 5', '2 : 4 : 6', '1 : 4 : 9'], ans: 1, exp: 'Pipa organa tertutup hanya menghasilkan harmonik ganjil (1 : 3 : 5 : ...).' },
+      { q: 'Saat sumber bunyi (sirene) bergerak mendekati pendengar diam, frekuensi yang terdengar menjadi ...', opts: ['Lebih tinggi', 'Lebih rendah', 'Tetap', 'Nol'], ans: 0, exp: 'Muka gelombang merapat di depan sumber sehingga frekuensi terdengar meningkat.' },
+      { q: 'Jika 100 sumber bunyi identik (masing-masing 50 dB) berbunyi bersama, taraf intensitas totalnya adalah ...', opts: ['60 dB', '70 dB', '150 dB', '5000 dB'], ans: 1, exp: 'TI = 50 + 10 log(100) = 50 + 20 = 70 dB.' },
+      { q: 'Dua gelombang bunyi berfrekuensi 512 Hz dan 516 Hz menimbulkan pelayangan sebesar ...', opts: ['2 Hz', '4 Hz', '8 Hz', '514 Hz'], ans: 1, exp: 'f_pel = |516 − 512| = 4 Hz.' }
+    ];
+    function renderQuiz() {
+      const wrap = document.getElementById('quiz-list'); let c = 0; const a = Object.keys(quizAnswers).length;
+      wrap.innerHTML = QUIZ_ITEMS.map((item, qid) => {
+        const p = quizAnswers[qid], done = p !== undefined; if (done && p === item.ans) c++;
+        return `<div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="text-xs font-semibold text-orange-600 mb-1">Pertanyaan ${qid+1} dari ${QUIZ_ITEMS.length}</div><p class="text-sm font-medium text-slate-900 mb-3">${escHtml(item.q)}</p>
+          <div class="grid sm:grid-cols-2 gap-2">${item.opts.map((opt, oid) => {
+            let cls = 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-orange-50 hover:border-orange-300';
+            if (done) { if (oid === item.ans) cls = 'border-emerald-400 bg-emerald-50 text-emerald-900 font-semibold'; else if (oid === p) cls = 'border-rose-400 bg-rose-50 text-rose-900'; else cls = 'border-slate-100 bg-slate-50 text-slate-400'; }
+            return `<button type="button" data-q="${qid}" data-o="${oid}" ${done ? 'disabled' : ''} class="text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm transition ${cls}">${String.fromCharCode(65+oid)}. ${escHtml(opt)}</button>`;
+          }).join('')}</div>
+          ${done ? `<div class="mt-3 text-xs rounded-xl p-3 border ${p === item.ans ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'}"><strong>${p === item.ans ? 'Benar!' : 'Kurang tepat.'}</strong> ${escHtml(item.exp)}</div>` : ''}
+        </div>`;
+      }).join('');
+      document.getElementById('quiz-score-live').textContent = `${c}/${a}`;
+      wrap.querySelectorAll('[data-q]').forEach(btn => btn.addEventListener('click', () => {
+        quizAnswers[parseInt(btn.getAttribute('data-q'), 10)] = parseInt(btn.getAttribute('data-o'), 10);
+        if (Object.keys(quizAnswers).length === QUIZ_ITEMS.length) completed.add('kuis');
+        renderQuiz(); saveProgress();
+      }));
+    }
+    document.getElementById('btn-reset-quiz').addEventListener('click', () => { quizAnswers = {}; renderQuiz(); syncActiveStudent(); });
+
+    // -------- Dashboard Guru & Exports --------
+    function renderGuruDashboard() {
+      const q = document.getElementById('guru-search').value.trim().toLowerCase(), fk = guruFilterEl.value;
+      const filtered = students.filter(s => (!q || s.nama.toLowerCase().includes(q) || s.nis.toLowerCase().includes(q)) && (fk === 'SEMUA' || s.kelas === fk));
+      document.getElementById('guru-stat-total').textContent = filtered.length;
+      document.getElementById('guru-stat-done').textContent = filtered.filter(s => s.completed.length === MODULES.length).length;
+      document.getElementById('guru-stat-avgprog').textContent = `${filtered.length ? Math.round(filtered.reduce((a, s) => a + (s.completed.length / MODULES.length) * 100, 0) / filtered.length) : 0}%`;
+      const qr = filtered.filter(s => s.quizAnswered > 0);
+      document.getElementById('guru-stat-avgquiz').textContent = qr.length ? Math.round(qr.reduce((a, s) => a + (s.quizCorrect / s.quizAnswered) * 100, 0) / qr.length) + '%' : '-';
+      const tbody = document.getElementById('guru-tbody');
+      if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-sm text-slate-500">Tidak ada siswa yang cocok dengan filter.</td></tr>'; return; }
+      tbody.innerHTML = filtered.map(s => {
+        const pct = Math.round((s.completed.length / MODULES.length) * 100), qt = s.quizAnswered > 0 ? `${s.quizCorrect}/${s.quizAnswered} (${Math.round(s.quizCorrect/s.quizAnswered*100)}%)` : 'Belum';
+        return `<tr class="hover:bg-slate-50"><td class="px-4 py-3"><div class="font-semibold text-slate-900">${escHtml(s.nama)}</div><div class="text-xs text-slate-500">NIS ${escHtml(s.nis)}</div></td><td class="px-4 py-3"><span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${escHtml(s.kelas)}</span></td><td class="px-4 py-3"><div class="flex items-center gap-2"><div class="w-20 h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-orange-600" style="width:${pct}%"></div></div><span class="text-xs font-medium text-slate-700 tabular-nums">${s.completed.length}/${MODULES.length}</span></div></td><td class="px-4 py-3 text-xs font-semibold text-slate-800 tabular-nums">${escHtml(qt)}</td><td class="px-4 py-3 text-xs text-slate-500 tabular-nums">${escHtml(s.lastActive || '-')}</td><td class="px-4 py-3 text-right"><button type="button" data-detail-nis="${escHtml(s.nis)}" class="text-xs font-semibold text-orange-600 hover:text-orange-800">Detail</button></td></tr>`;
+      }).join('');
+      tbody.querySelectorAll('[data-detail-nis]').forEach(btn => btn.addEventListener('click', () => openDetailModal(btn.getAttribute('data-detail-nis'))));
+    }
+    function openDetailModal(nis) {
+      const s = students.find(x => x.nis === nis); if (!s) return;
+      document.getElementById('detail-nama').textContent = s.nama; document.getElementById('detail-meta').textContent = `NIS ${s.nis} · Kelas ${s.kelas}`;
+      document.getElementById('detail-body').innerHTML = MODULES.map((m, i) => { const ok = s.completed.includes(m.id); return `<div class="flex items-center justify-between py-1.5 border-b border-slate-100 last:border-0"><span class="text-slate-700">${i+1}. ${escHtml(m.title)}</span><span class="text-xs font-semibold px-2 py-0.5 rounded-full ${ok ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">${ok ? 'Selesai' : 'Belum'}</span></div>`; }).join('');
+      const modal = document.getElementById('modal-detail'); modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+    document.getElementById('detail-close').addEventListener('click', () => { const m = document.getElementById('modal-detail'); m.classList.add('hidden'); m.classList.remove('flex'); });
+    document.getElementById('guru-search').addEventListener('input', renderGuruDashboard); guruFilterEl.addEventListener('change', renderGuruDashboard);
+
+    const EXPORT_HEADERS = ['NIS', 'Nama', 'Kelas', 'Modul Selesai', 'Persentase', 'Skor Kuis', 'Nilai Kuis', 'Terakhir Aktif'];
+    function getExportRows() { return students.map(s => [s.nis, s.nama, s.kelas, `${s.completed.length}/${MODULES.length}`, `${Math.round(s.completed.length / MODULES.length * 100)}%`, s.quizAnswered > 0 ? `${s.quizCorrect}/${s.quizAnswered}` : 'Belum', s.quizAnswered > 0 ? `${Math.round(s.quizCorrect / s.quizAnswered * 100)}%` : '-', s.lastActive || '-']); }
+    function copyFallback(text, onDone) { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(() => onDone(true)).catch(() => { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); document.body.removeChild(ta); onDone(ok); }); } else { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); document.body.removeChild(ta); onDone(ok); } }
+    function showCsvStatus(msg, ok = true) { const el = document.getElementById('csv-status'); el.className = `text-xs font-medium rounded-lg px-3 py-2 mb-3 ${ok ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}`; el.textContent = msg; el.classList.remove('hidden'); }
+    function showXlsStatus(msg, ok = true) { const el = document.getElementById('xls-status'); el.className = `text-xs font-medium rounded-lg px-3 py-2 mb-3 ${ok ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}`; el.textContent = msg; el.classList.remove('hidden'); }
+
+    document.getElementById('btn-export-csv').addEventListener('click', () => { document.getElementById('csv-preview').value = [EXPORT_HEADERS, ...getExportRows()].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n'); document.getElementById('csv-status').classList.add('hidden'); const m = document.getElementById('modal-csv'); m.classList.remove('hidden'); m.classList.add('flex'); });
+    document.getElementById('csv-close').addEventListener('click', () => { const m = document.getElementById('modal-csv'); m.classList.add('hidden'); m.classList.remove('flex'); });
+    document.getElementById('csv-copy').addEventListener('click', () => copyFallback(document.getElementById('csv-preview').value, ok => showCsvStatus(ok ? 'CSV berhasil disalin!' : 'Gagal menyalin otomatis.', ok)));
+    document.getElementById('csv-download').addEventListener('click', () => { const blob = new Blob(['\uFEFF' + document.getElementById('csv-preview').value], { type: 'text/csv;charset=utf-8;' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'rekap_gelombang_bunyi.csv'; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(() => URL.revokeObjectURL(url), 1000); showCsvStatus('File CSV telah diminta untuk diunduh.'); });
+
+    function prepareXlsData() { const rows = getExportRows(); const tblHtml = `<table border="1" style="border-collapse:collapse;width:100%;"><thead><tr>${EXPORT_HEADERS.map(h => `<th style="background:#fff7ed;padding:6px 8px;text-align:left;">${escHtml(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(v => `<td style="padding:6px 8px;">${escHtml(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`; return { tblHtml, tsv: [EXPORT_HEADERS, ...rows].map(r => r.join('\t')).join('\n') }; }
+    function triggerXlsDownload() { const { tblHtml } = prepareXlsData(); const blob = new Blob([`\uFEFF<html><head><meta charset="utf-8"></head><body>${tblHtml}</body></html>`], { type: 'application/vnd.ms-excel;charset=utf-8;' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'rekap_gelombang_bunyi.xls'; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(() => URL.revokeObjectURL(url), 1000); }
+    document.getElementById('btn-export-xls').addEventListener('click', () => { document.getElementById('xls-table-preview').innerHTML = prepareXlsData().tblHtml; document.getElementById('xls-status').classList.add('hidden'); const m = document.getElementById('modal-xls'); m.classList.remove('hidden'); m.classList.add('flex'); });
+    document.getElementById('btn-download-xls').addEventListener('click', () => { document.getElementById('xls-table-preview').innerHTML = prepareXlsData().tblHtml; triggerXlsDownload(); showXlsStatus('Download .xls dijalankan. Jika diblokir, klik Salin Tabel untuk Excel.'); const m = document.getElementById('modal-xls'); m.classList.remove('hidden'); m.classList.add('flex'); });
+    document.getElementById('xls-close').addEventListener('click', () => { const m = document.getElementById('modal-xls'); m.classList.add('hidden'); m.classList.remove('flex'); });
+    document.getElementById('xls-copy').addEventListener('click', () => copyFallback(prepareXlsData().tsv, ok => showXlsStatus(ok ? 'Tabel Excel (TSV) berhasil disalin!' : 'Gagal menyalin otomatis.', ok)));
+    document.getElementById('xls-download').addEventListener('click', () => { triggerXlsDownload(); showXlsStatus('Download .xls dijalankan. Jika diblokir, klik Salin Tabel untuk Excel.'); });
+
+    // -------- Mode Proyektor --------
+    (function initDisplayScale() {
+      const KEY = 'bunyi_app_scale_v1', buttons = document.querySelectorAll('.scale-btn');
+      function applyScale(px) { const size = [16, 18, 20].includes(px) ? px : 16; document.documentElement.style.fontSize = size + 'px'; buttons.forEach(b => b.classList.toggle('active', parseInt(b.getAttribute('data-scale'), 10) === size)); try { localStorage.setItem(KEY, String(size)); } catch (e) {} }
+      let saved = 16; try { const raw = parseInt(localStorage.getItem(KEY) || '16', 10); if ([16, 18, 20].includes(raw)) saved = raw; } catch (e) {}
+      applyScale(saved); buttons.forEach(b => b.addEventListener('click', () => applyScale(parseInt(b.getAttribute('data-scale'), 10))));
+    })();
+
+    renderPractice(); renderQuiz(); renderRoadmap();
+    if (session) { updateHeaderForSession(); if (session.role === 'guru') goToPage('guru'); else { loadStudentStateByNis(session.nis); goToPage('beranda'); } }
+    else goToPage('login');
+  </script>
+</body>
+</html>

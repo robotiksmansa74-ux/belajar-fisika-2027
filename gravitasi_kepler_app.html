@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorium Fisika 3D — Gravitasi Newton &amp; Hukum Kepler</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root { --accent: #4338ca; --accent2: #2563eb; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .formula-box { font-family: 'Inter', Georgia, Cambria, "Times New Roman", serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .sim-fs-panel.is-fs,
+    .sim-fs-panel:fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 60 !important;
+      border-radius: 0 !important;
+      border: none !important;
+      margin: 0 !important;
+      padding: 1rem 1.25rem !important;
+      display: grid !important;
+      grid-template-columns: minmax(270px, 330px) minmax(0, 1fr) !important;
+      grid-template-rows: 1fr !important;
+      align-items: stretch !important;
+      gap: 1rem !important;
+      overflow: hidden !important;
+      background: #f1f5f9 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+    }
+    .sim-fs-panel.is-fs > .sim-controls-col,
+    .sim-fs-panel:fullscreen > .sim-controls-col {
+      grid-column: 1 / 2 !important;
+      grid-row: 1 / 2 !important;
+      width: auto !important;
+      min-width: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 0.85rem !important;
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 1rem !important;
+      padding: 1.1rem !important;
+      overflow-y: auto !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
+    }
+    .sim-fs-panel.is-fs > .sim-controls-col .grid,
+    .sim-fs-panel:fullscreen > .sim-controls-col .grid {
+      grid-template-columns: 1fr !important;
+      gap: 0.8rem !important;
+    }
+    .sim-fs-panel.is-fs > .sim-stage-col,
+    .sim-fs-panel:fullscreen > .sim-stage-col {
+      grid-column: 2 / 3 !important;
+      grid-row: 1 / 2 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      min-width: 0 !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+    }
+    .sim-fs-panel.is-fs .sim3d-wrap,
+    .sim-fs-panel:fullscreen .sim3d-wrap {
+      flex: 1 1 auto !important;
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    .sim-fs-panel.is-fs canvas,
+    .sim-fs-panel:fullscreen canvas {
+      width: 100% !important;
+      height: 100% !important;
+      max-height: calc(100vh - 5rem) !important;
+      object-fit: contain !important;
+    }
+    @media (max-width: 860px) {
+      .sim-fs-panel.is-fs,
+      .sim-fs-panel:fullscreen {
+        grid-template-columns: 1fr !important;
+        grid-template-rows: auto minmax(280px, 1fr) !important;
+        overflow-y: auto !important;
+      }
+      .sim-fs-panel.is-fs > .sim-controls-col,
+      .sim-fs-panel:fullscreen > .sim-controls-col {
+        grid-column: 1 / -1 !important;
+        grid-row: 1 / 2 !important;
+      }
+      .sim-fs-panel.is-fs > .sim-stage-col,
+      .sim-fs-panel:fullscreen > .sim-stage-col {
+        grid-column: 1 / -1 !important;
+        grid-row: 2 / 3 !important;
+      }
+      .sim-fs-panel.is-fs canvas,
+      .sim-fs-panel:fullscreen canvas {
+        max-height: 58vh !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- LOGIN VIEW -->
+  <div id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-indigo-950 via-blue-950 to-slate-950">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-indigo-100 overflow-hidden">
+      <div class="bg-gradient-to-r from-indigo-700 to-blue-600 p-6 text-white text-center">
+        <div class="inline-flex items-center justify-center w-16 h-12 rounded-2xl bg-white/15 backdrop-blur mb-3 font-extrabold text-sm">T²∝a³</div>
+        <h1 class="text-2xl font-extrabold tracking-tight">Gravitasi &amp; Kepler</h1>
+        <p class="text-indigo-100 text-sm mt-1">10 Modul • Simulasi 3D Orbit, Medan, Sumur Potensial &amp; Tata Surya</p>
+      </div>
+      <div class="p-6 space-y-5">
+        <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl text-sm font-bold">
+          <button type="button" id="tab-siswa" class="py-2 rounded-lg bg-white text-indigo-700 shadow-sm transition">Login Siswa</button>
+          <button type="button" id="tab-guru" class="py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">Login Guru</button>
+        </div>
+
+        <form id="form-siswa" class="space-y-3.5">
+          <div>
+            <label for="s-nama" class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap</label>
+            <input id="s-nama" type="text" required placeholder="Contoh: Raka Pratama" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="s-kelas" class="block text-xs font-bold text-slate-700 mb-1">Kelas</label>
+              <select id="s-kelas" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-indigo-500 outline-none"></select>
+            </div>
+            <div>
+              <label for="s-nis" class="block text-xs font-bold text-slate-700 mb-1">NIS / Kode Siswa</label>
+              <input id="s-nis" type="text" required placeholder="141401" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-sm shadow transition">Masuk sebagai Siswa</button>
+        </form>
+
+        <form id="form-guru" class="space-y-3.5 hidden">
+          <div>
+            <label for="g-nama" class="block text-xs font-bold text-slate-700 mb-1">Nama Guru</label>
+            <input id="g-nama" type="text" value="Pak Khoir" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+          </div>
+          <div>
+            <label for="g-kode" class="block text-xs font-bold text-slate-700 mb-1">Kode Akses Guru</label>
+            <input id="g-kode" type="password" required placeholder="Demo: GURU123" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            <p class="text-[11px] text-slate-500 mt-1">Kode akses demo: <span class="font-mono font-bold text-slate-700">GURU123</span></p>
+          </div>
+          <p id="guru-err" class="text-xs font-semibold text-rose-600 hidden"></p>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow transition">Masuk Dashboard Guru</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app-view" class="hidden min-h-screen flex flex-col">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-700 to-blue-600 text-white font-extrabold flex items-center justify-center shadow-sm text-sm">G</div>
+          <div>
+            <div class="font-extrabold text-slate-900 leading-tight">Gravitasi Newton &amp; Hukum Kepler</div>
+            <div id="user-badge" class="text-xs text-slate-500 font-medium"></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="inline-flex items-center bg-slate-100 rounded-lg p-0.5 border border-slate-200" title="Mode Proyektor (Ukuran Teks)">
+            <button type="button" data-scale="16" class="scale-btn px-2 py-1 rounded text-xs font-bold">A</button>
+            <button type="button" data-scale="18" class="scale-btn px-2 py-1 rounded text-xs font-bold">A+</button>
+            <button type="button" data-scale="20" class="scale-btn px-2 py-1 rounded text-xs font-bold">A++</button>
+          </div>
+          <span id="progress-pill" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-200 tabular-nums"></span>
+          <button type="button" id="btn-logout" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Keluar</button>
+        </div>
+      </div>
+      <nav id="module-nav" class="bg-slate-50 border-t border-slate-200 overflow-x-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex gap-1.5 py-2 min-w-max"></div>
+      </nav>
+    </header>
+
+    <main id="main-content" class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6"></main>
+
+    <footer class="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
+      Laboratorium Fisika SMA 3D • Konstanta G = 6,67 × 10⁻¹¹ N·m²/kg² • Asumsi permukaan Bumi <span class="font-semibold text-slate-700">g₀ = 10 m/s²</span>
+    </footer>
+  </div>
+
+  <!-- MODAL UMUM -->
+  <div id="modal-overlay" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200">
+        <h3 id="modal-title" class="font-extrabold text-slate-900"></h3>
+        <button type="button" id="modal-close" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto text-sm"></div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    const G_CONST = 6.674e-11;
+    const M_EARTH = 5.972e24;
+    const R_EARTH = 6.371e6;
+    const G0 = 10;
+    const LS_STUDENTS = 'gravitasi_kepler_students_v1';
+    const LS_SESSION  = 'gravitasi_kepler_session_v1';
+    const LS_SCALE    = 'gravitasi_kepler_scale_v1';
+    const TEACHER_CODE = 'GURU123';
+
+    const CLASSES = [];
+    for (const lvl of ['X', 'XI', 'XII']) {
+      for (let i = 1; i <= 10; i++) CLASSES.push(`${lvl} ${i}`);
+    }
+
+    const MODULES = [
+      { id: 'newton',   label: '1. Gravitasi Newton' },
+      { id: 'medan',    label: '2. Medan Gravitasi (g)' },
+      { id: 'energi',   label: '3. Sumur Potensial' },
+      { id: 'orbit',    label: '4. Orbit Satelit' },
+      { id: 'lepas',    label: '5. Kecepatan Lepas' },
+      { id: 'kepler12', label: '6. Hukum I & II Kepler' },
+      { id: 'kepler3',  label: '7. Hukum III Kepler' },
+      { id: 'berat',    label: '8. Berat di Planet Lain' },
+      { id: 'latihan',  label: '9. Latihan (10 Soal)' },
+      { id: 'kuis',     label: '10. Kuis (10 Soal)' }
+    ];
+
+    const DEMO_STUDENTS = [
+      {
+        nis: '141401', nama: 'Raka Pratama', kelas: 'X 1',
+        completed: MODULES.map(m => m.id),
+        practice: { 0:true,1:true,2:true,3:true,4:true,5:true,6:true,7:true,8:true,9:true },
+        quiz: { answers: [2,1,3,0,2,1,3,0,2,1], score: 10, total: 10 },
+        lastActive: '2026-12-27 21:10'
+      },
+      {
+        nis: '141402', nama: 'Zahra Amelia', kelas: 'X 4',
+        completed: ['newton','medan','energi','orbit','lepas'],
+        practice: { 0:true,1:true,2:true,3:false },
+        quiz: { answers: [2,1,3,1], score: 3, total: 4 },
+        lastActive: '2026-12-27 20:30'
+      },
+      {
+        nis: '141403', nama: 'Aldi Kurniawan', kelas: 'X 8',
+        completed: ['newton','medan'],
+        practice: { 0:true },
+        quiz: null,
+        lastActive: '2026-12-27 19:50'
+      }
+    ];
+
+    const PRACTICE_QS = [
+      {
+        level: 'Dasar',
+        q: 'Dua benda bermassa saling tarik dengan gaya F = 36 N saat berjarak r. Jika jaraknya diperbesar menjadi 3r, berapakah gaya gravitasinya sekarang (N)?',
+        ans: 4, tol: 0.1, unit: 'N',
+        sol: 'F ∝ 1/r². Saat r menjadi 3r, F′ = F / 3² = 36 / 9 = 4 N.'
+      },
+      {
+        level: 'Dasar',
+        q: 'Sebuah satelit berada pada ketinggian h = R (satu kali jari-jari Bumi) di atas permukaan Bumi (g₀ = 10 m/s²). Hitung kuat medan gravitasi di posisi satelit (m/s²)!',
+        ans: 2.5, tol: 0.05, unit: 'm/s²',
+        sol: 'g(h) = g₀ · [R / (R + h)]² = 10 · (1/2)² = 10 / 4 = 2,5 m/s².'
+      },
+      {
+        level: 'Menengah',
+        q: 'Planet A memiliki massa 4 kali massa Bumi dan jari-jari 2 kali jari-jari Bumi. Jika g₀ Bumi = 10 m/s², hitung percepatan gravitasi di permukaan planet A (m/s²)!',
+        ans: 10, tol: 0.1, unit: 'm/s²',
+        sol: 'g_A = g₀ · (M_A/M_B) · (R_B/R_A)² = 10 · 4 · (1/2)² = 10 × 4 × 0,25 = 10 m/s².'
+      },
+      {
+        level: 'Menengah',
+        q: 'Berat seorang astronot di permukaan Bumi (g₀ = 10 m/s²) adalah 600 N. Berapakah beratnya di Bulan yang memiliki percepatan gravitasi 1,6 m/s² (N)?',
+        ans: 96, tol: 1, unit: 'N',
+        sol: 'Massa astronot m = W/g₀ = 600/10 = 60 kg. Berat di Bulan: W_b = 60 × 1,6 = 96 N.'
+      },
+      {
+        level: 'Menengah',
+        q: 'Dua benda bermassa m₁ = 2 kg dan m₂ = 8 kg terpisah jarak 3 m. Pada jarak berapa meter dari m₁ titik memiliki medan gravitasi nol (resultan g = 0)?',
+        ans: 1, tol: 0.05, unit: 'm',
+        sol: '√m₁ / x = √m₂ / (3 − x) ⇒ √2 / x = √8 / (3 − x) ⇒ 1 / x = 2 / (3 − x) ⇒ 3 − x = 2x ⇒ x = 1 m.'
+      },
+      {
+        level: 'Menengah',
+        q: 'Sebuah planet memiliki jarak rata-rata ke Matahari a = 4 SA (Satuan Astronomi). Menurut Hukum III Kepler, hitung periode orbit planet tersebut (tahun Bumi)!',
+        ans: 8, tol: 0.1, unit: 'tahun',
+        sol: 'T² = a³ = 4³ = 64 ⇒ T = √64 = 8 tahun.'
+      },
+      {
+        level: 'HOTS',
+        q: 'Jika kecepatan orbit satelit dekat permukaan Bumi v_orb = 7,9 km/s, hitung perkiraan kecepatan lepas (escape velocity) dari permukaan Bumi (km/s)!',
+        ans: 11.17, tol: 0.15, unit: 'km/s',
+        sol: 'v_lepas = √2 · v_orb = 1,414 × 7,9 ≈ 11,17 km/s.'
+      },
+      {
+        level: 'HOTS',
+        q: 'Dua planet X dan Y mengorbit Matahari dengan perbandingan jari-jari orbit R_X : R_Y = 1 : 4. Jika periode planet X adalah 2 tahun, berapakah periode planet Y (tahun)?',
+        ans: 16, tol: 0.2, unit: 'tahun',
+        sol: '(T_Y/T_X)² = (R_Y/R_X)³ = 4³ = 64 ⇒ T_Y/T_X = 8 ⇒ T_Y = 8 × 2 = 16 tahun.'
+      },
+      {
+        level: 'UTBK',
+        q: 'Energi potensial gravitasi sebuah benda pada jarak R dari pusat Bumi adalah −100 MJ. Berapakah energi potensialnya saat dipindahkan ke ketinggian h = R dari permukaan (r = 2R), dalam MJ?',
+        ans: -50, tol: 1, unit: 'MJ',
+        sol: 'Ep = −GMm/r ∝ −1/r. Saat r menjadi 2R, Ep′ = −100 / 2 = −50 MJ.'
+      },
+      {
+        level: 'UTBK',
+        q: 'Gaya gravitasi di permukaan Bumi bernilai 10 m/s². Pada ketinggian berapa (dalam kelipatan R) percepatan gravitasi turun menjadi 1/9 g₀?',
+        ans: 2, tol: 0.05, unit: 'R',
+        sol: 'g/g₀ = [R/(R+h)]² = 1/9 ⇒ R/(R+h) = 1/3 ⇒ R + h = 3R ⇒ h = 2R.'
+      }
+    ];
+
+    const QUIZ_QS = [
+      {
+        q: 'Menurut Hukum Gravitasi Newton, jika jarak antara dua massa diduakalikan, maka gaya tarik gravitasinya menjadi ...',
+        opts: ['2 kali semula', '½ kali semula', '¼ kali semula', '4 kali semula'],
+        ans: 2,
+        exp: 'F berbanding terbalik dengan kuadrat jarak (1/r²). Jika r menjadi 2r, maka F menjadi 1/2² = ¼ kali semula.'
+      },
+      {
+        q: 'Arah vektor kuat medan gravitasi (g⃗) di sekitar sebuah planet selalu ...',
+        opts: ['Menjauhi pusat planet', 'Menuju pusat planet', 'Sejajar garis orbit', 'Tegak lurus garis hubung'],
+        ans: 1,
+        exp: 'Gaya gravitasi selalu bersifat tarik-menarik sehingga arah vektor g⃗ selalu radial menuju pusat massa planet.'
+      },
+      {
+        q: 'Mengapa energi potensial gravitasi Ep = −GMm/r bertanda negatif?',
+        opts: ['Karena massa selalu negatif', 'Karena jarak dihitung dari kutub', 'Karena konstanta G negatif', 'Karena titik acuan Ep = 0 ditetapkan di tak hingga (r → ∞) dan gaya bersifat tarik'],
+        ans: 3,
+        exp: 'Di tak hingga Ep = 0; karena gravitasi menarik benda ke dalam, benda di sekitar planet berada dalam "sumur potensial" bernilai negatif.'
+      },
+      {
+        q: 'Perbandingan antara kecepatan lepas (v_lepas) dan kecepatan orbit lingkaran (v_orb) pada jarak r yang sama adalah ...',
+        opts: ['√2 : 1', '2 : 1', '1 : √2', '4 : 1'],
+        ans: 0,
+        exp: 'v_lepas = √(2GM/r) = √2 · √(GM/r) = √2 · v_orb.'
+      },
+      {
+        q: 'Satelit geostasioner tampak selalu diam di atas satu titik di khatulistiwa Bumi karena periode orbitnya sama dengan ...',
+        opts: ['1 bulan (27,3 hari)', '1 tahun (365 hari)', '1 hari rotasi Bumi (~24 jam)', '90 menit'],
+        ans: 2,
+        exp: 'Satelit geostasioner mengorbit di bidang ekuator dengan periode sama dengan rotasi Bumi (~23 jam 56 menit) pada ketinggian ~35.786 km.'
+      },
+      {
+        q: 'Bunyi Hukum I Kepler menyatakan bahwa lintasan setiap planet mengelilingi Matahari berbentuk ...',
+        opts: ['Lingkaran sempurna dengan Matahari di pusat', 'Elips dengan Matahari berada di salah satu titik fokusnya', 'Parabola terbuka', 'Hiperbola ganda'],
+        ans: 1,
+        exp: 'Hukum I Kepler: semua planet bergerak pada lintasan elips dengan Matahari berada di salah satu fokus elips.'
+      },
+      {
+        q: 'Berdasarkan Hukum II Kepler, kecepatan gerak planet paling BESAR terjadi saat berada di ...',
+        opts: ['Aphelion (titik terjauh dari Matahari)', 'Titik tengah sumbu minor', 'Luar bidang ekliptika', 'Perihelion (titik terdekat dari Matahari)'],
+        ans: 3,
+        exp: 'Agar garis hubung planet–Matahari menyapu luas sama dalam selang waktu sama, planet harus bergerak lebih cepat saat dekat Matahari (perihelion).'
+      },
+      {
+        q: 'Rumusan matematis Hukum III Kepler adalah ...',
+        opts: ['T² / a³ = konstan', 'T³ / a² = konstan', 'T · a = konstan', 'T / a² = konstan'],
+        ans: 0,
+        exp: 'Kuadrat periode orbit sebanding dengan pangkat tiga jarak rata-rata (sumbu semi-mayor): T² ∝ a³.'
+      },
+      {
+        q: 'Jika seorang astronot pergi dari Bumi ke Bulan, pernyataan yang BENAR adalah ...',
+        opts: ['Massa dan berat sama-sama berubah', 'Massa berubah, berat tetap', 'Massa tetap, berat berkurang menjadi sekitar 1/6 kali', 'Massa dan berat tetap sama'],
+        ans: 2,
+        exp: 'Massa adalah sifat intrinsik materi (tetap), sedangkan berat W = m·g bergantung pada percepatan gravitasi setempat.'
+      },
+      {
+        q: 'Jika laju peluncuran roket dari permukaan planet memenuhi v_orb < v₀ < v_lepas, maka lintasan roket berbentuk ...',
+        opts: ['Garis lurus vertikal', 'Elips', 'Parabola', 'Hiperbola'],
+        ans: 1,
+        exp: 'Untuk v₀ = v_orb lintasan lingkaran; v_orb < v₀ < v_lepas lintasan elips; v₀ = v_lepas parabola; v₀ > v_lepas hiperbola.'
+      }
+    ];
+
+    function loadJSON(key, fallback) {
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+      catch (e) { return fallback; }
+    }
+    function saveJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    let students = loadJSON(LS_STUDENTS, null);
+    if (!Array.isArray(students) || !students.length) {
+      students = JSON.parse(JSON.stringify(DEMO_STUDENTS));
+      saveJSON(LS_STUDENTS, students);
+    }
+    let session = loadJSON(LS_SESSION, null);
+    let currentModule = 'newton';
+    let cleanupSim = null;
+
+    function nowStr() {
+      const d = new Date(), p = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+    function getCurrentStudent() {
+      if (!session || session.role !== 'siswa') return null;
+      return students.find(s => s.nis === session.nis) || null;
+    }
+    function markCompleted(modId) {
+      const st = getCurrentStudent();
+      if (!st) return;
+      if (!st.completed.includes(modId)) st.completed.push(modId);
+      st.lastActive = nowStr();
+      saveJSON(LS_STUDENTS, students);
+      updateHeaderStats();
+    }
+
+    const sKelasEl = document.getElementById('s-kelas');
+    sKelasEl.innerHTML = CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
+    sKelasEl.value = 'X 1';
+
+    function applyScale(px) {
+      const v = [16, 18, 20].includes(Number(px)) ? Number(px) : 16;
+      document.documentElement.style.fontSize = v + 'px';
+      saveJSON(LS_SCALE, v);
+      document.querySelectorAll('.scale-btn').forEach(b => {
+        const active = Number(b.dataset.scale) === v;
+        b.className = 'scale-btn px-2 py-1 rounded text-xs font-bold transition ' +
+          (active ? 'bg-indigo-700 text-white shadow-sm' : 'text-slate-600 hover:bg-white');
+      });
+    }
+    applyScale(loadJSON(LS_SCALE, 16));
+    document.querySelectorAll('.scale-btn').forEach(b => b.addEventListener('click', () => applyScale(b.dataset.scale)));
+
+    const modalOverlay = document.getElementById('modal-overlay');
+    const modalTitle = document.getElementById('modal-title');
+    const modalBody = document.getElementById('modal-body');
+    function openModal(title, html) {
+      modalTitle.textContent = title; modalBody.innerHTML = html;
+      modalOverlay.classList.remove('hidden'); modalOverlay.classList.add('flex');
+    }
+    function closeModal() {
+      modalOverlay.classList.add('hidden'); modalOverlay.classList.remove('flex');
+    }
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    modalOverlay.addEventListener('click', e => { if (e.target === modalOverlay) closeModal(); });
+
+    const tabSiswa = document.getElementById('tab-siswa'), tabGuru = document.getElementById('tab-guru');
+    const formSiswa = document.getElementById('form-siswa'), formGuru = document.getElementById('form-guru');
+    tabSiswa.addEventListener('click', () => {
+      tabSiswa.className = 'py-2 rounded-lg bg-white text-indigo-700 shadow-sm transition';
+      tabGuru.className = 'py-2 rounded-lg text-slate-600 hover:text-slate-900 transition';
+      formSiswa.classList.remove('hidden'); formGuru.classList.add('hidden');
+    });
+    tabGuru.addEventListener('click', () => {
+      tabGuru.className = 'py-2 rounded-lg bg-white text-indigo-700 shadow-sm transition';
+      tabSiswa.className = 'py-2 rounded-lg text-slate-600 hover:text-slate-900 transition';
+      formGuru.classList.remove('hidden'); formSiswa.classList.add('hidden');
+    });
+
+    formSiswa.addEventListener('submit', e => {
+      e.preventDefault();
+      const nama = document.getElementById('s-nama').value.trim();
+      const kelas = document.getElementById('s-kelas').value;
+      const nis = document.getElementById('s-nis').value.trim();
+      if (!nama || !nis) return;
+      let st = students.find(s => s.nis === nis);
+      if (!st) {
+        st = { nis, nama, kelas, completed: ['newton'], practice: {}, quiz: null, lastActive: nowStr() };
+        students.push(st);
+      } else { st.nama = nama; st.kelas = kelas; st.lastActive = nowStr(); }
+      saveJSON(LS_STUDENTS, students);
+      session = { role: 'siswa', nis, nama, kelas };
+      saveJSON(LS_SESSION, session);
+      bootApp();
+    });
+
+    formGuru.addEventListener('submit', e => {
+      e.preventDefault();
+      const nama = document.getElementById('g-nama').value.trim() || 'Pak Khoir';
+      const kode = document.getElementById('g-kode').value.trim();
+      const err = document.getElementById('guru-err');
+      if (kode !== TEACHER_CODE) {
+        err.textContent = 'Kode akses guru salah. Gunakan GURU123 untuk demo.';
+        err.classList.remove('hidden'); return;
+      }
+      err.classList.add('hidden');
+      session = { role: 'guru', nama };
+      saveJSON(LS_SESSION, session);
+      bootApp();
+    });
+
+    document.getElementById('btn-logout').addEventListener('click', () => {
+      if (cleanupSim) { cleanupSim(); cleanupSim = null; }
+      session = null; saveJSON(LS_SESSION, null);
+      document.getElementById('app-view').classList.add('hidden');
+      document.getElementById('login-view').classList.remove('hidden');
+    });
+
+    function updateHeaderStats() {
+      const badge = document.getElementById('user-badge');
+      const pill = document.getElementById('progress-pill');
+      if (!session) return;
+      if (session.role === 'guru') {
+        badge.textContent = `Guru: ${session.nama} • Mode Pemantauan Kelas`;
+        pill.textContent = `${students.length} Siswa`;
+        pill.classList.remove('hidden');
+      } else {
+        const st = getCurrentStudent();
+        badge.textContent = `Siswa: ${session.nama} • ${session.kelas} (NIS ${session.nis})`;
+        pill.textContent = `Progres ${st ? st.completed.length : 0}/${MODULES.length}`;
+        pill.classList.remove('hidden');
+      }
+    }
+
+    function renderNav() {
+      const nav = document.querySelector('#module-nav > div');
+      if (session.role === 'guru') {
+        nav.innerHTML = `<button type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-700 text-white shadow-sm">Dashboard Guru</button>`;
+        return;
+      }
+      const st = getCurrentStudent();
+      nav.innerHTML = MODULES.map(m => {
+        const active = m.id === currentModule;
+        const done = st && st.completed.includes(m.id);
+        return `<button type="button" data-mod="${m.id}" class="nav-mod-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 ${
+          active ? 'bg-indigo-700 text-white shadow-sm' : 'bg-white text-slate-700 border border-slate-200 hover:border-indigo-300 hover:text-indigo-700'
+        }">
+          ${done ? `<span class="${active ? 'text-indigo-200' : 'text-emerald-600'}">✓</span>` : ''}
+          <span>${m.label}</span>
+        </button>`;
+      }).join('');
+      nav.querySelectorAll('.nav-mod-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentModule = btn.dataset.mod;
+          markCompleted(currentModule);
+          renderNav();
+          renderModule(currentModule);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    }
+
+    // ---------------------------------------------------------
+    // RIGHT-HANDED 3D SPACE CANVAS ENGINE
+    // ---------------------------------------------------------
+    function create3DStage(containerId, controlsPanelId, opts = {}) {
+      const wrap = document.getElementById(containerId);
+      const fsPanel = document.getElementById(controlsPanelId);
+      const canvas = document.createElement('canvas');
+      const W = opts.width || 720;
+      const H = opts.height || 440;
+      canvas.width = W; canvas.height = H;
+      canvas.className = 'w-full h-auto rounded-2xl bg-slate-950 border border-slate-800 cursor-grab active:cursor-grabbing select-none touch-none shadow-inner';
+      wrap.innerHTML = ''; wrap.appendChild(canvas);
+      const ctx = canvas.getContext('2d');
+
+      // Deterministic starfield backdrop
+      const stars = [];
+      let seed = 42;
+      const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+      for (let i = 0; i < 85; i++) stars.push({ x: rand()*W, y: rand()*H, r: 0.6 + rand()*1.3, a: 0.25 + rand()*0.6 });
+
+      let toolbar = fsPanel.querySelector('.sim-toolbar');
+      if (!toolbar) {
+        toolbar = document.createElement('div');
+        toolbar.className = 'sim-toolbar flex items-center justify-between gap-2 mb-2 flex-wrap';
+        toolbar.innerHTML = `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900 text-indigo-300 text-[11px] font-semibold border border-slate-700">
+            <span>${opts.badge || '3D • Seret untuk memutar sudut pandang'}</span>
+          </span>
+          <div class="inline-flex items-center gap-1 bg-white border border-slate-200 rounded-lg p-0.5 shadow-sm">
+            <button type="button" data-act="zout" class="w-7 h-7 rounded hover:bg-slate-100 text-slate-700 font-bold text-sm" title="Perkecil">−</button>
+            <span data-role="zpct" class="px-1.5 text-xs font-bold text-slate-700 tabular-nums min-w-[3.2rem] text-center">100%</span>
+            <button type="button" data-act="zin" class="w-7 h-7 rounded hover:bg-slate-100 text-slate-700 font-bold text-sm" title="Perbesar">+</button>
+            <button type="button" data-act="reset" class="px-2 h-7 rounded hover:bg-slate-100 text-slate-600 text-[11px] font-bold" title="Reset sudut">Reset</button>
+            <button type="button" data-act="fs" class="w-7 h-7 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-sm" title="Layar penuh (Esc keluar)">⛶</button>
+          </div>`;
+        wrap.parentElement.insertBefore(toolbar, wrap);
+      }
+
+      const state = {
+        rx: opts.rx !== undefined ? opts.rx : 0.35,
+        ry: opts.ry !== undefined ? opts.ry : -0.35,
+        zoom: opts.zoom || 1,
+        camDist: opts.camDist || 8.4,
+        scale: opts.scale || 375,
+        dragging: false, lx: 0, ly: 0
+      };
+
+      const zPctEl = toolbar.querySelector('[data-role="zpct"]');
+      const fsBtn = toolbar.querySelector('[data-act="fs"]');
+      function updateZoomLabel() { zPctEl.textContent = Math.round(state.zoom * 100) + '%'; }
+      function clampZoom(z) { return Math.max(0.5, Math.min(2.8, z)); }
+      function setFullscreen(on) {
+        fsPanel.classList.toggle('is-fs', on);
+        fsBtn.textContent = on ? '✕' : '⛶';
+        fsBtn.title = on ? 'Keluar layar penuh (Esc)' : 'Layar penuh (Esc keluar)';
+        document.body.style.overflow = on ? 'hidden' : '';
+      }
+
+      toolbar.querySelector('[data-act="zin"]').addEventListener('click', () => { state.zoom = clampZoom(state.zoom + 0.2); updateZoomLabel(); });
+      toolbar.querySelector('[data-act="zout"]').addEventListener('click', () => { state.zoom = clampZoom(state.zoom - 0.2); updateZoomLabel(); });
+      toolbar.querySelector('[data-act="reset"]').addEventListener('click', () => {
+        state.rx = opts.rx !== undefined ? opts.rx : 0.35;
+        state.ry = opts.ry !== undefined ? opts.ry : -0.35;
+        state.zoom = opts.zoom || 1; updateZoomLabel();
+      });
+      fsBtn.addEventListener('click', () => setFullscreen(!fsPanel.classList.contains('is-fs')));
+
+      const onKey = e => { if (e.key === 'Escape' && fsPanel.classList.contains('is-fs')) setFullscreen(false); };
+      window.addEventListener('keydown', onKey);
+
+      canvas.addEventListener('pointerdown', e => {
+        state.dragging = true; state.lx = e.clientX; state.ly = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', e => {
+        if (!state.dragging) return;
+        state.ry += (e.clientX - state.lx) * 0.008;
+        state.rx = Math.max(-1.45, Math.min(1.45, state.rx + (e.clientY - state.ly) * 0.008));
+        state.lx = e.clientX; state.ly = e.clientY;
+      });
+      canvas.addEventListener('pointerup', () => { state.dragging = false; });
+      canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        state.zoom = clampZoom(state.zoom + (e.deltaY < 0 ? 0.12 : -0.12));
+        updateZoomLabel();
+      }, { passive: false });
+
+      function proj(x, y, z) {
+        const cy = Math.cos(state.ry), sy = Math.sin(state.ry);
+        const cx = Math.cos(state.rx), sx = Math.sin(state.rx);
+        const x1 =  x * cy + z * sy;
+        const z1 = -x * sy + z * cy;
+        const y2 =  y * cx - z1 * sx;
+        const z2 =  y * sx + z1 * cx;
+        const d = state.camDist - z2;
+        if (d < 0.5) return { x: W/2, y: H/2, d, s: 0, ok: false };
+        const s = (state.scale * state.zoom) / d;
+        return { x: W/2 + x1 * s, y: H/2 - y2 * s, d, s, ok: true };
+      }
+
+      function clear() {
+        const g = ctx.createRadialGradient(W/2, H*0.42, 30, W/2, H/2, W*0.78);
+        g.addColorStop(0, '#0f172a'); g.addColorStop(1, '#020617');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        ctx.save();
+        for (const s of stars) {
+          ctx.fillStyle = `rgba(226,232,240,${s.a})`;
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function line3D(a, b, color = '#fff', width = 2, dash = []) {
+        const p1 = proj(a[0], a[1], a[2]), p2 = proj(b[0], b[1], b[2]);
+        if (!p1.ok || !p2.ok) return;
+        ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round';
+        if (dash.length) ctx.setLineDash(dash);
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+        ctx.restore();
+      }
+
+      function arrow3D(a, b, color = '#818cf8', width = 3, label = '') {
+        const p1 = proj(a[0], a[1], a[2]), p2 = proj(b[0], b[1], b[2]);
+        if (!p1.ok || !p2.ok) return;
+        const dx = p2.x - p1.x, dy = p2.y - p1.y, len = Math.hypot(dx, dy);
+        ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+        if (len > 4) {
+          const ux = dx / len, uy = dy / len, hs = Math.min(13, Math.max(7, width * 3.1));
+          ctx.beginPath(); ctx.moveTo(p2.x, p2.y);
+          ctx.lineTo(p2.x - ux*hs - uy*hs*0.42, p2.y - uy*hs + ux*hs*0.42);
+          ctx.lineTo(p2.x - ux*hs + uy*hs*0.42, p2.y - uy*hs - ux*hs*0.42);
+          ctx.closePath(); ctx.fill();
+        }
+        if (label) {
+          ctx.font = 'bold 12px Inter, sans-serif';
+          ctx.shadowColor = '#020617'; ctx.shadowBlur = 4;
+          ctx.fillText(label, p2.x + 8, p2.y - 4);
+        }
+        ctx.restore();
+      }
+
+      function sphere3D(c, r, color = '#38bdf8', hi = '#e0f2fe', glow = '') {
+        const p = proj(c[0], c[1], c[2]); if (!p.ok) return;
+        const rad = Math.max(2, r * p.s);
+        ctx.save();
+        if (glow) {
+          const gg = ctx.createRadialGradient(p.x, p.y, rad*0.5, p.x, p.y, rad*2.2);
+          gg.addColorStop(0, glow); gg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(p.x, p.y, rad*2.2, 0, Math.PI*2); ctx.fill();
+        }
+        const g = ctx.createRadialGradient(p.x - rad*0.32, p.y - rad*0.32, rad*0.08, p.x, p.y, rad);
+        g.addColorStop(0, hi); g.addColorStop(0.55, color); g.addColorStop(1, '#020617');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, Math.PI*2); ctx.fill();
+        ctx.restore();
+      }
+
+      function ring3D(c, r, axis = 'y', color = 'rgba(148,163,184,0.35)', width = 1.5, segs = 60, dash = []) {
+        ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width;
+        if (dash.length) ctx.setLineDash(dash);
+        ctx.beginPath(); let ok = false;
+        for (let i = 0; i <= segs; i++) {
+          const a = (i/segs)*Math.PI*2;
+          let x = c[0], y = c[1], z = c[2];
+          if (axis === 'y') { x += r*Math.cos(a); z += r*Math.sin(a); }
+          else if (axis === 'z') { x += r*Math.cos(a); y += r*Math.sin(a); }
+          else { y += r*Math.cos(a); z += r*Math.sin(a); }
+          const p = proj(x, y, z); if (!p.ok) continue;
+          if (!ok) { ctx.moveTo(p.x, p.y); ok = true; } else ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke(); ctx.restore();
+      }
+
+      function poly3D(pts, fill, stroke, lw = 1) {
+        const pr = pts.map(pt => proj(pt[0], pt[1], pt[2]));
+        if (pr.some(p => !p.ok)) return;
+        ctx.save(); ctx.beginPath(); ctx.moveTo(pr[0].x, pr[0].y);
+        for (let i = 1; i < pr.length; i++) ctx.lineTo(pr[i].x, pr[i].y);
+        ctx.closePath();
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+        ctx.restore();
+      }
+
+      function label3D(c, text, color = '#f8fafc', font = 'bold 12px Inter, sans-serif') {
+        const p = proj(c[0], c[1], c[2]); if (!p.ok) return;
+        ctx.save(); ctx.font = font; ctx.fillStyle = color; ctx.textAlign = 'center';
+        ctx.shadowColor = '#020617'; ctx.shadowBlur = 4;
+        ctx.fillText(text, p.x, p.y); ctx.restore();
+      }
+
+      let raf = null, alive = true;
+      function start(loopFn) {
+        let last = performance.now();
+        function tick(now) {
+          if (!alive) return;
+          const dt = Math.min(0.05, (now - last) / 1000);
+          last = now; clear(); loopFn(dt, now / 1000);
+          raf = requestAnimationFrame(tick);
+        }
+        raf = requestAnimationFrame(tick);
+      }
+      function destroy() {
+        alive = false; if (raf) cancelAnimationFrame(raf);
+        window.removeEventListener('keydown', onKey);
+        if (fsPanel.classList.contains('is-fs')) setFullscreen(false);
+      }
+
+      return { ctx, W, H, state, proj, clear, line3D, arrow3D, sphere3D, ring3D, poly3D, label3D, start, destroy };
+    }
+
+    function conceptShell({ title, subtitle, formulaHtml, derivation, symbols, daily, controlsHtml }) {
+      return `
+        <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">${title}</h2>
+              <p class="text-sm text-slate-600 mt-1">${subtitle}</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-200">Simulasi 3D Interaktif</span>
+          </div>
+          <div class="mt-5 grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="rounded-2xl bg-gradient-to-br from-indigo-50 to-blue-50 border border-indigo-200 p-4">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-700 mb-2">Rumus Utama</div>
+              <div class="formula-box text-lg font-extrabold text-slate-900 leading-relaxed">${formulaHtml}</div>
+              ${derivation ? `<p class="text-xs text-slate-700 mt-2.5 leading-relaxed">${derivation}</p>` : ''}
+            </div>
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-2">Keterangan Simbol &amp; Satuan</div>
+              <ul class="space-y-1 text-xs text-slate-700">${symbols.map(s => `<li><span class="font-bold text-slate-900">${s[0]}</span> = ${s[1]}</li>`).join('')}</ul>
+            </div>
+            <div class="rounded-2xl bg-blue-50/60 border border-blue-200 p-4">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-blue-700 mb-2">Penerapan Sehari-hari</div>
+              <ul class="space-y-1.5 text-xs text-slate-700">${daily.map(d => `<li>• ${d}</li>`).join('')}</ul>
+            </div>
+          </div>
+        </section>
+
+        <section id="sim-panel" class="sim-fs-panel bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="sim-controls-col lg:col-span-4 space-y-4">
+            ${controlsHtml}
+            <div id="sim-hud" class="rounded-2xl bg-slate-900 text-slate-100 p-3.5 text-xs space-y-1.5 tabular-nums"></div>
+          </div>
+          <div class="sim-stage-col lg:col-span-8 flex flex-col">
+            <div id="sim3d-wrap" class="sim3d-wrap w-full"></div>
+          </div>
+        </section>`;
+    }
+
+    // ---------------------------------------------------------
+    // 10 MODULES
+    // ---------------------------------------------------------
+    function renderModule(id) {
+      if (cleanupSim) { cleanupSim(); cleanupSim = null; }
+      const main = document.getElementById('main-content');
+
+      // 1. HUKUM GRAVITASI NEWTON
+      if (id === 'newton') {
+        main.innerHTML = conceptShell({
+          title: '1. Hukum Gravitasi Universal Newton',
+          subtitle: 'Dua benda bermassa selalu saling tarik-menarik dengan gaya aksi–reaksi yang sama besar dan berlawanan arah.',
+          formulaHtml: 'F = G · (m<sub>1</sub> · m<sub>2</sub>) / r²',
+          derivation: 'Hukum kuadrat terbalik (<em>inverse-square law</em>): jika jarak <strong>r</strong> dilipatgandakan 2×, gaya tarik menyusut menjadi <strong>¼× semula</strong>. Berlaku <strong>F₁₂ = −F₂₁</strong>.',
+          symbols: [
+            ['F', 'gaya tarik gravitasi (N)'],
+            ['G', '6,67 × 10⁻¹¹ N·m²/kg²'],
+            ['m₁, m₂', 'massa kedua benda (kg)'],
+            ['r', 'jarak antara pusat massa kedua benda (m)']
+          ],
+          daily: [
+            'Gaya gravitasi Bulan dan Matahari menimbulkan pasang surut air laut.',
+            'Menjaga planet tetap berada pada orbitnya mengelilingi Matahari.',
+            'Membantu wahana antariksa memanfaatkan ketapel gravitasi (gravity assist).'
+          ],
+          controlsHtml: `
+            <h3 class="font-extrabold text-slate-900">Kontrol Dua Benda 3D</h3>
+            <div class="space-y-3 text-xs">
+              <div><div class="flex justify-between font-bold mb-1"><span>Massa 1 (m₁)</span><span id="v-m1" class="text-indigo-700">6 ×10⁵ kg</span></div><input id="sl-m1" type="range" min="1" max="10" step="1" value="6" class="w-full accent-indigo-700"/></div>
+              <div><div class="flex justify-between font-bold mb-1"><span>Massa 2 (m₂)</span><span id="v-m2" class="text-sky-700">4 ×10⁵ kg</span></div><input id="sl-m2" type="range" min="1" max="10" step="1" value="4" class="w-full accent-sky-600"/></div>
+              <div><div class="flex justify-between font-bold mb-1"><span>Jarak Pusat (r)</span><span id="v-r" class="text-indigo-700">4.0 m</span></div><input id="sl-r" type="range" min="2.0" max="8.0" step="0.5" value="4.0" class="w-full accent-indigo-700"/></div>
+            </div>`
+        });
+
+        const st = create3DStage('sim3d-wrap', 'sim-panel', { rx: 0.25, ry: -0.25, camDist: 8.6, scale: 380 });
+        cleanupSim = st.destroy;
+        const slM1 = document.getElementById('sl-m1'), slM2 = document.getElementById('sl-m2'), slR = document.getElementById('sl-r');
+
+        st.start(() => {
+          const m1 = parseFloat(slM1.value) * 1e5, m2 = parseFloat(slM2.value) * 1e5, r = parseFloat(slR.value);
+          const F = G_CONST * m1 * m2 / (r * r);
+          document.getElementById('v-m1').textContent = slM1.value + ' ×10⁵ kg';
+          document.getElementById('v-m2').textContent = slM2.value + ' ×10⁵ kg';
+          document.getElementById('v-r').textContent = r.toFixed(1) + ' m';
+          document.getElementById('sim-hud').innerHTML = `
+            <div class="flex justify-between"><span class="text-slate-400">Gaya F₁₂ = F₂₁</span><span class="font-bold text-emerald-400">${F.toFixed(3)} N</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Hukum III Newton</span><span class="font-bold text-sky-300">|F₁₂| = |F₂₁| selalu sama!</span></div>`;
+
+          const visR = 1.6 + (r / 8.0) * 3.8;
+          const x1 = -visR / 2, x2 = visR / 2;
+          const rad1 = 0.34 + parseFloat(slM1.value) * 0.042;
+          const rad2 = 0.34 + parseFloat(slM2.value) * 0.042;
+          st.line3D([x1, 0, 0], [x2, 0, 0], 'rgba(148,163,184,0.35)', 1.5, [5,4]);
+          st.label3D([0, -0.55, 0], `r = ${r.toFixed(1)} m`, '#cbd5e1', 'bold 12px Inter');
+
+          st.sphere3D([x1, 0, 0], rad1, '#4f46e5', '#c7d2fe', 'rgba(99,102,241,0.35)');
+          st.sphere3D([x2, 0, 0], rad2, '#0284c7', '#bae6fd', 'rgba(56,189,248,0.35)');
+          st.label3D([x1, rad1+0.25, 0], `m₁`, '#c7d2fe', 'bold 12px Inter');
+          st.label3D([x2, rad2+0.25, 0], `m₂`, '#bae6fd', 'bold 12px Inter');
+
+          // Equal-length opposite attraction arrows!
+          const aLen = Math.min(visR/2 - 0.3, Math.max(0.35, F * 0.45));
+          st.arrow3D([x1+rad1, 0, 0], [x1+rad1+aLen, 0, 0], '#facc15', 4, 'F₁₂');
+          st.arrow3D([x2-rad2, 0, 0], [x2-rad2-aLen, 0, 0], '#facc15', 4, 'F₂₁');
+        });
+      }
+
+      // 2. KUAT MEDAN GRAVITASI (g)
+      else if (id === 'medan') {
+        main.innerHTML = conceptShell({
+          title: '2. Kuat Medan Gravitasi (g)',
+          subtitle: 'Percepatan gravitasi menurun sebanding dengan kuadrat jarak dari pusat planet.',
+          formulaHtml: 'g = G·M / r² &nbsp;|&nbsp; g(h) = g<sub>0</sub> · [R / (R + h)]²',
+          derivation: 'Vektor medan gravitasi selalu mengarah <strong>radial ke dalam menuju pusat planet</strong>.',
+          symbols: [
+            ['g₀', 'percepatan gravitasi permukaan (m/s²)'],
+            ['R', 'jari-jari planet (m)'],
+            ['h', 'ketinggian di atas permukaan planet (m)']
+          ],
+          daily: [
+            'Satelit cuaca dan GPS berada pada ketinggian di mana g jauh lebih kecil dari g₀.',
+            'Pesawat luar angkasa mengalami sensasi "tanpa bobot" (jatuh bebas berkelanjutan).'
+          ],
+          controlsHtml: `
+            <h3 class="font-extrabold text-slate-900">Pilih Planet &amp; Ketinggian</h3>
+            <div class="space-y-3 text-xs">
+              <select id="sel-pl" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                <option value="bumi">Bumi (g₀ = 9,8 m/s², R = 6.371 km)</option>
+                <option value="mars">Mars (g₀ = 3,7 m/s², R = 3.390 km)</option>
+                <option value="bulan">Bulan (g₀ = 1,6 m/s², R = 1.737 km)</option>
+                <option value="jupiter">Jupiter (g₀ = 24,8 m/s², R = 69.911 km)</option>
+              </select>
+              <div><div class="flex justify-between font-bold mb-1"><span>Ketinggian (h / R)</span><span id="v-h" class="text-indigo-700">1.0 R</span></div><input id="sl-h" type="range" min="0" max="4" step="0.2" value="1.0" class="w-full accent-indigo-700"/></div>
+            </div>`
+        });
+
+        const st = create3DStage('sim3d-wrap', 'sim-panel', { rx: 0.30, ry: -0.35, camDist: 8.6, scale: 380 });
+        cleanupSim = st.destroy;
+        const selPl = document.getElementById('sel-pl'), slH = document.getElementById('sl-h');
+        const PL = {
+          bumi:    { name: 'Bumi',    g0: 9.8,  R: 6371,  col: '#2563eb', hi: '#93c5fd', glow: 'rgba(59,130,246,0.35)' },
+          mars:    { name: 'Mars',    g0: 3.7,  R: 3390,  col: '#dc2626', hi: '#fca5a5', glow: 'rgba(239,68,68,0.3)' },
+          bulan:   { name: 'Bulan',   g0: 1.6,  R: 1737,  col: '#94a3b8', hi: '#e2e8f0', glow: 'rgba(148,163,184,0.28)' },
+          jupiter: { name: 'Jupiter', g0: 24.8, R: 69911, col: '#d97706', hi: '#fde68a', glow: 'rgba(245,158,11,0.32)' }
+        };
+
+        st.start(() => {
+          const p = PL[selPl.value], hR = parseFloat(slH.value);
+          const gH = p.g0 / ((1 + hR) * (1 + hR));
+          document.getElementById('v-h').textContent = hR.toFixed(1) + ' R';
+          document.getElementById('sim-hud').innerHTML = `
+            <div class="flex justify-between"><span class="text-slate-400">Planet</span><span class="font-bold text-indigo-300">${p.name}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">g di permukaan (g₀)</span><span class="font-bold">${p.g0.toFixed(1)} m/s²</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">g(h) di h = ${hR.toFixed(1)}R</span><span class="font-bold text-emerald-400">${gH.toFixed(2)} m/s² (${((gH/p.g0)*100).toFixed(0)}%)</span></div>`;
+
+          const Rp = 1.05;
+          st.sphere3D([0, 0, 0], Rp, p.col, p.hi, p.glow);
+          // Radial inward field arrows
+          for (let i = 0; i < 8; i++) {
+            const a = (i / 8) * Math.PI * 2;
+            const rOut = Rp + 1.05, rIn = Rp + 0.16;
+            st.arrow3D([rOut*Math.cos(a), rOut*Math.sin(a), 0], [rIn*Math.cos(a), rIn*Math.sin(a), 0], 'rgba(129,140,248,0.65)', 2);
+          }
+          // Probe at altitude h
+          const rProbe = Rp + 0.35 + hR * 0.55;
+          st.ring3D([0,0,0], rProbe, 'y', 'rgba(56,189,248,0.22)', 1.2, 48, [4,4]);
+          st.sphere3D([rProbe, 0, 0], 0.14, '#facc15', '#fef9c3');
+          const gLen = Math.max(0.28, (gH / p.g0) * 1.15);
+          st.arrow3D([rProbe, 0, 0], [rProbe - gLen, 0, 0], '#facc15', 3.5, `g = ${gH.toFixed(2)}`);
+        });
+      }
+
+      // 3. SUMUR POTENSIAL GRAVITASI
+      else if (id === 'energi') {
+        main.innerHTML = conceptShell({
+          title: '3. Energi Potensial & Sumur Potensial',
+          subtitle: 'Visualisasi 3D mengapa energi potensial gravitasi bernilai negatif dan mendekati nol di tak hingga.',
+          formulaHtml: 'E<sub>p</sub> = −G·(M·m)/r &nbsp;|&nbsp; V = −G·M/r',
+          derivation: 'Untuk melarikan diri dari permukaan planet ke <em>r → ∞</em>, benda membutuhkan usaha sebesar <strong>W = 0 − (−GMm/R) = +GMm/R</strong>.',
+          symbols: [
+            ['E_p', 'energi potensial gravitasi (J, selalu ≤ 0)'],
+            ['V', 'potensial gravitasi per satuan massa (J/kg)'],
+            ['r', 'jarak dari pusat massa (m)']
+          ],
+          daily: [
+            'Alasan mengapa dibutuhkan roket bertenaga sangat besar untuk meninggalkan Bumi.',
+            'Analisis perubahan energi satelit saat berpindah ke orbit lebih tinggi.'
+          ],
+          controlsHtml: `
+            <h3 class="font-extrabold text-slate-900">Jelajahi Sumur Potensial</h3>
+            <div class="space-y-3 text-xs">
+              <div><div class="flex justify-between font-bold mb-1"><span>Jarak Satelit (r / R)</span><span id="v-r" class="text-indigo-700">2.0 R</span></div><input id="sl-r" type="range" min="1.0" max="5.0" step="0.1" value="2.0" class="w-full accent-indigo-700"/></div>
+              <p class="text-[11px] text-slate-500">Makin dekat ke planet (<em>r</em> kecil), makin dalam jatuh ke dalam sumur potensial negatif.</p>
+            </div>`
+        });
+
+        const st = create3DStage('sim3d-wrap', 'sim-panel', { rx: 0.42, ry: -0.35, camDist: 8.6, scale: 380 });
+        cleanupSim = st.destroy;
+        const slR = document.getElementById('sl-r');
+
+        st.start(() => {
+          const rR = parseFloat(slR.value);
+          const epRel = -1 / rR;
+          document.getElementById('v-r').textContent = rR.toFixed(1) + ' R';
+          document.getElementById('sim-hud').innerHTML = `
+            <div class="flex justify-between"><span class="text-slate-400">Ep / Ep(R)</span><span class="font-bold text-emerald-400">${(epRel*100).toFixed(0)}% (${epRel.toFixed(2)})</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Ep Bumi (m=1 kg)</span><span class="font-bold text-sky-300">${(-62.5/rR).toFixed(1)} MJ</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Syarat Lepas (r→∞)</span><span class="font-bold text-amber-300">+${(62.5/rR).toFixed(1)} MJ</span></div>`;
+
+          // 3D Potential well rings V(r) = -k/r
+          const wellY = r => 1.1 - 2.6 / (r * 0.72 + 0.35);
+          for (let rr = 0.6; rr <= 3.6; rr += 0.45) {
+            st.ring3D([0, wellY(rr), 0], rr, 'y', 'rgba(99,102,241,0.45)', 1.5, 44);
+          }
+          for (let i = 0; i < 8; i++) {
+            const a = (i / 8) * Math.PI * 2;
+            for (let rr = 0.6; rr < 3.4; rr += 0.4) {
+              const r2 = rr + 0.4;
+              st.line3D([rr*Math.cos(a), wellY(rr), rr*Math.sin(a)], [r2*Math.cos(a), wellY(r2), r2*Math.sin(a)], 'rgba(56,189,248,0.32)', 1.2);
+            }
+          }
+          st.sphere3D([0, 1.1, 0], 0.38, '#2563eb', '#93c5fd', 'rgba(59,130,246,0.35)');
+          const visR = 0.6 + (rR - 1.0) * 0.72;
+          st.sphere3D([visR, wellY(visR) + 0.14, 0], 0.15, '#facc15', '#fef9c3');
+          st.label3D([visR, wellY(visR) + 0.45, 0], `r=${rR.toFixed(1)}R`, '#fde047', 'bold 11px Inter');
+        });
+      }
+
+      // 4. ORBIT SATELIT
+      else if (id === 'orbit') {
+        main.innerHTML = conceptShell({
+          title: '4. Kecepatan Orbit Satelit (LEO / MEO / GEO)',
+          subtitle: 'Gaya gravitasi berperan penuh sebagai gaya sentripetal sehingga satelit terus mengorbit tanpa jatuh.',
+          formulaHtml: 'v<sub>orb</sub> = √(G·M / r) &nbsp;|&nbsp; T = 2π √(r³ / GM)',
+          derivation: 'Dari <em>F<sub>grav</sub> = F<sub>sentripetal</sub></em>: <strong>GMm/r² = mv²/r ⇒ v = √(GM/r)</strong>. Makin tinggi orbit, makin lambat kecepatannya dan makin lama periodenya.',
+          symbols: [
+            ['v_orb', 'kecepatan orbit lingkaran (km/s)'],
+            ['r = R + h', 'jarak satelit ke pusat Bumi (m)'],
+            ['T', 'periode satu kali mengitari Bumi']
+          ],
+          daily: [
+            'ISS & Starlink (LEO, ~400–550 km): periode ~90 menit.',
+            'Satelit GPS (MEO, ~20.200 km): periode ~12 jam.',
+            'Satelit komunikasi/cuaca (GEO, ~35.786 km): periode 24 jam.'
+          ],
+          controlsHtml: `
+            <h3 class="font-extrabold text-slate-900">Pilih Ketinggian Orbit</h3>
+            <div class="space-y-3 text-xs">
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" data-h="400" class="orb-pre py-1.5 rounded-lg bg-indigo-700 text-white font-bold">LEO</button>
+                <button type="button" data-h="20200" class="orb-pre py-1.5 rounded-lg bg-slate-100 text-slate-700 font-bold">GPS</button>
+                <button type="button" data-h="35786" class="orb-pre py-1.5 rounded-lg bg-slate-100 text-slate-700 font-bold">GEO</button>
+              </div>
+              <div><div class="flex justify-between font-bold mb-1"><span>Ketinggian (h)</span><span id="v-h" class="text-indigo-700">400 km</span></div><input id="sl-h" type="range" min="200" max="40000" step="200" value="400" class="w-full accent-indigo-700"/></div>
+            </div>`
+        });
+
+        const st = create3DStage('sim3d-wrap', 'sim-panel', { rx: 0.36, ry: -0.25, camDist: 8.6, scale: 380 });
+        cleanupSim = st.destroy;
+        const slH = document.getElementById('sl-h');
+        main.querySelectorAll('.orb-pre').forEach(btn => btn.addEventListener('click', () => {
+          slH.value = btn.dataset.h;
+          main.querySelectorAll('.orb-pre').forEach(b => b.className = b===btn ? 'orb-pre py-1.5 rounded-lg bg-indigo-700 text-white font-bold' : 'orb-pre py-1.5 rounded-lg bg-slate-100 text-slate-700 font-bold');
+        }));
+        let ang = 0;
+
+        st.start((dt) => {
+          const hKm = parseFloat(slH.value);
+          const rM = R_EARTH + hKm * 1000;
+          const vOrb = Math.sqrt(G_CONST * M_EARTH / rM) / 1000; // km/s
+          const Tsec = 2 * Math.PI * Math.sqrt(Math.pow(rM, 3) / (G_CONST * M_EARTH));
+          const Thour = Tsec / 3600;
+          ang += (1.8 / Math.max(0.5, Math.sqrt(Thour))) * dt;
+
+          document.getElementById('v-h').textContent = hKm.toLocaleString('id-ID') + ' km';
+          document.getElementById('sim-hud').innerHTML = `
+            <div class="flex justify-between"><span class="text-slate-400">Kecepatan Orbit (v)</span><span class="font-bold text-emerald-400">${vOrb.toFixed(2)} km/s</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Periode (T)</span><span class="font-bold text-amber-300">${Thour < 3 ? (Tsec/60).toFixed(1)+' menit' : Thour.toFixed(2)+' jam'}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Klasifikasi</span><span class="font-bold text-sky-300">${hKm<2000?'LEO (Orbit Rendah)':hKm<34000?'MEO (Orbit Menengah)':Math.abs(hKm-35786)<800?'GEO (Geostasioner!)':'HEO (Orbit Tinggi)'}</span></div>`;
+
+          const Re = 0.92;
+          const rVis = Re + 0.35 + (hKm / 40000) * 1.95;
+          st.sphere3D([0, 0, 0], Re, '#2563eb', '#93c5fd', 'rgba(59,130,246,0.35)');
+          st.ring3D([0,0,0], rVis, 'y', 'rgba(129,140,248,0.45)', 1.8, 60);
+          const sx = rVis * Math.cos(ang), sz = -rVis * Math.sin(ang);
+          st.sphere3D([sx, 0, sz], 0.14, '#facc15', '#fef9c3');
+          st.arrow3D([sx, 0, sz], [sx - Math.sin(ang)*0.7, 0, sz - Math.cos(ang)*0.7], '#34d399', 2.8, 'v⃗');
+          st.arrow3D([sx, 0, sz], [sx*0.6, 0, sz*0.6], '#fb7185', 2.5, 'F_g');
+        });
+      }
+
+      // 5. KECEPATAN LEPAS (ESCAPE VELOCITY)
+      else if (id === 'lepas') {
+        main.innerHTML = conceptShell({
+          title: '5. Kecepatan Lepas (Escape Velocity)',
+          subtitle: 'Simulasi meriam Newton 3D: ubah laju peluncuran v₀ untuk melihat perubahan lintasan dari jatuh → lingkaran → elips → lepas!',
+          formulaHtml: 'v<sub>lepas</sub> = √(2GM / R) = √2 · v<sub>orb</sub>',
+          derivation: 'Di permukaan Bumi, <em>v_orb ≈ 7,9 km/s</em> dan <strong>v_lepas ≈ 11,2 km/s</strong>. Bila <em>v₀ ≥ v_lepas</em>, energi mekanik total ≥ 0 sehingga benda tidak pernah kembali.',
+          symbols: [
+            ['v₀', 'kecepatan luncur tangensial (km/s)'],
+            ['v_orb', 'kecepatan orbit lingkaran ≈ 7,9 km/s'],
+            ['v_lepas', 'kecepatan lepas ≈ 11,2 km/s']
+          ],
+          daily: [
+            'Misi pengiriman wahana ke Bulan, Mars, dan tata surya luar.',
+            'Menentukan kemampuan planet mempertahankan atmosfer gas ringannya.'
+          ],
+          controlsHtml: `
+            <h3 class="font-extrabold text-slate-900">Atur Laju Peluncuran (v₀)</h3>
+            <div class="space-y-3 text-xs">
+              <div><div class="flex justify-between font-bold mb-1"><span>Kecepatan v₀</span><span id="v-v0" class="text-indigo-700">7.9 km/s</span></div><input id="sl-v0" type="range" min="4.0" max="13.5" step="0.1" value="7.9" class="w-full accent-indigo-700"/></div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" data-v="5.5" class="vp-btn py-1.5 rounded-lg bg-slate-100 text-slate-700 font-bold">Jatuh (5,5)</button>
+                <button type="button" data-v="7.9" class="vp-btn py-1.5 rounded-lg bg-emerald-100 text-emerald-800 font-bold">Lingkaran (7,9)</button>
+                <button type="button" data-v="9.6" class="vp-btn py-1.5 rounded-lg bg-sky-100 text-sky-800 font-bold">Elips (9,6)</button>
+                <button type="button" data-v="11.8" class="vp-btn py-1.5 rounded-lg bg-rose-100 text-rose-800 font-bold">Lepas (11,8)</button>
+              </div>
+              <button type="button" id="btn-launch" class="w-full py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-bold">Luncurkan Ulang</button>
+            </div>`
+        });
+
+        const st = create3DStage('sim3d-wrap', 'sim-panel', { rx: 0, ry: 0, camDist: 8.6, scale: 380, badge: 'Lintasan Balistik & Orbit' });
+        cleanupSim = st.destroy;
+        const slV0 = document.getElementById('sl-v0');
+        const Re = 1.05;
+        let x = 0, y = Re + 0.25, vx = 0, vy = 0, trail = [], crashed = false;
+        const mu = 1.35; // normalized GM so v_orb = sqrt(mu / r0)
+
+        function launch() {
+          const v0 = parseFloat(slV0.value);
+          const r0 = Re + 0.25;
+          const vOrbNorm = Math.sqrt(mu / r0);
+          x = 0; y = r0; vx = vOrbNorm * (v0 / 7.9); vy = 0;
+          trail = [[x, y, 0]]; crashed = false;
+        }
+        slV0.addEventListener('input', launch);
+        document.getElementById('btn-launch').addEventListener('click', launch);
+        main.querySelectorAll('.vp-btn').forEach(b => b.addEventListener('click', () => { slV0.value = b.dataset.v; launch(); }));
+        launch();
+
+        st.start((dt) => {
+          const v0 = parseFloat(slV0.value);
+          document.getElementById('v-v0').textContent = v0.toFixed(1) + ' km/s';
+          const shape = v0 < 7.6 ? 'Sub-orbital (Jatuh)' : v0 < 8.1 ? 'Orbit Lingkaran' : v0 < 11.1 ? 'Orbit Elips' : v0 < 11.4 ? 'Parabola (Lepas!)' : 'Hiperbola (Lepas!)';
+          document.getElementById('sim-hud').innerHTML = `
+            <div class="flex justify-between"><span class="text-slate-400">Jenis Lintasan</span><span class="font-bold text-amber-300">${shape}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Batas v_orb / v_lepas</span><span class="font-bold text-emerald-400">7,9 / 11,2 km/s</span></div>`;
+
+          if (!crashed) {
+            for (let k = 0; k < 6; k++) {
+              const sub = dt * 0.65 / 6;
+              const r = Math.hypot(x, y);
+              if (r < Re) { crashed = true; break; }
+              const ax = -mu * x / (r*r*r), ay = -mu * y / (r*r*r);
+              vx += ax * sub; vy += ay * sub; x += vx * sub; y += vy * sub;
+            }
+            if (trail.length === 0 || Math.hypot(x-trail[trail.length-1][0], y-trail[trail.length-1][1]) > 0.06) {
+              trail.push([x, y, 0]); if (trail.length > 260) trail.shift();
+            }
+          }
+          st.sphere3D([0, 0, 0], Re, '#2563eb', '#93c5fd', 'rgba(59,130,246,0.35)');
+          for (let i = 1; i < trail.length; i++) {
+            st.line3D(trail[i-1], trail[i], v0 >= 11.2 ? '#fb7185' : '#34d399', 2.4);
+          }
+          st.sphere3D([x, y, 0], 0.12, '#facc15', '#fef9c3');
+        });
+      }
+
+      // 6. HUKUM I & II KEPLER
+      else if (id === 'kepler12') {
+        main.innerHTML = conceptShell({
+          title: '6. Hukum I & II Kepler',
+          subtitle: 'Orbit elips dengan Matahari di salah satu titik fokus; planet menyapu luas yang sama dalam waktu yang sama.',
+          formulaHtml: 'e = c / a &nbsp;|&nbsp; dA / dt = konstan',
+          derivation: 'Di titik terdekat (<strong>Perihelion</strong>), kecepatan planet <strong>maksimum</strong>. Di titik terjauh (<strong>Aphelion</strong>), kecepatan planet <strong>minimum</strong>.',
+          symbols: [
+            ['e', 'eksentrisitas elips (0 = lingkaran, mendekati 1 = sangat lonjong)'],
+            ['a', 'sumbu semi-mayor (jarak rata-rata)'],
+            ['c = e·a', 'jarak pusat elips ke titik fokus (Matahari)']
+          ],
+          daily: [
+            'Komet Halley (e ≈ 0,97) melesat sangat cepat saat dekat Matahari.',
+            'Perbedaan jarak Bumi–Matahari menyebabkan musim semi/panas sedikit berbeda durasi.'
+          ],
+          controlsHtml: `
+            <h3 class="font-extrabold text-slate-900">Kontrol Eksentrisitas Orbit</h3>
+            <div class="space-y-3 text-xs">
+              <div><div class="flex justify-between font-bold mb-1"><span>Eksentrisitas (e)</span><span id="v-e" class="text-indigo-700">0.55</span></div><input id="sl-e" type="range" min="0.0" max="0.72" step="0.02" value="0.55" class="w-full accent-indigo-700"/></div>
+              <p class="text-[11px] text-slate-500">Perhatikan juring warna hijau tetap memiliki <strong>luas sama</strong> walau bentuknya lebar-pendek di perihelion &amp; sempit-panjang di aphelion!</p>
+            </div>`
+        });
+
+        const st = create3DStage('sim3d-wrap', 'sim-panel', { rx: 0.38, ry: -0.20, camDist: 8.8, scale: 380 });
+        cleanupSim = st.destroy;
+        const slE = document.getElementById('sl-e');
+        let theta = 0;
+
+        st.start((dt) => {
+          const e = parseFloat(slE.value), a = 2.6, b = a * Math.sqrt(1 - e*e), c = a * e;
+          const p = a * (1 - e*e);
+          const r = p / (1 + e * Math.cos(theta));
+          // Kepler 2nd law: r^2 * dtheta/dt = const
+          const L = 1.9;
+          const dth = (L / (r * r)) * dt;
+          theta = (theta + dth) % (Math.PI * 2);
+          const px = r * Math.cos(theta), pz = -r * Math.sin(theta);
+
+          document.getElementById('v-e').textContent = e.toFixed(2);
+          document.getElementById('sim-hud').innerHTML = `
+            <div class="flex justify-between"><span class="text-slate-400">Jarak r saat ini</span><span class="font-bold text-sky-300">${r.toFixed(2)} SA</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Kecepatan Relatif</span><span class="font-bold text-emerald-400">${(L/r).toFixed(2)} (∝ 1/r)</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Perihelion / Aphelion</span><span class="font-bold text-amber-300">${(a-c).toFixed(2)} / ${(a+c).toFixed(2)} SA</span></div>`;
+
+          // Draw ellipse centered at (-c, 0, 0) so Sun is at (0,0,0)
+          const ctx = st.ctx;
+          ctx.save(); ctx.strokeStyle = 'rgba(129,140,248,0.5)'; ctx.lineWidth = 2; ctx.beginPath();
+          for (let i = 0; i <= 80; i++) {
+            const ang = (i/80)*Math.PI*2;
+            const ex = -c + a*Math.cos(ang), ez = -b*Math.sin(ang);
+            const pr = st.proj(ex, 0, ez);
+            if (i===0) ctx.moveTo(pr.x, pr.y); else ctx.lineTo(pr.x, pr.y);
+          }
+          ctx.stroke(); ctx.restore();
+
+          // Equal-area swept wedge (dt_fixed)
+          const dSweep = Math.min(0.9, 0.72 / (r * r));
+          const pts = [[0,0,0]];
+          for (let i = 0; i <= 10; i++) {
+            const th2 = theta - dSweep * (1 - i/10);
+            const r2 = p / (1 + e * Math.cos(th2));
+            pts.push([r2*Math.cos(th2), 0, -r2*Math.sin(th2)]);
+          }
+          st.poly3D(pts, 'rgba(52,211,153,0.28)', 'rgba(52,211,153,0.75)', 1);
+
+          st.sphere3D([0, 0, 0], 0.34, '#f59e0b', '#fef08a', 'rgba(250,204,21,0.45)');
+          st.label3D([0, 0.55, 0], 'Matahari (Fokus)', '#fde047', 'bold 10px Inter');
+          st.sphere3D([px, 0, pz], 0.16, '#38bdf8', '#e0f2fe');
+          st.line3D([0, 0, 0], [px, 0, pz], '#fde047', 1.5, [3,3]);
+        });
+      }
+
+      // 7. HUKUM III KEPLER (TATA SURYA)
+      else if (id === 'kepler3') {
+        main.innerHTML = conceptShell({
+          title: '7. Hukum III Kepler (Tata Surya 3D)',
+          subtitle: 'Simulasi 4 planet dalam (Merkurius, Venus, Bumi, Mars) yang memenuhi T² / a³ = 1 th²/SA³.',
+          formulaHtml: 'T² / a³ = konstan (= 4π² / GM)',
+          derivation: 'Untuk semua planet yang mengorbit Matahari, jika <em>T</em> dalam tahun Bumi dan <em>a</em> dalam SA (Satuan Astronomi), maka <strong>T² = a³</strong>.',
+          symbols: [
+            ['T', 'periode orbit planet (tahun Bumi)'],
+            ['a', 'jarak rata-rata ke Matahari (SA; 1 SA ≈ 150 juta km)']
+          ],
+          daily: [
+            'Menghitung jarak dan lama satu tahun planet yang baru ditemukan (eksoplanet).',
+            'Menentukan massa bintang pusat atau lubang hitam dari orbit benda di sekitarnya.'
+          ],
+          controlsHtml: `
+            <h3 class="font-extrabold text-slate-900">Kecepatan Waktu Simulasi</h3>
+            <div class="space-y-3 text-xs">
+              <div><div class="flex justify-between font-bold mb-1"><span>Laju Waktu</span><span id="v-spd" class="text-indigo-700">1.0×</span></div><input id="sl-spd" type="range" min="0.2" max="4.0" step="0.2" value="1.0" class="w-full accent-indigo-700"/></div>
+            </div>`
+        });
+
+        const st = create3DStage('sim3d-wrap', 'sim-panel', { rx: 0.45, ry: -0.22, camDist: 9.2, scale: 390 });
+        cleanupSim = st.destroy;
+        const slSpd = document.getElementById('sl-spd');
+        const planets = [
+          { name: 'Merkurius', a: 0.39, T: 0.24, rVis: 0.85, rad: 0.08, col: '#94a3b8', ang: 0 },
+          { name: 'Venus',     a: 0.72, T: 0.62, rVis: 1.35, rad: 0.12, col: '#fbbf24', ang: 1.2 },
+          { name: 'Bumi',      a: 1.00, T: 1.00, rVis: 1.90, rad: 0.13, col: '#38bdf8', ang: 2.5 },
+          { name: 'Mars',      a: 1.52, T: 1.88, rVis: 2.60, rad: 0.10, col: '#f87171', ang: 4.1 }
+        ];
+
+        st.start((dt) => {
+          const spd = parseFloat(slSpd.value);
+          document.getElementById('v-spd').textContent = spd.toFixed(1) + '×';
+          document.getElementById('sim-hud').innerHTML = planets.map(p => {
+            const ratio = (p.T*p.T)/(p.a*p.a*p.a);
+            return `<div class="flex justify-between text-[11px]"><span style="color:${p.col}" class="font-bold">${p.name}</span><span>a=${p.a} SA • T=${p.T} th • T²/a³=${ratio.toFixed(2)}</span></div>`;
+          }).join('');
+
+          st.sphere3D([0,0,0], 0.38, '#f59e0b', '#fef08a', 'rgba(250,204,21,0.45)');
+          planets.forEach(p => {
+            p.ang += (dt * spd * 1.1) / p.T;
+            st.ring3D([0,0,0], p.rVis, 'y', 'rgba(148,163,184,0.28)', 1.2, 56);
+            const x = p.rVis * Math.cos(p.ang), z = -p.rVis * Math.sin(p.ang);
+            st.sphere3D([x, 0, z], p.rad, p.col, '#ffffff');
+            st.label3D([x, p.rad+0.18, z], p.name, p.col, 'bold 10px Inter');
+          });
+        });
+      }
+
+      // 8. BERAT DI PLANET LAIN
+      else if (id === 'berat') {
+        main.innerHTML = conceptShell({
+          title: '8. Perbandingan Berat & Jatuh Bebas di Planet Lain',
+          subtitle: 'Massa benda selalu tetap, namun berat W = m·g dan waktu jatuh berubah drastis mengikuti gravitasi planet.',
+          formulaHtml: 'W = m · g<sub>planet</sub> &nbsp;|&nbsp; t<sub>jatuh</sub> = √(2h / g)',
+          derivation: 'Dijadwalkan jatuh dari ketinggian sama <em>h</em> tanpa hambatan udara, benda di Jupiter jatuh jauh lebih cepat daripada di Bulan.',
+          symbols: [
+            ['m', 'massa tetap benda (kg)'],
+            ['W', 'gaya berat di permukaan planet (N)'],
+            ['t_jatuh', 'waktu sampai ke tanah dari tinggi h (s)']
+          ],
+          daily: [
+            'Astronot Apollo dapat melompat sangat tinggi di Bulan karena g ≈ 1,6 m/s².',
+            'Perhitungan beban roket dan kaki pendarat wahana Mars (g ≈ 3,7 m/s²).'
+          ],
+          controlsHtml: `
+            <h3 class="font-extrabold text-slate-900">Uji Jatuh Bebas 4 Planet</h3>
+            <div class="space-y-3 text-xs">
+              <div><div class="flex justify-between font-bold mb-1"><span>Massa Benda (m)</span><span id="v-m" class="text-indigo-700">60 kg</span></div><input id="sl-m" type="range" min="10" max="120" step="5" value="60" class="w-full accent-indigo-700"/></div>
+              <button type="button" id="btn-drop" class="w-full py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-bold">Jatuhkan Ulang (h = 10 m)</button>
+            </div>`
+        });
+
+        const st = create3DStage('sim3d-wrap', 'sim-panel', { rx: 0.14, ry: -0.15, camDist: 8.6, scale: 380, badge: 'Jatuh Bebas 4 Planet' });
+        cleanupSim = st.destroy;
+        const slM = document.getElementById('sl-m');
+        const worlds = [
+          { name: 'Bulan',   g: 1.6,  x: -2.25, col: '#cbd5e1', y: 0, t: 0, done: false },
+          { name: 'Mars',    g: 3.7,  x: -0.75, col: '#f87171', y: 0, t: 0, done: false },
+          { name: 'Bumi',    g: 9.8,  x:  0.75, col: '#38bdf8', y: 0, t: 0, done: false },
+          { name: 'Jupiter', g: 24.8, x:  2.25, col: '#fbbf24', y: 0, t: 0, done: false }
+        ];
+        const hDrop = 10; // meters
+        function resetDrop() { worlds.forEach(w => { w.y = 0; w.t = 0; w.done = false; }); }
+        document.getElementById('btn-drop').addEventListener('click', resetDrop);
+
+        st.start((dt) => {
+          const m = parseFloat(slM.value);
+          document.getElementById('v-m').textContent = m + ' kg';
+          worlds.forEach(w => {
+            if (!w.done) {
+              w.t += dt;
+              w.y = 0.5 * w.g * w.t * w.t;
+              if (w.y >= hDrop) { w.y = hDrop; w.done = true; w.t = Math.sqrt(2*hDrop/w.g); }
+            }
+          });
+          document.getElementById('sim-hud').innerHTML = worlds.map(w => `
+            <div class="flex justify-between text-[11px]"><span style="color:${w.col}" class="font-bold">${w.name} (${w.g})</span><span>W=${(m*w.g).toFixed(0)} N • t=${w.t.toFixed(2)} s</span></div>`).join('');
+
+          // Floor line
+          st.line3D([-3.1, -1.65, 0], [3.1, -1.65, 0], '#475569', 3);
+          worlds.forEach(w => {
+            const yy = 1.8 - (w.y / hDrop) * 3.25;
+            st.line3D([w.x, 1.8, 0], [w.x, -1.65, 0], 'rgba(148,163,184,0.2)', 1.5, [4,4]);
+            st.sphere3D([w.x, yy, 0], 0.22, w.col, '#ffffff');
+            st.label3D([w.x, -2.0, 0], w.name, w.col, 'bold 11px Inter');
+            st.label3D([w.x, 2.2, 0], `${(m*w.g).toFixed(0)} N`, '#f8fafc', 'bold 10px Inter');
+          });
+        });
+      }
+
+      // 9. LATIHAN (10 SOAL)
+      else if (id === 'latihan') {
+        const st = getCurrentStudent();
+        const saved = st ? (st.practice || {}) : {};
+        main.innerHTML = `
+          <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-2xl font-extrabold text-slate-900">Latihan Soal Bertingkat (10 Soal)</h2>
+                <p class="text-sm text-slate-600">Mencakup tingkat Dasar, Menengah, HOTS, dan tipe UTBK.</p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-200 tabular-nums" id="prac-score">Benar: ${Object.values(saved).filter(Boolean).length}/${PRACTICE_QS.length}</span>
+            </div>
+            <div class="space-y-4">
+              ${PRACTICE_QS.map((q, i) => `
+                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2.5">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${q.level==='Dasar'?'bg-emerald-100 text-emerald-700':q.level==='Menengah'?'bg-amber-100 text-amber-700':q.level==='HOTS'?'bg-rose-100 text-rose-700':'bg-indigo-100 text-indigo-700'}">${q.level}</span>
+                    <span class="text-xs font-bold text-slate-500">Soal ${i+1}</span>
+                  </div>
+                  <p class="text-sm font-medium text-slate-900">${q.q}</p>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <input type="text" id="pinp-${i}" placeholder="Jawaban (${q.unit})" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm bg-white w-44 focus:ring-2 focus:ring-indigo-500 outline-none" />
+                    <button type="button" data-i="${i}" class="pcheck px-3.5 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold">Cek</button>
+                    <button type="button" data-s="${i}" class="psol px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold">Pembahasan</button>
+                    <span id="pfb-${i}" class="text-xs font-bold"></span>
+                  </div>
+                  <div id="psol-${i}" class="hidden text-xs text-slate-700 bg-white border border-indigo-200 rounded-xl p-3"><strong>Pembahasan:</strong> ${q.sol}</div>
+                </div>`).join('')}
+            </div>
+          </section>`;
+        main.querySelectorAll('.pcheck').forEach(btn => btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.i), q = PRACTICE_QS[i];
+          const val = parseFloat(String(document.getElementById(`pinp-${i}`).value).replace(',', '.'));
+          const fb = document.getElementById(`pfb-${i}`);
+          const ok = !isNaN(val) && Math.abs(val - q.ans) <= q.tol;
+          fb.textContent = ok ? `✓ Benar! (${q.ans} ${q.unit})` : `✕ Belum tepat. Coba lagi atau lihat pembahasan.`;
+          fb.className = 'text-xs font-bold ' + (ok ? 'text-emerald-600' : 'text-rose-600');
+          if (st) {
+            st.practice = st.practice || {}; st.practice[i] = ok; st.lastActive = nowStr();
+            saveJSON(LS_STUDENTS, students);
+            document.getElementById('prac-score').textContent = `Benar: ${Object.values(st.practice).filter(Boolean).length}/${PRACTICE_QS.length}`;
+          }
+        }));
+        main.querySelectorAll('.psol').forEach(btn => btn.addEventListener('click', () => document.getElementById(`psol-${btn.dataset.s}`).classList.toggle('hidden')));
+      }
+
+      // 10. KUIS (10 SOAL)
+      else if (id === 'kuis') {
+        const st = getCurrentStudent();
+        main.innerHTML = `
+          <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-2xl font-extrabold text-slate-900">Kuis Pemahaman Cepat (10 Soal)</h2>
+                <p class="text-sm text-slate-600">Pilih satu jawaban terbaik, lalu klik <strong>Nilai Kuis</strong>.</p>
+              </div>
+              <span id="quiz-badge" class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-200">${st && st.quiz ? `Skor tersimpan: ${st.quiz.score}/${st.quiz.total}` : 'Belum dinilai'}</span>
+            </div>
+            <form id="quiz-form" class="space-y-4">
+              ${QUIZ_QS.map((q, i) => `
+                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2">
+                  <p class="text-sm font-bold text-slate-900">${i+1}. ${q.q}</p>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    ${q.opts.map((o, j) => `
+                      <label class="flex items-center gap-2 p-2.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer text-xs">
+                        <input type="radio" name="qz-${i}" value="${j}" class="accent-indigo-700" />
+                        <span>${o}</span>
+                      </label>`).join('')}
+                  </div>
+                  <div id="qexp-${i}" class="hidden text-xs p-2.5 rounded-lg border"></div>
+                </div>`).join('')}
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-sm shadow">Nilai Kuis</button>
+            </form>
+          </section>`;
+        document.getElementById('quiz-form').addEventListener('submit', e => {
+          e.preventDefault();
+          let score = 0; const answers = [];
+          QUIZ_QS.forEach((q, i) => {
+            const pick = document.querySelector(`input[name="qz-${i}"]:checked`);
+            const v = pick ? Number(pick.value) : -1;
+            answers.push(v);
+            const ok = v === q.ans; if (ok) score++;
+            const exp = document.getElementById(`qexp-${i}`);
+            exp.classList.remove('hidden');
+            exp.className = 'text-xs p-2.5 rounded-lg border ' + (ok ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800');
+            exp.innerHTML = `<strong>${ok ? '✓ Benar!' : '✕ Salah.'}</strong> ${q.exp}`;
+          });
+          document.getElementById('quiz-badge').textContent = `Skor: ${score}/${QUIZ_QS.length}`;
+          if (st) { st.quiz = { answers, score, total: QUIZ_QS.length }; st.lastActive = nowStr(); saveJSON(LS_STUDENTS, students); }
+        });
+      }
+    }
+
+    // ---------------------------------------------------------
+    // TEACHER DASHBOARD
+    // ---------------------------------------------------------
+    function buildRowsData(list) {
+      return list.map(s => {
+        const done = s.completed ? s.completed.length : 0;
+        const pOk = s.practice ? Object.values(s.practice).filter(Boolean).length : 0;
+        return [s.nis, s.nama, s.kelas, `${done}/${MODULES.length}`, `${pOk}/${PRACTICE_QS.length}`, s.quiz ? `${s.quiz.score}/${s.quiz.total}` : 'Belum', s.lastActive || '-'];
+      });
+    }
+    function downloadXLS(list) {
+      const headers = ['NIS','Nama','Kelas','Progres Modul','Latihan Benar','Skor Kuis','Aktif Terakhir'];
+      const rows = buildRowsData(list);
+      const html = `<html><head><meta charset="utf-8"></head><body><table border="1"><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></body></html>`;
+      const blob = new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'laporan_gravitasi_kepler.xls'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function renderTeacherDashboard() {
+      const main = document.getElementById('main-content');
+      main.innerHTML = `
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500 font-bold">Total Siswa</div><div id="kpi-total" class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums"></div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500 font-bold">Rata-rata Progres</div><div id="kpi-prog" class="text-2xl font-extrabold text-indigo-700 mt-1 tabular-nums"></div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500 font-bold">Sudah Kuis</div><div id="kpi-quiz" class="text-2xl font-extrabold text-emerald-600 mt-1 tabular-nums"></div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500 font-bold">Rata-rata Skor Kuis</div><div id="kpi-avg" class="text-2xl font-extrabold text-amber-600 mt-1 tabular-nums"></div></div>
+        </section>
+
+        <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="t-search" type="text" placeholder="Cari nama atau NIS..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs w-56 focus:ring-2 focus:ring-indigo-500 outline-none" />
+              <select id="t-kelas" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                <option value="">Semua Kelas (30)</option>
+                ${CLASSES.map(c => `<option value="${c}">${c}</option>`).join('')}
+              </select>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btn-csv" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">Ekspor CSV</button>
+              <button type="button" id="btn-xls-modal" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">Ekspor XLS</button>
+              <button type="button" id="btn-xls-dl" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Download XLS</button>
+              <button type="button" id="btn-reset-demo" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">Reset Demo</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-600 uppercase tracking-wider">
+                <tr><th class="px-3 py-2.5">NIS</th><th class="px-3 py-2.5">Nama</th><th class="px-3 py-2.5">Kelas</th><th class="px-3 py-2.5">Progres</th><th class="px-3 py-2.5">Latihan</th><th class="px-3 py-2.5">Kuis</th><th class="px-3 py-2.5 text-right">Aksi</th></tr>
+              </thead>
+              <tbody id="t-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </section>`;
+
+      function getFiltered() {
+        const q = document.getElementById('t-search').value.trim().toLowerCase();
+        const k = document.getElementById('t-kelas').value;
+        return students.filter(s => (!k || s.kelas === k) && (!q || s.nama.toLowerCase().includes(q) || s.nis.toLowerCase().includes(q)));
+      }
+      function renderRows() {
+        const list = getFiltered(), total = students.length;
+        const avgProg = total ? (students.reduce((a,s)=>a+(s.completed?s.completed.length:0),0)/total) : 0;
+        const quizzed = students.filter(s => s.quiz);
+        const avgQuiz = quizzed.length ? (quizzed.reduce((a,s)=>a+(s.quiz.score/s.quiz.total)*100,0)/quizzed.length) : 0;
+        document.getElementById('kpi-total').textContent = total;
+        document.getElementById('kpi-prog').textContent = `${avgProg.toFixed(1)}/${MODULES.length}`;
+        document.getElementById('kpi-quiz').textContent = `${quizzed.length}/${total}`;
+        document.getElementById('kpi-avg').textContent = `${avgQuiz.toFixed(0)}%`;
+        document.getElementById('t-tbody').innerHTML = list.length ? list.map(s => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2.5 font-mono text-slate-600">${s.nis}</td>
+            <td class="px-3 py-2.5 font-bold text-slate-900">${s.nama}</td>
+            <td class="px-3 py-2.5">${s.kelas}</td>
+            <td class="px-3 py-2.5 tabular-nums font-semibold text-indigo-700">${(s.completed||[]).length}/${MODULES.length}</td>
+            <td class="px-3 py-2.5 tabular-nums">${Object.values(s.practice||{}).filter(Boolean).length}/${PRACTICE_QS.length}</td>
+            <td class="px-3 py-2.5 tabular-nums font-bold">${s.quiz ? `${s.quiz.score}/${s.quiz.total}` : '<span class="text-slate-400">Belum</span>'}</td>
+            <td class="px-3 py-2.5 text-right space-x-1">
+              <button type="button" data-det="${s.nis}" class="btn-det px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold">Detail</button>
+              <button type="button" data-del="${s.nis}" class="btn-del px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus</button>
+            </td>
+          </tr>`).join('') : `<tr><td colspan="7" class="px-3 py-6 text-center text-slate-500">Tidak ada data siswa yang cocok.</td></tr>`;
+
+        main.querySelectorAll('.btn-det').forEach(b => b.addEventListener('click', () => {
+          const s = students.find(x => x.nis === b.dataset.det); if (!s) return;
+          openModal(`Detail Progres — ${s.nama}`, `
+            <div class="space-y-3 text-xs">
+              <div class="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl">
+                <div><strong>NIS:</strong> ${s.nis}</div><div><strong>Kelas:</strong> ${s.kelas}</div>
+                <div><strong>Progres:</strong> ${s.completed.length}/${MODULES.length}</div><div><strong>Aktif:</strong> ${s.lastActive || '-'}</div>
+              </div>
+              <div><strong>Modul Selesai:</strong><div class="flex flex-wrap gap-1.5 mt-1">${s.completed.map(id=>`<span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold">${id}</span>`).join('') || '-'}</div></div>
+              <div><strong>Skor Kuis:</strong> ${s.quiz ? `${s.quiz.score}/${s.quiz.total}` : 'Belum mengerjakan'}</div>
+            </div>`);
+        }));
+        main.querySelectorAll('.btn-del').forEach(b => b.addEventListener('click', () => {
+          students = students.filter(x => x.nis !== b.dataset.del);
+          saveJSON(LS_STUDENTS, students); updateHeaderStats(); renderRows();
+        }));
+      }
+
+      document.getElementById('t-search').addEventListener('input', renderRows);
+      document.getElementById('t-kelas').addEventListener('change', renderRows);
+      document.getElementById('btn-csv').addEventListener('click', () => {
+        const headers = ['NIS','Nama','Kelas','Progres Modul','Latihan Benar','Skor Kuis','Aktif Terakhir'];
+        const csv = [headers.join(','), ...buildRowsData(getFiltered()).map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(','))].join('\n');
+        openModal('Ekspor CSV', `<textarea readonly class="w-full h-56 p-3 rounded-xl border border-slate-300 font-mono text-xs">${csv}</textarea><button type="button" id="cp-csv" class="mt-3 px-4 py-2 rounded-lg bg-indigo-700 text-white text-xs font-bold">Salin CSV</button>`);
+        document.getElementById('cp-csv').addEventListener('click', () => navigator.clipboard && navigator.clipboard.writeText(csv));
+      });
+      document.getElementById('btn-xls-modal').addEventListener('click', () => {
+        const list = getFiltered();
+        const headers = ['NIS','Nama','Kelas','Progres Modul','Latihan Benar','Skor Kuis','Aktif Terakhir'];
+        const rows = buildRowsData(list);
+        const tsv = [headers.join('\t'), ...rows.map(r=>r.join('\t'))].join('\n');
+        openModal('Pratinjau Ekspor XLS', `
+          <div class="overflow-x-auto border border-slate-200 rounded-xl"><table class="w-full text-xs text-left"><thead class="bg-slate-100"><tr>${headers.map(h=>`<th class="p-2">${h}</th>`).join('')}</tr></thead><tbody class="divide-y">${rows.map(r=>`<tr>${r.map(c=>`<td class="p-2">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+          <div class="mt-3 flex gap-2">
+            <button type="button" id="cp-tsv" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold">Salin Tabel (TSV)</button>
+            <button type="button" id="dl-xls-m" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold">Download XLS</button>
+          </div>`);
+        document.getElementById('cp-tsv').addEventListener('click', () => navigator.clipboard && navigator.clipboard.writeText(tsv));
+        document.getElementById('dl-xls-m').addEventListener('click', () => downloadXLS(list));
+      });
+      document.getElementById('btn-xls-dl').addEventListener('click', () => downloadXLS(getFiltered()));
+      document.getElementById('btn-reset-demo').addEventListener('click', () => {
+        students = JSON.parse(JSON.stringify(DEMO_STUDENTS));
+        saveJSON(LS_STUDENTS, students); updateHeaderStats(); renderRows();
+      });
+      renderRows();
+    }
+
+    function bootApp() {
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+      updateHeaderStats(); renderNav();
+      if (session.role === 'guru') renderTeacherDashboard();
+      else renderModule(currentModule);
+    }
+
+    if (session) bootApp();
+  })();
+  </script>
+</body>
+</html>

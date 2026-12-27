@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Akademi Medan Magnet &amp; Gaya Lorentz — Fisika SMA Interaktif</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .nav-btn.active { background-color: #1d4ed8; color: #ffffff; box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25); }
+    .scale-btn.active { background-color: #1d4ed8; color: #ffffff; }
+    .formula-box { font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif; }
+    @keyframes spinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes spinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    @keyframes flowDash { 0% { stroke-dashoffset: 24; } 100% { stroke-dashoffset: 0; } }
+    .dash-anim { stroke-dasharray: 6 6; animation: flowDash 1.1s linear infinite; }
+    .spin-cw { transform-box: fill-box; transform-origin: center; animation: spinCW 4s linear infinite; }
+    .spin-ccw { transform-box: fill-box; transform-origin: center; animation: spinCCW 4s linear infinite; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-xl"></div>
+
+  <!-- LOGIN VIEW -->
+  <div id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-blue-50 via-white to-cyan-50">
+    <div class="w-full max-w-lg bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+      <div class="bg-gradient-to-r from-blue-800 to-cyan-600 px-6 py-6 text-white">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center shrink-0">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 3v7a6 6 0 0012 0V3M6 7h4M14 7h4"/></svg>
+          </div>
+          <div>
+            <h1 class="text-2xl font-extrabold tracking-tight">Akademi Medan Magnet</h1>
+            <p class="text-blue-100 text-sm">Fisika SMA Interaktif • Biot-Savart, Solenoida &amp; Gaya Lorentz</p>
+          </div>
+        </div>
+      </div>
+      <div class="p-6">
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl mb-5">
+          <button type="button" id="tab-login-siswa" class="py-2.5 px-3 rounded-lg text-sm font-semibold bg-white text-blue-700 shadow-sm transition">Siswa</button>
+          <button type="button" id="tab-login-guru" class="py-2.5 px-3 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition">Guru</button>
+        </div>
+        <form id="form-login-siswa" class="space-y-4">
+          <div><label for="input-siswa-nama" class="block text-sm font-semibold text-slate-700 mb-1">Nama Lengkap</label><input id="input-siswa-nama" type="text" required placeholder="Contoh: Raka Pratama" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none" /></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label for="input-siswa-kelas" class="block text-sm font-semibold text-slate-700 mb-1">Kelas</label><select id="input-siswa-kelas" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:border-blue-600 outline-none"></select></div>
+            <div><label for="input-siswa-nis" class="block text-sm font-semibold text-slate-700 mb-1">NIS / Kode</label><input id="input-siswa-nis" type="text" required placeholder="105701" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-blue-600 outline-none" /></div>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm shadow-md transition">Masuk sebagai Siswa</button>
+        </form>
+        <form id="form-login-guru" class="space-y-4 hidden">
+          <div><label for="input-guru-nama" class="block text-sm font-semibold text-slate-700 mb-1">Nama Guru</label><input id="input-guru-nama" type="text" value="Pak Khoir" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-blue-600 outline-none" /></div>
+          <div><label for="input-guru-kode" class="block text-sm font-semibold text-slate-700 mb-1">Kode Akses Guru</label><input id="input-guru-kode" type="password" required placeholder="Masukkan kode akses" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-blue-600 outline-none" /><p class="text-xs text-slate-500 mt-1">Kode akses demo: <code class="font-bold text-blue-700">GURU123</code></p></div>
+          <div id="login-guru-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition">Masuk Dashboard Guru</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP VIEW -->
+  <div id="app-view" class="hidden flex-1 flex flex-col">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-800 to-cyan-600 text-white flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 3v7a6 6 0 0012 0V3M6 7h4M14 7h4"/></svg>
+          </div>
+          <div class="min-w-0">
+            <div class="font-extrabold text-slate-900 leading-tight truncate">Akademi Medan Magnet</div>
+            <div id="user-badge" class="text-xs text-slate-500 truncate">Siswa</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="hidden sm:flex items-center gap-1 bg-slate-100 rounded-xl p-1" title="Mode Proyektor / Ukuran Tampilan">
+            <button type="button" data-scale="16" class="scale-btn active px-2.5 py-1 rounded-lg text-xs font-bold text-slate-700 transition">A</button>
+            <button type="button" data-scale="18" class="scale-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-700 transition">A+</button>
+            <button type="button" data-scale="20" class="scale-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-700 transition">A++</button>
+          </div>
+          <button type="button" id="btn-logout" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-700 transition">Keluar</button>
+        </div>
+      </div>
+      <div class="bg-slate-50 border-t border-slate-200">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex gap-1.5 overflow-x-auto" id="main-nav">
+          <button type="button" data-page="beranda" class="nav-btn active shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">Beranda</button>
+          <button type="button" data-page="kawatlurus" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">1. Kawat Lurus</button>
+          <button type="button" data-page="solenoida" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">2. Lingkar &amp; Solenoida</button>
+          <button type="button" data-page="lorentzkawat" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">3. Lorentz Kawat</button>
+          <button type="button" data-page="lorentzmuatan" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">4. Lorentz Muatan</button>
+          <button type="button" data-page="duakawat" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">5. Dua Kawat Sejajar</button>
+          <button type="button" data-page="motor" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">6. Motor DC</button>
+          <button type="button" data-page="latihan" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">7. Latihan Soal</button>
+          <button type="button" data-page="kuis" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">8. Kuis</button>
+          <button type="button" data-page="guru" id="nav-guru-btn" class="nav-btn hidden shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">Dashboard Guru</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
+
+      <!-- BERANDA -->
+      <section id="page-beranda" class="page-section space-y-6">
+        <div class="bg-gradient-to-r from-blue-800 to-cyan-600 rounded-3xl p-6 sm:p-8 text-white shadow-lg">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-2 max-w-2xl">
+              <div class="inline-flex items-center gap-2 bg-white/15 px-3 py-1 rounded-full text-xs font-bold">Fisika Kelas XII • Kemagnetan</div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold">Medan Magnet &amp; Gaya Lorentz</h2>
+              <p class="text-blue-100 text-sm sm:text-base">Pelajari sumber medan magnet di sekitar arus listrik, kaidah tangan kanan, lintasan muatan dalam medan magnet, hingga prinsip kerja motor listrik DC dengan simulasi animasi interaktif.</p>
+            </div>
+            <div class="bg-white/15 backdrop-blur rounded-2xl p-4 min-w-[190px] text-center">
+              <div class="text-xs text-blue-100 font-semibold">Progres Belajar</div>
+              <div id="home-progress-text" class="text-3xl font-extrabold mt-1">0 / 8</div>
+              <div class="w-full h-2 bg-white/25 rounded-full mt-2 overflow-hidden"><div id="home-progress-bar" class="h-full bg-white rounded-full transition-all" style="width:0%"></div></div>
+              <button type="button" id="btn-reset-progress" class="mt-3 text-xs font-semibold text-blue-100 hover:text-white underline">Atur Ulang Progres</button>
+            </div>
+          </div>
+        </div>
+        <div id="home-module-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </section>
+
+      <!-- MODUL 1: KAWAT LURUS -->
+      <section id="page-kawatlurus" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-blue-700">Modul 1</div><h2 class="text-2xl font-extrabold text-slate-900">Medan Magnet di Sekitar Kawat Lurus</h2></div>
+          <button type="button" data-complete="kawatlurus" class="complete-btn px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-3 text-sm text-slate-700">
+            <h3 class="font-bold text-lg text-slate-900">Rumus &amp; Keterangan Simbol</h3>
+            <ul class="space-y-1.5 list-disc pl-5">
+              <li><strong>Kawat lurus sangat panjang (Hukum Biot-Savart / Ampère):</strong> <span class="formula-box font-bold text-blue-800">B = (μ₀ · I) / (2π · a)</span> (Tesla, T).</li>
+              <li><strong>Arah medan (Kaidah Tangan Kanan):</strong> ibu jari menunjuk arah arus <em>I</em>, empat jari melingkar menunjuk arah medan magnet <em>B</em>.</li>
+            </ul>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div><strong>B</strong> = induksi magnetik (Tesla, T)</div>
+              <div><strong>μ₀</strong> = permeabilitas vakum (4π × 10⁻⁷ Wb/A·m)</div>
+              <div><strong>I</strong> = kuat arus listrik (Ampere, A)</div>
+              <div><strong>a</strong> = jarak tegak lurus titik ke kawat (m)</div>
+            </div>
+            <div class="pt-1 space-y-1">
+              <div class="font-bold text-slate-900">Penerapan Sehari-hari</div>
+              <p class="text-xs sm:text-sm"><strong>Tang Ampere (clamp meter):</strong> Mengukur besar arus kabel tanpa memutus atau mengupas isolasi dengan mendeteksi kuat medan magnet di sekitar kabel tersebut.</p>
+            </div>
+          </div>
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-bold text-lg text-slate-900">Simulasi Garis Medan (Tampak Atas)</h3>
+              <div class="flex gap-1 p-1 bg-slate-100 rounded-xl text-xs font-bold">
+                <button type="button" id="kl-dir-out" class="px-2.5 py-1 rounded-lg bg-white text-blue-700 shadow-sm">Keluar ⊙</button>
+                <button type="button" id="kl-dir-in" class="px-2.5 py-1 rounded-lg text-slate-600">Masuk ⊗</button>
+              </div>
+            </div>
+            <div class="relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950 shadow-inner">
+              <canvas id="cv3d-kl" width="640" height="320" class="w-full h-auto block cursor-grab active:cursor-grabbing touch-none"></canvas>
+              <div class="pointer-events-none absolute top-2.5 left-3 px-2.5 py-1 rounded-full bg-slate-900/75 border border-slate-700 text-[10.5px] font-bold text-cyan-300">3D • Seret untuk memutar sudut pandang</div>
+              <div id="cv3d-kl-hud" class="pointer-events-none absolute bottom-2.5 left-3 right-3 text-center text-[11px] font-bold text-slate-200 bg-slate-900/65 rounded-lg py-1 px-2">I keluar bidang (⊙) → medan B berlawanan jarum jam (↺)</div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div><label for="kl-i" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Arus (I)</span><span id="kl-i-val" class="text-blue-700">10 A</span></label><input id="kl-i" type="range" min="2" max="40" step="2" value="10" class="w-full accent-blue-600" /></div>
+              <div><label for="kl-a" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Jarak (a)</span><span id="kl-a-val" class="text-rose-700">5 cm</span></label><input id="kl-a" type="range" min="2" max="20" step="1" value="5" class="w-full accent-rose-600" /></div>
+            </div>
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 flex items-center justify-between"><span class="text-sm font-semibold text-blue-950">Induksi Magnetik (B):</span><span id="kl-out-b" class="text-lg font-extrabold text-blue-800">4,00 × 10⁻⁵ T</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 2: KAWAT MELINGKAR & SOLENOIDA / TOROIDA -->
+      <section id="page-solenoida" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-blue-700">Modul 2</div><h2 class="text-2xl font-extrabold text-slate-900">Kawat Melingkar, Solenoida &amp; Toroida</h2></div>
+          <button type="button" data-complete="solenoida" class="complete-btn px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-3 text-sm text-slate-700">
+            <h3 class="font-bold text-lg text-slate-900">Rumus &amp; Keterangan Simbol</h3>
+            <ul class="space-y-1.5 list-disc pl-5">
+              <li><strong>Pusat kawat melingkar:</strong> <span class="formula-box font-bold text-blue-800">B = (μ₀ · I · N) / (2a)</span></li>
+              <li><strong>Pusat solenoida:</strong> <span class="formula-box font-bold text-blue-800">B = (μ₀ · I · N) / L</span> (ujung = ½ pusat).</li>
+              <li><strong>Sumbu toroida:</strong> <span class="formula-box font-bold text-blue-800">B = (μ₀ · I · N) / (2π · r)</span></li>
+            </ul>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div><strong>N</strong> = jumlah lilitan kawat</div>
+              <div><strong>L</strong> = panjang solenoida (m)</div>
+              <div><strong>a</strong> = jari-jari kawat melingkar (m)</div>
+              <div><strong>r</strong> = jari-jari rata-rata toroida (m)</div>
+            </div>
+            <div class="pt-1 space-y-1">
+              <div class="font-bold text-slate-900">Penerapan Sehari-hari</div>
+              <p class="text-xs sm:text-sm"><strong>Solenoida:</strong> bel listrik, kunci pintu elektrik, dan kumparan MRI rumah sakit. <strong>Toroida:</strong> inti trafo donat agar kebocoran fluks magnet minimal.</p>
+            </div>
+          </div>
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-lg text-slate-900">Simulasi Bentuk Kumparan</h3>
+              <div class="flex gap-1 p-1 bg-slate-100 rounded-xl text-xs font-bold">
+                <button type="button" data-soltab="ring" class="sol-tab px-2.5 py-1 rounded-lg bg-white text-blue-700 shadow-sm">Melingkar</button>
+                <button type="button" data-soltab="sol" class="sol-tab px-2.5 py-1 rounded-lg text-slate-600">Solenoida</button>
+                <button type="button" data-soltab="tor" class="sol-tab px-2.5 py-1 rounded-lg text-slate-600">Toroida</button>
+              </div>
+            </div>
+            <div class="relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950 shadow-inner">
+              <canvas id="cv3d-sol" width="640" height="320" class="w-full h-auto block cursor-grab active:cursor-grabbing touch-none"></canvas>
+              <div class="pointer-events-none absolute top-2.5 left-3 px-2.5 py-1 rounded-full bg-slate-900/75 border border-slate-700 text-[10.5px] font-bold text-cyan-300">3D • Seret untuk memutar sudut pandang</div>
+              <div id="cv3d-sol-hud" class="pointer-events-none absolute bottom-2.5 left-3 right-3 text-center text-[11px] font-bold text-slate-200 bg-slate-900/65 rounded-lg py-1 px-2">Kawat melingkar: garis medan menembus pusat lingkaran</div>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div><label for="sol-i" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Arus (I)</span><span id="sol-i-val" class="text-blue-700">4 A</span></label><input id="sol-i" type="range" min="1" max="15" step="1" value="4" class="w-full accent-blue-600" /></div>
+              <div><label for="sol-n" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Lilitan (N)</span><span id="sol-n-val" class="text-amber-700">200</span></label><input id="sol-n" type="range" min="10" max="500" step="10" value="200" class="w-full accent-amber-600" /></div>
+              <div><label for="sol-len" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span id="sol-len-lbl">Jari-jari a</span><span id="sol-len-val" class="text-cyan-700">10 cm</span></label><input id="sol-len" type="range" min="5" max="50" step="5" value="10" class="w-full accent-cyan-600" /></div>
+            </div>
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 flex items-center justify-between"><span class="text-sm font-semibold text-blue-950">Medan Magnet (B):</span><span id="sol-out-b" class="text-lg font-extrabold text-blue-800">5,03 × 10⁻³ T</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 3: GAYA LORENTZ PADA KAWAT -->
+      <section id="page-lorentzkawat" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-blue-700">Modul 3</div><h2 class="text-2xl font-extrabold text-slate-900">Gaya Lorentz pada Kawat Berarus</h2></div>
+          <button type="button" data-complete="lorentzkawat" class="complete-btn px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-3 text-sm text-slate-700">
+            <h3 class="font-bold text-lg text-slate-900">Rumus &amp; Keterangan Simbol</h3>
+            <ul class="space-y-1.5 list-disc pl-5">
+              <li><strong>Gaya Lorentz:</strong> <span class="formula-box font-bold text-blue-800">F = B · I · L · sin θ</span> (Newton, N).</li>
+              <li><strong>Kaidah tangan kanan terbuka:</strong> ibu jari = <em>I</em>, empat jari = <em>B</em>, telapak tangan menghadap arah gaya <em>F</em>.</li>
+            </ul>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div><strong>F</strong> = gaya Lorentz (Newton, N)</div>
+              <div><strong>B</strong> = induksi magnetik (Tesla, T)</div>
+              <div><strong>I</strong> = kuat arus listrik (A)</div>
+              <div><strong>L, θ</strong> = panjang kawat (m) &amp; sudut I terhadap B</div>
+            </div>
+            <div class="pt-1 space-y-1">
+              <div class="font-bold text-slate-900">Penerapan Sehari-hari</div>
+              <p class="text-xs sm:text-sm"><strong>Speaker / pengeras suara:</strong> Arus audio pada kumparan dalam medan magnet permanen menggetarkan membran suara sesuai gaya Lorentz.</p>
+            </div>
+          </div>
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <h3 class="font-bold text-lg text-slate-900">Simulasi Kawat dalam Medan Magnet (⊗)</h3>
+            <div class="relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950 shadow-inner">
+              <canvas id="cv3d-lw" width="640" height="320" class="w-full h-auto block cursor-grab active:cursor-grabbing touch-none"></canvas>
+              <div class="pointer-events-none absolute top-2.5 left-3 px-2.5 py-1 rounded-full bg-slate-900/75 border border-slate-700 text-[10.5px] font-bold text-cyan-300">3D • Seret untuk memutar sudut pandang</div>
+              <div id="cv3d-lw-hud" class="pointer-events-none absolute bottom-2.5 left-3 right-3 text-center text-[11px] font-bold text-slate-200 bg-slate-900/65 rounded-lg py-1 px-2">Kawat berarus melengkung akibat gaya Lorentz F</div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div><label for="lw-b" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>B (T)</span><span id="lw-b-val" class="text-blue-700">0,5 T</span></label><input id="lw-b" type="range" min="0.1" max="2" step="0.1" value="0.5" class="w-full accent-blue-600" /></div>
+              <div><label for="lw-i" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>I (A)</span><span id="lw-i-val" class="text-amber-700">4 A</span></label><input id="lw-i" type="range" min="1" max="10" step="1" value="4" class="w-full accent-amber-600" /></div>
+              <div><label for="lw-l" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>L (m)</span><span id="lw-l-val" class="text-slate-700">1,0 m</span></label><input id="lw-l" type="range" min="0.2" max="2" step="0.2" value="1" class="w-full accent-slate-700" /></div>
+              <div><label for="lw-th" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Sudut θ</span><span id="lw-th-val" class="text-rose-700">90°</span></label><input id="lw-th" type="range" min="0" max="90" step="15" value="90" class="w-full accent-rose-600" /></div>
+            </div>
+            <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 flex items-center justify-between"><span class="text-sm font-semibold text-rose-950">Gaya Lorentz (F = B·I·L·sin θ):</span><span id="lw-out-f" class="text-lg font-extrabold text-rose-700">2,00 N</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 4: GAYA LORENTZ PADA MUATAN BERGERAK -->
+      <section id="page-lorentzmuatan" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-blue-700">Modul 4</div><h2 class="text-2xl font-extrabold text-slate-900">Gaya Lorentz pada Muatan Bergerak</h2></div>
+          <button type="button" data-complete="lorentzmuatan" class="complete-btn px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-3 text-sm text-slate-700">
+            <h3 class="font-bold text-lg text-slate-900">Rumus &amp; Keterangan Simbol</h3>
+            <ul class="space-y-1.5 list-disc pl-5">
+              <li><strong>Gaya pada muatan:</strong> <span class="formula-box font-bold text-blue-800">F = q · v · B · sin θ</span> (Newton, N).</li>
+              <li><strong>Jari-jari lintasan melingkar (θ = 90°):</strong> <span class="formula-box font-bold text-blue-800">R = (m · v) / (q · B)</span></li>
+            </ul>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div><strong>q</strong> = muatan partikel (Coulomb, C)</div>
+              <div><strong>v</strong> = kelajuan partikel (m/s)</div>
+              <div><strong>m</strong> = massa partikel (kg)</div>
+              <div><strong>R</strong> = jari-jari lintasan melingkar (m)</div>
+            </div>
+            <div class="pt-1 space-y-1">
+              <div class="font-bold text-slate-900">Penerapan Sehari-hari</div>
+              <p class="text-xs sm:text-sm"><strong>Aurora kutub:</strong> partikel bermuatan dari angin surya dibelokkan medan magnet bumi menuju kutub. Juga digunakan pada spektrometer massa dan akselerator partikel.</p>
+            </div>
+          </div>
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-bold text-lg text-slate-900">Simulasi Lintasan Melingkar</h3>
+              <div class="flex gap-1 p-1 bg-slate-100 rounded-xl text-xs font-bold">
+                <button type="button" id="lm-pos" class="px-2.5 py-1 rounded-lg bg-white text-rose-700 shadow-sm">+q (Positif)</button>
+                <button type="button" id="lm-neg" class="px-2.5 py-1 rounded-lg text-slate-600">−q (Negatif)</button>
+              </div>
+            </div>
+            <div class="relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950 shadow-inner">
+              <canvas id="cv3d-lm" width="640" height="320" class="w-full h-auto block cursor-grab active:cursor-grabbing touch-none"></canvas>
+              <div class="pointer-events-none absolute top-2.5 left-3 px-2.5 py-1 rounded-full bg-slate-900/75 border border-slate-700 text-[10.5px] font-bold text-cyan-300">3D • Seret untuk memutar sudut pandang</div>
+              <div id="cv3d-lm-hud" class="pointer-events-none absolute bottom-2.5 left-3 right-3 text-center text-[11px] font-bold text-slate-200 bg-slate-900/65 rounded-lg py-1 px-2">Muatan bergerak: v hijau (singgung) ⊥ F oranye (menuju pusat)</div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div><label for="lm-v" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Kecepatan (v)</span><span id="lm-v-val" class="text-blue-700">4 × 10⁶ m/s</span></label><input id="lm-v" type="range" min="1" max="8" step="0.5" value="4" class="w-full accent-blue-600" /></div>
+              <div><label for="lm-b" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Medan Magnet (B)</span><span id="lm-b-val" class="text-cyan-700">0,4 T</span></label><input id="lm-b" type="range" min="0.1" max="1" step="0.1" value="0.4" class="w-full accent-cyan-600" /></div>
+            </div>
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 flex items-center justify-between"><span class="text-sm font-semibold text-blue-950">Jari-jari Orbit Relatif (R ∝ v/B):</span><span id="lm-out-r" class="text-lg font-extrabold text-blue-800">5,7 cm</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 5: GAYA ANTAR DUA KAWAT SEJAJAR -->
+      <section id="page-duakawat" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-blue-700">Modul 5</div><h2 class="text-2xl font-extrabold text-slate-900">Gaya Antar Dua Kawat Sejajar</h2></div>
+          <button type="button" data-complete="duakawat" class="complete-btn px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-3 text-sm text-slate-700">
+            <h3 class="font-bold text-lg text-slate-900">Rumus &amp; Keterangan Simbol</h3>
+            <ul class="space-y-1.5 list-disc pl-5">
+              <li><strong>Gaya per satuan panjang:</strong> <span class="formula-box font-bold text-blue-800">F / L = (μ₀ · I₁ · I₂) / (2π · a)</span> (N/m).</li>
+              <li><strong>Arus searah:</strong> kedua kawat saling <strong>tarik-menarik</strong>.</li>
+              <li><strong>Arus berlawanan arah:</strong> kedua kawat saling <strong>tolak-menolak</strong>.</li>
+            </ul>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div><strong>F / L</strong> = gaya per meter kawat (N/m)</div>
+              <div><strong>I₁, I₂</strong> = arus pada kawat 1 &amp; 2 (A)</div>
+              <div><strong>a</strong> = jarak antara kedua kawat (m)</div>
+              <div><strong>μ₀/2π</strong> = 2 × 10⁻⁷ Wb/A·m</div>
+            </div>
+            <div class="pt-1 space-y-1">
+              <div class="font-bold text-slate-900">Penerapan Sehari-hari</div>
+              <p class="text-xs sm:text-sm">Dasar perancangan jarak aman rel tembaga (<em>busbar</em>) pada panel gardu induk agar tidak membengkok akibat gaya magnet saat terjadi arus hubung singkat.</p>
+            </div>
+          </div>
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-bold text-lg text-slate-900">Simulasi Interaksi Dua Kawat</h3>
+              <div class="flex gap-1 p-1 bg-slate-100 rounded-xl text-xs font-bold">
+                <button type="button" id="dk-same" class="px-2.5 py-1 rounded-lg bg-white text-emerald-700 shadow-sm">Searah (Tarik)</button>
+                <button type="button" id="dk-opp" class="px-2.5 py-1 rounded-lg text-slate-600">Berlawanan (Tolak)</button>
+              </div>
+            </div>
+            <div class="relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950 shadow-inner">
+              <canvas id="cv3d-dk" width="640" height="320" class="w-full h-auto block cursor-grab active:cursor-grabbing touch-none"></canvas>
+              <div class="pointer-events-none absolute top-2.5 left-3 px-2.5 py-1 rounded-full bg-slate-900/75 border border-slate-700 text-[10.5px] font-bold text-cyan-300">3D • Seret untuk memutar sudut pandang</div>
+              <div id="cv3d-dk-hud" class="pointer-events-none absolute bottom-2.5 left-3 right-3 text-center text-[11px] font-bold text-slate-200 bg-slate-900/65 rounded-lg py-1 px-2">Arus Searah → Tarik-Menarik (melengkung mendekat)</div>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div><label for="dk-i1" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>I₁ (A)</span><span id="dk-i1-val" class="text-sky-700">10 A</span></label><input id="dk-i1" type="range" min="2" max="30" step="2" value="10" class="w-full accent-sky-600" /></div>
+              <div><label for="dk-i2" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>I₂ (A)</span><span id="dk-i2-val" class="text-amber-700">10 A</span></label><input id="dk-i2" type="range" min="2" max="30" step="2" value="10" class="w-full accent-amber-600" /></div>
+              <div><label for="dk-a" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Jarak a</span><span id="dk-a-val" class="text-slate-700">5 cm</span></label><input id="dk-a" type="range" min="2" max="15" step="1" value="5" class="w-full accent-slate-700" /></div>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center justify-between"><span class="text-sm font-semibold text-emerald-950">Gaya per Meter (F / L):</span><span id="dk-out-fl" class="text-lg font-extrabold text-emerald-800">4,00 × 10⁻⁴ N/m</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 6: MOTOR LISTRIK DC -->
+      <section id="page-motor" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-blue-700">Modul 6</div><h2 class="text-2xl font-extrabold text-slate-900">Penerapan: Motor Listrik DC</h2></div>
+          <button type="button" data-complete="motor" class="complete-btn px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-3 text-sm text-slate-700">
+            <h3 class="font-bold text-lg text-slate-900">Prinsip Kerja &amp; Torsi Motor</h3>
+            <ul class="space-y-1.5 list-disc pl-5">
+              <li><strong>Momen gaya / torsi kumparan:</strong> <span class="formula-box font-bold text-blue-800">τ = N · B · I · A · sin θ</span> (N·m).</li>
+              <li><strong>Komutator cincin belah:</strong> membalik arah arus tiap setengah putaran agar torsi tetap mendorong rotor ke arah putaran yang sama.</li>
+            </ul>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div><strong>τ</strong> = torsi / momen gaya (N·m)</div>
+              <div><strong>N</strong> = jumlah lilitan rotor</div>
+              <div><strong>B, I</strong> = medan magnet (T) &amp; arus (A)</div>
+              <div><strong>A</strong> = luas bidang kumparan (m²)</div>
+            </div>
+            <div class="pt-1 space-y-1">
+              <div class="font-bold text-slate-900">Penerapan Sehari-hari</div>
+              <p class="text-xs sm:text-sm">Kipas angin, bor listrik, kipas pendingin laptop, blender, wiper mobil, hingga penggerak kendaraan listrik modern.</p>
+            </div>
+          </div>
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <h3 class="font-bold text-lg text-slate-900">Simulasi Putaran Rotor Motor DC</h3>
+            <div class="relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950 shadow-inner">
+              <canvas id="cv3d-mot" width="640" height="320" class="w-full h-auto block cursor-grab active:cursor-grabbing touch-none"></canvas>
+              <div class="pointer-events-none absolute top-2.5 left-3 px-2.5 py-1 rounded-full bg-slate-900/75 border border-slate-700 text-[10.5px] font-bold text-cyan-300">3D • Seret untuk memutar sudut pandang</div>
+              <div id="cv3d-mot-hud" class="pointer-events-none absolute bottom-2.5 left-3 right-3 text-center text-[11px] font-bold text-slate-200 bg-slate-900/65 rounded-lg py-1 px-2">Motor DC 3D • Komutator menjaga torsi searah</div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div><label for="mot-i" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Arus Kumparan (I)</span><span id="mot-i-val" class="text-blue-700">3 A</span></label><input id="mot-i" type="range" min="0" max="10" step="1" value="3" class="w-full accent-blue-600" /></div>
+              <div><label for="mot-b" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Kuat Magnet (B)</span><span id="mot-b-val" class="text-rose-700">0,5 T</span></label><input id="mot-b" type="range" min="0.1" max="1.2" step="0.1" value="0.5" class="w-full accent-rose-600" /></div>
+            </div>
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 flex items-center justify-between"><span class="text-sm font-semibold text-blue-950">Torsi Maksimum Relatif (τ ∝ B·I):</span><span id="mot-out-tau" class="text-lg font-extrabold text-blue-800">1,50 N·m</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 7: LATIHAN SOAL -->
+      <section id="page-latihan" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-blue-700">Modul 7</div><h2 class="text-2xl font-extrabold text-slate-900">Latihan Soal Bertingkat</h2></div>
+          <button type="button" data-complete="latihan" class="complete-btn px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+        <div id="practice-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- MODUL 8: KUIS -->
+      <section id="page-kuis" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-blue-700">Modul 8</div><h2 class="text-2xl font-extrabold text-slate-900">Kuis Pemahaman Medan Magnet</h2></div>
+          <div id="quiz-score-pill" class="px-4 py-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-sm font-bold">Skor: 0/8</div>
+        </div>
+        <div id="quiz-list" class="space-y-4"></div>
+        <div class="flex justify-end"><button type="button" data-complete="kuis" class="complete-btn px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold transition">Tandai Modul Kuis Selesai</button></div>
+      </section>
+
+      <!-- DASHBOARD GURU -->
+      <section id="page-guru" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-slate-500">Panel Pengajar</div><h2 class="text-2xl font-extrabold text-slate-900">Dashboard Guru — Monitoring Kelas</h2></div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-export-csv" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition">Ekspor CSV</button>
+            <button type="button" id="btn-export-xls" class="px-3.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-emerald-800 transition">Ekspor XLS</button>
+            <button type="button" id="btn-download-xls" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Download XLS</button>
+            <button type="button" id="btn-reset-demo" class="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-700 transition">Reset Demo</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="guru-kpis"></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input id="guru-search" type="text" placeholder="Cari nama atau NIS siswa..." class="flex-1 rounded-xl border border-slate-300 px-4 py-2 text-sm focus:border-blue-600 outline-none" />
+            <select id="guru-filter-kelas" class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:border-blue-600 outline-none"></select>
+          </div>
+          <div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="text-xs uppercase bg-slate-50 text-slate-500"><tr><th class="px-3 py-3 rounded-l-lg">Siswa</th><th class="px-3 py-3">Kelas</th><th class="px-3 py-3">NIS</th><th class="px-3 py-3">Progres</th><th class="px-3 py-3">Skor Kuis</th><th class="px-3 py-3 rounded-r-lg text-right">Aksi</th></tr></thead><tbody id="guru-tbody" class="divide-y divide-slate-100"></tbody></table></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODALS -->
+  <div id="export-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between"><h3 id="export-modal-title" class="text-lg font-extrabold text-slate-900">Ekspor Data</h3><button type="button" id="export-modal-close" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button></div>
+      <textarea id="export-textarea" readonly class="hidden w-full h-56 rounded-xl border border-slate-300 p-3 font-mono text-xs bg-slate-50"></textarea>
+      <div id="export-table-preview" class="hidden overflow-auto border border-slate-200 rounded-xl max-h-60"></div>
+      <div class="flex justify-end gap-2"><button type="button" id="export-copy-btn" class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold">Salin</button><button type="button" id="export-download-btn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Unduh File</button></div>
+    </div>
+  </div>
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between"><h3 id="detail-name" class="text-lg font-extrabold text-slate-900">Detail Siswa</h3><button type="button" id="detail-modal-close" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button></div>
+      <div id="detail-body" class="space-y-3 text-sm text-slate-700"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_STUDENTS = 'medan_magnet_students_v1';
+      const STORAGE_SESSION = 'medan_magnet_session_v1';
+      const STORAGE_SCALE = 'medan_magnet_scale_v1';
+      const CLASSES = [];
+      ['X', 'XI', 'XII'].forEach(g => { for (let i = 1; i <= 10; i++) CLASSES.push(`${g} ${i}`); });
+
+      const MODULES = [
+        { id: 'kawatlurus', num: 1, title: 'Kawat Lurus Berarus', desc: 'Medan magnet Biot-Savart & kaidah tangan kanan.' },
+        { id: 'solenoida', num: 2, title: 'Lingkar & Solenoida', desc: 'Kawat melingkar, solenoida, dan toroida.' },
+        { id: 'lorentzkawat', num: 3, title: 'Gaya Lorentz Kawat', desc: 'Interaksi kawat berarus dalam medan magnet B.' },
+        { id: 'lorentzmuatan', num: 4, title: 'Gaya Lorentz Muatan', desc: 'Lintasan melingkar partikel bermuatan q.' },
+        { id: 'duakawat', num: 5, title: 'Dua Kawat Sejajar', desc: 'Gaya tarik-menarik dan tolak-menolak antar kawat.' },
+        { id: 'motor', num: 6, title: 'Motor Listrik DC', desc: 'Simulasi putaran rotor dan torsi kumparan.' },
+        { id: 'latihan', num: 7, title: 'Latihan Soal Bertingkat', desc: '8 soal hitungan lengkap dengan pembahasan.' },
+        { id: 'kuis', num: 8, title: 'Kuis Pemahaman', desc: '8 soal pilihan ganda cepat dengan penjelasan.' }
+      ];
+
+      const SEED_STUDENTS = [
+        { nis: '105701', name: 'Raka Pratama', kelas: 'XII 1', completed: MODULES.map(m => m.id), quizAnswers: { 0: 1, 1: 0, 2: 2, 3: 1, 4: 0, 5: 2, 6: 1, 7: 0 } },
+        { nis: '105702', name: 'Salsa Aulia', kelas: 'XII 4', completed: ['kawatlurus', 'solenoida', 'lorentzkawat', 'lorentzmuatan'], quizAnswers: { 0: 1, 1: 0, 2: 1 } },
+        { nis: '105703', name: 'Tegar Wijaya', kelas: 'XII 8', completed: ['kawatlurus', 'solenoida'], quizAnswers: {} }
+      ];
+
+      const PRACTICE_PROBLEMS = [
+        { level: 'Dasar', q: 'Kawat lurus dialiri arus 10 A. Berapa besar induksi magnetik di titik berjarak 5 cm dari kawat (dalam ×10⁻⁵ T)?', answer: 4, tol: 0.2, unit: '×10⁻⁵ T', sol: 'B = μ₀I/(2πa) = (2×10⁻⁷ × 10)/0,05 = 4 × 10⁻⁵ T.' },
+        { level: 'Dasar', q: 'Kawat sepanjang 1 m berarus 4 A diletakkan tegak lurus medan magnet 0,5 T. Berapakah gaya Lorentznya (dalam N)?', answer: 2, tol: 0.1, unit: 'N', sol: 'F = B·I·L = 0,5 × 4 × 1 = 2 N.' },
+        { level: 'Menengah', q: 'Dua kawat sejajar berjarak 5 cm dialiri arus searah 10 A dan 10 A. Berapa gaya per meter (dalam ×10⁻⁴ N/m)?', answer: 4, tol: 0.2, unit: '×10⁻⁴ N/m', sol: 'F/L = (2×10⁻⁷ × 10 × 10)/0,05 = 4 × 10⁻⁴ N/m.' },
+        { level: 'Menengah', q: 'Kawat melingkar 10 lilitan berjari-jari 10 cm dialiri arus 2 A. Hitung B di pusat (dalam ×10⁻⁵ T, gunakan π = 3,14).', answer: 12.56, tol: 0.5, unit: '×10⁻⁵ T', sol: 'B = μ₀IN/(2a) = (4π×10⁻⁷ × 2 × 10)/0,2 = 12,56 × 10⁻⁵ T.' },
+        { level: 'Menengah', q: 'Solenoida panjang 50 cm memiliki 500 lilitan dan arus 2 A. Berapakah B di pusat solenoida (dalam ×10⁻³ T, π = 3,14)?', answer: 2.51, tol: 0.15, unit: '×10⁻³ T', sol: 'B = μ₀IN/L = (4π×10⁻⁷ × 2 × 500)/0,5 = 2,51 × 10⁻³ T.' },
+        { level: 'HOTS', q: 'Muatan q = 2 C bergerak dengan v = 5 m/s tegak lurus medan B = 0,4 T. Berapakah gaya Lorentz yang dialami (dalam N)?', answer: 4, tol: 0.1, unit: 'N', sol: 'F = q·v·B = 2 × 5 × 0,4 = 4 N.' },
+        { level: 'HOTS', q: 'Kawat berarus 6 A sepanjang 2 m membentuk sudut 30° terhadap medan B = 0,5 T. Berapakah gaya Lorentznya (dalam N)?', answer: 3, tol: 0.1, unit: 'N', sol: 'F = B·I·L·sin30° = 0,5 × 6 × 2 × 0,5 = 3 N.' },
+        { level: 'HOTS', q: 'Jika kuat medan magnet di pusat solenoida adalah 6 mT, berapakah induksi magnetik di ujung solenoida (dalam mT)?', answer: 3, tol: 0.1, unit: 'mT', sol: 'B_ujung = ½ B_pusat = 3 mT.' }
+      ];
+
+      const QUIZ_ITEMS = [
+        { q: 'Satuan SI dari induksi magnetik (B) adalah ...', opts: ['Weber', 'Tesla', 'Ampere', 'Newton'], ans: 1, exp: 'Satuan SI medan/induksi magnetik adalah Tesla (T).' },
+        { q: 'Arah gaya Lorentz pada kawat berarus ditentukan dengan ...', opts: ['Kaidah tangan kanan', 'Hukum Ohm', 'Hukum Kirchhoff', 'Hukum Snellius'], ans: 0, exp: 'Kaidah tangan kanan menghubungkan arah I, B, dan F.' },
+        { q: 'Dua kawat sejajar berarus searah akan saling ...', opts: ['Diam', 'Tolak-menolak', 'Tarik-menarik', 'Saling meniadakan'], ans: 2, exp: 'Arus searah menimbulkan gaya Lorentz tarik-menarik.' },
+        { q: 'Jika kawat sejajar dengan arah medan magnet (θ = 0°), maka gaya Lorentznya ...', opts: ['Maksimum', 'Nol', 'Setengah maksimum', 'Negatif'], ans: 1, exp: 'Karena sin 0° = 0, maka F = 0.' },
+        { q: 'Medan magnet di ujung solenoida dibanding di pusatnya adalah ...', opts: ['Setengah kali', 'Sama besar', 'Dua kali', 'Empat kali'], ans: 0, exp: 'B_ujung = ½ B_pusat.' },
+        { q: 'Fungsi komutator (cincin belah) pada motor listrik DC adalah ...', opts: ['Menambah tegangan', 'Memperbesar hambatan', 'Membalik arah arus tiap setengah putaran', 'Menghentikan rotor'], ans: 2, exp: 'Komutator menjaga arah torsi rotor tetap konsisten.' },
+        { q: 'Jika jarak titik dari kawat lurus diperbesar menjadi 2 kali semula, maka nilai B menjadi ...', opts: ['2 kali', '½ kali', '¼ kali', '4 kali'], ans: 1, exp: 'B berbanding terbalik dengan jarak a.' },
+        { q: 'Muatan bergerak tegak lurus dalam medan magnet homogen akan menempuh lintasan ...', opts: ['Lingkaran', 'Lurus', 'Parabola', 'Hiperbola'], ans: 0, exp: 'Gaya Lorentz selalu tegak lurus kecepatan sehingga berfungsi sebagai gaya sentripetal.' }
+      ];
+
+      function safeGet(k, fb) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } }
+      function safeSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+      let students = safeGet(STORAGE_STUDENTS, null);
+      if (!Array.isArray(students) || !students.length) { students = JSON.parse(JSON.stringify(SEED_STUDENTS)); safeSet(STORAGE_STUDENTS, students); }
+      let session = safeGet(STORAGE_SESSION, null);
+      let currentExportMode = 'csv', klDir = 'out', solTab = 'ring', lmSign = 1, dkMode = 'same';
+
+      function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.add('hidden'), 2600); }
+      function applyScale(px) { document.documentElement.style.fontSize = `${px}px`; safeSet(STORAGE_SCALE, String(px)); document.querySelectorAll('.scale-btn').forEach(b => b.classList.toggle('active', b.dataset.scale === String(px))); }
+      function populateClassSelects() {
+        const opts = CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
+        document.getElementById('input-siswa-kelas').innerHTML = opts;
+        document.getElementById('guru-filter-kelas').innerHTML = `<option value="ALL">Semua Kelas (30)</option>${opts}`;
+      }
+      function getCurrentStudent() {
+        if (!session || session.role !== 'siswa') return null;
+        let s = students.find(x => x.nis === session.nis);
+        if (!s) { s = { nis: session.nis, name: session.name, kelas: session.kelas, completed: [], quizAnswers: {} }; students.push(s); safeSet(STORAGE_STUDENTS, students); }
+        return s;
+      }
+      function calcQuizScore(s) {
+        if (!s || !s.quizAnswers) return { correct: 0, answered: 0 };
+        let correct = 0, answered = 0;
+        QUIZ_ITEMS.forEach((it, idx) => { if (s.quizAnswers[idx] !== undefined) { answered++; if (Number(s.quizAnswers[idx]) === it.ans) correct++; } });
+        return { correct, answered };
+      }
+      function renderHome() {
+        const s = getCurrentStudent(), done = s ? s.completed : [];
+        const pct = Math.round((done.length / MODULES.length) * 100);
+        document.getElementById('home-progress-text').textContent = `${done.length} / ${MODULES.length}`;
+        document.getElementById('home-progress-bar').style.width = `${pct}%`;
+        document.getElementById('home-module-grid').innerHTML = MODULES.map(m => {
+          const isDone = done.includes(m.id);
+          return `<button type="button" data-open="${m.id}" class="text-left bg-white hover:border-blue-400 rounded-2xl border ${isDone ? 'border-emerald-300 ring-1 ring-emerald-200' : 'border-slate-200'} p-5 shadow-sm transition space-y-2">
+            <div class="flex items-center justify-between"><span class="text-xs font-extrabold uppercase tracking-wider text-blue-700">Modul ${m.num}</span>${isDone ? '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">✓ Selesai</span>' : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-xs font-semibold">Belum</span>'}</div>
+            <div class="font-bold text-slate-900">${m.title}</div><p class="text-xs text-slate-500 leading-relaxed">${m.desc}</p></button>`;
+        }).join('');
+        document.querySelectorAll('[data-open]').forEach(btn => btn.addEventListener('click', () => switchPage(btn.dataset.open)));
+        document.querySelectorAll('.complete-btn').forEach(btn => {
+          const isDone = done.includes(btn.dataset.complete);
+          btn.textContent = isDone ? '✓ Sudah Selesai' : 'Tandai Selesai';
+          btn.className = `complete-btn px-4 py-2 rounded-xl text-sm font-bold transition ${isDone ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-blue-700 hover:bg-blue-800 text-white'}`;
+        });
+      }
+      function toggleComplete(id) {
+        if (!session || session.role !== 'siswa') { showToast('Mode Guru: progres tidak diubah.'); return; }
+        const s = getCurrentStudent(); if (!s) return;
+        const i = s.completed.indexOf(id);
+        if (i >= 0) s.completed.splice(i, 1); else s.completed.push(id);
+        safeSet(STORAGE_STUDENTS, students); renderHome(); showToast(i >= 0 ? 'Status dibatalkan.' : 'Modul ditandai selesai!');
+      }
+      function switchPage(page) {
+        document.querySelectorAll('.page-section').forEach(el => el.classList.add('hidden'));
+        const t = document.getElementById(`page-${page}`); if (t) t.classList.remove('hidden');
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+        if (page === 'beranda') renderHome(); if (page === 'guru') renderGuru(); window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      function updateAuthUI() {
+        const lv = document.getElementById('login-view'), av = document.getElementById('app-view');
+        if (!session) { lv.classList.remove('hidden'); av.classList.add('hidden'); av.classList.remove('flex'); return; }
+        lv.classList.add('hidden'); av.classList.remove('hidden'); av.classList.add('flex');
+        const badge = document.getElementById('user-badge'), ng = document.getElementById('nav-guru-btn');
+        if (session.role === 'guru') { badge.textContent = `Guru • ${session.name}`; ng.classList.remove('hidden'); }
+        else { badge.textContent = `${session.name} • ${session.kelas} (${session.nis})`; ng.classList.add('hidden'); }
+        renderHome(); renderQuiz(); switchPage(session.role === 'guru' ? 'guru' : 'beranda');
+      }
+
+      // Simulations — Zero-Dependency Interactive 3D Canvas Engine
+      const st3 = {
+        klI: 10, klA: 5, klB: 4.0,
+        solI: 4, solN: 200, solM: 0.1, solB: 5.03,
+        lwB: 0.5, lwI: 4, lwL: 1.0, lwTh: 90, lwF: 2.0,
+        lmV: 4, lmB: 0.4, lmR: 52,
+        dkI1: 10, dkI2: 10, dkA: 5, dkFL: 4.0,
+        motI: 3, motB: 0.5, motTau: 1.5, motAngle: 0,
+        t: 0
+      };
+
+      const cams = {};
+      function makeCam(id, rx, ry, dist) {
+        const cv = document.getElementById(id);
+        const cam = { cv, ctx: cv.getContext('2d'), rx, ry, dist, dragging: false, lx: 0, ly: 0 };
+        const down = (e) => { cam.dragging = true; const p = e.touches ? e.touches[0] : e; cam.lx = p.clientX; cam.ly = p.clientY; };
+        const move = (e) => {
+          if (!cam.dragging) return;
+          const p = e.touches ? e.touches[0] : e;
+          cam.ry += (p.clientX - cam.lx) * 0.008;
+          cam.rx = Math.max(-1.25, Math.min(1.25, cam.rx + (p.clientY - cam.ly) * 0.008));
+          cam.lx = p.clientX; cam.ly = p.clientY;
+          if (e.cancelable) e.preventDefault();
+        };
+        const up = () => { cam.dragging = false; };
+        cv.addEventListener('mousedown', down); window.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
+        cv.addEventListener('touchstart', down, { passive: true }); window.addEventListener('touchmove', move, { passive: false }); window.addEventListener('touchend', up);
+        cams[id] = cam;
+        return cam;
+      }
+
+      function proj(cam, x, y, z) {
+        const cy = Math.cos(cam.ry), sy = Math.sin(cam.ry);
+        const cx = Math.cos(cam.rx), sx = Math.sin(cam.rx);
+        const x1 = x * cy - z * sy;
+        const z1 = x * sy + z * cy;
+        const y2 = y * cx - z1 * sx;
+        const z2 = y * sx + z1 * cx;
+        const fov = 460;
+        const s = fov / (fov + cam.dist + z2);
+        return { x: cam.cv.width / 2 + x1 * s, y: cam.cv.height / 2 + y2 * s, s, z: z2 };
+      }
+
+      function clear3D(cam) {
+        const { ctx, cv } = cam;
+        const g = ctx.createRadialGradient(cv.width / 2, cv.height / 2, 20, cv.width / 2, cv.height / 2, 360);
+        g.addColorStop(0, '#0f172a'); g.addColorStop(1, '#020617');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, cv.width, cv.height);
+        // subtle 3D floor grid
+        ctx.strokeStyle = 'rgba(148,163,184,0.12)'; ctx.lineWidth = 1;
+        for (let i = -160; i <= 160; i += 40) {
+          const a = proj(cam, i, 78, -120), b = proj(cam, i, 78, 120);
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          const c = proj(cam, -160, 78, i * 0.75), d = proj(cam, 160, 78, i * 0.75);
+          ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.stroke();
+        }
+      }
+
+      function line3D(cam, a, b, col, w) {
+        const p1 = proj(cam, a[0], a[1], a[2]), p2 = proj(cam, b[0], b[1], b[2]);
+        cam.ctx.strokeStyle = col; cam.ctx.lineWidth = w * ((p1.s + p2.s) / 2);
+        cam.ctx.lineCap = 'round';
+        cam.ctx.beginPath(); cam.ctx.moveTo(p1.x, p1.y); cam.ctx.lineTo(p2.x, p2.y); cam.ctx.stroke();
+      }
+
+      function arrow3D(cam, a, b, col, w) {
+        const p1 = proj(cam, a[0], a[1], a[2]), p2 = proj(cam, b[0], b[1], b[2]);
+        const ctx = cam.ctx;
+        line3D(cam, a, b, col, w);
+        const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+        const sz = Math.max(7, 10 * p2.s);
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.moveTo(p2.x, p2.y);
+        ctx.lineTo(p2.x - sz * Math.cos(ang - 0.45), p2.y - sz * Math.sin(ang - 0.45));
+        ctx.lineTo(p2.x - sz * Math.cos(ang + 0.45), p2.y - sz * Math.sin(ang + 0.45));
+        ctx.closePath(); ctx.fill();
+      }
+
+      function sphere3D(cam, x, y, z, r, col, stroke) {
+        const p = proj(cam, x, y, z);
+        const ctx = cam.ctx;
+        const rr = Math.max(2, r * p.s);
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(p.x, p.y, rr, 0, Math.PI * 2); ctx.fill();
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
+      }
+
+      function drawPoly3D(cam, pts, stroke, w, fill) {
+        const ctx = cam.ctx;
+        ctx.beginPath();
+        pts.forEach((pt, idx) => { const p = proj(cam, pt[0], pt[1], pt[2]); if (idx === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+        if (fill) { ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.stroke(); }
+      }
+
+      function drawBox3D(cam, cx, cy, cz, wx, wy, wz, fillFront, strokeCol) {
+        const hx = wx / 2, hy = wy / 2, hz = wz / 2;
+        const v = [
+          [cx-hx,cy-hy,cz-hz],[cx+hx,cy-hy,cz-hz],[cx+hx,cy+hy,cz-hz],[cx-hx,cy+hy,cz-hz],
+          [cx-hx,cy-hy,cz+hz],[cx+hx,cy-hy,cz+hz],[cx+hx,cy+hy,cz+hz],[cx-hx,cy+hy,cz+hz]
+        ];
+        const faces = [[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[0,3,7,4],[1,2,6,5]];
+        const sorted = faces.map(f => ({ f, z: f.reduce((s, i) => s + proj(cam, v[i][0], v[i][1], v[i][2]).z, 0) / 4 })).sort((a, b) => b.z - a.z);
+        sorted.forEach((item, idx) => {
+          const pts = item.f.map(i => v[i]);
+          drawPoly3D(cam, pts, strokeCol, 1.4, fillFront[idx % fillFront.length]);
+        });
+      }
+
+      // 1. Kawat Lurus 3D
+      function drawKL3D(t) {
+        const cam = cams['cv3d-kl']; clear3D(cam);
+        const dir = klDir === 'out' ? 1 : -1;
+        // Central copper wire (vertical Y axis)
+        line3D(cam, [0, -105, 0], [0, 80, 0], '#b45309', 15);
+        line3D(cam, [0, -105, 0], [0, 80, 0], '#fbbf24', 7);
+        // Animated current arrow inside wire direction
+        const curY = dir > 0 ? 70 - ((t * (40 + st3.klI * 3)) % 140) : -70 + ((t * (40 + st3.klI * 3)) % 140);
+        arrow3D(cam, [0, curY + dir * 16, 0], [0, curY - dir * 16, 0], '#fef08a', 4);
+        // Concentric 3D magnetic field rings
+        const probeR = 32 + (st3.klA / 20) * 68;
+        [36, 68, 100].forEach((r, ri) => {
+          const pts = [];
+          for (let a = 0; a <= Math.PI * 2 + 0.05; a += 0.22) pts.push([Math.cos(a) * r, 0, Math.sin(a) * r]);
+          drawPoly3D(cam, pts, ri === 0 ? 'rgba(56,189,248,0.9)' : ri === 1 ? 'rgba(59,130,246,0.6)' : 'rgba(96,165,250,0.35)', 2.4 - ri * 0.4);
+          // orbiting arrowheads
+          for (let k = 0; k < 4; k++) {
+            const ang = (k * Math.PI / 2) + t * (0.8 + st3.klI * 0.06) * (dir > 0 ? -1 : 1);
+            const x1 = Math.cos(ang) * r, z1 = Math.sin(ang) * r;
+            const dA = dir > 0 ? -0.18 : 0.18;
+            arrow3D(cam, [x1, 0, z1], [Math.cos(ang + dA) * r, 0, Math.sin(ang + dA) * r], '#38bdf8', 2.4);
+          }
+        });
+        // Probe distance & 3D compass needle
+        line3D(cam, [0, 0, 0], [probeR, 0, 0], '#ef4444', 2.2);
+        sphere3D(cam, probeR, 0, 0, 7, '#ef4444', '#fff');
+        const cDir = dir > 0 ? -1 : 1;
+        arrow3D(cam, [probeR, 0, -cDir * 18], [probeR, 0, cDir * 24], '#f87171', 3.5);
+      }
+
+      // 2. Kawat Melingkar / Solenoida / Toroida 3D
+      function drawSol3D(t) {
+        const cam = cams['cv3d-sol']; clear3D(cam);
+        if (solTab === 'ring') {
+          const R = 64;
+          const ringPts = [];
+          for (let a = 0; a <= Math.PI * 2 + 0.05; a += 0.18) ringPts.push([Math.cos(a) * R, Math.sin(a) * R, 0]);
+          drawPoly3D(cam, ringPts, '#d97706', 9);
+          drawPoly3D(cam, ringPts, '#fde047', 3);
+          // Field loops through center
+          [-1, 1].forEach(s => {
+            const loop = [];
+            for (let a = 0; a <= Math.PI * 2 + 0.05; a += 0.25) {
+              loop.push([Math.cos(a) * 32 * s + 32 * s, 0, Math.sin(a) * 65]);
+            }
+            drawPoly3D(cam, loop, 'rgba(56,189,248,0.65)', 2);
+          });
+          for (let k = -2; k <= 2; k++) {
+            const z0 = ((t * 55 + k * 34) % 160) - 80;
+            arrow3D(cam, [0, 0, z0 - 12], [0, 0, z0 + 12], '#38bdf8', 3);
+          }
+          sphere3D(cam, 0, 0, 0, 6, '#ef4444', '#fff');
+        } else if (solTab === 'sol') {
+          // Soft iron core cylinder (glowing)
+          const glowOp = Math.min(0.55, Math.max(0.15, st3.solB / 20));
+          line3D(cam, [-88, 0, 0], [88, 0, 0], `rgba(56,189,248,${glowOp.toFixed(2)})`, 52);
+          // Helical 3D coil
+          const helix = [];
+          const turns = 7;
+          for (let i = 0; i <= 140; i++) {
+            const u = i / 140;
+            const ang = u * turns * Math.PI * 2;
+            helix.push([-85 + u * 170, Math.cos(ang) * 36, Math.sin(ang) * 36]);
+          }
+          drawPoly3D(cam, helix, '#f59e0b', 4.5);
+          // Uniform interior arrows
+          for (let k = -2; k <= 2; k++) {
+            const x0 = ((t * (45 + st3.solI * 5) + k * 36) % 180) - 90;
+            arrow3D(cam, [x0 - 10, 0, 0], [x0 + 12, 0, 0], '#38bdf8', 2.8);
+          }
+          // Outer dipole loops U -> S
+          [-1, 1].forEach(side => {
+            const loop = [];
+            for (let i = 0; i <= 28; i++) {
+              const a = (i / 28) * Math.PI;
+              loop.push([Math.cos(a) * 105, Math.sin(a) * 78 * side, 0]);
+            }
+            drawPoly3D(cam, loop, 'rgba(96,165,250,0.45)', 2);
+          });
+          // Poles
+          const pS = proj(cam, -110, 0, 0), pU = proj(cam, 110, 0, 0);
+          cam.ctx.font = 'bold 16px Inter,sans-serif'; cam.ctx.textAlign = 'center';
+          cam.ctx.fillStyle = '#3b82f6'; cam.ctx.fillText('S', pS.x, pS.y + 5);
+          cam.ctx.fillStyle = '#ef4444'; cam.ctx.fillText('U', pU.x, pU.y + 5);
+        } else {
+          // 3D Toroid with continuous helical spiral winding
+          const R = 66, r = 21;
+          const coreTurns = 22;
+          const steps = 360;
+          // Translucent donut core ring
+          const corePts = [];
+          for (let i = 0; i <= 48; i++) {
+            const a = (i / 48) * Math.PI * 2;
+            corePts.push([Math.cos(a) * R, 0, Math.sin(a) * R]);
+          }
+          drawPoly3D(cam, corePts, 'rgba(148,163,184,0.28)', 34);
+          // Inner magnetic field line + circulating arrows
+          drawPoly3D(cam, corePts, 'rgba(56,189,248,0.85)', 2.8);
+          for (let k = 0; k < 6; k++) {
+            const a = k * Math.PI / 3 + t * (0.9 + st3.solI * 0.08);
+            arrow3D(cam, [Math.cos(a) * R, 0, Math.sin(a) * R], [Math.cos(a + 0.2) * R, 0, Math.sin(a + 0.2) * R], '#38bdf8', 2.8);
+          }
+          // True continuous toroidal spiral coil
+          const spiralSegs = [];
+          for (let i = 0; i < steps; i++) {
+            const phi0 = (i / steps) * Math.PI * 2;
+            const phi1 = ((i + 1) / steps) * Math.PI * 2;
+            const th0 = phi0 * coreTurns;
+            const th1 = phi1 * coreTurns;
+            const rr0 = R + Math.cos(th0) * r, y0 = Math.sin(th0) * r;
+            const rr1 = R + Math.cos(th1) * r, y1 = Math.sin(th1) * r;
+            const p0 = [Math.cos(phi0) * rr0, y0, Math.sin(phi0) * rr0];
+            const p1 = [Math.cos(phi1) * rr1, y1, Math.sin(phi1) * rr1];
+            const zMid = (proj(cam, p0[0], p0[1], p0[2]).z + proj(cam, p1[0], p1[1], p1[2]).z) / 2;
+            const front = Math.sin(th0) >= 0;
+            spiralSegs.push({ p0, p1, z: zMid, col: front ? '#f59e0b' : '#92400e', w: front ? 4.2 : 3.2 });
+          }
+          spiralSegs.sort((a, b) => b.z - a.z).forEach(s => line3D(cam, s.p0, s.p1, s.col, s.w));
+        }
+      }
+
+      // 3. Gaya Lorentz Kawat 3D
+      function drawLW3D(t) {
+        const cam = cams['cv3d-lw']; clear3D(cam);
+        // 3D magnetic field B arrows pointing along +Z (into/across)
+        for (let x = -100; x <= 100; x += 50) {
+          for (let z = -40; z <= 40; z += 40) {
+            arrow3D(cam, [x, -30, -55 + z * 0.3], [x, -30, 55 + z * 0.3], 'rgba(96,165,250,0.45)', 1.8);
+          }
+        }
+        // Deflecting 3D copper wire
+        const bend = Math.min(68, st3.lwF * 10);
+        const pts = [];
+        for (let i = 0; i <= 24; i++) {
+          const u = i / 24;
+          const x = -120 + u * 240;
+          const y = 30 - Math.sin(u * Math.PI) * bend;
+          pts.push([x, y, 0]);
+        }
+        drawPoly3D(cam, pts, '#d97706', 9);
+        drawPoly3D(cam, pts, '#fde047', 2.5);
+        // Moving current spheres along wire
+        for (let k = 0; k < 8; k++) {
+          const u = ((t * (0.2 + st3.lwI * 0.04) + k / 8) % 1);
+          sphere3D(cam, -120 + u * 240, 30 - Math.sin(u * Math.PI) * bend, 0, 4.2, '#fef08a', '#92400e');
+        }
+        // Force vector F pointing upward
+        if (st3.lwF > 0.05) {
+          arrow3D(cam, [0, 30 - bend, 0], [0, 30 - bend - Math.min(72, 22 + st3.lwF * 9), 0], '#ef4444', 4.5);
+        }
+      }
+
+      // 4. Gaya Lorentz Muatan 3D
+      function drawLM3D(t) {
+        const cam = cams['cv3d-lm']; clear3D(cam);
+        // 3D magnetic field B lines (vertical along Y)
+        for (let x = -80; x <= 80; x += 40) {
+          for (let z = -60; z <= 60; z += 40) {
+            arrow3D(cam, [x, -55, z], [x, 55, z], 'rgba(96,165,250,0.32)', 1.5);
+          }
+        }
+        const R = st3.lmR;
+        const ring = [];
+        for (let a = 0; a <= Math.PI * 2 + 0.05; a += 0.18) ring.push([Math.cos(a) * R, 0, Math.sin(a) * R]);
+        drawPoly3D(cam, ring, 'rgba(147,197,253,0.45)', 2);
+        const spd = st3.lmV * 0.45 * (lmSign > 0 ? -1 : 1);
+        const ang = t * spd;
+        const px = Math.cos(ang) * R, pz = Math.sin(ang) * R;
+        // Fading trail
+        for (let i = 1; i <= 12; i++) {
+          const ta = ang - i * 0.14 * (spd >= 0 ? 1 : -1);
+          sphere3D(cam, Math.cos(ta) * R, 0, Math.sin(ta) * R, 4.5 - i * 0.25, lmSign > 0 ? 'rgba(248,113,113,0.55)' : 'rgba(96,165,250,0.55)');
+        }
+        // Tangent velocity vector v (green) & centripetal force vector F (orange)
+        const sD = spd >= 0 ? 1 : -1;
+        arrow3D(cam, [px, 0, pz], [px - Math.sin(ang) * sD * 40, 0, pz + Math.cos(ang) * sD * 40], '#10b981', 3.5);
+        arrow3D(cam, [px, 0, pz], [px - Math.cos(ang) * 38, 0, pz - Math.sin(ang) * 38], '#f97316', 3.5);
+        sphere3D(cam, px, 0, pz, 9, lmSign > 0 ? '#ef4444' : '#3b82f6', '#fff');
+      }
+
+      // 5. Dua Kawat Sejajar 3D
+      function drawDK3D(t) {
+        const cam = cams['cv3d-dk']; clear3D(cam);
+        const bow = Math.min(34, Math.max(6, st3.dkFL * 2.2)) * (dkMode === 'same' ? 1 : -1);
+        const pts1 = [], pts2 = [];
+        for (let i = 0; i <= 20; i++) {
+          const u = i / 20, y = -85 + u * 170;
+          pts1.push([-58 + Math.sin(u * Math.PI) * bow, y, 0]);
+          pts2.push([58 - Math.sin(u * Math.PI) * bow, y, 0]);
+        }
+        drawPoly3D(cam, pts1, '#38bdf8', 7);
+        drawPoly3D(cam, pts2, '#fbbf24', 7);
+        // Moving current spheres
+        for (let k = 0; k < 6; k++) {
+          const u1 = 1 - ((t * (0.2 + st3.dkI1 * 0.02) + k / 6) % 1);
+          sphere3D(cam, -58 + Math.sin(u1 * Math.PI) * bow, -85 + u1 * 170, 0, 4.2, '#e0f2fe', '#0284c7');
+          const u2raw = ((t * (0.2 + st3.dkI2 * 0.02) + k / 6) % 1);
+          const u2 = dkMode === 'same' ? 1 - u2raw : u2raw;
+          sphere3D(cam, 58 - Math.sin(u2 * Math.PI) * bow, -85 + u2 * 170, 0, 4.2, '#fef9c3', '#ca8a04');
+        }
+        // Force vectors
+        const col = dkMode === 'same' ? '#10b981' : '#ef4444';
+        if (dkMode === 'same') {
+          arrow3D(cam, [-58 + bow, 0, 0], [-18 + bow * 0.5, 0, 0], col, 4);
+          arrow3D(cam, [58 - bow, 0, 0], [18 - bow * 0.5, 0, 0], col, 4);
+        } else {
+          arrow3D(cam, [-58 + bow, 0, 0], [-102 + bow, 0, 0], col, 4);
+          arrow3D(cam, [58 - bow, 0, 0], [102 - bow, 0, 0], col, 4);
+        }
+      }
+
+      // 6. Motor Listrik DC 3D
+      function drawMot3D(t) {
+        const cam = cams['cv3d-mot']; clear3D(cam);
+        // 3D Magnet poles U (red) & S (blue)
+        drawBox3D(cam, -108, 0, 0, 44, 68, 72, ['rgba(220,38,38,0.88)', 'rgba(185,28,28,0.88)', 'rgba(239,68,68,0.9)'], '#7f1d1d');
+        drawBox3D(cam, 108, 0, 0, 44, 68, 72, ['rgba(37,99,235,0.88)', 'rgba(29,78,216,0.88)', 'rgba(59,130,246,0.9)'], '#1e3a8a');
+        // Field lines U -> S
+        [-22, 0, 22].forEach(z => line3D(cam, [-82, 0, z], [82, 0, z], 'rgba(147,197,253,0.35)', 1.5));
+        // Rotating 3D copper armature coil
+        const a = st3.motAngle;
+        const rot = (x, y, z) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a), z];
+        const coil = [rot(-52, 0, -40), rot(-52, 0, 40), rot(52, 0, 40), rot(52, 0, -40), rot(-52, 0, -40)];
+        drawPoly3D(cam, coil, '#f59e0b', 6.5);
+        // Shaft & commutator split ring
+        line3D(cam, [0, 0, -68], [0, 0, 74], '#cbd5e1', 6);
+        const comm1 = [], comm2 = [];
+        for (let th = 0.25; th < Math.PI - 0.25; th += 0.3) comm1.push(rot(Math.cos(th) * 18, Math.sin(th) * 18, 56));
+        for (let th = Math.PI + 0.25; th < Math.PI * 2 - 0.25; th += 0.3) comm2.push(rot(Math.cos(th) * 18, Math.sin(th) * 18, 56));
+        drawPoly3D(cam, comm1, '#fde047', 6);
+        drawPoly3D(cam, comm2, '#f97316', 6);
+        // Carbon brushes
+        drawBox3D(cam, -22, 0, 56, 12, 10, 14, ['#334155', '#475569'], '#94a3b8');
+        drawBox3D(cam, 22, 0, 56, 12, 10, 14, ['#334155', '#475569'], '#94a3b8');
+        // Torque arrows
+        if (st3.motTau > 0.05) {
+          arrow3D(cam, [-58, 12, 0], [-58, -42, 0], '#ef4444', 3.5);
+          arrow3D(cam, [58, -12, 0], [58, 42, 0], '#3b82f6', 3.5);
+        }
+      }
+
+      function initMagParticles() {
+        makeCam('cv3d-kl', 0.55, -0.45, 70);
+        makeCam('cv3d-sol', 0.38, -0.48, 80);
+        makeCam('cv3d-lw', 0.42, -0.35, 75);
+        makeCam('cv3d-lm', 0.58, -0.35, 70);
+        makeCam('cv3d-dk', 0.28, -0.38, 70);
+        makeCam('cv3d-mot', 0.42, -0.52, 85);
+      }
+
+      function updateKL() {
+        const i = Number(document.getElementById('kl-i').value), aCm = Number(document.getElementById('kl-a').value);
+        const b = (2e-7 * i) / (aCm / 100);
+        st3.klI = i; st3.klA = aCm; st3.klB = b * 1e5;
+        document.getElementById('kl-i-val').textContent = `${i} A`;
+        document.getElementById('kl-a-val').textContent = `${aCm} cm`;
+        document.getElementById('kl-out-b').textContent = `${(b * 1e5).toFixed(2).replace('.', ',')} × 10⁻⁵ T`;
+        document.getElementById('cv3d-kl-hud').textContent = klDir === 'out' ? `I keluar (⊙) • a = ${aCm} cm • B berlawanan jarum jam (↺)` : `I masuk (⊗) • a = ${aCm} cm • B searah jarum jam (↻)`;
+      }
+
+      function updateSol() {
+        const i = Number(document.getElementById('sol-i').value), n = Number(document.getElementById('sol-n').value), cm = Number(document.getElementById('sol-len').value), m = cm / 100;
+        const mu0 = 4 * Math.PI * 1e-7;
+        let b = 0, name = '';
+        if (solTab === 'ring') { b = (mu0 * i * n) / (2 * m); document.getElementById('sol-len-lbl').textContent = 'Jari-jari a'; name = 'Kawat Melingkar 3D'; }
+        else if (solTab === 'sol') { b = (mu0 * i * n) / m; document.getElementById('sol-len-lbl').textContent = 'Panjang L'; name = 'Solenoida 3D (keluar U → masuk S)'; }
+        else { b = (mu0 * i * n) / (2 * Math.PI * m); document.getElementById('sol-len-lbl').textContent = 'Jari-jari r'; name = 'Toroida 3D (medan terkurung di inti)'; }
+        st3.solI = i; st3.solN = n; st3.solM = m; st3.solB = b * 1e3;
+        document.getElementById('sol-i-val').textContent = `${i} A`;
+        document.getElementById('sol-n-val').textContent = `${n}`;
+        document.getElementById('sol-len-val').textContent = `${cm} cm`;
+        document.getElementById('sol-out-b').textContent = `${(b * 1e3).toFixed(2).replace('.', ',')} × 10⁻³ T`;
+        document.getElementById('cv3d-sol-hud').textContent = `${name} • B = ${(b * 1e3).toFixed(2).replace('.', ',')} × 10⁻³ T`;
+      }
+
+      function updateLW() {
+        const b = Number(document.getElementById('lw-b').value), i = Number(document.getElementById('lw-i').value), l = Number(document.getElementById('lw-l').value), th = Number(document.getElementById('lw-th').value);
+        const f = b * i * l * Math.sin((th * Math.PI) / 180);
+        st3.lwB = b; st3.lwI = i; st3.lwL = l; st3.lwTh = th; st3.lwF = f;
+        document.getElementById('lw-b-val').textContent = `${b.toFixed(1).replace('.', ',')} T`;
+        document.getElementById('lw-i-val').textContent = `${i} A`;
+        document.getElementById('lw-l-val').textContent = `${l.toFixed(1).replace('.', ',')} m`;
+        document.getElementById('lw-th-val').textContent = `${th}°`;
+        document.getElementById('lw-out-f').textContent = `${f.toFixed(2).replace('.', ',')} N`;
+        document.getElementById('cv3d-lw-hud').textContent = `θ = ${th}° • F = ${f.toFixed(2).replace('.', ',')} N ${f > 0.05 ? '↑ (kawat melengkung ke atas)' : '(lurus)'}`;
+      }
+
+      function updateLM() {
+        const v = Number(document.getElementById('lm-v').value), b = Number(document.getElementById('lm-b').value);
+        st3.lmV = v; st3.lmB = b; st3.lmR = Math.min(82, Math.max(28, (v / b) * 5.2));
+        document.getElementById('lm-v-val').textContent = `${v.toFixed(1).replace('.', ',')} × 10⁶ m/s`;
+        document.getElementById('lm-b-val').textContent = `${b.toFixed(1).replace('.', ',')} T`;
+        document.getElementById('lm-out-r').textContent = `${(v / b * 0.57).toFixed(1).replace('.', ',')} cm`;
+        document.getElementById('cv3d-lm-hud').textContent = lmSign > 0 ? 'Muatan +q • v hijau ⊥ F oranye (menuju pusat)' : 'Muatan −q • v hijau ⊥ F oranye (menuju pusat)';
+      }
+
+      function updateDK() {
+        const i1 = Number(document.getElementById('dk-i1').value), i2 = Number(document.getElementById('dk-i2').value), aCm = Number(document.getElementById('dk-a').value);
+        const fl = (2e-7 * i1 * i2) / (aCm / 100);
+        st3.dkI1 = i1; st3.dkI2 = i2; st3.dkA = aCm; st3.dkFL = fl * 1e4;
+        document.getElementById('dk-i1-val').textContent = `${i1} A`;
+        document.getElementById('dk-i2-val').textContent = `${i2} A`;
+        document.getElementById('dk-a-val').textContent = `${aCm} cm`;
+        document.getElementById('dk-out-fl').textContent = `${(fl * 1e4).toFixed(2).replace('.', ',')} × 10⁻⁴ N/m`;
+        document.getElementById('cv3d-dk-hud').textContent = dkMode === 'same' ? `Searah • a = ${aCm} cm → Tarik-Menarik` : `Berlawanan • a = ${aCm} cm → Tolak-Menolak`;
+      }
+
+      function updateMot() {
+        const i = Number(document.getElementById('mot-i').value), b = Number(document.getElementById('mot-b').value), tau = i * b;
+        st3.motI = i; st3.motB = b; st3.motTau = tau;
+        document.getElementById('mot-i-val').textContent = `${i} A`;
+        document.getElementById('mot-b-val').textContent = `${b.toFixed(1).replace('.', ',')} T`;
+        document.getElementById('mot-out-tau').textContent = `${tau.toFixed(2).replace('.', ',')} N·m`;
+        document.getElementById('cv3d-mot-hud').textContent = tau > 0 ? `Komutator 3D aktif • ${Math.round(tau * 120)} RPM • τ = ${tau.toFixed(2).replace('.', ',')} N·m` : 'Arus = 0 A → rotor berhenti';
+      }
+
+      let lastMagTs = 0;
+      function animateMag(ts) {
+        if (!lastMagTs) lastMagTs = ts;
+        const dt = Math.min(0.05, (ts - lastMagTs) / 1000);
+        lastMagTs = ts;
+        st3.t += dt;
+        st3.motAngle += dt * st3.motTau * 1.45;
+        drawKL3D(st3.t);
+        drawSol3D(st3.t);
+        drawLW3D(st3.t);
+        drawLM3D(st3.t);
+        drawDK3D(st3.t);
+        drawMot3D(st3.t);
+        requestAnimationFrame(animateMag);
+      }
+
+      function renderPractice() {
+        const c = document.getElementById('practice-list');
+        c.innerHTML = PRACTICE_PROBLEMS.map((p, i) => `<div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3"><div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-500">Soal ${i + 1}</span><span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${p.level === 'Dasar' ? 'bg-emerald-50 text-emerald-700' : p.level === 'Menengah' ? 'bg-blue-50 text-blue-700' : 'bg-amber-50 text-amber-700'}">${p.level}</span></div><p class="text-sm text-slate-800 leading-relaxed">${p.q}</p><div class="flex items-center gap-2"><input type="number" step="any" data-prac-input="${i}" placeholder="Jawaban (${p.unit})" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-600" /><button type="button" data-prac-check="${i}" class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold">Cek</button><button type="button" data-prac-toggle="${i}" class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700">Pembahasan</button></div><div id="prac-fb-${i}" class="hidden text-sm font-semibold"></div><div id="prac-sol-${i}" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-700">${p.sol}</div></div>`).join('');
+        c.querySelectorAll('[data-prac-check]').forEach(btn => btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.pracCheck), val = parseFloat(c.querySelector(`[data-prac-input="${i}"]`).value), fb = document.getElementById(`prac-fb-${i}`), p = PRACTICE_PROBLEMS[i];
+          if (isNaN(val)) { fb.textContent = 'Masukkan angka terlebih dahulu.'; fb.className = 'text-sm font-semibold text-amber-700'; return; }
+          if (Math.abs(val - p.answer) <= p.tol) { fb.textContent = `✓ Benar! (${p.answer} ${p.unit})`; fb.className = 'text-sm font-semibold text-emerald-700'; }
+          else { fb.textContent = '✕ Belum tepat. Periksa kembali atau buka Pembahasan.'; fb.className = 'text-sm font-semibold text-rose-600'; }
+        }));
+        c.querySelectorAll('[data-prac-toggle]').forEach(btn => btn.addEventListener('click', () => document.getElementById(`prac-sol-${btn.dataset.pracToggle}`).classList.toggle('hidden')));
+      }
+
+      function renderQuiz() {
+        const s = getCurrentStudent(), ans = s ? (s.quizAnswers || {}) : {}, score = calcQuizScore(s);
+        document.getElementById('quiz-score-pill').textContent = `Skor: ${score.correct}/${QUIZ_ITEMS.length}`;
+        const list = document.getElementById('quiz-list');
+        list.innerHTML = QUIZ_ITEMS.map((item, qi) => {
+          const picked = ans[qi];
+          return `<div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3"><div class="font-bold text-slate-900">${qi + 1}. ${item.q}</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${item.opts.map((opt, oi) => {
+            let cls = 'border-slate-200 hover:border-blue-400 bg-white text-slate-700';
+            if (picked !== undefined) { if (oi === item.ans) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-bold'; else if (oi === Number(picked)) cls = 'border-rose-400 bg-rose-50 text-rose-800'; }
+            return `<button type="button" data-q="${qi}" data-o="${oi}" class="text-left px-4 py-2.5 rounded-xl border text-sm transition ${cls}">${opt}</button>`;
+          }).join('')}</div>${picked !== undefined ? `<div class="text-xs rounded-lg p-2.5 bg-slate-50 border border-slate-200 text-slate-700"><strong>Pembahasan:</strong> ${item.exp}</div>` : ''}</div>`;
+        }).join('');
+        list.querySelectorAll('[data-q]').forEach(btn => btn.addEventListener('click', () => {
+          if (!session || session.role !== 'siswa') { showToast('Masuk sebagai siswa untuk menyimpan skor kuis.'); return; }
+          const st = getCurrentStudent(); st.quizAnswers[btn.dataset.q] = Number(btn.dataset.o); safeSet(STORAGE_STUDENTS, students); renderQuiz();
+        }));
+      }
+
+      function getFilteredStudents() {
+        const q = (document.getElementById('guru-search').value || '').trim().toLowerCase(), kf = document.getElementById('guru-filter-kelas').value;
+        return students.filter(s => (kf === 'ALL' || s.kelas === kf) && (!q || s.name.toLowerCase().includes(q) || s.nis.toLowerCase().includes(q)));
+      }
+      function renderGuru() {
+        const list = getFilteredStudents();
+        const avgPct = students.length ? Math.round(students.reduce((a, s) => a + (s.completed.length / MODULES.length) * 100, 0) / students.length) : 0;
+        const avgQuiz = students.length ? (students.reduce((a, s) => a + calcQuizScore(s).correct, 0) / students.length).toFixed(1).replace('.', ',') : '0';
+        const tuntas = students.filter(s => s.completed.length === MODULES.length).length;
+        document.getElementById('guru-kpis').innerHTML = [
+          { l: 'Total Siswa', v: students.length, c: 'text-slate-900' },
+          { l: 'Rata-rata Progres', v: `${avgPct}%`, c: 'text-blue-700' },
+          { l: 'Rata-rata Kuis', v: `${avgQuiz}/${QUIZ_ITEMS.length}`, c: 'text-cyan-700' },
+          { l: 'Siswa Tuntas', v: tuntas, c: 'text-emerald-700' }
+        ].map(k => `<div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs font-semibold text-slate-500">${k.l}</div><div class="text-2xl font-extrabold mt-1 ${k.c}">${k.v}</div></div>`).join('');
+        const tbody = document.getElementById('guru-tbody');
+        tbody.innerHTML = list.map(s => {
+          const pct = Math.round((s.completed.length / MODULES.length) * 100), q = calcQuizScore(s);
+          return `<tr class="hover:bg-slate-50"><td class="px-3 py-3 font-semibold text-slate-900">${s.name}</td><td class="px-3 py-3">${s.kelas}</td><td class="px-3 py-3 font-mono text-xs">${s.nis}</td><td class="px-3 py-3"><div class="flex items-center gap-2"><div class="w-20 h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-blue-600" style="width:${pct}%"></div></div><span class="text-xs font-bold">${s.completed.length}/${MODULES.length}</span></div></td><td class="px-3 py-3 font-bold">${q.answered ? `${q.correct}/${QUIZ_ITEMS.length}` : 'Belum'}</td><td class="px-3 py-3 text-right space-x-1"><button type="button" data-detail="${s.nis}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold">Detail</button><button type="button" data-del="${s.nis}" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold">Hapus</button></td></tr>`;
+        }).join('') || `<tr><td colspan="6" class="text-center py-6 text-slate-400">Tidak ada data siswa yang cocok.</td></tr>`;
+        tbody.querySelectorAll('[data-detail]').forEach(btn => btn.addEventListener('click', () => {
+          const s = students.find(x => x.nis === btn.dataset.detail); if (!s) return;
+          document.getElementById('detail-name').textContent = `${s.name} (${s.kelas})`;
+          document.getElementById('detail-body').innerHTML = `<div class="text-xs text-slate-500">NIS: ${s.nis}</div><div class="space-y-1">${MODULES.map(m => `<div class="flex items-center justify-between text-xs py-1 border-b border-slate-100"><span>${m.num}. ${m.title}</span><span class="font-bold ${s.completed.includes(m.id) ? 'text-emerald-600' : 'text-slate-400'}">${s.completed.includes(m.id) ? '✓ Selesai' : 'Belum'}</span></div>`).join('')}</div>`;
+          document.getElementById('detail-modal').classList.remove('hidden'); document.getElementById('detail-modal').classList.add('flex');
+        }));
+        tbody.querySelectorAll('[data-del]').forEach(btn => btn.addEventListener('click', () => {
+          students = students.filter(x => x.nis !== btn.dataset.del); safeSet(STORAGE_STUDENTS, students); renderGuru(); showToast('Data siswa dihapus.');
+        }));
+      }
+
+      function buildRows() {
+        const header = ['Nama', 'Kelas', 'NIS', 'Modul Selesai', 'Total Modul', 'Persentase', 'Skor Kuis'];
+        const rows = getFilteredStudents().map(s => { const q = calcQuizScore(s); return [s.name, s.kelas, s.nis, s.completed.length, MODULES.length, `${Math.round((s.completed.length / MODULES.length) * 100)}%`, q.answered ? `${q.correct}/${QUIZ_ITEMS.length}` : 'Belum']; });
+        return { header, rows };
+      }
+      function buildCSV() { const { header, rows } = buildRows(); const esc = v => `"${String(v).replace(/"/g, '""')}"`; return [header.map(esc).join(','), ...rows.map(r => r.map(esc).join(','))].join('\n'); }
+      function buildTSV() { const { header, rows } = buildRows(); return [header.join('\t'), ...rows.map(r => r.join('\t'))].join('\n'); }
+      function buildXLSHTML() { const { header, rows } = buildRows(); return `<table border="1" style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:12px;"><thead><tr style="background:#1d4ed8;color:#fff;">${header.map(h => `<th style="padding:6px 10px;">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td style="padding:6px 10px;">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }
+      function downloadBlob(c, m, f) { try { const b = new Blob([c], { type: m }), u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = f; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000); showToast(`Mengunduh ${f}`); } catch (e) { showToast('Unduhan otomatis diblokir — silakan gunakan Salin.'); } }
+      function copyText(t) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => showToast('Disalin!')).catch(() => fallbackCopy(t)); else fallbackCopy(t); }
+      function fallbackCopy(t) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); showToast('Disalin!'); } catch (e) { showToast('Gagal menyalin.'); } ta.remove(); }
+      function openExportModal(mode) {
+        currentExportMode = mode;
+        const ta = document.getElementById('export-textarea'), prev = document.getElementById('export-table-preview'), title = document.getElementById('export-modal-title'), cb = document.getElementById('export-copy-btn');
+        if (mode === 'csv') { title.textContent = 'Ekspor Laporan CSV'; ta.value = buildCSV(); ta.classList.remove('hidden'); prev.classList.add('hidden'); cb.textContent = 'Salin CSV'; }
+        else { title.textContent = 'Ekspor Laporan Excel (XLS)'; prev.innerHTML = buildXLSHTML(); prev.classList.remove('hidden'); ta.classList.add('hidden'); cb.textContent = 'Salin Tabel (Excel)'; }
+        document.getElementById('export-modal').classList.remove('hidden'); document.getElementById('export-modal').classList.add('flex');
+      }
+
+      // Bindings
+      populateClassSelects(); applyScale(safeGet(STORAGE_SCALE, '16'));
+      document.querySelectorAll('.scale-btn').forEach(b => b.addEventListener('click', () => applyScale(b.dataset.scale)));
+      document.getElementById('tab-login-siswa').addEventListener('click', () => { document.getElementById('form-login-siswa').classList.remove('hidden'); document.getElementById('form-login-guru').classList.add('hidden'); document.getElementById('tab-login-siswa').classList.add('bg-white', 'text-blue-700', 'shadow-sm'); document.getElementById('tab-login-guru').classList.remove('bg-white', 'text-blue-700', 'shadow-sm'); });
+      document.getElementById('tab-login-guru').addEventListener('click', () => { document.getElementById('form-login-guru').classList.remove('hidden'); document.getElementById('form-login-siswa').classList.add('hidden'); document.getElementById('tab-login-guru').classList.add('bg-white', 'text-blue-700', 'shadow-sm'); document.getElementById('tab-login-siswa').classList.remove('bg-white', 'text-blue-700', 'shadow-sm'); });
+      document.getElementById('form-login-siswa').addEventListener('submit', e => { e.preventDefault(); const n = document.getElementById('input-siswa-nama').value.trim(), k = document.getElementById('input-siswa-kelas').value, nis = document.getElementById('input-siswa-nis').value.trim(); if (!n || !nis) return; session = { role: 'siswa', name: n, kelas: k, nis }; safeSet(STORAGE_SESSION, session); getCurrentStudent(); updateAuthUI(); });
+      document.getElementById('form-login-guru').addEventListener('submit', e => { e.preventDefault(); const n = document.getElementById('input-guru-nama').value.trim() || 'Pak Khoir', c = document.getElementById('input-guru-kode').value.trim(), err = document.getElementById('login-guru-error'); if (c !== 'GURU123') { err.textContent = 'Kode akses salah. Gunakan GURU123.'; err.classList.remove('hidden'); return; } err.classList.add('hidden'); session = { role: 'guru', name: n }; safeSet(STORAGE_SESSION, session); updateAuthUI(); });
+      document.getElementById('btn-logout').addEventListener('click', () => { session = null; safeSet(STORAGE_SESSION, null); updateAuthUI(); });
+      document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchPage(b.dataset.page)));
+      document.querySelectorAll('.complete-btn').forEach(b => b.addEventListener('click', () => toggleComplete(b.dataset.complete)));
+      document.getElementById('btn-reset-progress').addEventListener('click', () => { if (!session || session.role !== 'siswa') return; const s = getCurrentStudent(); s.completed = []; s.quizAnswers = {}; safeSet(STORAGE_STUDENTS, students); renderHome(); renderQuiz(); showToast('Progres diatur ulang.'); });
+      ['kl-i', 'kl-a'].forEach(id => document.getElementById(id).addEventListener('input', updateKL));
+      document.getElementById('kl-dir-out').addEventListener('click', () => { klDir = 'out'; document.getElementById('kl-dir-out').className = 'px-2.5 py-1 rounded-lg bg-white text-blue-700 shadow-sm'; document.getElementById('kl-dir-in').className = 'px-2.5 py-1 rounded-lg text-slate-600'; updateKL(); });
+      document.getElementById('kl-dir-in').addEventListener('click', () => { klDir = 'in'; document.getElementById('kl-dir-in').className = 'px-2.5 py-1 rounded-lg bg-white text-blue-700 shadow-sm'; document.getElementById('kl-dir-out').className = 'px-2.5 py-1 rounded-lg text-slate-600'; updateKL(); });
+      ['sol-i', 'sol-n', 'sol-len'].forEach(id => document.getElementById(id).addEventListener('input', updateSol));
+      document.querySelectorAll('.sol-tab').forEach(btn => btn.addEventListener('click', () => {
+        solTab = btn.dataset.soltab;
+        document.querySelectorAll('.sol-tab').forEach(b => b.className = b.dataset.soltab === solTab ? 'sol-tab px-2.5 py-1 rounded-lg bg-white text-blue-700 shadow-sm' : 'sol-tab px-2.5 py-1 rounded-lg text-slate-600');
+        ['ring', 'sol', 'tor'].forEach(k => document.getElementById(`sol-svg-${k}`).classList.toggle('hidden', k !== solTab));
+        updateSol();
+      }));
+      ['lw-b', 'lw-i', 'lw-l', 'lw-th'].forEach(id => document.getElementById(id).addEventListener('input', updateLW));
+      ['lm-v', 'lm-b'].forEach(id => document.getElementById(id).addEventListener('input', updateLM));
+      document.getElementById('lm-pos').addEventListener('click', () => { lmSign = 1; document.getElementById('lm-pos').className = 'px-2.5 py-1 rounded-lg bg-white text-rose-700 shadow-sm'; document.getElementById('lm-neg').className = 'px-2.5 py-1 rounded-lg text-slate-600'; updateLM(); });
+      document.getElementById('lm-neg').addEventListener('click', () => { lmSign = -1; document.getElementById('lm-neg').className = 'px-2.5 py-1 rounded-lg bg-white text-blue-700 shadow-sm'; document.getElementById('lm-pos').className = 'px-2.5 py-1 rounded-lg text-slate-600'; updateLM(); });
+      ['dk-i1', 'dk-i2', 'dk-a'].forEach(id => document.getElementById(id).addEventListener('input', updateDK));
+      document.getElementById('dk-same').addEventListener('click', () => { dkMode = 'same'; document.getElementById('dk-same').className = 'px-2.5 py-1 rounded-lg bg-white text-emerald-700 shadow-sm'; document.getElementById('dk-opp').className = 'px-2.5 py-1 rounded-lg text-slate-600'; updateDK(); });
+      document.getElementById('dk-opp').addEventListener('click', () => { dkMode = 'opp'; document.getElementById('dk-opp').className = 'px-2.5 py-1 rounded-lg bg-white text-rose-700 shadow-sm'; document.getElementById('dk-same').className = 'px-2.5 py-1 rounded-lg text-slate-600'; updateDK(); });
+      ['mot-i', 'mot-b'].forEach(id => document.getElementById(id).addEventListener('input', updateMot));
+      document.getElementById('guru-search').addEventListener('input', renderGuru);
+      document.getElementById('guru-filter-kelas').addEventListener('change', renderGuru);
+      document.getElementById('btn-export-csv').addEventListener('click', () => openExportModal('csv'));
+      document.getElementById('btn-export-xls').addEventListener('click', () => openExportModal('xls'));
+      document.getElementById('btn-download-xls').addEventListener('click', () => downloadBlob('\uFEFF' + buildXLSHTML(), 'application/vnd.ms-excel;charset=utf-8', 'Laporan_Medan_Magnet.xls'));
+      document.getElementById('btn-reset-demo').addEventListener('click', () => { students = JSON.parse(JSON.stringify(SEED_STUDENTS)); safeSet(STORAGE_STUDENTS, students); renderGuru(); showToast('Data contoh dikembalikan.'); });
+      document.getElementById('export-modal-close').addEventListener('click', () => { document.getElementById('export-modal').classList.add('hidden'); document.getElementById('export-modal').classList.remove('flex'); });
+      document.getElementById('export-copy-btn').addEventListener('click', () => copyText(currentExportMode === 'csv' ? buildCSV() : buildTSV()));
+      document.getElementById('export-download-btn').addEventListener('click', () => { if (currentExportMode === 'csv') downloadBlob('\uFEFF' + buildCSV(), 'text/csv;charset=utf-8', 'Laporan_Medan_Magnet.csv'); else downloadBlob('\uFEFF' + buildXLSHTML(), 'application/vnd.ms-excel;charset=utf-8', 'Laporan_Medan_Magnet.xls'); });
+      document.getElementById('detail-modal-close').addEventListener('click', () => { document.getElementById('detail-modal').classList.add('hidden'); document.getElementById('detail-modal').classList.remove('flex'); });
+
+      initMagParticles(); updateKL(); updateSol(); updateLW(); updateLM(); updateDK(); updateMot(); requestAnimationFrame(animateMag); renderPractice(); renderQuiz(); updateAuthUI();
+    })();
+  </script>
+</body>
+</html>

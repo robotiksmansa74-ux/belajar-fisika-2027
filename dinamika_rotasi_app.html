@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorium Fisika 3D — Dinamika Rotasi &amp; Kesetimbangan Benda Tegar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root { --accent: #1d4ed8; --accent2: #0284c7; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .formula-box { font-family: 'Inter', Georgia, Cambria, "Times New Roman", serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .sim-fs-panel.is-fs,
+    .sim-fs-panel:fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 60 !important;
+      border-radius: 0 !important;
+      border: none !important;
+      margin: 0 !important;
+      padding: 1rem 1.25rem !important;
+      display: grid !important;
+      grid-template-columns: minmax(270px, 330px) minmax(0, 1fr) !important;
+      grid-template-rows: 1fr !important;
+      align-items: stretch !important;
+      gap: 1rem !important;
+      overflow: hidden !important;
+      background: #f1f5f9 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+    }
+    .sim-fs-panel.is-fs > .sim-controls-col,
+    .sim-fs-panel:fullscreen > .sim-controls-col {
+      grid-column: 1 / 2 !important;
+      grid-row: 1 / 2 !important;
+      width: auto !important;
+      min-width: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 0.85rem !important;
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 1rem !important;
+      padding: 1.1rem !important;
+      overflow-y: auto !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
+    }
+    .sim-fs-panel.is-fs > .sim-controls-col .grid,
+    .sim-fs-panel:fullscreen > .sim-controls-col .grid {
+      grid-template-columns: 1fr !important;
+      gap: 0.8rem !important;
+    }
+    .sim-fs-panel.is-fs > .sim-stage-col,
+    .sim-fs-panel:fullscreen > .sim-stage-col {
+      grid-column: 2 / 3 !important;
+      grid-row: 1 / 2 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      min-width: 0 !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+    }
+    .sim-fs-panel.is-fs .sim3d-wrap,
+    .sim-fs-panel:fullscreen .sim3d-wrap {
+      flex: 1 1 auto !important;
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    .sim-fs-panel.is-fs canvas,
+    .sim-fs-panel:fullscreen canvas {
+      width: 100% !important;
+      height: 100% !important;
+      max-height: calc(100vh - 5rem) !important;
+      object-fit: contain !important;
+    }
+    @media (max-width: 860px) {
+      .sim-fs-panel.is-fs,
+      .sim-fs-panel:fullscreen {
+        grid-template-columns: 1fr !important;
+        grid-template-rows: auto minmax(280px, 1fr) !important;
+        overflow-y: auto !important;
+      }
+      .sim-fs-panel.is-fs > .sim-controls-col,
+      .sim-fs-panel:fullscreen > .sim-controls-col {
+        grid-column: 1 / -1 !important;
+        grid-row: 1 / 2 !important;
+      }
+      .sim-fs-panel.is-fs > .sim-stage-col,
+      .sim-fs-panel:fullscreen > .sim-stage-col {
+        grid-column: 1 / -1 !important;
+        grid-row: 2 / 3 !important;
+      }
+      .sim-fs-panel.is-fs canvas,
+      .sim-fs-panel:fullscreen canvas {
+        max-height: 58vh !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- LOGIN VIEW -->
+  <div id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-blue-950 via-sky-950 to-slate-950">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-blue-100 overflow-hidden">
+      <div class="bg-gradient-to-r from-blue-700 to-sky-600 p-6 text-white text-center">
+        <div class="inline-flex items-center justify-center w-14 h-12 rounded-2xl bg-white/15 backdrop-blur mb-3 font-extrabold text-base">τ=Iα</div>
+        <h1 class="text-2xl font-extrabold tracking-tight">Dinamika Rotasi</h1>
+        <p class="text-blue-100 text-sm mt-1">Simulasi 3D Torsi, Inersia, Katrol, Momentum Sudut &amp; Kesetimbangan</p>
+      </div>
+      <div class="p-6 space-y-5">
+        <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl text-sm font-bold">
+          <button type="button" id="tab-siswa" class="py-2 rounded-lg bg-white text-blue-700 shadow-sm transition">Login Siswa</button>
+          <button type="button" id="tab-guru" class="py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">Login Guru</button>
+        </div>
+
+        <form id="form-siswa" class="space-y-3.5">
+          <div>
+            <label for="s-nama" class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap</label>
+            <input id="s-nama" type="text" required placeholder="Contoh: Rizky Aditya" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="s-kelas" class="block text-xs font-bold text-slate-700 mb-1">Kelas</label>
+              <select id="s-kelas" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none"></select>
+            </div>
+            <div>
+              <label for="s-nis" class="block text-xs font-bold text-slate-700 mb-1">NIS / Kode Siswa</label>
+              <input id="s-nis" type="text" required placeholder="121201" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm shadow transition">Masuk sebagai Siswa</button>
+        </form>
+
+        <form id="form-guru" class="space-y-3.5 hidden">
+          <div>
+            <label for="g-nama" class="block text-xs font-bold text-slate-700 mb-1">Nama Guru</label>
+            <input id="g-nama" type="text" value="Pak Khoir" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+          </div>
+          <div>
+            <label for="g-kode" class="block text-xs font-bold text-slate-700 mb-1">Kode Akses Guru</label>
+            <input id="g-kode" type="password" required placeholder="Demo: GURU123" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+            <p class="text-[11px] text-slate-500 mt-1">Kode akses demo: <span class="font-mono font-bold text-slate-700">GURU123</span></p>
+          </div>
+          <p id="guru-err" class="text-xs font-semibold text-rose-600 hidden"></p>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow transition">Masuk Dashboard Guru</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app-view" class="hidden min-h-screen flex flex-col">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-700 to-sky-600 text-white font-extrabold flex items-center justify-center shadow-sm text-sm">τ</div>
+          <div>
+            <div class="font-extrabold text-slate-900 leading-tight">Dinamika Rotasi &amp; Kesetimbangan</div>
+            <div id="user-badge" class="text-xs text-slate-500 font-medium"></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="inline-flex items-center bg-slate-100 rounded-lg p-0.5 border border-slate-200" title="Mode Proyektor (Ukuran Teks)">
+            <button type="button" data-scale="16" class="scale-btn px-2 py-1 rounded text-xs font-bold">A</button>
+            <button type="button" data-scale="18" class="scale-btn px-2 py-1 rounded text-xs font-bold">A+</button>
+            <button type="button" data-scale="20" class="scale-btn px-2 py-1 rounded text-xs font-bold">A++</button>
+          </div>
+          <span id="progress-pill" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold border border-blue-200 tabular-nums"></span>
+          <button type="button" id="btn-logout" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Keluar</button>
+        </div>
+      </div>
+      <nav id="module-nav" class="bg-slate-50 border-t border-slate-200 overflow-x-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex gap-1.5 py-2 min-w-max"></div>
+      </nav>
+    </header>
+
+    <main id="main-content" class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6"></main>
+
+    <footer class="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
+      Laboratorium Fisika SMA 3D • Koordinat tangan kanan (x kanan, y atas, z keluar layar) • Asumsi <span class="font-semibold text-slate-700">g = 10 m/s²</span>
+    </footer>
+  </div>
+
+  <!-- MODAL UMUM -->
+  <div id="modal-overlay" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200">
+        <h3 id="modal-title" class="font-extrabold text-slate-900"></h3>
+        <button type="button" id="modal-close" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto text-sm"></div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    const G = 10;
+    const LS_STUDENTS = 'dinamika_rotasi_students_v1';
+    const LS_SESSION  = 'dinamika_rotasi_session_v1';
+    const LS_SCALE    = 'dinamika_rotasi_scale_v1';
+    const TEACHER_CODE = 'GURU123';
+
+    const CLASSES = [];
+    for (const lvl of ['X', 'XI', 'XII']) {
+      for (let i = 1; i <= 10; i++) CLASSES.push(`${lvl} ${i}`);
+    }
+
+    const MODULES = [
+      { id: 'torsi',         label: '1. Momen Gaya (Torsi)' },
+      { id: 'inersia',       label: '2. Momen Inersia' },
+      { id: 'katrol',        label: '3. Hukum II Rotasi (Katrol)' },
+      { id: 'momentum',      label: '4. Momentum Sudut' },
+      { id: 'titikberat',    label: '5. Titik Berat' },
+      { id: 'kesetimbangan', label: '6. Kesetimbangan Tegar' },
+      { id: 'latihan',       label: '7. Latihan Soal' },
+      { id: 'kuis',          label: '8. Kuis Cepat' }
+    ];
+
+    const DEMO_STUDENTS = [
+      {
+        nis: '121201', nama: 'Rizky Aditya', kelas: 'XI 1',
+        completed: ['torsi','inersia','katrol','momentum','titikberat','kesetimbangan','latihan','kuis'],
+        practice: { 0:true,1:true,2:true,3:true,4:true,5:true,6:true,7:true },
+        quiz: { answers: [1,2,0,3,1,2,0,1], score: 8, total: 8 },
+        lastActive: '2026-12-27 19:20'
+      },
+      {
+        nis: '121202', nama: 'Nadia Putri', kelas: 'XI 4',
+        completed: ['torsi','inersia','katrol','momentum'],
+        practice: { 0:true,1:true,2:true,3:false },
+        quiz: { answers: [1,2,0,1], score: 4, total: 4 },
+        lastActive: '2026-12-27 18:45'
+      },
+      {
+        nis: '121203', nama: 'Bagas Saputra', kelas: 'XI 8',
+        completed: ['torsi','inersia'],
+        practice: { 0:true },
+        quiz: null,
+        lastActive: '2026-12-27 17:10'
+      }
+    ];
+
+    const PRACTICE_QS = [
+      {
+        level: 'Dasar',
+        q: 'Sebuah kunci inggris dengan lengan gaya r = 0,4 m ditarik gaya F = 25 N membentuk sudut 90° terhadap lengan. Hitung besar momen gaya (torsi) yang bekerja (dalam N·m)!',
+        ans: 10, tol: 0.1, unit: 'N·m',
+        sol: 'τ = r · F · sin θ = 0,4 × 25 × sin 90° = 0,4 × 25 × 1 = 10 N·m.'
+      },
+      {
+        level: 'Dasar',
+        q: 'Dua partikel bermassa m₁ = 2 kg dan m₂ = 3 kg dihubungkan batang tak bermassa, masing-masing berjarak r₁ = 1 m dan r₂ = 2 m dari poros. Hitung momen inersia total sistem (kg·m²)!',
+        ans: 14, tol: 0.1, unit: 'kg·m²',
+        sol: 'I = m₁r₁² + m₂r₂² = 2(1)² + 3(2)² = 2 + 12 = 14 kg·m².'
+      },
+      {
+        level: 'Menengah',
+        q: 'Gaya F = 20 N bekerja pada jarak r = 0,5 m dari poros dengan sudut θ = 30° terhadap lengan gaya. Berapakah besar torsinya (N·m)?',
+        ans: 5, tol: 0.1, unit: 'N·m',
+        sol: 'τ = r · F · sin 30° = 0,5 × 20 × 0,5 = 5 N·m.'
+      },
+      {
+        level: 'Menengah',
+        q: 'Sebuah silinder pejal (I = ½mR²) bermassa m = 4 kg menggelinding di bidang datar dengan kecepatan pusat massa v = 6 m/s. Hitung energi kinetik totalnya (Joule)!',
+        ans: 108, tol: 0.5, unit: 'J',
+        sol: 'Ek = ½mv² + ½Iω² = ½mv²(1 + ½) = ¾mv² = 0,75 × 4 × 36 = 108 J.'
+      },
+      {
+        level: 'Menengah',
+        q: 'Sistem katrol silinder pejal (M = 4 kg) menghubungkan beban m₁ = 3 kg dan m₂ = 5 kg. Gunakan g = 10 m/s². Hitung percepatan linier beban (m/s²)!',
+        ans: 2, tol: 0.05, unit: 'm/s²',
+        sol: 'a = (m₂ − m₁)g / (m₁ + m₂ + ½M) = (5 − 3)·10 / (3 + 5 + 2) = 20 / 10 = 2 m/s².'
+      },
+      {
+        level: 'HOTS',
+        q: 'Penari es berputar dengan momen inersia I₁ = 6 kg·m² dan kecepatan sudut ω₁ = 2 rad/s. Ia melipat tangan sehingga I₂ = 2 kg·m². Berapakah ω₂ barunya (rad/s)?',
+        ans: 6, tol: 0.1, unit: 'rad/s',
+        sol: 'L₁ = L₂ ⇒ I₁ω₁ = I₂ω₂ ⇒ 6 × 2 = 2 × ω₂ ⇒ ω₂ = 6 rad/s.'
+      },
+      {
+        level: 'HOTS',
+        q: 'Papan jungkat-jungkit seragam seimbang di titik tengah. Di kiri (jarak 2 m dari poros) diletakkan beban m₁ = 6 kg. Pada jarak berapa (meter) di sebelah kanan beban m₂ = 4 kg harus diletakkan agar setimbang?',
+        ans: 3, tol: 0.05, unit: 'm',
+        sol: 'Στ = 0 ⇒ m₁g·r₁ = m₂g·r₂ ⇒ 6 × 2 = 4 × r₂ ⇒ r₂ = 3 m.'
+      },
+      {
+        level: 'HOTS',
+        q: 'Sebuah tangga homogen sepanjang L = 5 m bermassa 20 kg bersandar pada dinding vertikal licin (g = 10 m/s²) dan lantai kasar dengan sudut kemiringan 53° terhadap lantai (cos 53° = 0,6; sin 53° = 0,8). Hitung gaya normal dinding N_B (Newton)!',
+        ans: 75, tol: 1, unit: 'N',
+        sol: 'Poros di kaki A: Στ_A = 0 ⇒ W·(L/2)cos 53° = N_B·L·sin 53° ⇒ 200·0,5·0,6 = N_B·0,8 ⇒ 60 = 0,8·N_B ⇒ N_B = 75 N.'
+      }
+    ];
+
+    const QUIZ_QS = [
+      {
+        q: 'Faktor berikut yang TIDAK memengaruhi besar momen gaya (torsi) adalah ...',
+        opts: ['Besar gaya F', 'Jarak titik tangkap gaya r', 'Massa benda m', 'Sudut antara gaya dan lengan θ'],
+        ans: 2,
+        exp: 'Rumus τ = r · F · sin θ tidak bergantung pada massa benda, melainkan pada r, F, dan θ.'
+      },
+      {
+        q: 'Empat benda bermassa dan berjari-jari sama dilepas bersamaan dari puncak bidang miring kasar tanpa slip. Urutan yang sampai di dasar PALING CEPAT adalah ...',
+        opts: ['Cincin → Silinder pejal → Bola pejal', 'Bola berongga → Cincin → Bola pejal', 'Bola pejal → Bola berongga → Silinder pejal', 'Bola pejal → Silinder pejal → Bola berongga → Cincin'],
+        ans: 3,
+        exp: 'Makin kecil konstanta inersia k pada I = kmR², makin besar percepatan a = g sin θ / (1 + k). Nilai k: bola pejal (0,4) < silinder pejal (0,5) < bola berongga (0,67) < cincin (1).'
+      },
+      {
+        q: 'Pada katrol bermassa yang ikut berputar, tegangan tali di kedua sisi katrol memenuhi ...',
+        opts: ['T₁ ≠ T₂ karena diperlukan torsi neto untuk memutar katrol', 'T₁ = T₂ selalu', 'T₁ + T₂ = 0', 'T₁ = 2T₂ tanpa bergantung massa'],
+        ans: 0,
+        exp: 'Agar katrol bermassa mengalami percepatan sudut α, harus ada torsi neto τ = (T₂ − T₁)R = Iα sehingga T₂ > T₁ (saat m₂ turun).'
+      },
+      {
+        q: 'Ketika seorang atlet seluncur es menarik kedua tangannya mendekati sumbu putar tubuh, yang terjadi adalah ...',
+        opts: ['Momentum sudut L bertambah', 'Momen inersia I bertambah', 'Kecepatan sudut ω berkurang', 'Momen inersia I berkurang dan ω bertambah'],
+        ans: 3,
+        exp: 'Karena tidak ada torsi luar, L = Iω kekal. Saat lengan ditarik, jarak massa ke poros mengecil sehingga I turun dan ω naik.'
+      },
+      {
+        q: 'Syarat kesetimbangan statis bagi sebuah benda tegar adalah ...',
+        opts: ['ΣF = 0 saja', 'Στ = 0 saja', 'ΣF = 0 dan Στ = 0', 'ΣE = 0 dan Σp = 0'],
+        ans: 2,
+        exp: 'Kesetimbangan benda tegar menuntut benda tidak bertranslasi (ΣF = 0) sekaligus tidak berotasi (Στ = 0).'
+      },
+      {
+        q: 'Titik tangkap resultan seluruh gaya berat partikel-partikel penyusun suatu benda disebut ...',
+        opts: ['Titik tumpu', 'Titik berat', 'Titik kritis', 'Titik ekuivalen'],
+        ans: 1,
+        exp: 'Titik berat (center of gravity) adalah titik tangkap gaya berat total suatu benda.'
+      },
+      {
+        q: 'Satuan SI untuk momentum sudut (L) adalah ...',
+        opts: ['kg·m²/s', 'kg·m/s', 'N·m', 'kg·m²/s²'],
+        ans: 0,
+        exp: 'L = I · ω = (kg·m²)(rad/s) = kg·m²/s (ekivalen dengan J·s).'
+      },
+      {
+        q: 'Sebuah tangga bersandar pada dinding vertikal licin dan lantai kasar. Arah gaya gesek statis lantai pada kaki tangga adalah ...',
+        opts: ['Ke atas sejajar dinding', 'Menjauhi dinding (keluar)', 'Menuju kaki dinding (ke dalam)', 'Ke bawah menembus lantai'],
+        ans: 2,
+        exp: 'Gaya normal dinding N_B mendorong tangga menjauhi dinding, sehingga agar ΣF_x = 0, gaya gesek lantai f_s harus mengarah ke dalam menuju dinding.'
+      }
+    ];
+
+    function loadJSON(key, fallback) {
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+      catch (e) { return fallback; }
+    }
+    function saveJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    let students = loadJSON(LS_STUDENTS, null);
+    if (!Array.isArray(students) || !students.length) {
+      students = JSON.parse(JSON.stringify(DEMO_STUDENTS));
+      saveJSON(LS_STUDENTS, students);
+    }
+    let session = loadJSON(LS_SESSION, null);
+    let currentModule = 'torsi';
+    let cleanupSim = null;
+
+    function nowStr() {
+      const d = new Date(), p = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+    function getCurrentStudent() {
+      if (!session || session.role !== 'siswa') return null;
+      return students.find(s => s.nis === session.nis) || null;
+    }
+    function markCompleted(modId) {
+      const st = getCurrentStudent();
+      if (!st) return;
+      if (!st.completed.includes(modId)) st.completed.push(modId);
+      st.lastActive = nowStr();
+      saveJSON(LS_STUDENTS, students);
+      updateHeaderStats();
+    }
+
+    const sKelasEl = document.getElementById('s-kelas');
+    sKelasEl.innerHTML = CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
+    sKelasEl.value = 'XI 1';
+
+    function applyScale(px) {
+      const v = [16, 18, 20].includes(Number(px)) ? Number(px) : 16;
+      document.documentElement.style.fontSize = v + 'px';
+      saveJSON(LS_SCALE, v);
+      document.querySelectorAll('.scale-btn').forEach(b => {
+        const active = Number(b.dataset.scale) === v;
+        b.className = 'scale-btn px-2 py-1 rounded text-xs font-bold transition ' +
+          (active ? 'bg-blue-700 text-white shadow-sm' : 'text-slate-600 hover:bg-white');
+      });
+    }
+    applyScale(loadJSON(LS_SCALE, 16));
+    document.querySelectorAll('.scale-btn').forEach(b => b.addEventListener('click', () => applyScale(b.dataset.scale)));
+
+    const modalOverlay = document.getElementById('modal-overlay');
+    const modalTitle = document.getElementById('modal-title');
+    const modalBody = document.getElementById('modal-body');
+    function openModal(title, html) {
+      modalTitle.textContent = title; modalBody.innerHTML = html;
+      modalOverlay.classList.remove('hidden'); modalOverlay.classList.add('flex');
+    }
+    function closeModal() {
+      modalOverlay.classList.add('hidden'); modalOverlay.classList.remove('flex');
+    }
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    modalOverlay.addEventListener('click', e => { if (e.target === modalOverlay) closeModal(); });
+
+    const tabSiswa = document.getElementById('tab-siswa'), tabGuru = document.getElementById('tab-guru');
+    const formSiswa = document.getElementById('form-siswa'), formGuru = document.getElementById('form-guru');
+    tabSiswa.addEventListener('click', () => {
+      tabSiswa.className = 'py-2 rounded-lg bg-white text-blue-700 shadow-sm transition';
+      tabGuru.className = 'py-2 rounded-lg text-slate-600 hover:text-slate-900 transition';
+      formSiswa.classList.remove('hidden'); formGuru.classList.add('hidden');
+    });
+    tabGuru.addEventListener('click', () => {
+      tabGuru.className = 'py-2 rounded-lg bg-white text-blue-700 shadow-sm transition';
+      tabSiswa.className = 'py-2 rounded-lg text-slate-600 hover:text-slate-900 transition';
+      formGuru.classList.remove('hidden'); formSiswa.classList.add('hidden');
+    });
+
+    formSiswa.addEventListener('submit', e => {
+      e.preventDefault();
+      const nama = document.getElementById('s-nama').value.trim();
+      const kelas = document.getElementById('s-kelas').value;
+      const nis = document.getElementById('s-nis').value.trim();
+      if (!nama || !nis) return;
+      let st = students.find(s => s.nis === nis);
+      if (!st) {
+        st = { nis, nama, kelas, completed: ['torsi'], practice: {}, quiz: null, lastActive: nowStr() };
+        students.push(st);
+      } else { st.nama = nama; st.kelas = kelas; st.lastActive = nowStr(); }
+      saveJSON(LS_STUDENTS, students);
+      session = { role: 'siswa', nis, nama, kelas };
+      saveJSON(LS_SESSION, session);
+      bootApp();
+    });
+
+    formGuru.addEventListener('submit', e => {
+      e.preventDefault();
+      const nama = document.getElementById('g-nama').value.trim() || 'Pak Khoir';
+      const kode = document.getElementById('g-kode').value.trim();
+      const err = document.getElementById('guru-err');
+      if (kode !== TEACHER_CODE) {
+        err.textContent = 'Kode akses guru salah. Gunakan GURU123 untuk demo.';
+        err.classList.remove('hidden'); return;
+      }
+      err.classList.add('hidden');
+      session = { role: 'guru', nama };
+      saveJSON(LS_SESSION, session);
+      bootApp();
+    });
+
+    document.getElementById('btn-logout').addEventListener('click', () => {
+      if (cleanupSim) { cleanupSim(); cleanupSim = null; }
+      session = null; saveJSON(LS_SESSION, null);
+      document.getElementById('app-view').classList.add('hidden');
+      document.getElementById('login-view').classList.remove('hidden');
+    });
+
+    function updateHeaderStats() {
+      const badge = document.getElementById('user-badge');
+      const pill = document.getElementById('progress-pill');
+      if (!session) return;
+      if (session.role === 'guru') {
+        badge.textContent = `Guru: ${session.nama} • Mode Pemantauan Kelas`;
+        pill.textContent = `${students.length} Siswa`;
+        pill.classList.remove('hidden');
+      } else {
+        const st = getCurrentStudent();
+        badge.textContent = `Siswa: ${session.nama} • ${session.kelas} (NIS ${session.nis})`;
+        pill.textContent = `Progres ${st ? st.completed.length : 0}/${MODULES.length}`;
+        pill.classList.remove('hidden');
+      }
+    }
+
+    function renderNav() {
+      const nav = document.querySelector('#module-nav > div');
+      if (session.role === 'guru') {
+        nav.innerHTML = `<button type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-sm">Dashboard Guru</button>`;
+        return;
+      }
+      const st = getCurrentStudent();
+      nav.innerHTML = MODULES.map(m => {
+        const active = m.id === currentModule;
+        const done = st && st.completed.includes(m.id);
+        return `<button type="button" data-mod="${m.id}" class="nav-mod-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 ${
+          active ? 'bg-blue-700 text-white shadow-sm' : 'bg-white text-slate-700 border border-slate-200 hover:border-blue-300 hover:text-blue-700'
+        }">
+          ${done ? `<span class="${active ? 'text-sky-200' : 'text-emerald-600'}">✓</span>` : ''}
+          <span>${m.label}</span>
+        </button>`;
+      }).join('');
+      nav.querySelectorAll('.nav-mod-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentModule = btn.dataset.mod;
+          markCompleted(currentModule);
+          renderNav();
+          renderModule(currentModule);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    }
+
+    // ---------------------------------------------------------
+    // RIGHT-HANDED 3D CANVAS ENGINE
+    // +x = kanan, +y = atas, +z = keluar layar menuju pengamat
+    // Sehingga i × j = +k (kaidah tangan kanan benar!)
+    // ---------------------------------------------------------
+    function create3DStage(containerId, controlsPanelId, opts = {}) {
+      const wrap = document.getElementById(containerId);
+      const fsPanel = document.getElementById(controlsPanelId);
+      const canvas = document.createElement('canvas');
+      const W = opts.width || 720;
+      const H = opts.height || 440;
+      canvas.width = W; canvas.height = H;
+      canvas.className = 'w-full h-auto rounded-2xl bg-slate-950 border border-slate-800 cursor-grab active:cursor-grabbing select-none touch-none shadow-inner';
+      wrap.innerHTML = ''; wrap.appendChild(canvas);
+      const ctx = canvas.getContext('2d');
+
+      let toolbar = fsPanel.querySelector('.sim-toolbar');
+      if (!toolbar) {
+        toolbar = document.createElement('div');
+        toolbar.className = 'sim-toolbar flex items-center justify-between gap-2 mb-2 flex-wrap';
+        toolbar.innerHTML = `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900 text-sky-300 text-[11px] font-semibold border border-slate-700">
+            <span>3D • Seret untuk memutar sudut pandang</span>
+          </span>
+          <div class="inline-flex items-center gap-1 bg-white border border-slate-200 rounded-lg p-0.5 shadow-sm">
+            <button type="button" data-act="zout" class="w-7 h-7 rounded hover:bg-slate-100 text-slate-700 font-bold text-sm" title="Perkecil">−</button>
+            <span data-role="zpct" class="px-1.5 text-xs font-bold text-slate-700 tabular-nums min-w-[3.2rem] text-center">100%</span>
+            <button type="button" data-act="zin" class="w-7 h-7 rounded hover:bg-slate-100 text-slate-700 font-bold text-sm" title="Perbesar">+</button>
+            <button type="button" data-act="reset" class="px-2 h-7 rounded hover:bg-slate-100 text-slate-600 text-[11px] font-bold" title="Reset sudut">Reset</button>
+            <button type="button" data-act="fs" class="w-7 h-7 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-sm" title="Layar penuh (Esc keluar)">⛶</button>
+          </div>`;
+        wrap.parentElement.insertBefore(toolbar, wrap);
+      }
+
+      const state = {
+        rx: opts.rx !== undefined ? opts.rx : 0.30,
+        ry: opts.ry !== undefined ? opts.ry : -0.42,
+        zoom: opts.zoom || 1,
+        camDist: opts.camDist || 8.0,
+        scale: opts.scale || 370,
+        dragging: false, lx: 0, ly: 0
+      };
+
+      const zPctEl = toolbar.querySelector('[data-role="zpct"]');
+      const fsBtn = toolbar.querySelector('[data-act="fs"]');
+      function updateZoomLabel() { zPctEl.textContent = Math.round(state.zoom * 100) + '%'; }
+      function clampZoom(z) { return Math.max(0.5, Math.min(2.8, z)); }
+
+      function setFullscreen(on) {
+        fsPanel.classList.toggle('is-fs', on);
+        fsBtn.textContent = on ? '✕' : '⛶';
+        fsBtn.title = on ? 'Keluar layar penuh (Esc)' : 'Layar penuh (Esc keluar)';
+        document.body.style.overflow = on ? 'hidden' : '';
+      }
+
+      toolbar.querySelector('[data-act="zin"]').addEventListener('click', () => { state.zoom = clampZoom(state.zoom + 0.2); updateZoomLabel(); });
+      toolbar.querySelector('[data-act="zout"]').addEventListener('click', () => { state.zoom = clampZoom(state.zoom - 0.2); updateZoomLabel(); });
+      toolbar.querySelector('[data-act="reset"]').addEventListener('click', () => {
+        state.rx = opts.rx !== undefined ? opts.rx : 0.30;
+        state.ry = opts.ry !== undefined ? opts.ry : -0.42;
+        state.zoom = opts.zoom || 1; updateZoomLabel();
+      });
+      fsBtn.addEventListener('click', () => setFullscreen(!fsPanel.classList.contains('is-fs')));
+
+      const onKey = e => { if (e.key === 'Escape' && fsPanel.classList.contains('is-fs')) setFullscreen(false); };
+      window.addEventListener('keydown', onKey);
+
+      canvas.addEventListener('pointerdown', e => {
+        state.dragging = true; state.lx = e.clientX; state.ly = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', e => {
+        if (!state.dragging) return;
+        state.ry += (e.clientX - state.lx) * 0.008;
+        state.rx = Math.max(-1.4, Math.min(1.4, state.rx + (e.clientY - state.ly) * 0.008));
+        state.lx = e.clientX; state.ly = e.clientY;
+      });
+      canvas.addEventListener('pointerup', () => { state.dragging = false; });
+      canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        state.zoom = clampZoom(state.zoom + (e.deltaY < 0 ? 0.12 : -0.12));
+        updateZoomLabel();
+      }, { passive: false });
+
+      // RIGHT-HANDED perspective projection:
+      // Rotate world around Y by ry, then around X by rx.
+      // Camera sits at (0, 0, +camDist) looking toward -z.
+      function proj(x, y, z) {
+        const cy = Math.cos(state.ry), sy = Math.sin(state.ry);
+        const cx = Math.cos(state.rx), sx = Math.sin(state.rx);
+        const x1 =  x * cy + z * sy;
+        const z1 = -x * sy + z * cy;
+        const y2 =  y * cx - z1 * sx;
+        const z2 =  y * sx + z1 * cx;
+        const d = state.camDist - z2;
+        if (d < 0.5) return { x: W/2, y: H/2, d, s: 0, ok: false };
+        const s = (state.scale * state.zoom) / d;
+        return { x: W/2 + x1 * s, y: H/2 - y2 * s, d, s, ok: true };
+      }
+
+      function clear() {
+        const g = ctx.createRadialGradient(W/2, H*0.4, 30, W/2, H/2, W*0.75);
+        g.addColorStop(0, '#0f172a');
+        g.addColorStop(1, '#020617');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      function drawGrid(y = -1.6, size = 4, step = 0.8) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+        ctx.lineWidth = 1;
+        for (let i = -size; i <= size + 0.001; i += step) {
+          let a = proj(-size, y, i), b = proj(size, y, i);
+          if (a.ok && b.ok) { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+          a = proj(i, y, -size); b = proj(i, y, size);
+          if (a.ok && b.ok) { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+        }
+        ctx.restore();
+      }
+
+      function drawAxesHint() {
+        const ox = -3.4, oy = -1.5, oz = -2.2, len = 0.55;
+        arrow3D([ox, oy, oz], [ox+len, oy, oz], '#ef4444', 2, 'x');
+        arrow3D([ox, oy, oz], [ox, oy+len, oz], '#22c55e', 2, 'y');
+        arrow3D([ox, oy, oz], [ox, oy, oz+len], '#3b82f6', 2, 'z');
+      }
+
+      function line3D(a, b, color = '#fff', width = 2, dash = []) {
+        const p1 = proj(a[0], a[1], a[2]), p2 = proj(b[0], b[1], b[2]);
+        if (!p1.ok || !p2.ok) return;
+        ctx.save();
+        ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round';
+        if (dash.length) ctx.setLineDash(dash);
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+        ctx.restore();
+      }
+
+      function arrow3D(a, b, color = '#38bdf8', width = 3, label = '') {
+        const p1 = proj(a[0], a[1], a[2]), p2 = proj(b[0], b[1], b[2]);
+        if (!p1.ok || !p2.ok) return;
+        const dx = p2.x - p1.x, dy = p2.y - p1.y, len = Math.hypot(dx, dy);
+        ctx.save();
+        ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+        if (len > 4) {
+          const ux = dx / len, uy = dy / len;
+          const hs = Math.min(13, Math.max(7, width * 3.1));
+          ctx.beginPath();
+          ctx.moveTo(p2.x, p2.y);
+          ctx.lineTo(p2.x - ux*hs - uy*hs*0.42, p2.y - uy*hs + ux*hs*0.42);
+          ctx.lineTo(p2.x - ux*hs + uy*hs*0.42, p2.y - uy*hs - ux*hs*0.42);
+          ctx.closePath(); ctx.fill();
+        }
+        if (label) {
+          ctx.font = 'bold 12px Inter, sans-serif';
+          ctx.shadowColor = '#020617'; ctx.shadowBlur = 4;
+          ctx.fillText(label, p2.x + 7, p2.y - 5);
+        }
+        ctx.restore();
+      }
+
+      function poly3D(pts, fill, stroke, lw = 1.2) {
+        const pr = pts.map(pt => proj(pt[0], pt[1], pt[2]));
+        if (pr.some(p => !p.ok)) return;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(pr[0].x, pr[0].y);
+        for (let i = 1; i < pr.length; i++) ctx.lineTo(pr[i].x, pr[i].y);
+        ctx.closePath();
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+        ctx.restore();
+      }
+
+      function cuboid3D(cx, cy, cz, wx, hy, dz, colors) {
+        const x0 = cx - wx/2, x1 = cx + wx/2;
+        const y0 = cy - hy/2, y1 = cy + hy/2;
+        const z0 = cz - dz/2, z1 = cz + dz/2;
+        const faces = [
+          { pts: [[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], fill: colors.front },
+          { pts: [[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[x1,y0,z0]], fill: colors.back || colors.side },
+          { pts: [[x0,y1,z0],[x0,y1,z1],[x1,y1,z1],[x1,y1,z0]], fill: colors.top },
+          { pts: [[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]], fill: colors.bottom || colors.side },
+          { pts: [[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]], fill: colors.side },
+          { pts: [[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]], fill: colors.side }
+        ];
+        faces.forEach(f => {
+          const avgD = f.pts.reduce((a,p) => a + proj(p[0],p[1],p[2]).d, 0) / 4;
+          f.d = avgD;
+        });
+        faces.sort((a,b) => b.d - a.d);
+        faces.forEach(f => poly3D(f.pts, f.fill, colors.stroke || 'rgba(255,255,255,0.22)', 1));
+      }
+
+      function sphere3D(c, r, color = '#38bdf8', hi = '#e0f2fe') {
+        const p = proj(c[0], c[1], c[2]);
+        if (!p.ok) return;
+        const rad = Math.max(2, r * p.s);
+        const g = ctx.createRadialGradient(p.x - rad*0.32, p.y - rad*0.32, rad*0.08, p.x, p.y, rad);
+        g.addColorStop(0, hi); g.addColorStop(0.55, color); g.addColorStop(1, '#020617');
+        ctx.save(); ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, Math.PI*2); ctx.fill();
+        ctx.restore();
+      }
+
+      function ring3D(c, r, axis = 'z', color = '#94a3b8', width = 2, segs = 40) {
+        ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width;
+        ctx.beginPath(); let ok = false;
+        for (let i = 0; i <= segs; i++) {
+          const a = (i / segs) * Math.PI * 2;
+          let x = c[0], y = c[1], z = c[2];
+          if (axis === 'z') { x += r*Math.cos(a); y += r*Math.sin(a); }
+          else if (axis === 'y') { x += r*Math.cos(a); z += r*Math.sin(a); }
+          else { y += r*Math.cos(a); z += r*Math.sin(a); }
+          const p = proj(x, y, z);
+          if (!p.ok) continue;
+          if (!ok) { ctx.moveTo(p.x, p.y); ok = true; } else ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke(); ctx.restore();
+      }
+
+      function label3D(c, text, color = '#f8fafc', font = 'bold 12px Inter, sans-serif') {
+        const p = proj(c[0], c[1], c[2]);
+        if (!p.ok) return;
+        ctx.save(); ctx.font = font; ctx.fillStyle = color; ctx.textAlign = 'center';
+        ctx.shadowColor = '#020617'; ctx.shadowBlur = 4;
+        ctx.fillText(text, p.x, p.y); ctx.restore();
+      }
+
+      let raf = null, alive = true;
+      function start(loopFn) {
+        let last = performance.now();
+        function tick(now) {
+          if (!alive) return;
+          const dt = Math.min(0.05, (now - last) / 1000);
+          last = now; clear(); loopFn(dt, now / 1000);
+          raf = requestAnimationFrame(tick);
+        }
+        raf = requestAnimationFrame(tick);
+      }
+      function destroy() {
+        alive = false; if (raf) cancelAnimationFrame(raf);
+        window.removeEventListener('keydown', onKey);
+        if (fsPanel.classList.contains('is-fs')) setFullscreen(false);
+      }
+
+      return { ctx, W, H, state, proj, clear, drawGrid, drawAxesHint, line3D, arrow3D, poly3D, cuboid3D, sphere3D, ring3D, label3D, start, destroy };
+    }
+
+    function conceptShell({ title, subtitle, formulaHtml, derivation, symbols, daily, controlsHtml }) {
+      return `
+        <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">${title}</h2>
+              <p class="text-sm text-slate-600 mt-1">${subtitle}</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold border border-blue-200">Simulasi 3D Interaktif</span>
+          </div>
+          <div class="mt-5 grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="rounded-2xl bg-gradient-to-br from-blue-50 to-sky-50 border border-blue-200 p-4">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-blue-700 mb-2">Rumus Utama</div>
+              <div class="formula-box text-lg font-extrabold text-slate-900 leading-relaxed">${formulaHtml}</div>
+              ${derivation ? `<p class="text-xs text-slate-600 mt-2.5 leading-relaxed">${derivation}</p>` : ''}
+            </div>
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-2">Keterangan Simbol &amp; Satuan</div>
+              <ul class="space-y-1 text-xs text-slate-700">${symbols.map(s => `<li><span class="font-bold text-slate-900">${s[0]}</span> = ${s[1]}</li>`).join('')}</ul>
+            </div>
+            <div class="rounded-2xl bg-emerald-50/60 border border-emerald-200 p-4">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-2">Penerapan Sehari-hari</div>
+              <ul class="space-y-1.5 text-xs text-slate-700">${daily.map(d => `<li>• ${d}</li>`).join('')}</ul>
+            </div>
+          </div>
+        </section>
+
+        <section id="sim-panel" class="sim-fs-panel bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="sim-controls-col lg:col-span-4 space-y-4">
+            ${controlsHtml}
+            <div id="sim-hud" class="rounded-2xl bg-slate-900 text-slate-100 p-3.5 text-xs space-y-1.5 tabular-nums"></div>
+          </div>
+          <div class="sim-stage-col lg:col-span-8 flex flex-col">
+            <div id="sim3d-wrap" class="sim3d-wrap w-full"></div>
+          </div>
+        </section>`;
+    }
+
+    // ---------------------------------------------------------
+    // MODULES (Fisika Terverifikasi Penuh!)
+    // ---------------------------------------------------------
+    function renderModule(id) {
+      if (cleanupSim) { cleanupSim(); cleanupSim = null; }
+      const main = document.getElementById('main-content');
+
+      // 1. MOMEN GAYA (TORSI)
+      if (id === 'torsi') {
+        main.innerHTML = conceptShell({
+          title: 'Momen Gaya (Torsi)',
+          subtitle: 'Hukum Newton rotasi τ⃗ = r⃗ × F⃗ dengan kaidah tangan kanan (CCW → +z keluar layar, CW → −z masuk layar).',
+          formulaHtml: 'τ = r · F · sin θ &nbsp;|&nbsp; α = τ / I',
+          derivation: 'Komponen gaya yang memutar benda hanyalah <strong>F<sub>⊥</sub> = F sin θ</strong> (tegak lurus lengan). Komponen <strong>F<sub>∥</sub> = F cos θ</strong> hanya menarik/mendorong poros dan tidak menghasilkan torsi.',
+          symbols: [
+            ['τ', 'momen gaya / torsi (N·m); (+) berlawanan jarum jam, (−) searah'],
+            ['r', 'panjang lengan gaya dari poros (m)'],
+            ['F, F⊥', 'gaya total & komponen tegak lurus lengan (N)'],
+            ['θ', 'sudut gaya relatif terhadap lengan r (−180° s.d. +180°)'],
+            ['I, α', 'momen inersia lengan (kg·m²) & percepatan sudut (rad/s²)']
+          ],
+          daily: [
+            'Membuka mur roda mobil menggunakan kunci inggris bergagang panjang.',
+            'Gagang pintu dipasang jauh dari engsel agar torsi maksimal.',
+            'Mengayuh pedal sepeda saat posisi kaki tegak lurus engkol (θ = 90°).'
+          ],
+          controlsHtml: `
+            <h3 class="font-extrabold text-slate-900">Kontrol Lengan, Gaya &amp; Arah</h3>
+            <div class="space-y-3 text-xs">
+              <div><div class="flex justify-between font-bold mb-1"><span>Panjang Lengan (r)</span><span id="v-r" class="text-blue-700">1.2 m</span></div><input id="sl-r" type="range" min="0.4" max="2.0" step="0.1" value="1.2" class="w-full accent-blue-700" /></div>
+              <div><div class="flex justify-between font-bold mb-1"><span>Besar Gaya (F)</span><span id="v-f" class="text-blue-700">30 N</span></div><input id="sl-f" type="range" min="5" max="60" step="1" value="30" class="w-full accent-blue-700" /></div>
+              <div><div class="flex justify-between font-bold mb-1"><span>Sudut θ terhadap Lengan</span><span id="v-th" class="text-blue-700">+90°</span></div><input id="sl-th" type="range" min="-180" max="180" step="5" value="90" class="w-full accent-blue-700" /></div>
+              <div><div class="flex justify-between font-bold mb-1"><span>Momen Inersia Beban (I)</span><span id="v-i" class="text-blue-700">10 kg·m²</span></div><input id="sl-i" type="range" min="2" max="40" step="2" value="10" class="w-full accent-blue-700" /></div>
+              <div class="flex gap-2">
+                <button type="button" id="btn-play" class="flex-1 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold">Putar / Jeda</button>
+                <button type="button" id="btn-rst" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">Reset ω</button>
+              </div>
+            </div>`
+        });
+
+        const st = create3DStage('sim3d-wrap', 'sim-panel', { rx: 0.34, ry: -0.45, camDist: 7.8, scale: 365 });
+        cleanupSim = st.destroy;
+        const slR = document.getElementById('sl-r'), slF = document.getElementById('sl-f'), slTh = document.getElementById('sl-th'), slI = document.getElementById('sl-i');
+        let angle = 0, omega = 0, playing = true;
+        document.getElementById('btn-play').addEventListener('click', () => playing = !playing);
+        document.getElementById('btn-rst').addEventListener('click', () => { angle = 0; omega = 0; });
+
+        st.start((dt) => {
+          const r = parseFloat(slR.value), F = parseFloat(slF.value), th = parseFloat(slTh.value), I = parseFloat(slI.value);
+          const rad = th * Math.PI / 180;
+          const tau = r * F * Math.sin(rad);      // + CCW (+z out), - CW (-z in)
+          const fPerp = F * Math.sin(rad);
+          const fPar  = F * Math.cos(rad);
+          const rPerp = Math.abs(r * Math.sin(rad));
+          const alpha = tau / I;
+
+          document.getElementById('v-r').textContent = r.toFixed(1) + ' m';
+          document.getElementById('v-f').textContent = F + ' N';
+          document.getElementById('v-th').textContent = (th > 0 ? '+' : '') + th + '°';
+          document.getElementById('v-i').textContent = I + ' kg·m²';
+
+          if (playing) {
+            omega += (alpha * 0.25) * dt;
+            omega = Math.max(-4.0, Math.min(4.0, omega));
+            angle += omega * dt;
+          }
+
+          document.getElementById('sim-hud').innerHTML = `
+            <div class="flex justify-between"><span class="text-slate-400">F<sub>⊥</sub> / F<sub>∥</sub></span><span class="font-bold text-sky-300">${fPerp.toFixed(1)} N / ${fPar.toFixed(1)} N</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Lengan Tegak Lurus (r<sub>⊥</sub>)</span><span class="font-bold text-yellow-300">${rPerp.toFixed(2)} m</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Torsi τ = r·F·sin θ</span><span class="font-bold ${tau>0.1?'text-emerald-400':tau<-0.1?'text-rose-400':'text-slate-300'}">${tau>0?'+':''}${tau.toFixed(2)} N·m</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Percepatan Sudut (α = τ/I)</span><span class="font-bold text-amber-300">${alpha>0?'+':''}${alpha.toFixed(2)} rad/s²</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Arah τ⃗ (tangan kanan)</span><span class="font-bold">${Math.abs(tau)<0.2?'Nol':tau>0?'+z (keluar / CCW)':'−z (masuk / CW)'}</span></div>`;
+
+          st.drawGrid(-1.8, 3.6, 0.9);
+          st.drawAxesHint();
+
+          // Rotation axis z
+          st.line3D([0,0,-2.0],[0,0,2.2], 'rgba(148,163,184,0.4)', 1.5, [5,5]);
+          if (Math.abs(tau) > 0.5) {
+            const tauZ = Math.sign(tau) * Math.min(2.0, 0.35 + Math.abs(tau) / 45);
+            st.arrow3D([0,0,0], [0,0,tauZ], tau > 0 ? '#34d399' : '#fb7185', 4, `τ⃗`);
+          }
+
+          // Orbit reference circle
+          const armL = r * 1.1;
+          st.ring3D([0,0,0], armL, 'z', 'rgba(56,189,248,0.22)', 1.5, 48);
+
+          // Lever arm
+          const ex = armL * Math.cos(angle), ey = armL * Math.sin(angle);
+          st.line3D([0,0,0], [ex, ey, 0], '#cbd5e1', 9);
+          st.line3D([0,0,0], [ex, ey, 0], '#0284c7', 3);
+          st.sphere3D([0,0,0], 0.22, '#64748b', '#e2e8f0'); // Hex nut/pivot
+          st.sphere3D([ex, ey, 0], 0.12, '#38bdf8', '#e0f2fe');
+
+          // Force vector & decomposition
+          const fScale = 1.6 / 60;
+          const fx = Math.cos(angle + rad) * F * fScale;
+          const fy = Math.sin(angle + rad) * F * fScale;
+          const pnx = -Math.sin(angle), pny = Math.cos(angle);
+          const prx =  Math.cos(angle), pry = Math.sin(angle);
+
+          // F_par & F_perp dashed components
+          if (Math.abs(fPar) > 0.5) st.line3D([ex, ey, 0], [ex + prx * fPar * fScale, ey + pry * fPar * fScale, 0], '#94a3b8', 2, [4,3]);
+          if (Math.abs(fPerp) > 0.5) st.arrow3D([ex, ey, 0], [ex + pnx * fPerp * fScale, ey + pny * fPerp * fScale, 0], '#38bdf8', 2.5, 'F⊥');
+          st.arrow3D([ex, ey, 0], [ex + fx, ey + fy, 0], '#f97316', 4, `F`);
+
+          // r_perp line from origin to line of action of F
+          if (Math.abs(Math.sin(rad)) > 0.08) {
+            const ux = Math.cos(angle + rad), uy = Math.sin(angle + rad);
+            const dot = (-ex)*ux + (-ey)*uy;
+            const px = ex + ux*dot, py = ey + uy*dot;
+            st.line3D([0,0,0], [px, py, 0], '#facc15', 2, [4,3]);
+            st.line3D([ex,ey,0], [px, py, 0], 'rgba(249,115,22,0.45)', 1.5, [3,3]);
+            st.label3D([px*0.55, py*0.55 + 0.14, 0], `r⊥`, '#fde047', 'bold 11px Inter');
+          }
+        });
+      }
+
+      // 2. MOMEN INERSIA & MENGGELINDING TANPA SLIP
+      else if (id === 'inersia') {
+        main.innerHTML = conceptShell({
+          title: 'Momen Inersia & Menggelinding Tanpa Slip',
+          subtitle: 'Bola pejal, silinder pejal, bola berongga, dan cincin tipis dilepas bersamaan dari puncak bidang miring kasar.',
+          formulaHtml: 'I = k·m·R² &nbsp;|&nbsp; a = g·sin θ / (1 + k)',
+          derivation: 'Percepatan <strong>tidak bergantung pada massa (m) maupun jari-jari (R)</strong>, melainkan hanya pada konstanta distribusi massa <strong>k</strong>! Energi potensial mgh terbagi menjadi <strong>Ek<sub>trans</sub> = ½mv²</strong> dan <strong>Ek<sub>rot</sub> = k·½mv²</strong>.',
+          symbols: [
+            ['k', 'bola pejal 2/5 (0,40), silinder pejal 1/2 (0,50), bola berongga 2/3 (0,67), cincin 1,00'],
+            ['a', 'percepatan pusat massa (m/s²)'],
+            ['v, ω', 'kecepatan linier (m/s) & sudut ω = v/R (rad/s)'],
+            ['θ', 'sudut kemiringan bidang terhadap horizontal (°)']
+          ],
+          daily: [
+            'Pelek sepeda balap dirancang ringan di tepi luar agar momen inersianya kecil.',
+            'Roda gila (flywheel) mesin menumpuk massa di tepi untuk menstabilkan putaran.',
+            'Drum penuh cairan vs drum kosong saat digelindingkan menuruni papan miring.'
+          ],
+          controlsHtml: `
+            <h3 class="font-extrabold text-slate-900">Balapan Bidang Miring Kasar</h3>
+            <div class="space-y-3 text-xs">
+              <div><div class="flex justify-between font-bold mb-1"><span>Kemiringan Bidang (θ)</span><span id="v-ang" class="text-blue-700">25°</span></div><input id="sl-ang" type="range" min="10" max="42" step="1" value="25" class="w-full accent-blue-700" /></div>
+              <div><div class="flex justify-between font-bold mb-1"><span>Massa Sama Tiap Benda (m)</span><span id="v-m" class="text-blue-700">2.0 kg</span></div><input id="sl-m" type="range" min="1" max="10" step="0.5" value="2" class="w-full accent-blue-700" /></div>
+              <p class="text-[11px] text-slate-500">Ubah massa <em>m</em> dan perhatikan percepatan <em>a</em> serta urutan juara tetap sama — hanya energi kinetik total (J) yang berubah!</p>
+              <div class="flex gap-2">
+                <button type="button" id="btn-start" class="flex-1 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold">Ulang Balapan</button>
+                <button type="button" id="btn-pause" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">Jeda</button>
+              </div>
+            </div>`
+        });
+
+        const st = create3DStage('sim3d-wrap', 'sim-panel', { rx: 0.24, ry: -0.35, camDist: 10.6, scale: 390 });
+        cleanupSim = st.destroy;
+        const slAng = document.getElementById('sl-ang'), slM = document.getElementById('sl-m');
+        const bodies = [
+          { name: 'Bola Pejal',     k: 0.4,  z: -1.5, color: '#38bdf8', hi: '#e0f2fe', s: 0, v: 0, rot: 0, fin: 0 },
+          { name: 'Silinder Pejal', k: 0.5,  z: -0.5, color: '#34d399', hi: '#d1fae5', s: 0, v: 0, rot: 0, fin: 0 },
+          { name: 'Bola Berongga',  k: 2/3,  z:  0.5, color: '#facc15', hi: '#fef9c3', s: 0, v: 0, rot: 0, fin: 0 },
+          { name: 'Cincin Tipis',   k: 1.0,  z:  1.5, color: '#fb7185', hi: '#ffe4e6', s: 0, v: 0, rot: 0, fin: 0 }
+        ];
+        const rampM = 5.0; // real physical length (meters)
+        const rampVis = 6.2; // canvas units
+        const mToVis = rampVis / rampM;
+        const Rvis = 0.34;
+        let running = true, raceT = 0;
+
+        function resetRace() {
+          raceT = 0; running = true;
+          bodies.forEach(b => { b.s = 0; b.v = 0; b.rot = 0; b.fin = 0; });
+        }
+        document.getElementById('btn-start').addEventListener('click', resetRace);
+        document.getElementById('btn-pause').addEventListener('click', () => running = !running);
+        slAng.addEventListener('input', resetRace);
+
+        st.start((dt) => {
+          const thDeg = parseFloat(slAng.value), th = thDeg * Math.PI / 180;
+          const m = parseFloat(slM.value);
+          document.getElementById('v-ang').textContent = thDeg + '°';
+          document.getElementById('v-m').textContent = m.toFixed(1) + ' kg';
+          const sinT = Math.sin(th), cosT = Math.cos(th);
+
+          if (running) {
+            const anyLeft = bodies.some(b => b.s < rampM);
+            if (anyLeft) raceT += dt;
+            bodies.forEach(b => {
+              if (b.s < rampM) {
+                const a = (G * sinT) / (1 + b.k); // exact m/s²
+                b.v += a * dt;
+                b.s += b.v * dt;
+                if (b.s >= rampM) {
+                  b.s = rampM;
+                  b.fin = raceT;
+                }
+                // Rolling without slipping: dθ = ds / R
+                b.rot = (b.s * mToVis) / Rvis;
+              }
+            });
+          }
+
+          document.getElementById('sim-hud').innerHTML = bodies.map(b => {
+            const a = (G * sinT) / (1 + b.k);
+            const pct = Math.round((b.s / rampM) * 100);
+            const ekTransPct = Math.round((1 / (1 + b.k)) * 100);
+            const tStr = b.fin ? `${b.fin.toFixed(2)}s` : `${b.v.toFixed(1)} m/s`;
+            return `<div class="space-y-0.5">
+              <div class="flex justify-between"><span style="color:${b.color}" class="font-bold">${b.name} (k=${b.k.toFixed(2)})</span><span>a=${a.toFixed(2)} • ${tStr}</span></div>
+              <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full rounded-full" style="width:${pct}%;background:${b.color}"></div></div>
+              <div class="text-[10px] text-slate-400">Ek trans ${ekTransPct}% | Ek rot ${100-ekTransPct}%</div>
+            </div>`;
+          }).join('');
+
+          // 3D Solid Wedge
+          const baseY = -1.65;
+          const topX = -rampVis/2 * cosT, botX = rampVis/2 * cosT;
+          const topY = baseY + rampVis * sinT, botY = baseY;
+          const z0 = -2.1, z1 = 2.1;
+
+          // Back triangle, front triangle, base, back vertical wall, ramp slope
+          st.poly3D([[topX, baseY, z0],[botX, botY, z0],[topX, topY, z0]], 'rgba(15,23,42,0.9)', '#334155');
+          st.poly3D([[topX, baseY, z0],[topX, topY, z0],[topX, topY, z1],[topX, baseY, z1]], 'rgba(30,41,59,0.9)', '#475569');
+          st.poly3D([[topX, topY, z0],[botX, botY, z0],[botX, botY, z1],[topX, topY, z1]], 'rgba(51,65,85,0.92)', '#64748b', 1.4);
+          st.poly3D([[topX, baseY, z1],[botX, botY, z1],[topX, topY, z1]], 'rgba(30,41,59,0.72)', '#475569');
+
+          // Lane dividers & finish line
+          [-1.0, 0, 1.0].forEach(z => st.line3D([topX, topY+0.01, z], [botX, botY+0.01, z], 'rgba(148,163,184,0.3)', 1, [5,4]));
+          st.line3D([botX, botY+0.02, z0], [botX, botY+0.02, z1], '#f8fafc', 3, [6,4]);
+          st.label3D([botX, botY - 0.25, 0], `Finish (${rampM} m)`, '#cbd5e1', 'bold 11px Inter');
+
+          bodies.forEach(b => {
+            const sVis = b.s * mToVis;
+            // Center offset along surface normal (+sinT, +cosT) so bottom touches ramp cleanly!
+            const cx = topX + sVis * cosT + sinT * Rvis;
+            const cy = topY - sVis * sinT + cosT * Rvis;
+
+            if (b.name === 'Cincin Tipis') {
+              st.ring3D([cx, cy, b.z-0.08], Rvis, 'z', b.color, 5, 34);
+              st.ring3D([cx, cy, b.z+0.08], Rvis, 'z', b.hi, 5, 34);
+              for (let k = 0; k < 4; k++) {
+                const a = -b.rot + k * Math.PI/2;
+                st.line3D([cx, cy, b.z+0.08], [cx+Rvis*Math.cos(a), cy+Rvis*Math.sin(a), b.z+0.08], 'rgba(255,255,255,0.6)', 1.5);
+              }
+            } else if (b.name === 'Silinder Pejal') {
+              st.ring3D([cx, cy, b.z-0.22], Rvis, 'z', b.color, 4, 28);
+              st.ring3D([cx, cy, b.z+0.22], Rvis, 'z', b.hi, 4, 28);
+              for (let k = 0; k < 6; k++) {
+                const a = -b.rot + k * Math.PI/3;
+                st.line3D([cx+Rvis*Math.cos(a), cy+Rvis*Math.sin(a), b.z-0.22], [cx+Rvis*Math.cos(a), cy+Rvis*Math.sin(a), b.z+0.22], b.color, 2.5);
+              }
+              st.line3D([cx, cy, b.z+0.22], [cx+Rvis*Math.cos(-b.rot), cy+Rvis*Math.sin(-b.rot), b.z+0.22], '#0f172a', 2.5);
+            } else {
+              st.sphere3D([cx, cy, b.z], Rvis, b.color, b.hi);
+              // Spinning equatorial marker on front of sphere
+              const mx = Rvis * Math.cos(-b.rot) * 0.92;
+              const my = Rvis * Math.sin(-b.rot) * 0.92;
+              st.line3D([cx - mx*0.3, cy - my*0.3, b.z + Rvis*0.42], [cx + mx*0.75, cy + my*0.75, b.z + Rvis*0.42], '#0f172a', 3);
+            }
+          });
+        });
+      }
+
+      // 3. HUKUM II NEWTON ROTASI (KATROL ATWOOD)
+      else if (id === 'katrol') {
+        main.innerHTML = conceptShell({
+          title: 'Hukum II Newton Rotasi & Katrol',
+          subtitle: 'Mesin Atwood dengan katrol silinder pejal bermassa M yang ikut berputar (T₁ ≠ T₂).',
+          formulaHtml: 'a = (m<sub>2</sub> − m<sub>1</sub>)·g / (m<sub>1</sub> + m<sub>2</sub> + ½M)',
+          derivation: 'Beban 1: <em>T₁ − m₁g = m₁a</em>. Beban 2: <em>m₂g − T₂ = m₂a</em>. Rotasi katrol: <em>(T₂ − T₁)R = Iα = ½MR²(a/R)</em> ⇒ <em>T₂ − T₁ = ½Ma</em>.',
+          symbols: [
+            ['M, R', 'massa katrol (kg) & jari-jari katrol (m)'],
+            ['m₁, m₂', 'massa beban kiri dan kanan (kg)'],
+            ['T₁, T₂', 'tegangan tali kiri & kanan (N)'],
+            ['W₁, W₂', 'gaya berat beban = m·g (N)'],
+            ['α = a/R', 'percepatan sudut katrol (rad/s²)']
+          ],
+          daily: [
+            'Lift penumpang menggunakan katrol dan beban penyeimbang.',
+            'Derek menara (tower crane) untuk mengangkat material gedung.',
+            'Sumur timba yang memutar silinder/katrol saat ember diangkat.'
+          ],
+          controlsHtml: `
+            <h3 class="font-extrabold text-slate-900">Kontrol Katrol &amp; Beban 3D</h3>
+            <div class="space-y-3 text-xs">
+              <div><div class="flex justify-between font-bold mb-1"><span>Beban Kiri (m₁)</span><span id="v-m1" class="text-blue-700">3.0 kg</span></div><input id="sl-m1" type="range" min="1" max="10" step="0.5" value="3" class="w-full accent-blue-700" /></div>
+              <div><div class="flex justify-between font-bold mb-1"><span>Beban Kanan (m₂)</span><span id="v-m2" class="text-orange-600">5.0 kg</span></div><input id="sl-m2" type="range" min="1" max="10" step="0.5" value="5" class="w-full accent-orange-500" /></div>
+              <div><div class="flex justify-between font-bold mb-1"><span>Massa Katrol (M)</span><span id="v-mk" class="text-blue-700">4.0 kg</span></div><input id="sl-mk" type="range" min="0" max="12" step="0.5" value="4" class="w-full accent-blue-700" /></div>
+              <div><div class="flex justify-between font-bold mb-1"><span>Jari-jari Katrol (R)</span><span id="v-rk" class="text-blue-700">0.20 m</span></div><input id="sl-rk" type="range" min="0.1" max="0.5" step="0.05" value="0.2" class="w-full accent-blue-700" /></div>
+              <div class="flex gap-2">
+                <button type="button" id="btn-play" class="flex-1 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold">Jalankan / Jeda</button>
+                <button type="button" id="btn-rst" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">Reset Posisi</button>
+              </div>
+            </div>`
+        });
+
+        const st = create3DStage('sim3d-wrap', 'sim-panel', { rx: 0.18, ry: -0.30, camDist: 8.4, scale: 380 });
+        cleanupSim = st.destroy;
+        const slM1 = document.getElementById('sl-m1'), slM2 = document.getElementById('sl-m2'), slMk = document.getElementById('sl-mk'), slRk = document.getElementById('sl-rk');
+        let yOff = 0, v = 0, rot = 0, playing = true;
+        document.getElementById('btn-play').addEventListener('click', () => playing = !playing);
+        document.getElementById('btn-rst').addEventListener('click', () => { yOff = 0; v = 0; rot = 0; });
+
+        st.start((dt) => {
+          const m1 = parseFloat(slM1.value), m2 = parseFloat(slM2.value), M = parseFloat(slMk.value), Rreal = parseFloat(slRk.value);
+          document.getElementById('v-m1').textContent = m1.toFixed(1) + ' kg';
+          document.getElementById('v-m2').textContent = m2.toFixed(1) + ' kg';
+          document.getElementById('v-mk').textContent = M.toFixed(1) + ' kg';
+          document.getElementById('v-rk').textContent = Rreal.toFixed(2) + ' m';
+
+          const a = ((m2 - m1) * G) / (m1 + m2 + 0.5 * M);
+          const T1 = m1 * (G + a);
+          const T2 = m2 * (G - a);
+          const W1 = m1 * G, W2 = m2 * G;
+          const alpha = a / Rreal;
+          const Rvis = 0.72 + Rreal * 0.5;
+
+          if (playing) {
+            v += a * dt * 0.35;
+            yOff += v * dt;
+            rot += (v / Rvis) * dt; // +rot -> CW when m2 descends
+            if (yOff > 1.25) { yOff = 1.25; v = 0; }
+            if (yOff < -1.25) { yOff = -1.25; v = 0; }
+          }
+
+          document.getElementById('sim-hud').innerHTML = `
+            <div class="flex justify-between"><span class="text-slate-400">Percepatan (a)</span><span class="font-bold text-emerald-400">${a.toFixed(2)} m/s²</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Percepatan Sudut (α = a/R)</span><span class="font-bold text-sky-300">${alpha.toFixed(2)} rad/s²</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">T₁ / W₁ (kiri)</span><span class="font-bold text-sky-300">${T1.toFixed(1)} / ${W1.toFixed(0)} N</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">T₂ / W₂ (kanan)</span><span class="font-bold text-amber-300">${T2.toFixed(1)} / ${W2.toFixed(0)} N</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">T₂ − T₁ (= ½Ma)</span><span class="font-bold text-rose-300">${(T2-T1).toFixed(1)} N</span></div>`;
+
+          st.drawGrid(-2.15, 3.4, 0.85);
+          // Frame mount
+          const py = 1.25;
+          st.line3D([0, py, -0.35],[0, 2.25, -0.35],'#64748b',5);
+          st.line3D([0, py,  0.35],[0, 2.25,  0.35],'#64748b',5);
+          st.line3D([-1.2, 2.25, 0],[1.2, 2.25, 0],'#94a3b8',7);
+
+          // 3D Pulley wheel
+          st.ring3D([0, py, -0.18], Rvis, 'z', '#0284c7', 5, 40);
+          st.ring3D([0, py,  0.18], Rvis, 'z', '#7dd3fc', 5, 40);
+          for (let i = 0; i < 6; i++) {
+            const ang = -rot + i * Math.PI/3; // CW when m2 goes down (a>0)
+            st.line3D([0, py, 0.18], [Rvis*Math.cos(ang), py+Rvis*Math.sin(ang), 0.18], '#cbd5e1', 2.5);
+          }
+          st.sphere3D([0, py, 0.22], 0.12, '#94a3b8', '#fff');
+
+          // Rope top arc over pulley
+          for (let i = 0; i < 16; i++) {
+            const a1 = (i/16)*Math.PI, a2 = ((i+1)/16)*Math.PI;
+            st.line3D([Rvis*Math.cos(a1), py+Rvis*Math.sin(a1), 0], [Rvis*Math.cos(a2), py+Rvis*Math.sin(a2), 0], '#f8fafc', 2.5);
+          }
+
+          const s1 = 0.24 + m1 * 0.018, s2 = 0.24 + m2 * 0.018;
+          const y1 = -0.35 + yOff, y2 = -0.35 - yOff;
+          // Ropes attached EXACTLY to top center of each block
+          st.line3D([-Rvis, py, 0], [-Rvis, y1 + s1, 0], '#f8fafc', 2.5);
+          st.line3D([ Rvis, py, 0], [ Rvis, y2 + s2, 0], '#f8fafc', 2.5);
+
+          st.cuboid3D(-Rvis, y1, 0, s1*2, s1*2, s1*1.7, { front:'#0284c7', top:'#38bdf8', side:'#0369a1' });
+          st.cuboid3D( Rvis, y2, 0, s2*2, s2*2, s2*1.7, { front:'#ea580c', top:'#fb923c', side:'#c2410c' });
+          st.label3D([-Rvis, y1, s1+0.12], `m₁=${m1}`, '#fff', 'bold 11px Inter');
+          st.label3D([ Rvis, y2, s2+0.12], `m₂=${m2}`, '#fff', 'bold 11px Inter');
+
+          // Consistent force arrow scale!
+          const fMax = Math.max(W1, W2, T1, T2, 50);
+          const fScale = 1.15 / fMax;
+          st.arrow3D([-Rvis, y1+s1, 0], [-Rvis, y1+s1 + T1*fScale, 0], '#38bdf8', 3, 'T₁');
+          st.arrow3D([-Rvis, y1-s1, 0], [-Rvis, y1-s1 - W1*fScale, 0], '#fb7185', 3, 'W₁');
+          st.arrow3D([ Rvis, y2+s2, 0], [ Rvis, y2+s2 + T2*fScale, 0], '#facc15', 3, 'T₂');
+          st.arrow3D([ Rvis, y2-s2, 0], [ Rvis, y2-s2 - W2*fScale, 0], '#fb7185', 3, 'W₂');
+        });
+      }
+
+      // 4. MOMENTUM SUDUT & KEKEKALANNYA
+      else if (id === 'momentum') {
+        main.innerHTML = conceptShell({
+          title: 'Momentum Sudut & Kekekalannya',
+          subtitle: 'Geser jarak lengan beban r untuk mengamati L = I·ω konstan sementara ω dan Ek berubah drastis.',
+          formulaHtml: 'L = I · ω &nbsp;|&nbsp; E<sub>k</sub> = L² / (2I)',
+          derivation: 'Saat tidak ada torsi luar (Στ<sub>luar</sub> = 0), momentum sudut <strong>L tetap konstan</strong>. Menarik beban ke dalam membutuhkan usaha otot, sehingga <strong>I turun, ω naik, dan Ek naik!</strong>',
+          symbols: [
+            ['L', 'momentum sudut = I·ω (kg·m²/s), arah ke atas (+y) untuk CCW dari atas'],
+            ['I', 'momen inersia = I₀ + 2mr² (kg·m²)'],
+            ['ω', 'kecepatan sudut (rad/s)'],
+            ['E_k', 'energi kinetik rotasi = ½Iω² = L²/(2I) (Joule)']
+          ],
+          daily: [
+            'Penari es berputar makin cepat saat melipat kedua tangannya.',
+            'Peloncat indah menekuk tubuh di udara agar putaran salto lebih cepat.',
+            'Giroskop dan roda sepeda yang menjaga orientasi sumbu putar.'
+          ],
+          controlsHtml: `
+            <h3 class="font-extrabold text-slate-900">Kontrol Bentangan Lengan 3D</h3>
+            <div class="space-y-3 text-xs">
+              <div><div class="flex justify-between font-bold mb-1"><span>Jarak Beban (r)</span><span id="v-rad" class="text-blue-700">1.60 m</span></div><input id="sl-rad" type="range" min="0.45" max="2.10" step="0.05" value="1.6" class="w-full accent-blue-700" /></div>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="btn-tuck" class="py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold">Lipat Tangan</button>
+                <button type="button" id="btn-ext" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">Bentangkan</button>
+              </div>
+              <p class="text-[11px] text-slate-500">Perhatikan panah hijau <strong>L⃗</strong> tetap di +y (tangan kanan: putaran CCW dilihat dari atas).</p>
+            </div>`
+        });
+
+        const st = create3DStage('sim3d-wrap', 'sim-panel', { rx: 0.36, ry: -0.35, camDist: 7.8, scale: 360 });
+        cleanupSim = st.destroy;
+        const slRad = document.getElementById('sl-rad');
+        let targetR = 1.6, r = 1.6;
+        slRad.addEventListener('input', () => targetR = parseFloat(slRad.value));
+        document.getElementById('btn-tuck').addEventListener('click', () => { targetR = 0.5; slRad.value = 0.5; });
+        document.getElementById('btn-ext').addEventListener('click', () => { targetR = 1.95; slRad.value = 1.95; });
+
+        const Lconst = 18.0, I0 = 1.2, mArm = 2.0;
+        let phi = 0;
+
+        st.start((dt) => {
+          r += (targetR - r) * Math.min(1, dt * 6);
+          const I = I0 + 2 * mArm * r * r;
+          const omega = Lconst / I;
+          const Ek = 0.5 * I * omega * omega; // = L^2 / (2I)
+          phi += omega * dt * 1.1;
+
+          document.getElementById('v-rad').textContent = r.toFixed(2) + ' m';
+          document.getElementById('sim-hud').innerHTML = `
+            <div class="flex justify-between"><span class="text-slate-400">Momentum Sudut (L)</span><span class="font-bold text-emerald-400">${Lconst.toFixed(1)} kg·m²/s (kekal)</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Momen Inersia (I)</span><span class="font-bold text-sky-300">${I.toFixed(2)} kg·m²</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Kecepatan Sudut (ω)</span><span class="font-bold text-amber-300">${omega.toFixed(2)} rad/s</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Energi Kinetik (Ek)</span><span class="font-bold text-rose-300">${Ek.toFixed(1)} J</span></div>
+            <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-rose-400 rounded-full" style="width:${Math.min(100, Ek)}%"></div></div>`;
+
+          st.drawGrid(-1.6, 3.8, 0.95);
+          st.drawAxesHint();
+          st.ring3D([0, -1.45, 0], 1.15, 'y', '#38bdf8', 4, 36);
+          st.line3D([0, -1.45, 0], [0, 1.35, 0], '#cbd5e1', 12);
+          st.sphere3D([0, 1.55, 0], 0.24, '#0284c7', '#e0f2fe');
+          st.arrow3D([0, 1.5, 0], [0, 2.75, 0], '#34d399', 4, `L⃗ = ${Lconst} (+y)`);
+
+          // CCW from above (+y): x = r cos(phi), z = -r sin(phi)
+          const x = r * Math.cos(phi), z = -r * Math.sin(phi);
+          st.ring3D([0, 0.45, 0], r, 'y', 'rgba(250,204,21,0.28)', 1.5, 44);
+          st.line3D([-x, 0.45, -z], [x, 0.45, z], '#94a3b8', 6);
+          st.sphere3D([-x, 0.45, -z], 0.26, '#f97316', '#ffedd5');
+          st.sphere3D([ x, 0.45,  z], 0.26, '#f97316', '#ffedd5');
+
+          // Tangential velocity: dx/dphi = -r sin(phi), dz/dphi = -r cos(phi)
+          const vMag = Math.min(1.1, omega * r * 0.16);
+          const vx = -Math.sin(phi) * vMag, vz = -Math.cos(phi) * vMag;
+          st.arrow3D([x, 0.45, z], [x + vx, 0.45, z + vz], '#38bdf8', 3, 'v⃗');
+          st.arrow3D([-x, 0.45, -z], [-x - vx, 0.45, -z - vz], '#38bdf8', 3);
+        });
+      }
+
+      // 5. TITIK BERAT & JUNGKAT-JUNGKIT (Dinamika Rotasi Asli!)
+      else if (id === 'titikberat') {
+        main.innerHTML = conceptShell({
+          title: 'Titik Berat & Jungkat-Jungkit 3D',
+          subtitle: 'Simulasi dinamika rotasi sejati: sisi dengan torsi lebih besar turun sesuai α = τ_net / I hingga menyentuh penahan lantai.',
+          formulaHtml: 'x̄ = (m<sub>2</sub>r<sub>2</sub> − m<sub>1</sub>r<sub>1</sub>) / (m<sub>1</sub> + m<sub>2</sub>)',
+          derivation: 'Dengan poros di tengah (0), beban kiri di <em>−r₁</em> dan kanan di <em>+r₂</em>. Setimbang horizontal saat <strong>Στ = 0 ⇔ m₁·g·r₁ = m₂·g·r₂</strong>.',
+          symbols: [
+            ['x̄', 'posisi titik berat sistem relatif terhadap poros (m)'],
+            ['m₁, m₂', 'massa beban kiri dan kanan (kg)'],
+            ['r₁, r₂', 'jarak masing-masing beban dari poros (m)'],
+            ['N', 'gaya tumpu poros = (m₁ + m₂ + m_papan)·g (N)']
+          ],
+          daily: [
+            'Menyeimbangkan papan jungkat-jungkit untuk dua anak berbeda berat.',
+            'Pengaturan pusat massa (CoG) pesawat dan kapal laut.',
+            'Mengangkat batang panjang tepat di titik beratnya agar tidak miring.'
+          ],
+          controlsHtml: `
+            <h3 class="font-extrabold text-slate-900">Atur Beban Kiri &amp; Kanan</h3>
+            <div class="space-y-3 text-xs">
+              <div><div class="flex justify-between font-bold mb-1"><span>Massa Kiri (m₁)</span><span id="v-m1" class="text-blue-700">6 kg</span></div><input id="sl-m1" type="range" min="1" max="12" step="1" value="6" class="w-full accent-blue-700"/></div>
+              <div><div class="flex justify-between font-bold mb-1"><span>Jarak Kiri (r₁)</span><span id="v-r1" class="text-blue-700">1.4 m</span></div><input id="sl-r1" type="range" min="0.5" max="2.4" step="0.1" value="1.4" class="w-full accent-blue-700"/></div>
+              <div><div class="flex justify-between font-bold mb-1"><span>Massa Kanan (m₂)</span><span id="v-m2" class="text-orange-600">4 kg</span></div><input id="sl-m2" type="range" min="1" max="12" step="1" value="4" class="w-full accent-orange-500"/></div>
+              <div><div class="flex justify-between font-bold mb-1"><span>Jarak Kanan (r₂)</span><span id="v-r2" class="text-orange-600">2.1 m</span></div><input id="sl-r2" type="range" min="0.5" max="2.4" step="0.1" value="2.1" class="w-full accent-orange-500"/></div>
+              <button type="button" id="btn-bal" class="w-full py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold">Seimbangkan Otomatis</button>
+            </div>`
+        });
+
+        const st = create3DStage('sim3d-wrap', 'sim-panel', { rx: 0.22, ry: -0.25, camDist: 8.2, scale: 380 });
+        cleanupSim = st.destroy;
+        const slM1 = document.getElementById('sl-m1'), slR1 = document.getElementById('sl-r1');
+        const slM2 = document.getElementById('sl-m2'), slR2 = document.getElementById('sl-r2');
+        document.getElementById('btn-bal').addEventListener('click', () => {
+          const m1 = parseFloat(slM1.value), r1 = parseFloat(slR1.value), m2 = parseFloat(slM2.value);
+          const r2Need = Math.max(0.5, Math.min(2.4, (m1 * r1) / m2));
+          slR2.value = r2Need.toFixed(1);
+        });
+
+        let tilt = 0, omega = 0;
+        const maxTilt = 0.36; // stops when plank touches ground
+
+        st.start((dt) => {
+          const m1 = parseFloat(slM1.value), r1 = parseFloat(slR1.value);
+          const m2 = parseFloat(slM2.value), r2 = parseFloat(slR2.value);
+          document.getElementById('v-m1').textContent = m1 + ' kg';
+          document.getElementById('v-r1').textContent = r1.toFixed(1) + ' m';
+          document.getElementById('v-m2').textContent = m2 + ' kg';
+          document.getElementById('v-r2').textContent = r2.toFixed(1) + ' m';
+
+          // Counter-clockwise tilt > 0 means LEFT goes DOWN, RIGHT goes UP
+          const tau1 = m1 * G * r1; // CCW (+)
+          const tau2 = m2 * G * r2; // CW (-)
+          const tauNet = (tau1 - tau2) * Math.cos(tilt);
+          const I = m1 * r1 * r1 + m2 * r2 * r2 + 8; // +8 board inertia
+          const alpha = tauNet / I;
+
+          omega += alpha * dt;
+          omega *= Math.pow(0.25, dt); // realistic light pivot damping
+          tilt += omega * dt;
+          if (tilt > maxTilt) { tilt = maxTilt; if (omega > 0) omega = -omega * 0.25; }
+          if (tilt < -maxTilt) { tilt = -maxTilt; if (omega < 0) omega = -omega * 0.25; }
+
+          const xcg = (m2 * r2 - m1 * r1) / (m1 + m2);
+          document.getElementById('sim-hud').innerHTML = `
+            <div class="flex justify-between"><span class="text-slate-400">τ Kiri (CCW) / τ Kanan (CW)</span><span class="font-bold">${tau1.toFixed(0)} / ${tau2.toFixed(0)} N·m</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Torsi Neto (τ<sub>1</sub>−τ<sub>2</sub>)</span><span class="font-bold ${Math.abs(tau1-tau2)<2?'text-emerald-400':'text-amber-300'}">${(tau1-tau2).toFixed(1)} N·m</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Titik Berat (x̄)</span><span class="font-bold text-yellow-300">${xcg.toFixed(2)} m dari poros</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Status</span><span class="font-bold ${Math.abs(tau1-tau2)<2?'text-emerald-400':'text-rose-400'}">${Math.abs(tau1-tau2)<2?'✓ Setimbang Horizontal':(tau1>tau2?'Sisi Kiri Lebih Berat (Turun)':'Sisi Kanan Lebih Berat (Turun)')}</span></div>`;
+
+          st.drawGrid(-1.6, 3.8, 0.95);
+          // 3D Wedge Fulcrum
+          const py = -0.35;
+          st.poly3D([[-0.45,-1.6,-0.4],[0.45,-1.6,-0.4],[0,py,-0.4]], '#1e293b', '#64748b');
+          st.poly3D([[-0.45,-1.6, 0.4],[0.45,-1.6, 0.4],[0,py, 0.4]], '#334155', '#94a3b8');
+          st.poly3D([[-0.45,-1.6,-0.4],[-0.45,-1.6,0.4],[0,py,0.4],[0,py,-0.4]], '#334155', '#94a3b8');
+          st.poly3D([[ 0.45,-1.6,-0.4],[ 0.45,-1.6,0.4],[0,py,0.4],[0,py,-0.4]], '#1e293b', '#64748b');
+
+          // Beam rotated by +tilt CCW (left down when tilt>0 => y = py + x * sin(tilt))
+          const L = 2.75, c = Math.cos(tilt), s = Math.sin(tilt);
+          const nx = -s, ny = c; // upward normal perpendicular to tangent (c, s)
+          const pLeft  = [-L*c, py - L*s, 0];
+          const pRight = [ L*c, py + L*s, 0];
+          st.line3D(pLeft, pRight, '#e2e8f0', 11);
+          st.line3D(pLeft, pRight, '#475569', 2);
+
+          // Ruler ticks
+          for (let m = -2; m <= 2; m++) {
+            const tx = m * c, ty = py + m * s;
+            st.line3D([tx, ty, 0.08], [tx + nx*0.09, ty + ny*0.09, 0.08], '#f8fafc', 2);
+          }
+
+          // Center of mass marker
+          const gx = xcg * c, gy = py + xcg * s;
+          st.sphere3D([gx + nx*0.18, gy + ny*0.18, 0.25], 0.11, '#facc15', '#fef9c3');
+          st.label3D([gx + nx*0.45, gy + ny*0.45, 0.25], `x̄=${xcg.toFixed(2)}`, '#fde047', 'bold 11px Inter');
+
+          // Loads resting flush on tilted plank surface
+          const rad1 = 0.18 + m1*0.015, rad2 = 0.18 + m2*0.015;
+          const lx = -r1 * c, ly = py - r1 * s;
+          const rx =  r2 * c, ry = py + r2 * s;
+          st.sphere3D([lx + nx*(rad1+0.06), ly + ny*(rad1+0.06), 0], rad1, '#38bdf8', '#e0f2fe');
+          st.sphere3D([rx + nx*(rad2+0.06), ry + ny*(rad2+0.06), 0], rad2, '#f97316', '#ffedd5');
+
+          // Weight vectors (consistent scale!)
+          const wScale = 1.15 / Math.max(m1*G, m2*G, 60);
+          st.arrow3D([lx, ly, 0], [lx, ly - m1*G*wScale, 0], '#38bdf8', 3, `W₁`);
+          st.arrow3D([rx, ry, 0], [rx, ry - m2*G*wScale, 0], '#f97316', 3, `W₂`);
+        });
+      }
+
+      // 6. KESETIMBANGAN BENDA TEGAR (TANGGA)
+      else if (id === 'kesetimbangan') {
+        main.innerHTML = conceptShell({
+          title: 'Kesetimbangan Benda Tegar (Tangga)',
+          subtitle: 'Semua panah gaya digambar dengan skala konsisten: |N_A| = |W| dan |f_s| = |N_B|.',
+          formulaHtml: 'N<sub>B</sub> = f<sub>s</sub> = W / (2 tan θ) &nbsp;|&nbsp; θ<sub>min</sub> = arctan(1 / 2μ<sub>s</sub>)',
+          derivation: 'Di titik A (kaki tangga), ΣF<sub>y</sub>=0 ⇒ <strong>N<sub>A</sub>=W</strong>; ΣF<sub>x</sub>=0 ⇒ <strong>f<sub>s</sub>=N<sub>B</sub></strong>. Syarat tidak tergelincir: <strong>f<sub>s</sub> ≤ μ<sub>s</sub>·N<sub>A</sub></strong>.',
+          symbols: [
+            ['W = m·g', 'berat tangga di titik tengah L/2 (N)'],
+            ['N_A, N_B', 'gaya normal lantai dan dinding licin (N)'],
+            ['f_s', 'gaya gesek statis lantai ke arah dinding (N)'],
+            ['μ_s, θ_min', 'koefisien gesek lantai & sudut aman minimum']
+          ],
+          daily: [
+            'Menyandarkan tangga di atas sudut aman θ_min agar tidak terpeleset.',
+            'Perhitungan tegangan tali kanopi dan jembatan rangka baja.',
+            'Desain kaki rak buku dan penyangga papan reklame.'
+          ],
+          controlsHtml: `
+            <h3 class="font-extrabold text-slate-900">Kontrol Sudut &amp; Gesekan</h3>
+            <div class="space-y-3 text-xs">
+              <div><div class="flex justify-between font-bold mb-1"><span>Sudut Tangga (θ)</span><span id="v-th" class="text-blue-700">53°</span></div><input id="sl-th" type="range" min="20" max="80" step="1" value="53" class="w-full accent-blue-700"/></div>
+              <div><div class="flex justify-between font-bold mb-1"><span>Massa Tangga (m)</span><span id="v-m" class="text-blue-700">20 kg</span></div><input id="sl-m" type="range" min="5" max="50" step="1" value="20" class="w-full accent-blue-700"/></div>
+              <div><div class="flex justify-between font-bold mb-1"><span>Koefisien Gesek (μ<sub>s</sub>)</span><span id="v-mu" class="text-blue-700">0.45</span></div><input id="sl-mu" type="range" min="0.1" max="1.0" step="0.05" value="0.45" class="w-full accent-blue-700"/></div>
+            </div>`
+        });
+
+        const st = create3DStage('sim3d-wrap', 'sim-panel', { rx: 0.22, ry: -0.35, camDist: 8.6, scale: 380 });
+        cleanupSim = st.destroy;
+        const slTh = document.getElementById('sl-th'), slM = document.getElementById('sl-m'), slMu = document.getElementById('sl-mu');
+        let slipAnim = 0;
+
+        st.start((dt) => {
+          const thDeg = parseFloat(slTh.value), m = parseFloat(slM.value), mu = parseFloat(slMu.value);
+          const thMinDeg = Math.atan(1 / (2 * mu)) * 180 / Math.PI;
+          const W = m * G;
+          const th = thDeg * Math.PI / 180;
+          const NB = W / (2 * Math.tan(th));
+          const NA = W;
+          const fsMax = mu * NA;
+          const safe = NB <= fsMax;
+
+          if (!safe) slipAnim = Math.min(1, slipAnim + dt * 0.45);
+          else slipAnim = 0;
+
+          const drawTh = safe ? th : Math.max(0.18, th - slipAnim * (th - 0.18));
+
+          document.getElementById('v-th').textContent = thDeg + '°';
+          document.getElementById('v-m').textContent = m + ' kg';
+          document.getElementById('v-mu').textContent = mu.toFixed(2);
+          document.getElementById('sim-hud').innerHTML = `
+            <div class="flex justify-between"><span class="text-slate-400">W = N<sub>A</sub></span><span class="font-bold text-emerald-400">${W.toFixed(0)} N</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">N<sub>B</sub> = f<sub>s</sub> perlu</span><span class="font-bold text-amber-300">${NB.toFixed(1)} N</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Gesek Maks (μ<sub>s</sub>·N<sub>A</sub>)</span><span class="font-bold text-sky-300">${fsMax.toFixed(1)} N</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Sudut Aman Min (θ<sub>min</sub>)</span><span class="font-bold text-violet-300">${thMinDeg.toFixed(1)}°</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Kondisi</span><span class="font-bold ${safe?'text-emerald-400':'text-rose-400'}">${safe?'✓ AMAN (Setimbang)':'⚠ TERGELINCIR!'}</span></div>`;
+
+          st.drawGrid(-1.6, 3.8, 0.95);
+          const wx = 1.65;
+          // 3D Wall block
+          st.cuboid3D(wx + 0.18, 0.55, 0, 0.36, 4.3, 3.2, { front:'rgba(51,65,85,0.7)', top:'#475569', side:'rgba(30,41,59,0.8)', stroke:'#64748b' });
+
+          const L = 3.4;
+          const ax = wx - L * Math.cos(drawTh), ay = -1.6;
+          const by = -1.6 + L * Math.sin(drawTh);
+
+          // Ladder rails + rungs
+          st.line3D([ax, ay, -0.32], [wx, by, -0.32], safe ? '#38bdf8' : '#fb7185', 6);
+          st.line3D([ax, ay,  0.32], [wx, by,  0.32], safe ? '#38bdf8' : '#fb7185', 6);
+          for (let i = 1; i <= 6; i++) {
+            const t = i / 7;
+            st.line3D([ax+(wx-ax)*t, ay+(by-ay)*t, -0.32], [ax+(wx-ax)*t, ay+(by-ay)*t, 0.32], '#e2e8f0', 3);
+          }
+
+          // Moment arm dashed lines from A
+          const mx = (ax+wx)/2, my = (ay+by)/2;
+          st.line3D([ax, ay, 0], [mx, ay, 0], 'rgba(249,115,22,0.4)', 1.5, [4,3]);
+          st.line3D([wx, ay, 0], [wx, by, 0], 'rgba(167,139,250,0.4)', 1.5, [4,3]);
+
+          // UNIFIED FORCE SCALE so |NA| == |W| and |fs| == |NB| exactly!
+          const fScale = 1.45 / Math.max(W, NB, 200);
+          st.arrow3D([mx, my, 0], [mx, my - W*fScale, 0], '#f97316', 3.5, `W=${W}`);
+          st.arrow3D([ax, ay, 0], [ax, ay + NA*fScale, 0], '#34d399', 3.5, `N_A=${NA}`);
+          const fDraw = safe ? NB : fsMax;
+          st.arrow3D([ax, ay, 0], [ax + fDraw*fScale, ay, 0], '#facc15', 3.5, safe ? `f_s=${NB.toFixed(0)}` : `f_max=${fsMax.toFixed(0)}`);
+          st.arrow3D([wx, by, 0], [wx - NB*fScale, by, 0], '#a78bfa', 3.5, `N_B=${NB.toFixed(0)}`);
+        });
+      }
+
+      // 7. LATIHAN SOAL
+      else if (id === 'latihan') {
+        const st = getCurrentStudent();
+        const saved = st ? (st.practice || {}) : {};
+        main.innerHTML = `
+          <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-2xl font-extrabold text-slate-900">Latihan Soal Bertingkat (8 Soal)</h2>
+                <p class="text-sm text-slate-600">Masukkan jawaban angka (gunakan titik atau koma untuk desimal), lalu klik <strong>Cek</strong>.</p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold border border-blue-200 tabular-nums" id="prac-score">Benar: ${Object.values(saved).filter(Boolean).length}/8</span>
+            </div>
+            <div class="space-y-4">
+              ${PRACTICE_QS.map((q, i) => `
+                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2.5">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${q.level==='Dasar'?'bg-emerald-100 text-emerald-700':q.level==='Menengah'?'bg-amber-100 text-amber-700':'bg-rose-100 text-rose-700'}">${q.level}</span>
+                    <span class="text-xs font-bold text-slate-500">Soal ${i+1}</span>
+                  </div>
+                  <p class="text-sm font-medium text-slate-900">${q.q}</p>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <input type="text" id="pinp-${i}" placeholder="Jawaban (${q.unit})" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm bg-white w-40 focus:ring-2 focus:ring-blue-500 outline-none" />
+                    <button type="button" data-i="${i}" class="pcheck px-3.5 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold">Cek</button>
+                    <button type="button" data-s="${i}" class="psol px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold">Pembahasan</button>
+                    <span id="pfb-${i}" class="text-xs font-bold"></span>
+                  </div>
+                  <div id="psol-${i}" class="hidden text-xs text-slate-700 bg-white border border-blue-200 rounded-xl p-3"><strong>Pembahasan:</strong> ${q.sol}</div>
+                </div>`).join('')}
+            </div>
+          </section>`;
+        main.querySelectorAll('.pcheck').forEach(btn => btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.i), q = PRACTICE_QS[i];
+          const val = parseFloat(String(document.getElementById(`pinp-${i}`).value).replace(',', '.'));
+          const fb = document.getElementById(`pfb-${i}`);
+          const ok = !isNaN(val) && Math.abs(val - q.ans) <= q.tol;
+          fb.textContent = ok ? `✓ Benar! (${q.ans} ${q.unit})` : `✕ Belum tepat. Coba lagi atau lihat pembahasan.`;
+          fb.className = 'text-xs font-bold ' + (ok ? 'text-emerald-600' : 'text-rose-600');
+          if (st) {
+            st.practice = st.practice || {}; st.practice[i] = ok; st.lastActive = nowStr();
+            saveJSON(LS_STUDENTS, students);
+            document.getElementById('prac-score').textContent = `Benar: ${Object.values(st.practice).filter(Boolean).length}/8`;
+          }
+        }));
+        main.querySelectorAll('.psol').forEach(btn => btn.addEventListener('click', () => document.getElementById(`psol-${btn.dataset.s}`).classList.toggle('hidden')));
+      }
+
+      // 8. KUIS
+      else if (id === 'kuis') {
+        const st = getCurrentStudent();
+        main.innerHTML = `
+          <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-2xl font-extrabold text-slate-900">Kuis Pemahaman Cepat (8 Soal)</h2>
+                <p class="text-sm text-slate-600">Pilih satu jawaban terbaik, lalu klik <strong>Nilai Kuis</strong>.</p>
+              </div>
+              <span id="quiz-badge" class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold border border-blue-200">${st && st.quiz ? `Skor tersimpan: ${st.quiz.score}/${st.quiz.total}` : 'Belum dinilai'}</span>
+            </div>
+            <form id="quiz-form" class="space-y-4">
+              ${QUIZ_QS.map((q, i) => `
+                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2">
+                  <p class="text-sm font-bold text-slate-900">${i+1}. ${q.q}</p>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    ${q.opts.map((o, j) => `
+                      <label class="flex items-center gap-2 p-2.5 rounded-xl bg-white border border-slate-200 hover:border-blue-400 cursor-pointer text-xs">
+                        <input type="radio" name="qz-${i}" value="${j}" class="accent-blue-700" />
+                        <span>${o}</span>
+                      </label>`).join('')}
+                  </div>
+                  <div id="qexp-${i}" class="hidden text-xs p-2.5 rounded-lg border"></div>
+                </div>`).join('')}
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm shadow">Nilai Kuis</button>
+            </form>
+          </section>`;
+        document.getElementById('quiz-form').addEventListener('submit', e => {
+          e.preventDefault();
+          let score = 0; const answers = [];
+          QUIZ_QS.forEach((q, i) => {
+            const pick = document.querySelector(`input[name="qz-${i}"]:checked`);
+            const v = pick ? Number(pick.value) : -1;
+            answers.push(v);
+            const ok = v === q.ans;
+            if (ok) score++;
+            const exp = document.getElementById(`qexp-${i}`);
+            exp.classList.remove('hidden');
+            exp.className = 'text-xs p-2.5 rounded-lg border ' + (ok ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800');
+            exp.innerHTML = `<strong>${ok ? '✓ Benar!' : '✕ Salah.'}</strong> ${q.exp}`;
+          });
+          document.getElementById('quiz-badge').textContent = `Skor: ${score}/${QUIZ_QS.length}`;
+          if (st) { st.quiz = { answers, score, total: QUIZ_QS.length }; st.lastActive = nowStr(); saveJSON(LS_STUDENTS, students); }
+        });
+      }
+    }
+
+    // ---------------------------------------------------------
+    // TEACHER DASHBOARD
+    // ---------------------------------------------------------
+    function buildRowsData(list) {
+      return list.map(s => {
+        const done = s.completed ? s.completed.length : 0;
+        const pOk = s.practice ? Object.values(s.practice).filter(Boolean).length : 0;
+        return [s.nis, s.nama, s.kelas, `${done}/${MODULES.length}`, `${pOk}/8`, s.quiz ? `${s.quiz.score}/${s.quiz.total}` : 'Belum', s.lastActive || '-'];
+      });
+    }
+    function downloadXLS(list) {
+      const headers = ['NIS','Nama','Kelas','Progres Modul','Latihan Benar','Skor Kuis','Aktif Terakhir'];
+      const rows = buildRowsData(list);
+      const html = `<html><head><meta charset="utf-8"></head><body><table border="1"><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></body></html>`;
+      const blob = new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'laporan_dinamika_rotasi.xls'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function renderTeacherDashboard() {
+      const main = document.getElementById('main-content');
+      main.innerHTML = `
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500 font-bold">Total Siswa</div><div id="kpi-total" class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums"></div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500 font-bold">Rata-rata Progres</div><div id="kpi-prog" class="text-2xl font-extrabold text-blue-700 mt-1 tabular-nums"></div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500 font-bold">Sudah Kuis</div><div id="kpi-quiz" class="text-2xl font-extrabold text-emerald-600 mt-1 tabular-nums"></div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500 font-bold">Rata-rata Skor Kuis</div><div id="kpi-avg" class="text-2xl font-extrabold text-amber-600 mt-1 tabular-nums"></div></div>
+        </section>
+
+        <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="t-search" type="text" placeholder="Cari nama atau NIS..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs w-56 focus:ring-2 focus:ring-blue-500 outline-none" />
+              <select id="t-kelas" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                <option value="">Semua Kelas (30)</option>
+                ${CLASSES.map(c => `<option value="${c}">${c}</option>`).join('')}
+              </select>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btn-csv" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">Ekspor CSV</button>
+              <button type="button" id="btn-xls-modal" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">Ekspor XLS</button>
+              <button type="button" id="btn-xls-dl" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Download XLS</button>
+              <button type="button" id="btn-reset-demo" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">Reset Demo</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-600 uppercase tracking-wider">
+                <tr><th class="px-3 py-2.5">NIS</th><th class="px-3 py-2.5">Nama</th><th class="px-3 py-2.5">Kelas</th><th class="px-3 py-2.5">Progres</th><th class="px-3 py-2.5">Latihan</th><th class="px-3 py-2.5">Kuis</th><th class="px-3 py-2.5 text-right">Aksi</th></tr>
+              </thead>
+              <tbody id="t-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </section>`;
+
+      function getFiltered() {
+        const q = document.getElementById('t-search').value.trim().toLowerCase();
+        const k = document.getElementById('t-kelas').value;
+        return students.filter(s => (!k || s.kelas === k) && (!q || s.nama.toLowerCase().includes(q) || s.nis.toLowerCase().includes(q)));
+      }
+      function renderRows() {
+        const list = getFiltered(), total = students.length;
+        const avgProg = total ? (students.reduce((a,s)=>a+(s.completed?s.completed.length:0),0)/total) : 0;
+        const quizzed = students.filter(s => s.quiz);
+        const avgQuiz = quizzed.length ? (quizzed.reduce((a,s)=>a+(s.quiz.score/s.quiz.total)*100,0)/quizzed.length) : 0;
+        document.getElementById('kpi-total').textContent = total;
+        document.getElementById('kpi-prog').textContent = `${avgProg.toFixed(1)}/${MODULES.length}`;
+        document.getElementById('kpi-quiz').textContent = `${quizzed.length}/${total}`;
+        document.getElementById('kpi-avg').textContent = `${avgQuiz.toFixed(0)}%`;
+        document.getElementById('t-tbody').innerHTML = list.length ? list.map(s => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2.5 font-mono text-slate-600">${s.nis}</td>
+            <td class="px-3 py-2.5 font-bold text-slate-900">${s.nama}</td>
+            <td class="px-3 py-2.5">${s.kelas}</td>
+            <td class="px-3 py-2.5 tabular-nums font-semibold text-blue-700">${(s.completed||[]).length}/${MODULES.length}</td>
+            <td class="px-3 py-2.5 tabular-nums">${Object.values(s.practice||{}).filter(Boolean).length}/8</td>
+            <td class="px-3 py-2.5 tabular-nums font-bold">${s.quiz ? `${s.quiz.score}/${s.quiz.total}` : '<span class="text-slate-400">Belum</span>'}</td>
+            <td class="px-3 py-2.5 text-right space-x-1">
+              <button type="button" data-det="${s.nis}" class="btn-det px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-bold">Detail</button>
+              <button type="button" data-del="${s.nis}" class="btn-del px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus</button>
+            </td>
+          </tr>`).join('') : `<tr><td colspan="7" class="px-3 py-6 text-center text-slate-500">Tidak ada data siswa yang cocok.</td></tr>`;
+
+        main.querySelectorAll('.btn-det').forEach(b => b.addEventListener('click', () => {
+          const s = students.find(x => x.nis === b.dataset.det); if (!s) return;
+          openModal(`Detail Progres — ${s.nama}`, `
+            <div class="space-y-3 text-xs">
+              <div class="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl">
+                <div><strong>NIS:</strong> ${s.nis}</div><div><strong>Kelas:</strong> ${s.kelas}</div>
+                <div><strong>Progres:</strong> ${s.completed.length}/${MODULES.length}</div><div><strong>Aktif:</strong> ${s.lastActive || '-'}</div>
+              </div>
+              <div><strong>Modul Selesai:</strong><div class="flex flex-wrap gap-1.5 mt-1">${s.completed.map(id=>`<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">${id}</span>`).join('') || '-'}</div></div>
+              <div><strong>Skor Kuis:</strong> ${s.quiz ? `${s.quiz.score}/${s.quiz.total}` : 'Belum mengerjakan'}</div>
+            </div>`);
+        }));
+        main.querySelectorAll('.btn-del').forEach(b => b.addEventListener('click', () => {
+          students = students.filter(x => x.nis !== b.dataset.del);
+          saveJSON(LS_STUDENTS, students); updateHeaderStats(); renderRows();
+        }));
+      }
+
+      document.getElementById('t-search').addEventListener('input', renderRows);
+      document.getElementById('t-kelas').addEventListener('change', renderRows);
+      document.getElementById('btn-csv').addEventListener('click', () => {
+        const headers = ['NIS','Nama','Kelas','Progres Modul','Latihan Benar','Skor Kuis','Aktif Terakhir'];
+        const csv = [headers.join(','), ...buildRowsData(getFiltered()).map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(','))].join('\n');
+        openModal('Ekspor CSV', `<textarea readonly class="w-full h-56 p-3 rounded-xl border border-slate-300 font-mono text-xs">${csv}</textarea><button type="button" id="cp-csv" class="mt-3 px-4 py-2 rounded-lg bg-blue-700 text-white text-xs font-bold">Salin CSV</button>`);
+        document.getElementById('cp-csv').addEventListener('click', () => navigator.clipboard && navigator.clipboard.writeText(csv));
+      });
+      document.getElementById('btn-xls-modal').addEventListener('click', () => {
+        const list = getFiltered();
+        const headers = ['NIS','Nama','Kelas','Progres Modul','Latihan Benar','Skor Kuis','Aktif Terakhir'];
+        const rows = buildRowsData(list);
+        const tsv = [headers.join('\t'), ...rows.map(r=>r.join('\t'))].join('\n');
+        openModal('Pratinjau Ekspor XLS', `
+          <div class="overflow-x-auto border border-slate-200 rounded-xl"><table class="w-full text-xs text-left"><thead class="bg-slate-100"><tr>${headers.map(h=>`<th class="p-2">${h}</th>`).join('')}</tr></thead><tbody class="divide-y">${rows.map(r=>`<tr>${r.map(c=>`<td class="p-2">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+          <div class="mt-3 flex gap-2">
+            <button type="button" id="cp-tsv" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold">Salin Tabel (TSV)</button>
+            <button type="button" id="dl-xls-m" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold">Download XLS</button>
+          </div>`);
+        document.getElementById('cp-tsv').addEventListener('click', () => navigator.clipboard && navigator.clipboard.writeText(tsv));
+        document.getElementById('dl-xls-m').addEventListener('click', () => downloadXLS(list));
+      });
+      document.getElementById('btn-xls-dl').addEventListener('click', () => downloadXLS(getFiltered()));
+      document.getElementById('btn-reset-demo').addEventListener('click', () => {
+        students = JSON.parse(JSON.stringify(DEMO_STUDENTS));
+        saveJSON(LS_STUDENTS, students); updateHeaderStats(); renderRows();
+      });
+      renderRows();
+    }
+
+    function bootApp() {
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+      updateHeaderStats(); renderNav();
+      if (session.role === 'guru') renderTeacherDashboard();
+      else renderModule(currentModule);
+    }
+
+    if (session) bootApp();
+  })();
+  </script>
+</body>
+</html>

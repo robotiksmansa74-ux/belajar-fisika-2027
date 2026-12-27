@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Akademi Induksi Elektromagnetik — Fisika SMA Interaktif 3D</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .nav-btn.active { background-color: #047857; color: #ffffff; box-shadow: 0 4px 12px rgba(4, 120, 87, 0.25); }
+    .scale-btn.active { background-color: #047857; color: #ffffff; }
+    .formula-box { font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif; }
+    .sim-fs-panel.is-fs,
+    .sim-fs-panel:fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 60 !important;
+      border-radius: 0 !important;
+      border: none !important;
+      margin: 0 !important;
+      padding: 1rem 1.25rem !important;
+      display: grid !important;
+      grid-template-columns: minmax(270px, 330px) minmax(0, 1fr) !important;
+      grid-template-rows: 1fr !important;
+      align-items: stretch !important;
+      gap: 1rem !important;
+      overflow: hidden !important;
+      background: #f1f5f9 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+    }
+    .sim-fs-panel.is-fs > .sim-controls-col,
+    .sim-fs-panel:fullscreen > .sim-controls-col {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 0.9rem !important;
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 1rem !important;
+      padding: 1.1rem !important;
+      overflow-y: auto !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
+    }
+    .sim-fs-panel.is-fs > .sim-controls-col .grid,
+    .sim-fs-panel:fullscreen > .sim-controls-col .grid {
+      grid-template-columns: 1fr !important;
+      gap: 0.85rem !important;
+    }
+    .sim-fs-panel.is-fs > .sim-stage-col,
+    .sim-fs-panel:fullscreen > .sim-stage-col {
+      display: flex !important;
+      flex-direction: column !important;
+      min-width: 0 !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+    }
+    .sim-fs-panel.is-fs .sim3d-wrap,
+    .sim-fs-panel:fullscreen .sim3d-wrap {
+      flex: 1 1 auto !important;
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    .sim-fs-panel.is-fs canvas,
+    .sim-fs-panel:fullscreen canvas {
+      width: 100% !important;
+      height: 100% !important;
+      max-height: calc(100vh - 2.5rem) !important;
+      object-fit: contain !important;
+    }
+    @media (max-width: 860px) {
+      .sim-fs-panel.is-fs,
+      .sim-fs-panel:fullscreen {
+        grid-template-columns: 1fr !important;
+        grid-template-rows: auto minmax(280px, 1fr) !important;
+        overflow-y: auto !important;
+      }
+      .sim-fs-panel.is-fs canvas,
+      .sim-fs-panel:fullscreen canvas {
+        max-height: 58vh !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-xl"></div>
+
+  <!-- LOGIN VIEW -->
+  <div id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-emerald-50 via-white to-teal-50">
+    <div class="w-full max-w-lg bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+      <div class="bg-gradient-to-r from-emerald-700 to-teal-600 px-6 py-6 text-white">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center shrink-0">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          </div>
+          <div>
+            <h1 class="text-2xl font-extrabold tracking-tight">Akademi Induksi Elektromagnetik</h1>
+            <p class="text-emerald-100 text-sm">Fisika SMA Interaktif 3D • Faraday, Lenz, Generator &amp; Trafo</p>
+          </div>
+        </div>
+      </div>
+      <div class="p-6">
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl mb-5">
+          <button type="button" id="tab-login-siswa" class="py-2.5 px-3 rounded-lg text-sm font-semibold bg-white text-emerald-700 shadow-sm transition">Siswa</button>
+          <button type="button" id="tab-login-guru" class="py-2.5 px-3 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition">Guru</button>
+        </div>
+        <form id="form-login-siswa" class="space-y-4">
+          <div><label for="input-siswa-nama" class="block text-sm font-semibold text-slate-700 mb-1">Nama Lengkap</label><input id="input-siswa-nama" type="text" required placeholder="Contoh: Ardiansyah Putra" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-200 outline-none" /></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label for="input-siswa-kelas" class="block text-sm font-semibold text-slate-700 mb-1">Kelas</label><select id="input-siswa-kelas" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:border-emerald-600 outline-none"></select></div>
+            <div><label for="input-siswa-nis" class="block text-sm font-semibold text-slate-700 mb-1">NIS / Kode</label><input id="input-siswa-nis" type="text" required placeholder="105801" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-emerald-600 outline-none" /></div>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-md transition">Masuk sebagai Siswa</button>
+        </form>
+        <form id="form-login-guru" class="space-y-4 hidden">
+          <div><label for="input-guru-nama" class="block text-sm font-semibold text-slate-700 mb-1">Nama Guru</label><input id="input-guru-nama" type="text" value="Pak Khoir" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-emerald-600 outline-none" /></div>
+          <div><label for="input-guru-kode" class="block text-sm font-semibold text-slate-700 mb-1">Kode Akses Guru</label><input id="input-guru-kode" type="password" required placeholder="Masukkan kode akses" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-emerald-600 outline-none" /><p class="text-xs text-slate-500 mt-1">Kode akses demo: <code class="font-bold text-emerald-700">GURU123</code></p></div>
+          <div id="login-guru-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition">Masuk Dashboard Guru</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP VIEW -->
+  <div id="app-view" class="hidden flex-1 flex flex-col">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-700 to-teal-600 text-white flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          </div>
+          <div class="min-w-0">
+            <div class="font-extrabold text-slate-900 leading-tight truncate">Akademi Induksi Elektromagnetik</div>
+            <div id="user-badge" class="text-xs text-slate-500 truncate">Siswa</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="hidden sm:flex items-center gap-1 bg-slate-100 rounded-xl p-1" title="Mode Proyektor / Ukuran Tampilan">
+            <button type="button" data-scale="16" class="scale-btn active px-2.5 py-1 rounded-lg text-xs font-bold text-slate-700 transition">A</button>
+            <button type="button" data-scale="18" class="scale-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-700 transition">A+</button>
+            <button type="button" data-scale="20" class="scale-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-700 transition">A++</button>
+          </div>
+          <button type="button" id="btn-logout" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-700 transition">Keluar</button>
+        </div>
+      </div>
+      <div class="bg-slate-50 border-t border-slate-200">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex gap-1.5 overflow-x-auto" id="main-nav">
+          <button type="button" data-page="beranda" class="nav-btn active shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">Beranda</button>
+          <button type="button" data-page="fluks" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">1. Fluks Magnetik</button>
+          <button type="button" data-page="faraday" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">2. Hukum Faraday</button>
+          <button type="button" data-page="lenz" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">3. Hukum Lenz</button>
+          <button type="button" data-page="kawatgerak" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">4. Kawat Bergerak</button>
+          <button type="button" data-page="induktor" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">5. Induktor</button>
+          <button type="button" data-page="generator" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">6. Generator</button>
+          <button type="button" data-page="trafo" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">7. Transformator</button>
+          <button type="button" data-page="latihan" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">8. Latihan Soal</button>
+          <button type="button" data-page="kuis" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">9. Kuis</button>
+          <button type="button" data-page="guru" id="nav-guru-btn" class="nav-btn hidden shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">Dashboard Guru</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
+
+      <!-- BERANDA -->
+      <section id="page-beranda" class="page-section space-y-6">
+        <div class="bg-gradient-to-r from-emerald-700 to-teal-600 rounded-3xl p-6 sm:p-8 text-white shadow-lg">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-2 max-w-2xl">
+              <div class="inline-flex items-center gap-2 bg-white/15 px-3 py-1 rounded-full text-xs font-bold">Fisika Kelas XII • Simulasi 3D Interaktif</div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold">Induksi Elektromagnetik</h2>
+              <p class="text-emerald-100 text-sm sm:text-base">Jelajahi bagaimana perubahan fluks magnetik menghasilkan gaya gerak listrik (GGL) induksi melalui simulasi 3D interaktif yang dapat diputar bebas: Hukum Faraday, Lenz, Generator AC/DC, hingga Transformator.</p>
+            </div>
+            <div class="bg-white/15 backdrop-blur rounded-2xl p-4 min-w-[190px] text-center">
+              <div class="text-xs text-emerald-100 font-semibold">Progres Belajar</div>
+              <div id="home-progress-text" class="text-3xl font-extrabold mt-1">0 / 9</div>
+              <div class="w-full h-2 bg-white/25 rounded-full mt-2 overflow-hidden"><div id="home-progress-bar" class="h-full bg-white rounded-full transition-all" style="width:0%"></div></div>
+              <button type="button" id="btn-reset-progress" class="mt-3 text-xs font-semibold text-emerald-100 hover:text-white underline">Atur Ulang Progres</button>
+            </div>
+          </div>
+        </div>
+        <div id="home-module-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- MODUL 1: FLUKS MAGNETIK -->
+      <section id="page-fluks" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-emerald-700">Modul 1</div><h2 class="text-2xl font-extrabold text-slate-900">Fluks Magnetik (Φ)</h2></div>
+          <button type="button" data-complete="fluks" class="complete-btn px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 space-y-3 text-sm text-slate-700">
+            <h3 class="font-bold text-lg text-slate-900">Rumus &amp; Keterangan Simbol</h3>
+            <ul class="space-y-1.5 list-disc pl-5">
+              <li><strong>Fluks magnetik:</strong> <span class="formula-box font-bold text-emerald-800">Φ = B · A · cos θ</span> (Weber, Wb).</li>
+              <li><strong>θ</strong> adalah sudut antara arah medan magnet <em>B</em> dan <strong>vektor normal (N)</strong> bidang kumparan.</li>
+              <li>Saat bidang tegak lurus medan (θ = 0°), fluks <strong>maksimum</strong>; saat sejajar medan (θ = 90°), fluks <strong>nol</strong>.</li>
+            </ul>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div><strong>Φ</strong> = fluks magnetik (Weber, Wb)</div>
+              <div><strong>B</strong> = induksi magnetik (Tesla, T)</div>
+              <div><strong>A</strong> = luas bidang kumparan (m²)</div>
+              <div><strong>θ</strong> = sudut B terhadap normal N (°)</div>
+            </div>
+            <div class="pt-1 space-y-1">
+              <div class="font-bold text-slate-900">Penerapan Sehari-hari</div>
+              <p class="text-xs sm:text-sm">Dasar kerja sensor kartu magnetik, detektor logam di bandara, serta penentuan orientasi rotor pada generator pembangkit listrik.</p>
+            </div>
+          </div>
+          <div class="sim-fs-panel lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="sim-controls-col space-y-4">
+              <h3 class="font-bold text-lg text-slate-900">Simulasi 3D Fluks Menembus Bidang</h3>
+              <div class="grid grid-cols-3 gap-3">
+              <div><label for="fl-b" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>B (T)</span><span id="fl-b-val" class="text-emerald-700">0,5 T</span></label><input id="fl-b" type="range" min="0.1" max="2" step="0.1" value="0.5" class="w-full accent-emerald-600" /></div>
+              <div><label for="fl-a" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>A (m²)</span><span id="fl-a-val" class="text-teal-700">0,20 m²</span></label><input id="fl-a" type="range" min="0.05" max="0.5" step="0.05" value="0.2" class="w-full accent-teal-600" /></div>
+              <div><label for="fl-th" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Sudut θ</span><span id="fl-th-val" class="text-amber-700">30°</span></label><input id="fl-th" type="range" min="0" max="90" step="5" value="30" class="w-full accent-amber-600" /></div>
+            </div>
+              <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center justify-between"><span class="text-sm font-semibold text-emerald-950">Fluks Magnetik (Φ = B·A·cos θ):</span><span id="fl-out" class="text-lg font-extrabold text-emerald-800">0,087 Wb</span></div>
+            </div>
+            <div class="sim-stage-col">
+              <div class="sim3d-wrap relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950 shadow-inner">
+              <canvas id="cv3d-fl" width="640" height="320" class="w-full h-auto block cursor-grab active:cursor-grabbing touch-none"></canvas>
+              <div class="pointer-events-none absolute top-2.5 left-3 px-2.5 py-1 rounded-full bg-slate-900/75 border border-slate-700 text-[10.5px] font-bold text-emerald-300">3D • Seret untuk memutar sudut pandang</div>
+              <div id="cv3d-fl-hud" class="pointer-events-none absolute bottom-2.5 left-3 right-3 text-center text-[11px] font-bold text-slate-200 bg-slate-900/65 rounded-lg py-1 px-2">θ = 30° • Φ = 0,087 Wb</div>
+            </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 2: HUKUM FARADAY -->
+      <section id="page-faraday" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-emerald-700">Modul 2</div><h2 class="text-2xl font-extrabold text-slate-900">Hukum Faraday (GGL Induksi)</h2></div>
+          <button type="button" data-complete="faraday" class="complete-btn px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 space-y-3 text-sm text-slate-700">
+            <h3 class="font-bold text-lg text-slate-900">Rumus &amp; Keterangan Simbol</h3>
+            <ul class="space-y-1.5 list-disc pl-5">
+              <li><strong>Hukum Faraday:</strong> <span class="formula-box font-bold text-emerald-800">ε = −N · (ΔΦ / Δt)</span> (Volt, V).</li>
+              <li>Tanda negatif (−) menunjukkan arah arus induksi melawan penyebab perubahan fluks (Hukum Lenz).</li>
+              <li>Semakin cepat magnet bergerak atau semakin banyak lilitan <em>N</em>, semakin besar GGL induksi!</li>
+            </ul>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div><strong>ε</strong> = GGL induksi (Volt, V)</div>
+              <div><strong>N</strong> = jumlah lilitan kumparan</div>
+              <div><strong>ΔΦ</strong> = perubahan fluks magnet (Wb)</div>
+              <div><strong>Δt</strong> = selang waktu perubahan (s)</div>
+            </div>
+            <div class="pt-1 space-y-1">
+              <div class="font-bold text-slate-900">Penerapan Sehari-hari</div>
+              <p class="text-xs sm:text-sm"><strong>Mikrofon dinamis &amp; pickup gitar elektrik:</strong> Getaran udara atau senar baja menggerakkan medan magnet dekat kumparan sehingga menghasilkan sinyal tegangan suara.</p>
+            </div>
+          </div>
+          <div class="sim-fs-panel lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="sim-controls-col space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-lg text-slate-900">Simulasi 3D Magnet Keluar-Masuk Kumparan</h3>
+              <button type="button" id="far-auto-btn" class="px-3 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition">Osilasi Otomatis: ON</button>
+            </div>
+              <div class="grid grid-cols-3 gap-3">
+              <div><label for="far-n" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Lilitan (N)</span><span id="far-n-val" class="text-amber-700">12</span></label><input id="far-n" type="range" min="4" max="24" step="2" value="12" class="w-full accent-amber-600" /></div>
+              <div><label for="far-spd" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Kecepatan</span><span id="far-spd-val" class="text-emerald-700">1,5×</span></label><input id="far-spd" type="range" min="0.5" max="3" step="0.5" value="1.5" class="w-full accent-emerald-600" /></div>
+              <div><label for="far-pos" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Posisi Manual</span><span id="far-pos-val" class="text-slate-600">Auto</span></label><input id="far-pos" type="range" min="-100" max="100" step="2" value="0" class="w-full accent-slate-700" /></div>
+            </div>
+              <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center justify-between"><span class="text-sm font-semibold text-emerald-950">GGL Induksi Sesaat (|ε|):</span><span id="far-out" class="text-lg font-extrabold text-emerald-800">0,00 V</span></div>
+            </div>
+            <div class="sim-stage-col">
+              <div class="sim3d-wrap relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950 shadow-inner">
+              <canvas id="cv3d-far" width="640" height="320" class="w-full h-auto block cursor-grab active:cursor-grabbing touch-none"></canvas>
+              <div class="pointer-events-none absolute top-2.5 left-3 px-2.5 py-1 rounded-full bg-slate-900/75 border border-slate-700 text-[10.5px] font-bold text-emerald-300">3D • Seret untuk memutar sudut pandang</div>
+              <div id="cv3d-far-hud" class="pointer-events-none absolute bottom-2.5 left-3 right-3 text-center text-[11px] font-bold text-slate-200 bg-slate-900/65 rounded-lg py-1 px-2">GGL induksi muncul hanya saat magnet bergerak</div>
+            </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 3: HUKUM LENZ -->
+      <section id="page-lenz" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-emerald-700">Modul 3</div><h2 class="text-2xl font-extrabold text-slate-900">Hukum Lenz (Arah Arus Induksi)</h2></div>
+          <button type="button" data-complete="lenz" class="complete-btn px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 space-y-3 text-sm text-slate-700">
+            <h3 class="font-bold text-lg text-slate-900">Konsep &amp; Kaidah Kekekalan Energi</h3>
+            <p class="text-xs sm:text-sm leading-relaxed">Arah arus induksi selalu sedemikian rupa sehingga medan magnet yang ditimbulkannya <strong>menentang perubahan fluks magnetik</strong> yang menyebabkannya:</p>
+            <ul class="space-y-1.5 list-disc pl-5 text-xs sm:text-sm">
+              <li><strong>Kutub U mendekat:</strong> cincin menghasilkan kutub <strong>U</strong> di sisi menghadap magnet (menolak).</li>
+              <li><strong>Kutub U menjauh:</strong> cincin menghasilkan kutub <strong>S</strong> di sisi menghadap magnet (menarik).</li>
+            </ul>
+            <div class="pt-1 space-y-1">
+              <div class="font-bold text-slate-900">Penerapan Sehari-hari</div>
+              <p class="text-xs sm:text-sm"><strong>Rem arus pusar (eddy current brake):</strong> pada kereta cepat dan wahana drop tower, pengereman magnetik halus tanpa gesekan fisik berdasarkan Hukum Lenz.</p>
+            </div>
+          </div>
+          <div class="sim-fs-panel lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="sim-controls-col space-y-3.5">
+              <h3 class="font-bold text-lg text-slate-900">Simulasi 3D Cincin &amp; Medan Lawan</h3>
+              <div>
+                <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-1">Arah Gerak Magnet</div>
+                <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl text-xs font-bold">
+                  <button type="button" id="lz-in" class="px-2.5 py-1.5 rounded-lg bg-white text-rose-700 shadow-sm transition">Mendekat →</button>
+                  <button type="button" id="lz-out" class="px-2.5 py-1.5 rounded-lg text-slate-600 transition">← Menjauh</button>
+                </div>
+              </div>
+              <div>
+                <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-1">Kutub Menghadap Cincin</div>
+                <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl text-xs font-bold">
+                  <button type="button" id="lz-pole-u" class="px-2.5 py-1.5 rounded-lg bg-white text-rose-700 shadow-sm transition">Kutub U (Utara)</button>
+                  <button type="button" id="lz-pole-s" class="px-2.5 py-1.5 rounded-lg text-slate-600 transition">Kutub S (Selatan)</button>
+                </div>
+              </div>
+              <div>
+                <label for="lz-spd" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Kecepatan Gerak (v)</span><span id="lz-spd-val" class="text-emerald-700">1,2×</span></label>
+                <input id="lz-spd" type="range" min="0.5" max="2.5" step="0.1" value="1.2" class="w-full accent-emerald-600" />
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-center">
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
+                  <div class="text-[10.5px] font-semibold text-slate-500">Fluks (ΔΦ)</div>
+                  <div id="lz-out-dphi" class="text-xs font-extrabold text-rose-700 mt-0.5">Bertambah (+)</div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
+                  <div class="text-[10.5px] font-semibold text-slate-500">Wajah Cincin</div>
+                  <div id="lz-out-face" class="text-xs font-extrabold text-rose-700 mt-0.5">U • Tolak-Menolak</div>
+                </div>
+              </div>
+              <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 flex items-center justify-between text-xs">
+                <span class="font-semibold text-emerald-950">Arus Induksi (dari magnet):</span>
+                <span id="lz-out-curr" class="font-extrabold text-emerald-800">Berlawanan Jarum Jam</span>
+              </div>
+              <div class="text-[11px] leading-snug text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1">
+                <div><span class="inline-block w-2 h-2 rounded-full bg-sky-400 mr-1.5"></span><strong>Garis Medan B:</strong> Medan magnet batang</div>
+                <div><span class="inline-block w-2 h-2 rounded-full bg-emerald-400 mr-1.5"></span><strong>Vektor B_ind:</strong> Medan lawan buatan cincin</div>
+                <div><span class="inline-block w-2 h-2 rounded-full bg-amber-400 mr-1.5"></span><strong>Arus Cincin:</strong> Sesuai kaidah tangan kanan</div>
+              </div>
+            </div>
+            <div class="sim-stage-col">
+              <div class="sim3d-wrap relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950 shadow-inner">
+              <canvas id="cv3d-lz" width="640" height="320" class="w-full h-auto block cursor-grab active:cursor-grabbing touch-none"></canvas>
+              <div class="pointer-events-none absolute top-2.5 left-3 px-2.5 py-1 rounded-full bg-slate-900/75 border border-slate-700 text-[10.5px] font-bold text-emerald-300">3D • Seret untuk memutar sudut pandang</div>
+              <div id="cv3d-lz-hud" class="pointer-events-none absolute bottom-2.5 left-3 right-3 text-center text-[11px] font-bold text-slate-200 bg-slate-900/65 rounded-lg py-1 px-2">U mendekat → cincin melawan (tolak-menolak)</div>
+            </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 4: KAWAT BERGERAK -->
+      <section id="page-kawatgerak" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-emerald-700">Modul 4</div><h2 class="text-2xl font-extrabold text-slate-900">GGL Induksi pada Kawat Bergerak</h2></div>
+          <button type="button" data-complete="kawatgerak" class="complete-btn px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 space-y-3 text-sm text-slate-700">
+            <h3 class="font-bold text-lg text-slate-900">Rumus &amp; Keterangan Simbol</h3>
+            <ul class="space-y-1.5 list-disc pl-5">
+              <li><strong>GGL motional (kawat geser):</strong> <span class="formula-box font-bold text-emerald-800">ε = B · L · v · sin θ</span> (Volt, V).</li>
+              <li><strong>Arus induksi rangkaian tertutup:</strong> <span class="formula-box font-bold">I = ε / R</span> (Ampere, A).</li>
+            </ul>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div><strong>B</strong> = induksi magnetik (T)</div>
+              <div><strong>L</strong> = panjang kawat geser (m)</div>
+              <div><strong>v</strong> = kecepatan kawat (m/s)</div>
+              <div><strong>R</strong> = hambatan total lampu/rel (Ω)</div>
+            </div>
+            <div class="pt-1 space-y-1">
+              <div class="font-bold text-slate-900">Penerapan Sehari-hari</div>
+              <p class="text-xs sm:text-sm">Digunakan pada prinsip pemindaian kecepatan aliran fluida konduktif (<em>flow meter</em> magnetik) dan sensor posisi linier industri.</p>
+            </div>
+          </div>
+          <div class="sim-fs-panel lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="sim-controls-col space-y-4">
+              <h3 class="font-bold text-lg text-slate-900">Simulasi 3D Rel Logam &amp; Lampu Induksi</h3>
+              <div class="grid grid-cols-3 gap-3">
+              <div><label for="kg-b" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>B (T)</span><span id="kg-b-val" class="text-emerald-700">0,8 T</span></label><input id="kg-b" type="range" min="0.2" max="2" step="0.2" value="0.8" class="w-full accent-emerald-600" /></div>
+              <div><label for="kg-l" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>L (m)</span><span id="kg-l-val" class="text-amber-700">1,0 m</span></label><input id="kg-l" type="range" min="0.4" max="2" step="0.2" value="1" class="w-full accent-amber-600" /></div>
+              <div><label for="kg-v" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>v (m/s)</span><span id="kg-v-val" class="text-cyan-700">5 m/s</span></label><input id="kg-v" type="range" min="0" max="10" step="1" value="5" class="w-full accent-cyan-600" /></div>
+            </div>
+              <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center justify-between"><span class="text-sm font-semibold text-emerald-950">GGL Induksi (ε = B·L·v):</span><span id="kg-out" class="text-lg font-extrabold text-emerald-800">4,00 V</span></div>
+            </div>
+            <div class="sim-stage-col">
+              <div class="sim3d-wrap relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950 shadow-inner">
+              <canvas id="cv3d-kg" width="640" height="320" class="w-full h-auto block cursor-grab active:cursor-grabbing touch-none"></canvas>
+              <div class="pointer-events-none absolute top-2.5 left-3 px-2.5 py-1 rounded-full bg-slate-900/75 border border-slate-700 text-[10.5px] font-bold text-emerald-300">3D • Seret untuk memutar sudut pandang</div>
+              <div id="cv3d-kg-hud" class="pointer-events-none absolute bottom-2.5 left-3 right-3 text-center text-[11px] font-bold text-slate-200 bg-slate-900/65 rounded-lg py-1 px-2">Batang bergeser memotong medan B → lampu menyala</div>
+            </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 5: INDUKTANSI DIRI & ENERGI INDUKTOR -->
+      <section id="page-induktor" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-emerald-700">Modul 5</div><h2 class="text-2xl font-extrabold text-slate-900">Induktansi Diri &amp; Energi Induktor</h2></div>
+          <button type="button" data-complete="induktor" class="complete-btn px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 space-y-3 text-sm text-slate-700">
+            <h3 class="font-bold text-lg text-slate-900">Rumus &amp; Keterangan Simbol</h3>
+            <ul class="space-y-1.5 list-disc pl-5">
+              <li><strong>Induktansi solenoida:</strong> <span class="formula-box font-bold text-emerald-800">L = (μ₀ · N² · A) / l</span> (Henry, H).</li>
+              <li><strong>GGL induksi diri:</strong> <span class="formula-box font-bold text-emerald-800">ε = −L · (ΔI / Δt)</span></li>
+              <li><strong>Energi tersimpan:</strong> <span class="formula-box font-bold text-emerald-800">W = ½ · L · I²</span> (Joule, J).</li>
+            </ul>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div><strong>L</strong> = induktansi diri (Henry, H)</div>
+              <div><strong>N, l</strong> = lilitan &amp; panjang (m)</div>
+              <div><strong>A</strong> = luas penampang (m²)</div>
+              <div><strong>W</strong> = energi medan magnet (J)</div>
+            </div>
+            <div class="pt-1 space-y-1">
+              <div class="font-bold text-slate-900">Penerapan Sehari-hari</div>
+              <p class="text-xs sm:text-sm"><strong>Balast lampu neon, filter daya charger HP, dan kompor induksi:</strong> menyimpan energi sementara dalam medan magnet untuk menstabilkan arus.</p>
+            </div>
+          </div>
+          <div class="sim-fs-panel lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="sim-controls-col space-y-4">
+              <h3 class="font-bold text-lg text-slate-900">Simulasi 3D Induktor Spiral &amp; Energi Magnet</h3>
+              <div class="grid grid-cols-2 gap-4">
+              <div><label for="ind-l" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Induktansi (L)</span><span id="ind-l-val" class="text-emerald-700">0,4 H</span></label><input id="ind-l" type="range" min="0.1" max="2" step="0.1" value="0.4" class="w-full accent-emerald-600" /></div>
+              <div><label for="ind-i" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Arus (I)</span><span id="ind-i-val" class="text-amber-700">5 A</span></label><input id="ind-i" type="range" min="1" max="12" step="1" value="5" class="w-full accent-amber-600" /></div>
+            </div>
+              <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center justify-between"><span class="text-sm font-semibold text-emerald-950">Energi Tersimpan (W = ½LI²):</span><span id="ind-out" class="text-lg font-extrabold text-emerald-800">5,00 J</span></div>
+            </div>
+            <div class="sim-stage-col">
+              <div class="sim3d-wrap relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950 shadow-inner">
+              <canvas id="cv3d-ind" width="640" height="320" class="w-full h-auto block cursor-grab active:cursor-grabbing touch-none"></canvas>
+              <div class="pointer-events-none absolute top-2.5 left-3 px-2.5 py-1 rounded-full bg-slate-900/75 border border-slate-700 text-[10.5px] font-bold text-emerald-300">3D • Seret untuk memutar sudut pandang</div>
+              <div id="cv3d-ind-hud" class="pointer-events-none absolute bottom-2.5 left-3 right-3 text-center text-[11px] font-bold text-slate-200 bg-slate-900/65 rounded-lg py-1 px-2">Pendaran inti = besar energi magnet W = ½LI²</div>
+            </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 6: GENERATOR AC & DC -->
+      <section id="page-generator" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-emerald-700">Modul 6</div><h2 class="text-2xl font-extrabold text-slate-900">Generator Listrik (AC &amp; DC)</h2></div>
+          <button type="button" data-complete="generator" class="complete-btn px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 space-y-3 text-sm text-slate-700">
+            <h3 class="font-bold text-lg text-slate-900">Rumus &amp; Keterangan Simbol</h3>
+            <ul class="space-y-1.5 list-disc pl-5">
+              <li><strong>GGL maksimum:</strong> <span class="formula-box font-bold text-emerald-800">ε_maks = N · B · A · ω</span></li>
+              <li><strong>GGL sesaat AC:</strong> <span class="formula-box font-bold text-emerald-800">ε(t) = ε_maks · sin(ω · t)</span></li>
+              <li><strong>Generator AC</strong> memakai <em>cincin luncur ganda</em>; <strong>DC</strong> memakai <em>komutator cincin belah</em>.</li>
+            </ul>
+            <div class="pt-1 space-y-1">
+              <div class="font-bold text-slate-900">Penerapan Sehari-hari</div>
+              <p class="text-xs sm:text-sm">Pembangkit Listrik Tenaga Air (PLTA), angin (PLTB), uap (PLTU), serta dinamo sepeda dan genset darurat rumah.</p>
+            </div>
+          </div>
+          <div class="sim-fs-panel lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="sim-controls-col space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-lg text-slate-900">Simulasi 3D Generator + Grafik Gelombang</h3>
+              <div class="flex gap-1 p-1 bg-slate-100 rounded-xl text-xs font-bold">
+                <button type="button" id="gen-ac" class="px-2.5 py-1 rounded-lg bg-white text-emerald-700 shadow-sm">Mode AC</button>
+                <button type="button" id="gen-dc" class="px-2.5 py-1 rounded-lg text-slate-600">Mode DC</button>
+              </div>
+            </div>
+              <div class="grid grid-cols-2 gap-4">
+              <div><label for="gen-w" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Kecepatan Sudut (ω)</span><span id="gen-w-val" class="text-emerald-700">2,0 rad/s</span></label><input id="gen-w" type="range" min="0.5" max="5" step="0.5" value="2" class="w-full accent-emerald-600" /></div>
+              <div><label for="gen-n" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Lilitan (N)</span><span id="gen-n-val" class="text-amber-700">100</span></label><input id="gen-n" type="range" min="20" max="200" step="20" value="100" class="w-full accent-amber-600" /></div>
+            </div>
+              <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center justify-between"><span class="text-sm font-semibold text-emerald-950">GGL Maksimum Relatif (ε_maks):</span><span id="gen-out" class="text-lg font-extrabold text-emerald-800">20,0 V</span></div>
+            </div>
+            <div class="sim-stage-col">
+              <div class="sim3d-wrap relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950 shadow-inner">
+              <canvas id="cv3d-gen" width="640" height="320" class="w-full h-auto block cursor-grab active:cursor-grabbing touch-none"></canvas>
+              <div class="pointer-events-none absolute top-2.5 left-3 px-2.5 py-1 rounded-full bg-slate-900/75 border border-slate-700 text-[10.5px] font-bold text-emerald-300">3D • Seret untuk memutar sudut pandang</div>
+              <div id="cv3d-gen-hud" class="pointer-events-none absolute bottom-2.5 left-3 right-3 text-center text-[11px] font-bold text-slate-200 bg-slate-900/65 rounded-lg py-1 px-2">Generator AC: gelombang sinus bolak-balik</div>
+            </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 7: TRANSFORMATOR -->
+      <section id="page-trafo" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-emerald-700">Modul 7</div><h2 class="text-2xl font-extrabold text-slate-900">Transformator (Step-Up &amp; Step-Down)</h2></div>
+          <button type="button" data-complete="trafo" class="complete-btn px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 space-y-3 text-sm text-slate-700">
+            <h3 class="font-bold text-lg text-slate-900">Rumus &amp; Keterangan Simbol</h3>
+            <ul class="space-y-1.5 list-disc pl-5">
+              <li><strong>Trafo ideal:</strong> <span class="formula-box font-bold text-emerald-800">V_p / V_s = N_p / N_s = I_s / I_p</span></li>
+              <li><strong>Efisiensi trafo nyata:</strong> <span class="formula-box font-bold text-emerald-800">η = (P_s / P_p) × 100%</span></li>
+              <li><strong>Step-Up:</strong> N_s &gt; N_p (tegangan naik). <strong>Step-Down:</strong> N_s &lt; N_p (tegangan turun).</li>
+            </ul>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div><strong>V_p, V_s</strong> = tegangan primer &amp; sekunder</div>
+              <div><strong>N_p, N_s</strong> = jumlah lilitan primer &amp; sekunder</div>
+              <div><strong>I_p, I_s</strong> = arus primer &amp; sekunder (A)</div>
+              <div><strong>η</strong> = efisiensi trafo (%)</div>
+            </div>
+            <div class="pt-1 space-y-1">
+              <div class="font-bold text-slate-900">Penerapan Sehari-hari</div>
+              <p class="text-xs sm:text-sm">Charger laptop/HP menurunkan 220 V ke 5–19 V (<em>step-down</em>), sedangkan gardu transmisi PLN menaikkan tegangan untuk menekan rugi panas kabel jarak jauh (<em>step-up</em>).</p>
+            </div>
+          </div>
+          <div class="sim-fs-panel lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="sim-controls-col space-y-4">
+              <h3 class="font-bold text-lg text-slate-900">Simulasi 3D Transformator &amp; Inti Besi</h3>
+              <div class="grid grid-cols-3 gap-3">
+              <div><label for="tr-vp" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>V_p (V)</span><span id="tr-vp-val" class="text-emerald-700">220 V</span></label><input id="tr-vp" type="range" min="100" max="440" step="20" value="220" class="w-full accent-emerald-600" /></div>
+              <div><label for="tr-np" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>N_p</span><span id="tr-np-val" class="text-amber-700">400</span></label><input id="tr-np" type="range" min="100" max="1000" step="100" value="400" class="w-full accent-amber-600" /></div>
+              <div><label for="tr-ns" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>N_s</span><span id="tr-ns-val" class="text-cyan-700">200</span></label><input id="tr-ns" type="range" min="100" max="1000" step="100" value="200" class="w-full accent-cyan-600" /></div>
+            </div>
+              <div class="grid grid-cols-2 gap-3 text-center">
+              <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5"><div class="text-xs text-emerald-700">Tegangan Sekunder (V_s)</div><div id="tr-out-vs" class="text-lg font-extrabold text-emerald-900">110 V</div></div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><div class="text-xs text-slate-500">Jenis Trafo</div><div id="tr-out-type" class="text-base font-extrabold text-slate-900">Step-Down</div></div>
+            </div>
+              <div class="grid grid-cols-2 gap-2.5 text-center">
+              <div class="bg-amber-50 border border-amber-200 rounded-xl p-2">
+                <div class="text-[11px] font-semibold text-amber-800">Primer (AC)</div>
+                <div id="tr-ac-vp" class="text-sm font-extrabold text-amber-900 tabular-nums">0 V</div>
+                <div id="tr-ac-ip" class="text-[11px] font-bold text-amber-700 tabular-nums">I_p: 1,0×</div>
+              </div>
+              <div class="bg-cyan-50 border border-cyan-200 rounded-xl p-2">
+                <div class="text-[11px] font-semibold text-cyan-800">Sekunder (AC)</div>
+                <div id="tr-ac-vs" class="text-sm font-extrabold text-cyan-900 tabular-nums">0 V</div>
+                <div id="tr-ac-is" class="text-[11px] font-bold text-cyan-700 tabular-nums">I_s: 2,0×</div>
+              </div>
+            </div>
+              <div class="text-[11px] leading-snug text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                <span class="inline-block w-2 h-2 rounded-full bg-amber-500 mr-1"></span><strong>Primer (V_p, I_p)</strong>
+                <span class="inline-block w-2 h-2 rounded-full bg-cyan-500 ml-2 mr-1"></span><strong>Sekunder (V_s, I_s)</strong><br />
+                Partikel arus &amp; fluks <span class="font-semibold text-emerald-700">Φ(t)</span> berosilasi bolak-balik (AC). Gelombang sinus menampilkan perbandingan tegangan tiap kumparan secara langsung.
+              </div>
+            </div>
+            <div class="sim-stage-col">
+              <div class="sim3d-wrap relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950 shadow-inner">
+              <canvas id="cv3d-tr" width="640" height="320" class="w-full h-auto block cursor-grab active:cursor-grabbing touch-none"></canvas>
+              <div class="pointer-events-none absolute top-2.5 left-3 px-2.5 py-1 rounded-full bg-slate-900/75 border border-slate-700 text-[10.5px] font-bold text-emerald-300">3D • Seret untuk memutar sudut pandang</div>
+              <div id="cv3d-tr-hud" class="pointer-events-none absolute bottom-2.5 left-3 right-3 text-center text-[11px] font-bold text-slate-200 bg-slate-900/65 rounded-lg py-1 px-2">Trafo Step-Down: V_p = 220 V → V_s = 110 V</div>
+            </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 8: LATIHAN SOAL -->
+      <section id="page-latihan" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-emerald-700">Modul 8</div><h2 class="text-2xl font-extrabold text-slate-900">Latihan Soal Bertingkat</h2></div>
+          <button type="button" data-complete="latihan" class="complete-btn px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+        <div id="practice-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- MODUL 9: KUIS -->
+      <section id="page-kuis" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-emerald-700">Modul 9</div><h2 class="text-2xl font-extrabold text-slate-900">Kuis Pemahaman Induksi EM</h2></div>
+          <div id="quiz-score-pill" class="px-4 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-bold">Skor: 0/8</div>
+        </div>
+        <div id="quiz-list" class="space-y-4"></div>
+        <div class="flex justify-end"><button type="button" data-complete="kuis" class="complete-btn px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold transition">Tandai Modul Kuis Selesai</button></div>
+      </section>
+
+      <!-- DASHBOARD GURU -->
+      <section id="page-guru" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-slate-500">Panel Pengajar</div><h2 class="text-2xl font-extrabold text-slate-900">Dashboard Guru — Monitoring Kelas</h2></div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-export-csv" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition">Ekspor CSV</button>
+            <button type="button" id="btn-export-xls" class="px-3.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-emerald-800 transition">Ekspor XLS</button>
+            <button type="button" id="btn-download-xls" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Download XLS</button>
+            <button type="button" id="btn-reset-demo" class="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-700 transition">Reset Demo</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="guru-kpis"></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input id="guru-search" type="text" placeholder="Cari nama atau NIS siswa..." class="flex-1 rounded-xl border border-slate-300 px-4 py-2 text-sm focus:border-emerald-600 outline-none" />
+            <select id="guru-filter-kelas" class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:border-emerald-600 outline-none"></select>
+          </div>
+          <div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="text-xs uppercase bg-slate-50 text-slate-500"><tr><th class="px-3 py-3 rounded-l-lg">Siswa</th><th class="px-3 py-3">Kelas</th><th class="px-3 py-3">NIS</th><th class="px-3 py-3">Progres</th><th class="px-3 py-3">Skor Kuis</th><th class="px-3 py-3 rounded-r-lg text-right">Aksi</th></tr></thead><tbody id="guru-tbody" class="divide-y divide-slate-100"></tbody></table></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODALS -->
+  <div id="export-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between"><h3 id="export-modal-title" class="text-lg font-extrabold text-slate-900">Ekspor Data</h3><button type="button" id="export-modal-close" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button></div>
+      <textarea id="export-textarea" readonly class="hidden w-full h-56 rounded-xl border border-slate-300 p-3 font-mono text-xs bg-slate-50"></textarea>
+      <div id="export-table-preview" class="hidden overflow-auto border border-slate-200 rounded-xl max-h-60"></div>
+      <div class="flex justify-end gap-2"><button type="button" id="export-copy-btn" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">Salin</button><button type="button" id="export-download-btn" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold">Unduh File</button></div>
+    </div>
+  </div>
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between"><h3 id="detail-name" class="text-lg font-extrabold text-slate-900">Detail Siswa</h3><button type="button" id="detail-modal-close" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button></div>
+      <div id="detail-body" class="space-y-3 text-sm text-slate-700"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_STUDENTS = 'induksi_em_students_v1';
+      const STORAGE_SESSION = 'induksi_em_session_v1';
+      const STORAGE_SCALE = 'induksi_em_scale_v1';
+      const CLASSES = [];
+      ['X', 'XI', 'XII'].forEach(g => { for (let i = 1; i <= 10; i++) CLASSES.push(`${g} ${i}`); });
+
+      const MODULES = [
+        { id: 'fluks', num: 1, title: 'Fluks Magnetik (Φ)', desc: 'Simulasi 3D sudut bidang terhadap medan magnet B.' },
+        { id: 'faraday', num: 2, title: 'Hukum Faraday', desc: 'Magnet keluar-masuk kumparan spiral 3D & GGL induksi.' },
+        { id: 'lenz', num: 3, title: 'Hukum Lenz', desc: 'Simulasi 3D medan lawan pada cincin penghantar.' },
+        { id: 'kawatgerak', num: 4, title: 'Kawat Bergerak', desc: 'Batang geser di atas rel logam menyalakan lampu.' },
+        { id: 'induktor', num: 5, title: 'Induktansi & Energi', desc: 'Induktor spiral 3D dengan pendaran energi W = ½LI².' },
+        { id: 'generator', num: 6, title: 'Generator AC & DC', desc: 'Rotor 3D, cincin luncur/komutator & gelombang sinus.' },
+        { id: 'trafo', num: 7, title: 'Transformator (Trafo)', desc: 'Inti besi 3D step-up & step-down dengan fluks beredar.' },
+        { id: 'latihan', num: 8, title: 'Latihan Soal Bertingkat', desc: '8 soal hitungan lengkap dengan pembahasan.' },
+        { id: 'kuis', num: 9, title: 'Kuis Pemahaman', desc: '8 soal pilihan ganda cepat dengan penjelasan instan.' }
+      ];
+
+      const SEED_STUDENTS = [
+        { nis: '105801', name: 'Ardiansyah Putra', kelas: 'XII 3', completed: MODULES.map(m => m.id), quizAnswers: { 0: 1, 1: 2, 2: 0, 3: 1, 4: 2, 5: 0, 6: 1, 7: 2 } },
+        { nis: '105802', name: 'Bunga Lestari', kelas: 'XII 5', completed: ['fluks', 'faraday', 'lenz', 'kawatgerak'], quizAnswers: { 0: 1, 1: 2, 2: 1 } },
+        { nis: '105803', name: 'Cahyo Nugroho', kelas: 'XII 9', completed: ['fluks', 'faraday'], quizAnswers: {} }
+      ];
+
+      const PRACTICE_PROBLEMS = [
+        { level: 'Dasar', q: 'Medan magnet 0,5 T menembus bidang seluas 0,2 m² dengan sudut θ = 0° terhadap normal. Berapakah fluks magnetiknya (dalam Wb)?', answer: 0.1, tol: 0.01, unit: 'Wb', sol: 'Φ = B·A·cos 0° = 0,5 × 0,2 × 1 = 0,1 Wb.' },
+        { level: 'Dasar', q: 'Kawat sepanjang 1 m digerakkan tegak lurus medan 0,8 T dengan kelajuan 5 m/s. Berapakah GGL induksinya (dalam V)?', answer: 4, tol: 0.1, unit: 'V', sol: 'ε = B·L·v = 0,8 × 1 × 5 = 4 V.' },
+        { level: 'Menengah', q: 'Kumparan 100 lilitan mengalami perubahan fluks dari 0,04 Wb menjadi 0,01 Wb dalam 0,1 s. Berapa besar GGL induksinya (dalam V)?', answer: 30, tol: 0.5, unit: 'V', sol: '|ε| = N·|ΔΦ|/Δt = 100 × 0,03 / 0,1 = 30 V.' },
+        { level: 'Menengah', q: 'Induktor 0,4 H dialiri arus 5 A. Berapakah energi magnet yang tersimpan (dalam Joule)?', answer: 5, tol: 0.1, unit: 'J', sol: 'W = ½·L·I² = 0,5 × 0,4 × 25 = 5 J.' },
+        { level: 'Menengah', q: 'Trafo ideal memiliki N_p = 400 dan N_s = 200. Jika V_p = 220 V, berapakah tegangan sekunder V_s (dalam V)?', answer: 110, tol: 1, unit: 'V', sol: 'V_s = V_p × (N_s / N_p) = 220 × (200/400) = 110 V.' },
+        { level: 'HOTS', q: 'Fluks magnetik 0,2 T menembus bidang 0,5 m² pada sudut 60° terhadap normal. Hitung nilai Φ (dalam Wb).', answer: 0.05, tol: 0.005, unit: 'Wb', sol: 'Φ = 0,2 × 0,5 × cos 60° = 0,1 × 0,5 = 0,05 Wb.' },
+        { level: 'HOTS', q: 'Arus pada induktor 0,5 H turun dari 6 A ke 2 A dalam waktu 0,2 s. Berapakah besar GGL induksi dirinya (dalam V)?', answer: 10, tol: 0.2, unit: 'V', sol: '|ε| = L·|ΔI|/Δt = 0,5 × 4 / 0,2 = 10 V.' },
+        { level: 'HOTS', q: 'Trafo step-up menaikkan tegangan dari 110 V ke 440 V. Jika arus primer 4 A dan efisiensi 100%, berapa arus sekundernya (dalam A)?', answer: 1, tol: 0.05, unit: 'A', sol: 'V_p·I_p = V_s·I_s ⇒ I_s = (110×4)/440 = 1 A.' }
+      ];
+
+      const QUIZ_ITEMS = [
+        { q: 'Satuan SI dari fluks magnetik (Φ) adalah ...', opts: ['Tesla', 'Weber', 'Henry', 'Volt'], ans: 1, exp: 'Satuan SI fluks magnetik adalah Weber (Wb).' },
+        { q: 'Menurut Hukum Faraday, GGL induksi berbanding lurus dengan ...', opts: ['Hambatan kawat', 'Suhu kumparan', 'Laju perubahan fluks magnetik', 'Massa magnet'], ans: 2, exp: 'ε = −N ΔΦ/Δt.' },
+        { q: 'Arah arus induksi yang selalu menentang penyebab perubahannya dinyatakan oleh ...', opts: ['Hukum Lenz', 'Hukum Ohm', 'Hukum Coulomb', 'Hukum Pascal'], ans: 0, exp: 'Hukum Lenz menjaga kekekalan energi.' },
+        { q: 'Fluks magnetik bernilai nol ketika sudut θ antara B dan normal bidang N sebesar ...', opts: ['0°', '90°', '45°', '180°'], ans: 1, exp: 'Karena cos 90° = 0.' },
+        { q: 'Satuan SI untuk induktansi diri (L) adalah ...', opts: ['Farad', 'Ohm', 'Henry', 'Weber'], ans: 2, exp: 'Satuan SI induktansi diri adalah Henry (H).' },
+        { q: 'Generator AC menggunakan ... untuk menyalurkan arus keluar.', opts: ['Cincin luncur ganda', 'Komutator cincin belah', 'Diode penyearah', 'Kapasitor elektrolit'], ans: 0, exp: 'Cincin luncur ganda menjaga keluaran tetap bolak-balik (AC).' },
+        { q: 'Trafo step-up memiliki ciri utama ...', opts: ['N_p > N_s', 'N_s > N_p', 'V_s < V_p', 'I_s > I_p'], ans: 1, exp: 'Step-up menaikkan tegangan sehingga lilitan sekunder lebih banyak.' },
+        { q: 'Agar arus listrik mengalir pada kumparan diam di dekat magnet batang, magnet harus ...', opts: ['Didiamkan di dalam kumparan', 'Didiamkan di luar kumparan', 'Digerakkan keluar-masuk', 'Didinginkan'], ans: 2, exp: 'Arus induksi hanya muncul saat terjadi perubahan fluks.' }
+      ];
+
+      function safeGet(k, fb) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } }
+      function safeSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+      let students = safeGet(STORAGE_STUDENTS, null);
+      if (!Array.isArray(students) || !students.length) { students = JSON.parse(JSON.stringify(SEED_STUDENTS)); safeSet(STORAGE_STUDENTS, students); }
+      let session = safeGet(STORAGE_SESSION, null);
+      let currentExportMode = 'csv';
+
+      function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.add('hidden'), 2600); }
+      function applyScale(px) { document.documentElement.style.fontSize = `${px}px`; safeSet(STORAGE_SCALE, String(px)); document.querySelectorAll('.scale-btn').forEach(b => b.classList.toggle('active', b.dataset.scale === String(px))); }
+      function populateClassSelects() {
+        const opts = CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
+        document.getElementById('input-siswa-kelas').innerHTML = opts;
+        document.getElementById('guru-filter-kelas').innerHTML = `<option value="ALL">Semua Kelas (30)</option>${opts}`;
+      }
+      function getCurrentStudent() {
+        if (!session || session.role !== 'siswa') return null;
+        let s = students.find(x => x.nis === session.nis);
+        if (!s) { s = { nis: session.nis, name: session.name, kelas: session.kelas, completed: [], quizAnswers: {} }; students.push(s); safeSet(STORAGE_STUDENTS, students); }
+        return s;
+      }
+      function calcQuizScore(s) {
+        if (!s || !s.quizAnswers) return { correct: 0, answered: 0 };
+        let correct = 0, answered = 0;
+        QUIZ_ITEMS.forEach((it, idx) => { if (s.quizAnswers[idx] !== undefined) { answered++; if (Number(s.quizAnswers[idx]) === it.ans) correct++; } });
+        return { correct, answered };
+      }
+      function renderHome() {
+        const s = getCurrentStudent(), done = s ? s.completed : [];
+        const pct = Math.round((done.length / MODULES.length) * 100);
+        document.getElementById('home-progress-text').textContent = `${done.length} / ${MODULES.length}`;
+        document.getElementById('home-progress-bar').style.width = `${pct}%`;
+        document.getElementById('home-module-grid').innerHTML = MODULES.map(m => {
+          const isDone = done.includes(m.id);
+          return `<button type="button" data-open="${m.id}" class="text-left bg-white hover:border-emerald-400 rounded-2xl border ${isDone ? 'border-emerald-300 ring-1 ring-emerald-200' : 'border-slate-200'} p-5 shadow-sm transition space-y-2">
+            <div class="flex items-center justify-between"><span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">Modul ${m.num}</span>${isDone ? '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">✓ Selesai</span>' : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-xs font-semibold">Belum</span>'}</div>
+            <div class="font-bold text-slate-900">${m.title}</div><p class="text-xs text-slate-500 leading-relaxed">${m.desc}</p></button>`;
+        }).join('');
+        document.querySelectorAll('[data-open]').forEach(btn => btn.addEventListener('click', () => switchPage(btn.dataset.open)));
+        document.querySelectorAll('.complete-btn').forEach(btn => {
+          const isDone = done.includes(btn.dataset.complete);
+          btn.textContent = isDone ? '✓ Sudah Selesai' : 'Tandai Selesai';
+          btn.className = `complete-btn px-4 py-2 rounded-xl text-sm font-bold transition ${isDone ? 'bg-teal-600 hover:bg-teal-700 text-white' : 'bg-emerald-700 hover:bg-emerald-800 text-white'}`;
+        });
+      }
+      function toggleComplete(id) {
+        if (!session || session.role !== 'siswa') { showToast('Mode Guru: progres tidak diubah.'); return; }
+        const s = getCurrentStudent(); if (!s) return;
+        const i = s.completed.indexOf(id);
+        if (i >= 0) s.completed.splice(i, 1); else s.completed.push(id);
+        safeSet(STORAGE_STUDENTS, students); renderHome(); showToast(i >= 0 ? 'Status dibatalkan.' : 'Modul ditandai selesai!');
+      }
+      function switchPage(page) {
+        document.querySelectorAll('.page-section').forEach(el => el.classList.add('hidden'));
+        const t = document.getElementById(`page-${page}`); if (t) t.classList.remove('hidden');
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+        if (page === 'beranda') renderHome(); if (page === 'guru') renderGuru(); window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      function updateAuthUI() {
+        const lv = document.getElementById('login-view'), av = document.getElementById('app-view');
+        if (!session) { lv.classList.remove('hidden'); av.classList.add('hidden'); av.classList.remove('flex'); return; }
+        lv.classList.add('hidden'); av.classList.remove('hidden'); av.classList.add('flex');
+        const badge = document.getElementById('user-badge'), ng = document.getElementById('nav-guru-btn');
+        if (session.role === 'guru') { badge.textContent = `Guru • ${session.name}`; ng.classList.remove('hidden'); }
+        else { badge.textContent = `${session.name} • ${session.kelas} (${session.nis})`; ng.classList.add('hidden'); }
+        renderHome(); renderQuiz(); switchPage(session.role === 'guru' ? 'guru' : 'beranda');
+      }
+
+      // Zero-Dependency 3D Engine
+      const st3 = {
+        flB: 0.5, flA: 0.2, flTh: 30,
+        farN: 12, farSpd: 1.5, farAuto: true, farX: 0, farPrevX: 0, farEmf: 0,
+        lzDir: 1, lzPole: 1, lzSpd: 1.2, // lzDir: 1=mendekat -1=menjauh; lzPole: 1=U -1=S
+        kgB: 0.8, kgL: 1.0, kgV: 5, kgX: 0,
+        indL: 0.4, indI: 5, indW: 5.0,
+        genMode: 'ac', genW: 2.0, genN: 100, genAng: 0,
+        trVp: 220, trNp: 400, trNs: 200,
+        t: 0
+      };
+      const cams = {};
+      function makeCam(id, rx, ry, dist) {
+        const cv = document.getElementById(id);
+        const wrap = cv.closest('.sim3d-wrap');
+        const cam = { cv, wrap, ctx: cv.getContext('2d'), rx, ry, dist, zoom: 1.0, dragging: false, lx: 0, ly: 0 };
+        const down = e => { cam.dragging = true; const p = e.touches ? e.touches[0] : e; cam.lx = p.clientX; cam.ly = p.clientY; };
+        const move = e => {
+          if (!cam.dragging) return;
+          const p = e.touches ? e.touches[0] : e;
+          cam.ry += (p.clientX - cam.lx) * 0.008;
+          cam.rx = Math.max(-1.25, Math.min(1.25, cam.rx + (p.clientY - cam.ly) * 0.008));
+          cam.lx = p.clientX; cam.ly = p.clientY;
+          if (e.cancelable) e.preventDefault();
+        };
+        const up = () => { cam.dragging = false; };
+        cv.addEventListener('mousedown', down); window.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
+        cv.addEventListener('touchstart', down, { passive: true }); window.addEventListener('touchmove', move, { passive: false }); window.addEventListener('touchend', up);
+
+        // Inject Zoom + Fullscreen controls toolbar
+        const bar = document.createElement('div');
+        bar.className = 'absolute top-2.5 right-3 z-10 flex items-center gap-1 bg-slate-900/80 backdrop-blur border border-slate-700 rounded-full px-1.5 py-0.5 text-[11px] font-bold text-slate-200';
+        const btnOut = document.createElement('button'); btnOut.type = 'button'; btnOut.title = 'Perkecil'; btnOut.textContent = '−'; btnOut.className = 'w-6 h-6 rounded-full hover:bg-slate-700 transition';
+        const lblZoom = document.createElement('button'); lblZoom.type = 'button'; lblZoom.title = 'Reset Zoom 100%'; lblZoom.textContent = '100%'; lblZoom.className = 'px-1.5 h-6 rounded-full hover:bg-slate-700 text-emerald-300 transition';
+        const btnIn = document.createElement('button'); btnIn.type = 'button'; btnIn.title = 'Perbesar'; btnIn.textContent = '+'; btnIn.className = 'w-6 h-6 rounded-full hover:bg-slate-700 transition';
+        const btnFs = document.createElement('button'); btnFs.type = 'button'; btnFs.title = 'Layar Penuh'; btnFs.textContent = '⛶'; btnFs.className = 'w-6 h-6 rounded-full hover:bg-emerald-700 text-white transition ml-0.5';
+        bar.append(btnOut, lblZoom, btnIn, btnFs);
+        wrap.appendChild(bar);
+
+        const setZoom = z => {
+          cam.zoom = Math.max(0.5, Math.min(2.8, Number(z.toFixed(2))));
+          lblZoom.textContent = `${Math.round(cam.zoom * 100)}%`;
+        };
+        btnOut.addEventListener('click', () => setZoom(cam.zoom - 0.2));
+        btnIn.addEventListener('click', () => setZoom(cam.zoom + 0.2));
+        lblZoom.addEventListener('click', () => setZoom(1.0));
+        cv.addEventListener('wheel', e => {
+          e.preventDefault();
+          setZoom(cam.zoom + (e.deltaY < 0 ? 0.12 : -0.12));
+        }, { passive: false });
+
+        const fsTarget = cv.closest('.sim-fs-panel') || wrap;
+        const syncFsIcon = () => {
+          const active = fsTarget.classList.contains('is-fs') || document.fullscreenElement === fsTarget;
+          btnFs.textContent = active ? '✕' : '⛶';
+          btnFs.title = active ? 'Keluar Layar Penuh (Esc)' : 'Layar Penuh';
+        };
+        btnFs.addEventListener('click', () => {
+          const isCssFs = fsTarget.classList.contains('is-fs');
+          const isNativeFs = document.fullscreenElement === fsTarget;
+          if (isCssFs || isNativeFs) {
+            fsTarget.classList.remove('is-fs');
+            if (isNativeFs && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+          } else {
+            if (fsTarget.requestFullscreen) {
+              fsTarget.requestFullscreen().catch(() => { fsTarget.classList.add('is-fs'); syncFsIcon(); });
+            } else {
+              fsTarget.classList.add('is-fs');
+            }
+          }
+          setTimeout(syncFsIcon, 80);
+        });
+        document.addEventListener('fullscreenchange', syncFsIcon);
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape' && fsTarget.classList.contains('is-fs')) { fsTarget.classList.remove('is-fs'); syncFsIcon(); }
+        });
+
+        cams[id] = cam;
+      }
+      function proj(cam, x, y, z) {
+        const cy = Math.cos(cam.ry), sy = Math.sin(cam.ry), cx = Math.cos(cam.rx), sx = Math.sin(cam.rx);
+        const x1 = x * cy - z * sy, z1 = x * sy + z * cy;
+        const y2 = y * cx - z1 * sx, z2 = y * sx + z1 * cx;
+        const fov = 460, s = (fov / (fov + cam.dist + z2)) * (cam.zoom || 1.0);
+        return { x: cam.cv.width / 2 + x1 * s, y: cam.cv.height / 2 + y2 * s, s, z: z2 };
+      }
+      function clear3D(cam) {
+        const { ctx, cv } = cam;
+        const g = ctx.createRadialGradient(cv.width / 2, cv.height / 2, 20, cv.width / 2, cv.height / 2, 360);
+        g.addColorStop(0, '#0f172a'); g.addColorStop(1, '#020617');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, cv.width, cv.height);
+        ctx.strokeStyle = 'rgba(148,163,184,0.11)'; ctx.lineWidth = 1;
+        for (let i = -160; i <= 160; i += 40) {
+          const a = proj(cam, i, 78, -120), b = proj(cam, i, 78, 120);
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          const c = proj(cam, -160, 78, i * 0.75), d = proj(cam, 160, 78, i * 0.75);
+          ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.stroke();
+        }
+      }
+      function line3D(cam, a, b, col, w) {
+        const p1 = proj(cam, a[0], a[1], a[2]), p2 = proj(cam, b[0], b[1], b[2]);
+        cam.ctx.strokeStyle = col; cam.ctx.lineWidth = w * ((p1.s + p2.s) / 2); cam.ctx.lineCap = 'round';
+        cam.ctx.beginPath(); cam.ctx.moveTo(p1.x, p1.y); cam.ctx.lineTo(p2.x, p2.y); cam.ctx.stroke();
+      }
+      function arrow3D(cam, a, b, col, w) {
+        const p1 = proj(cam, a[0], a[1], a[2]), p2 = proj(cam, b[0], b[1], b[2]);
+        line3D(cam, a, b, col, w);
+        const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x), sz = Math.max(7, 10 * p2.s);
+        cam.ctx.fillStyle = col; cam.ctx.beginPath(); cam.ctx.moveTo(p2.x, p2.y);
+        cam.ctx.lineTo(p2.x - sz * Math.cos(ang - 0.45), p2.y - sz * Math.sin(ang - 0.45));
+        cam.ctx.lineTo(p2.x - sz * Math.cos(ang + 0.45), p2.y - sz * Math.sin(ang + 0.45));
+        cam.ctx.closePath(); cam.ctx.fill();
+      }
+      function sphere3D(cam, x, y, z, r, col, stroke) {
+        const p = proj(cam, x, y, z); cam.ctx.fillStyle = col;
+        cam.ctx.beginPath(); cam.ctx.arc(p.x, p.y, Math.max(2, r * p.s), 0, Math.PI * 2); cam.ctx.fill();
+        if (stroke) { cam.ctx.strokeStyle = stroke; cam.ctx.lineWidth = 1.4; cam.ctx.stroke(); }
+      }
+      function drawPoly3D(cam, pts, stroke, w, fill) {
+        const ctx = cam.ctx; ctx.beginPath();
+        pts.forEach((pt, idx) => { const p = proj(cam, pt[0], pt[1], pt[2]); if (idx === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+        if (fill) { ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.stroke(); }
+      }
+      function drawBox3D(cam, cx, cy, cz, wx, wy, wz, fills, strokeCol) {
+        const hx = wx/2, hy = wy/2, hz = wz/2;
+        const v = [[cx-hx,cy-hy,cz-hz],[cx+hx,cy-hy,cz-hz],[cx+hx,cy+hy,cz-hz],[cx-hx,cy+hy,cz-hz],[cx-hx,cy-hy,cz+hz],[cx+hx,cy-hy,cz+hz],[cx+hx,cy+hy,cz+hz],[cx-hx,cy+hy,cz+hz]];
+        const faces = [[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[0,3,7,4],[1,2,6,5]];
+        faces.map(f => ({ f, z: f.reduce((s, i) => s + proj(cam, v[i][0], v[i][1], v[i][2]).z, 0)/4 })).sort((a,b) => b.z - a.z).forEach((it, idx) => drawPoly3D(cam, it.f.map(i => v[i]), strokeCol, 1.3, fills[idx % fills.length]));
+      }
+      function drawHelix3D(cam, x0, x1, r, turns, colFront, colBack, w) {
+        const steps = turns * 18;
+        const segs = [];
+        for (let i = 0; i < steps; i++) {
+          const u0 = i / steps, u1 = (i + 1) / steps;
+          const a0 = u0 * turns * Math.PI * 2, a1 = u1 * turns * Math.PI * 2;
+          const p0 = [x0 + u0 * (x1 - x0), Math.cos(a0) * r, Math.sin(a0) * r];
+          const p1 = [x0 + u1 * (x1 - x0), Math.cos(a1) * r, Math.sin(a1) * r];
+          const zMid = (proj(cam, p0[0], p0[1], p0[2]).z + proj(cam, p1[0], p1[1], p1[2]).z) / 2;
+          segs.push({ p0, p1, z: zMid, col: Math.sin(a0) >= 0 ? colFront : colBack });
+        }
+        segs.sort((a,b) => b.z - a.z).forEach(s => line3D(cam, s.p0, s.p1, s.col, w));
+      }
+
+      // 1. Fluks Magnetik 3D
+      function drawFluks3D(t) {
+        const cam = cams['cv3d-fl']; clear3D(cam);
+        // Uniform magnetic field B along +X
+        for (let y = -50; y <= 50; y += 25) for (let z = -40; z <= 40; z += 40) {
+          arrow3D(cam, [-115, y, z], [115, y, z], 'rgba(56,189,248,0.38)', 1.8);
+        }
+        // Tilted rectangular loop with normal angle θ to +X
+        const rad = (st3.flTh * Math.PI) / 180;
+        const sz = 42 + st3.flA * 50;
+        const rot = (x, y, z) => [x * Math.cos(rad) - z * Math.sin(rad), y, x * Math.sin(rad) + z * Math.cos(rad)];
+        const quad = [rot(0, -sz, -sz), rot(0, sz, -sz), rot(0, sz, sz), rot(0, -sz, sz), rot(0, -sz, -sz)];
+        drawPoly3D(cam, quad, '#f59e0b', 5, 'rgba(16,185,129,0.22)');
+        // Normal vector N
+        arrow3D(cam, [0, 0, 0], rot(65, 0, 0), '#10b981', 3.8);
+      }
+
+      // 2. Faraday 3D
+      function drawFaraday3D(t, dt) {
+        const cam = cams['cv3d-far']; clear3D(cam);
+        if (st3.farAuto) {
+          st3.farX = Math.sin(t * st3.farSpd * 1.6) * 85;
+        } else {
+          st3.farX = Number(document.getElementById('far-pos').value) * 0.9;
+        }
+        const vx = (st3.farX - st3.farPrevX) / Math.max(0.01, dt);
+        st3.farPrevX = st3.farX;
+        const proximity = Math.exp(-Math.pow((st3.farX + 10) / 55, 2));
+        st3.farEmf = Math.min(24, Math.abs(vx) * 0.015 * st3.farN * proximity);
+        document.getElementById('far-out').textContent = `${st3.farEmf.toFixed(2).replace('.', ',')} V`;
+        // Spiral coil on right-center
+        drawHelix3D(cam, -35, 85, 36, Math.min(10, Math.round(st3.farN / 2)), '#f59e0b', '#92400e', 4.5);
+        // Core glow proportional to EMF
+        const gl = Math.min(0.6, st3.farEmf / 20);
+        line3D(cam, [-35, 0, 0], [85, 0, 0], `rgba(16,185,129,${gl.toFixed(2)})`, 26);
+        // Bar magnet moving along X
+        drawBox3D(cam, st3.farX - 75, 0, 0, 36, 22, 22, ['#2563eb', '#1d4ed8'], '#1e3a8a'); // S
+        drawBox3D(cam, st3.farX - 39, 0, 0, 36, 22, 22, ['#dc2626', '#b91c1c'], '#7f1d1d'); // U
+      }
+
+      // 3. Lenz 3D (Realistis: 4 Kasus U/S Mendekat/Menjauh, Garis Medan Lengkung, Depth-Sorted, Kaidah Tangan Kanan)
+      function drawLenz3D(t) {
+        const cam = cams['cv3d-lz']; clear3D(cam);
+        const ctx = cam.ctx;
+        const dir = st3.lzDir;       // +1 = mendekat, -1 = menjauh
+        const pole = st3.lzPole;     // +1 = U menghadap cincin, -1 = S menghadap cincin
+        const spd = st3.lzSpd || 1.2;
+
+        // Smooth repeated glide cycle (always clearly moving in the chosen direction)
+        const cycle = (t * 0.42 * spd) % 1;
+        const ease = 0.5 - 0.5 * Math.cos(cycle * Math.PI); // 0 -> 1 smooth
+        // Ring sits at x = +48
+        const ringX = 48;
+        const ringR = 45;
+        // Magnet right-face x position: far = -85, near = -12
+        const xFar = -88, xNear = -8;
+        const faceX = dir > 0 ? (xFar + (xNear - xFar) * ease) : (xNear + (xFar - xNear) * ease);
+        // Instantaneous velocity strength (peaks mid-stroke, fades cleanly at ends)
+        const velProfile = Math.sin(cycle * Math.PI); // 0..1..0
+        // Flux strength increases sharply as magnet gets closer to the ring
+        const distNorm = Math.max(0.15, (ringX - faceX) / 140);
+        const fluxStrength = Math.min(1, 0.22 / (distNorm * distNorm) * 0.35 + 0.12);
+        const indStrength = Math.min(1, velProfile * spd * (0.55 + 0.65 * (1 - distNorm)));
+
+        // Ring induced face pole (facing the magnet, left side of ring)
+        // Rule: ring ALWAYS opposes the change in flux!
+        const inducedPole = pole * dir; // +1 = U (north), -1 = S (south)
+        const isRepel = dir > 0;
+        const bIndDir = inducedPole > 0 ? -1 : 1; // B_ind exits from ring's North face
+
+        // 1) Draw lab pedestal/stand for the copper ring
+        line3D(cam, [ringX, ringR, 0], [ringX, 78, 0], '#64748b', 6);
+        drawBox3D(cam, ringX, 79, 0, 34, 6, 46, ['#475569', '#334155'], '#94a3b8');
+
+        // 2) Draw copper ring helper with depth splitting so field lines pass cleanly through
+        const ringSegs = [];
+        const steps = 48;
+        const ringCenterZ = proj(cam, ringX, 0, 0).z;
+        for (let i = 0; i < steps; i++) {
+          const a0 = (i / steps) * Math.PI * 2;
+          const a1 = ((i + 1) / steps) * Math.PI * 2;
+          const p0 = [ringX, Math.cos(a0) * ringR, Math.sin(a0) * ringR];
+          const p1 = [ringX, Math.cos(a1) * ringR, Math.sin(a1) * ringR];
+          const zMid = (proj(cam, p0[0], p0[1], p0[2]).z + proj(cam, p1[0], p1[1], p1[2]).z) / 2;
+          ringSegs.push({ p0, p1, zMid });
+        }
+        const ringBack = ringSegs.filter(s => s.zMid > ringCenterZ).sort((a, b) => b.zMid - a.zMid);
+        const ringFront = ringSegs.filter(s => s.zMid <= ringCenterZ).sort((a, b) => b.zMid - a.zMid);
+
+        // Back half of metallic copper ring
+        ringBack.forEach(s => {
+          line3D(cam, s.p0, s.p1, '#92400e', 10);
+          line3D(cam, s.p0, s.p1, '#d97706', 6);
+        });
+
+        // Translucent induced pole glow disc inside the ring
+        const pRingC = proj(cam, ringX, 0, 0);
+        ctx.save();
+        const discPts = [];
+        for (let i = 0; i <= 32; i++) {
+          const a = (i / 32) * Math.PI * 2;
+          discPts.push(proj(cam, ringX - 2, Math.cos(a) * (ringR - 5), Math.sin(a) * (ringR - 5)));
+        }
+        ctx.beginPath();
+        discPts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+        ctx.closePath();
+        const poleRgb = inducedPole > 0 ? '239,68,68' : '59,130,246';
+        ctx.fillStyle = `rgba(${poleRgb},${(0.08 + 0.24 * indStrength).toFixed(2)})`;
+        ctx.fill();
+        ctx.restore();
+
+        // 3) Curved 3D magnetic dipole field lines (B) emerging from bar magnet
+        const magLen = 78;
+        const magCenterX = faceX - magLen / 2;
+        const lineAngles = [0, Math.PI * 0.5, Math.PI, Math.PI * 1.5];
+        const radii = [28, 48];
+        radii.forEach((archR, ri) => {
+          lineAngles.forEach(ang => {
+            const pts = [];
+            const segs = 22;
+            for (let i = 0; i <= segs; i++) {
+              const u = i / segs; // 0 = right face, 1 = left face (looping over top/side)
+              const phi = u * Math.PI;
+              const x = magCenterX + Math.cos(phi) * (magLen * 0.5 + archR * 0.68);
+              const r = Math.sin(phi) * (10 + archR * (ri === 0 ? 0.62 : 0.92));
+              pts.push([x, Math.cos(ang) * r, Math.sin(ang) * r]);
+            }
+            const col = ri === 0 ? 'rgba(56,189,248,0.48)' : 'rgba(56,189,248,0.25)';
+            drawPoly3D(cam, pts, col, ri === 0 ? 1.8 : 1.3);
+            // Tiny arrowhead indicating B field direction (exits U pole, enters S pole)
+            const iA = pole > 0 ? 6 : 16;
+            const iB = pole > 0 ? 7 : 15;
+            if (ri === 0) arrow3D(cam, pts[iA], pts[iB], 'rgba(125,211,252,0.82)', 1.5);
+          });
+        });
+        // Straight axial B field line through center of magnet toward/through ring
+        const bAxisStart = [faceX + (pole > 0 ? 2 : 70), 0, 0];
+        const bAxisEnd = [faceX + (pole > 0 ? 70 : 2), 0, 0];
+        arrow3D(cam, bAxisStart, bAxisEnd, 'rgba(56,189,248,0.85)', 2.4);
+
+        // 4) 3D Bar Magnet (Red = U, Blue = S)
+        const halfLen = magLen / 4; // 19.5 each half
+        const leftCol = pole > 0 ? ['#2563eb', '#1d4ed8'] : ['#dc2626', '#b91c1c'];
+        const leftEdge = pole > 0 ? '#1e3a8a' : '#7f1d1d';
+        const rightCol = pole > 0 ? ['#dc2626', '#b91c1c'] : ['#2563eb', '#1d4ed8'];
+        const rightEdge = pole > 0 ? '#7f1d1d' : '#1e3a8a';
+
+        drawBox3D(cam, faceX - halfLen * 3, 0, 0, halfLen * 2, 24, 24, leftCol, leftEdge);
+        drawBox3D(cam, faceX - halfLen, 0, 0, halfLen * 2, 24, 24, rightCol, rightEdge);
+
+        // Labels U / S painted on magnet sides
+        const pLeftLbl = proj(cam, faceX - halfLen * 3, 0, 14);
+        const pRightLbl = proj(cam, faceX - halfLen, 0, 14);
+        ctx.save();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `bold ${Math.max(11, Math.round(13 * pRightLbl.s))}px Inter, sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(pole > 0 ? 'S' : 'U', pLeftLbl.x, pLeftLbl.y);
+        ctx.fillText(pole > 0 ? 'U' : 'S', pRightLbl.x, pRightLbl.y);
+        ctx.restore();
+
+        // 5) Induced Magnetic Field Vector (B_ind) generated by the copper ring
+        const bLen = 28 + 30 * indStrength;
+        arrow3D(cam, [ringX - bIndDir * 10, -10, 0], [ringX + bIndDir * bLen, -10, 0], '#34d399', 4);
+        const pBindLbl = proj(cam, ringX + bIndDir * (bLen + 14), -14, 0);
+        ctx.save();
+        ctx.fillStyle = '#6ee7b7';
+        ctx.font = 'bold 10.5px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('B_ind', pBindLbl.x, pBindLbl.y);
+        ctx.restore();
+
+        // 6) Force Vector (F_lawan) between ring and magnet (Repel if approaching, Attract if receding)
+        const fDir = isRepel ? -1 : 1; // force acting on magnet: push away (-x) or pull back (+x)
+        const fLen = 18 + 26 * indStrength;
+        const fCol = isRepel ? '#fb7185' : '#34d399';
+        arrow3D(cam, [faceX - 4, 24, 0], [faceX - 4 + fDir * fLen, 24, 0], fCol, 3.2);
+        const pFLbl = proj(cam, faceX - 4 + fDir * (fLen * 0.5), 35, 0);
+        ctx.save();
+        ctx.fillStyle = fCol;
+        ctx.font = 'bold 10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(isRepel ? 'F Tolak' : 'F Tarik', pFLbl.x, pFLbl.y);
+        ctx.restore();
+
+        // 7) Front half of metallic copper ring (in front of field lines)
+        ringFront.forEach(s => {
+          line3D(cam, s.p0, s.p1, '#b45309', 10);
+          line3D(cam, s.p0, s.p1, '#fbbf24', 5.8);
+          line3D(cam, s.p0, s.p1, '#fef3c7', 1.5);
+        });
+
+        // 8) Induced current glowing pulses & direction arrows along the ring
+        // Right-hand rule: if inducedPole == +1 (U facing left/-x), thumb points -x => CCW when viewed from magnet
+        const currDirSign = inducedPole > 0 ? 1 : -1;
+        const pCount = 8;
+        const pulseCol = inducedPole > 0 ? '#fca5a5' : '#7dd3fc';
+        const pulseStroke = inducedPole > 0 ? '#dc2626' : '#0284c7';
+        const currSpeed = (0.8 + 2.2 * indStrength) * currDirSign;
+        for (let k = 0; k < pCount; k++) {
+          const a = (k / pCount) * Math.PI * 2 + t * currSpeed;
+          const pt = [ringX, Math.cos(a) * ringR, Math.sin(a) * ringR];
+          sphere3D(cam, pt[0], pt[1], pt[2], 3.3 + 2.4 * indStrength, pulseCol, pulseStroke);
+          if (k % 2 === 0 && indStrength > 0.15) {
+            const a2 = a + 0.24 * currDirSign;
+            arrow3D(cam, pt, [ringX, Math.cos(a2) * ringR, Math.sin(a2) * ringR], '#ffffff', 1.6);
+          }
+        }
+
+        // Badge showing induced pole letter on the ring face
+        const pFaceTxt = proj(cam, ringX + 18, -ringR - 14, 0);
+        ctx.save();
+        ctx.fillStyle = inducedPole > 0 ? '#f87171' : '#60a5fa';
+        ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`Wajah: ${inducedPole > 0 ? 'U' : 'S'} (${isRepel ? 'Tolak' : 'Tarik'})`, pFaceTxt.x, pFaceTxt.y);
+        ctx.restore();
+
+        // 9) Live miniature Flux & Induced Current gauge overlay (top-right)
+        const gx = cam.cv.width - 156, gy = 34, gw = 144, gh = 54;
+        ctx.save();
+        ctx.fillStyle = 'rgba(15,23,42,0.82)';
+        ctx.strokeStyle = 'rgba(148,163,184,0.35)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(gx, gy, gw, gh, 8); else ctx.rect(gx, gy, gw, gh);
+        ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 9px Inter, sans-serif';
+        ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+        ctx.fillText('Fluks Φ', gx + 8, gy + 7);
+        ctx.fillStyle = 'rgba(51,65,85,0.9)'; ctx.fillRect(gx + 54, gy + 8, 80, 8);
+        ctx.fillStyle = '#38bdf8'; ctx.fillRect(gx + 54, gy + 8, Math.round(80 * fluxStrength), 8);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText('Arus I_ind', gx + 8, gy + 28);
+        ctx.fillStyle = 'rgba(51,65,85,0.9)'; ctx.fillRect(gx + 54, gy + 29, 80, 8);
+        ctx.fillStyle = inducedPole > 0 ? '#f87171' : '#34d399';
+        ctx.fillRect(gx + 54, gy + 29, Math.round(80 * indStrength), 8);
+        ctx.restore();
+      }
+
+      // 4. Kawat Bergerak 3D
+      function drawKawatGerak3D(t) {
+        const cam = cams['cv3d-kg']; clear3D(cam);
+        for (let x = -100; x <= 100; x += 50) for (let z = -35; z <= 35; z += 35) {
+          arrow3D(cam, [x, -50, z], [x, 45, z], 'rgba(56,189,248,0.28)', 1.5);
+        }
+        // U-shaped metallic rails
+        line3D(cam, [-110, 12, -46], [110, 12, -46], '#94a3b8', 6);
+        line3D(cam, [-110, 12, 46], [110, 12, 46], '#94a3b8', 6);
+        line3D(cam, [-110, 12, -46], [-110, 12, 46], '#94a3b8', 6);
+        // Sliding copper bar
+        st3.kgX = Math.sin(t * (0.4 + st3.kgV * 0.22)) * 75;
+        line3D(cam, [st3.kgX, 12, -52], [st3.kgX, 12, 52], '#f59e0b', 9);
+        // Glowing miniature bulb on left rail
+        const emf = st3.kgB * st3.kgL * st3.kgV;
+        const glow = Math.min(1, emf / 12);
+        sphere3D(cam, -110, 12, 0, 11 + glow * 6, `rgba(250,204,21,${(0.35 + glow * 0.65).toFixed(2)})`, '#b45309');
+      }
+
+      // 5. Induktor 3D
+      function drawInduktor3D(t) {
+        const cam = cams['cv3d-ind']; clear3D(cam);
+        const energyNorm = Math.min(1, st3.indW / 40);
+        // Glowing magnetic energy core
+        line3D(cam, [-95, 0, 0], [95, 0, 0], `rgba(16,185,129,${(0.18 + energyNorm * 0.55).toFixed(2)})`, 44 + energyNorm * 16);
+        // Spiral coil
+        drawHelix3D(cam, -90, 90, 36, 10, '#f59e0b', '#92400e', 5);
+        // Circulating internal flux arrows
+        for (let k = -2; k <= 2; k++) {
+          const x = ((t * (30 + st3.indI * 6) + k * 42) % 190) - 95;
+          arrow3D(cam, [x - 10, 0, 0], [x + 12, 0, 0], '#34d399', 2.8);
+        }
+      }
+
+      // 6. Generator 3D + live sine wave overlay
+      function drawGenerator3D(t, dt) {
+        const cam = cams['cv3d-gen']; clear3D(cam);
+        st3.genAng += dt * st3.genW;
+        drawBox3D(cam, -108, -18, 0, 40, 62, 66, ['rgba(220,38,38,0.88)', 'rgba(185,28,28,0.88)'], '#7f1d1d');
+        drawBox3D(cam, 108, -18, 0, 40, 62, 66, ['rgba(37,99,235,0.88)', 'rgba(29,78,216,0.88)'], '#1e3a8a');
+        const a = st3.genAng;
+        const rot = (x, y, z) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a) - 18, z];
+        const coil = [rot(-48, 0, -34), rot(-48, 0, 34), rot(48, 0, 34), rot(48, 0, -34), rot(-48, 0, -34)];
+        drawPoly3D(cam, coil, '#f59e0b', 6);
+        line3D(cam, [0, -18, -55], [0, -18, 62], '#cbd5e1', 5);
+        // Live mini oscilloscope wave at bottom-right
+        const ctx = cam.ctx;
+        ctx.strokeStyle = 'rgba(52,211,153,0.9)'; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let i = 0; i <= 120; i++) {
+          const x = 40 + i * 2.1;
+          const val = Math.sin(a + i * 0.14);
+          const yVal = st3.genMode === 'ac' ? val : Math.abs(val);
+          const y = 250 - yVal * 26;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      // 7. Transformator 3D (Kumparan Spiral Kontinu + Animasi Arus & Tegangan AC)
+      function drawTrafo3D(t) {
+        const cam = cams['cv3d-tr']; clear3D(cam);
+        const ctx = cam.ctx;
+        const vp = st3.trVp, np = st3.trNp, ns = st3.trNs;
+        const vs = vp * (ns / np);
+        const ratio = ns / np; // Vs/Vp = Ns/Np, Ip/Is = Ns/Np
+        const omega = 2.6;
+        const phase = t * omega;
+        const acWave = Math.sin(phase);       // normalized AC voltage/flux signal (-1..1)
+        const acFlux = Math.cos(phase);       // derivative / current oscillation indicator
+
+        // Helper: generate continuous helical spiral around a vertical limb centered at cx
+        function buildSpiralPts(cx, turns, yTop, yBot, rx, rz, stepsPerTurn) {
+          const pts = [];
+          const totalSteps = Math.max(80, Math.round(turns * stepsPerTurn));
+          for (let i = 0; i <= totalSteps; i++) {
+            const u = i / totalSteps;
+            const ang = u * turns * Math.PI * 2;
+            const y = yTop + (yBot - yTop) * u;
+            // Slightly squared-ellipse helix so wire hugs laminated core tightly
+            const c = Math.cos(ang), s = Math.sin(ang);
+            const sx = Math.sign(c) * Math.pow(Math.abs(c), 0.72) * rx;
+            const sz = Math.sign(s) * Math.pow(Math.abs(s), 0.72) * rz;
+            pts.push([cx + sx, y, sz]);
+          }
+          return pts;
+        }
+
+        const pTurns = Math.max(5, Math.min(13, Math.round(np / 75)));
+        const sTurns = Math.max(5, Math.min(13, Math.round(ns / 75)));
+        const pPts = buildSpiralPts(-72, pTurns, -38, 38, 25, 29, 20);
+        const sPts = buildSpiralPts(72, sTurns, -38, 38, 25, 29, 20);
+
+        // Split coil segments into back (behind core limb) and front (in front of core limb)
+        function splitByDepth(pts, limbX) {
+          const limbZ = proj(cam, limbX, 0, 0).z;
+          const back = [], front = [];
+          for (let i = 0; i < pts.length - 1; i++) {
+            const a = pts[i], b = pts[i + 1];
+            const za = proj(cam, a[0], a[1], a[2]).z;
+            const zb = proj(cam, b[0], b[1], b[2]).z;
+            const seg = [a, b, (za + zb) / 2];
+            if (seg[2] > limbZ) back.push(seg); else front.push(seg);
+          }
+          back.sort((u, v) => v[2] - u[2]);
+          front.sort((u, v) => v[2] - u[2]);
+          return { back, front };
+        }
+
+        const pSeg = splitByDepth(pPts, -72);
+        const sSeg = splitByDepth(sPts, 72);
+
+        function drawSegs(segs, color, width) {
+          for (let i = 0; i < segs.length; i++) {
+            line3D(cam, segs[i][0], segs[i][1], color, width);
+          }
+        }
+
+        // 1) Draw back half of both spiral windings (behind the iron core)
+        drawSegs(pSeg.back, '#b45309', 3.4);
+        drawSegs(sSeg.back, '#0369a1', 3.4);
+
+        // 2) Draw laminated iron core frame
+        drawBox3D(cam, 0, -56, 0, 175, 22, 34, ['#475569', '#334155'], '#94a3b8');
+        drawBox3D(cam, 0, 56, 0, 175, 22, 34, ['#475569', '#334155'], '#94a3b8');
+        drawBox3D(cam, -72, 0, 0, 26, 94, 34, ['#475569', '#334155'], '#94a3b8');
+        drawBox3D(cam, 72, 0, 0, 26, 94, 34, ['#475569', '#334155'], '#94a3b8');
+
+        // 3) Oscillating AC magnetic flux pulses circulating inside iron core
+        const loop = [[-72,-56,0],[72,-56,0],[72,56,0],[-72,56,0],[-72,-56,0]];
+        const fluxShift = 0.22 * Math.sin(phase); // back-and-forth AC flux oscillation
+        const fluxGlow = 0.45 + 0.55 * Math.abs(acWave);
+        const fluxCol = acWave >= 0 ? `rgba(52,211,153,${fluxGlow.toFixed(2)})` : `rgba(16,185,129,${fluxGlow.toFixed(2)})`;
+        for (let k = 0; k < 8; k++) {
+          let uRaw = (k / 8 + fluxShift) % 1;
+          if (uRaw < 0) uRaw += 1;
+          const u = uRaw * 4;
+          const idx = Math.floor(u), f = u - idx;
+          const a = loop[idx], b = loop[idx + 1];
+          sphere3D(cam, a[0]+(b[0]-a[0])*f, a[1]+(b[1]-a[1])*f, 0, 4.4 + 1.6 * Math.abs(acWave), fluxCol, '#ecfdf5');
+        }
+
+        // 4) Draw front half of both spiral windings (in front of core) with live AC glow tint
+        const pWireCol = Math.abs(acWave) > 0.55 ? '#fbbf24' : '#f59e0b';
+        const sWireCol = Math.abs(acWave) > 0.55 ? '#7dd3fc' : '#38bdf8';
+        drawSegs(pSeg.front, pWireCol, 3.8);
+        drawSegs(sSeg.front, sWireCol, 3.8);
+
+        // 5) Draw external lead wires with AC source (~) on left and AC load/meter on right
+        const pTop = pPts[0], pBot = pPts[pPts.length - 1];
+        const sTop = sPts[0], sBot = sPts[sPts.length - 1];
+        line3D(cam, pTop, [-132, -38, 0], '#f59e0b', 2.6);
+        line3D(cam, pBot, [-132, 38, 0], '#f59e0b', 2.6);
+        line3D(cam, [-132, -38, 0], [-132, -13, 0], '#f59e0b', 2.6);
+        line3D(cam, [-132, 38, 0], [-132, 13, 0], '#f59e0b', 2.6);
+        line3D(cam, sTop, [132, -38, 0], '#38bdf8', 2.6);
+        line3D(cam, sBot, [132, 38, 0], '#38bdf8', 2.6);
+        line3D(cam, [132, -38, 0], [132, -13, 0], '#38bdf8', 2.6);
+        line3D(cam, [132, 38, 0], [132, 13, 0], '#38bdf8', 2.6);
+
+        // Animated AC source badge (~) on left
+        const pSrc = proj(cam, -132, 0, 0);
+        ctx.save();
+        ctx.beginPath(); ctx.arc(pSrc.x, pSrc.y, Math.max(10, 14 * pSrc.s), 0, Math.PI * 2);
+        ctx.fillStyle = '#0f172a'; ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = acWave >= 0 ? '#fbbf24' : '#f97316'; ctx.stroke();
+        ctx.fillStyle = '#fef08a'; ctx.font = `bold ${Math.max(11, Math.round(14 * pSrc.s))}px Inter, sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('~', pSrc.x, pSrc.y);
+        ctx.restore();
+
+        // Animated AC load/lamp badge on right (brightness pulses with |vs(t)|)
+        const pLoad = proj(cam, 132, 0, 0);
+        const lampGlow = Math.min(1, (Math.abs(vs * acWave) / 260));
+        ctx.save();
+        if (lampGlow > 0.08) {
+          const gr = ctx.createRadialGradient(pLoad.x, pLoad.y, 2, pLoad.x, pLoad.y, 28 * pLoad.s);
+          gr.addColorStop(0, `rgba(125,211,252,${(0.75 * lampGlow).toFixed(2)})`);
+          gr.addColorStop(1, 'rgba(56,189,248,0)');
+          ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(pLoad.x, pLoad.y, 28 * pLoad.s, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.beginPath(); ctx.arc(pLoad.x, pLoad.y, Math.max(10, 13 * pLoad.s), 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(14,165,233,${(0.2 + 0.65 * lampGlow).toFixed(2)})`; ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = '#7dd3fc'; ctx.stroke();
+        ctx.fillStyle = '#f0f9ff'; ctx.font = `bold ${Math.max(8, Math.round(9.5 * pLoad.s))}px Inter, sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('AC', pLoad.x, pLoad.y);
+        ctx.restore();
+
+        // 6) Animated AC current particles oscillating along each spiral coil
+        // Ideal transformer: I_s / I_p = N_p / N_s
+        const ipRel = 1.0;
+        const isRel = np / ns;
+        const pAmp = 0.065 * ipRel;
+        const sAmp = Math.min(0.14, Math.max(0.025, 0.065 * isRel));
+        const pOffset = pAmp * Math.sin(phase);
+        const sOffset = -sAmp * Math.sin(phase); // opposite polarity (Lenz's law)
+
+        function drawCoilPulses(pts, count, offset, color, strokeCol) {
+          const maxI = pts.length - 1;
+          for (let k = 0; k < count; k++) {
+            let u = ((k + 0.5) / count + offset) % 1;
+            if (u < 0) u += 1;
+            const fi = u * maxI;
+            const i0 = Math.floor(fi), i1 = Math.min(maxI, i0 + 1), f = fi - i0;
+            const a = pts[i0], b = pts[i1];
+            const px = a[0] + (b[0] - a[0]) * f;
+            const py = a[1] + (b[1] - a[1]) * f;
+            const pz = a[2] + (b[2] - a[2]) * f;
+            sphere3D(cam, px, py, pz, 3.6 + 1.2 * Math.abs(acFlux), color, strokeCol);
+          }
+        }
+        drawCoilPulses(pPts, Math.max(8, Math.min(18, pTurns + 4)), pOffset, '#fef08a', '#b45309');
+        drawCoilPulses(sPts, Math.max(8, Math.min(18, sTurns + 4)), sOffset, '#a5f3fc', '#0369a1');
+
+        // 7) Live miniature AC Oscilloscope overlays (Primary left, Secondary right)
+        function drawMiniScope(x, y, w, h, title, vPeak, iRel, strokeCol, waveSign, instantV) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(15,23,42,0.82)';
+          ctx.strokeStyle = 'rgba(148,163,184,0.35)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(x, y, w, h, 8); else ctx.rect(x, y, w, h);
+          ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = strokeCol;
+          ctx.font = 'bold 9.5px Inter, sans-serif';
+          ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+          ctx.fillText(title, x + 8, y + 5);
+
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = 'bold 9.5px Inter, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(`${instantV >= 0 ? '+' : ''}${Math.round(instantV)} V`, x + w - 8, y + 5);
+
+          const gx = x + 8, gy = y + 22, gw = w - 16, gh = h - 29;
+          const midY = gy + gh / 2;
+          // Zero axis
+          ctx.strokeStyle = 'rgba(148,163,184,0.35)';
+          ctx.beginPath(); ctx.moveTo(gx, midY); ctx.lineTo(gx + gw, midY); ctx.stroke();
+
+          // Scale waveform amplitude relative to max possible voltage for clear step-up/step-down comparison
+          const vAmpNorm = Math.min(1, Math.max(0.18, vPeak / 520));
+          const iAmpNorm = Math.min(0.85, Math.max(0.16, 0.35 * iRel));
+
+          // Current dashed wave (subtle)
+          ctx.save();
+          ctx.setLineDash([2.5, 2.5]);
+          ctx.strokeStyle = 'rgba(255,255,255,0.42)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          for (let px = 0; px <= gw; px += 2) {
+            const ang = phase - (1 - px / gw) * Math.PI * 2.4;
+            const wy = midY - Math.sin(ang) * waveSign * (gh * 0.44 * iAmpNorm);
+            if (px === 0) ctx.moveTo(gx + px, wy); else ctx.lineTo(gx + px, wy);
+          }
+          ctx.stroke();
+          ctx.restore();
+
+          // Voltage solid sine wave
+          ctx.strokeStyle = strokeCol;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let px = 0; px <= gw; px += 2) {
+            const ang = phase - (1 - px / gw) * Math.PI * 2.4;
+            const wy = midY - Math.sin(ang) * waveSign * (gh * 0.46 * vAmpNorm);
+            if (px === 0) ctx.moveTo(gx + px, wy); else ctx.lineTo(gx + px, wy);
+          }
+          ctx.stroke();
+
+          // Moving tip dot representing instantaneous voltage
+          const tipY = midY - acWave * waveSign * (gh * 0.46 * vAmpNorm);
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = strokeCol;
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(gx + gw, tipY, 3.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+
+        const vpInst = vp * acWave;
+        const vsInst = -vs * acWave; // induced AC secondary polarity
+        drawMiniScope(12, 34, 152, 60, 'V_p(t) & I_p(t)', vp, ipRel, '#fbbf24', 1, vpInst);
+        drawMiniScope(cam.cv.width - 164, 34, 152, 60, 'V_s(t) & I_s(t)', vs, isRel, '#38bdf8', -1, vsInst);
+
+        // Live text readouts in control sidebar
+        const elVp = document.getElementById('tr-ac-vp');
+        const elVs = document.getElementById('tr-ac-vs');
+        const elIp = document.getElementById('tr-ac-ip');
+        const elIs = document.getElementById('tr-ac-is');
+        if (elVp) elVp.textContent = `${vpInst >= 0 ? '+' : ''}${Math.round(vpInst)} V`;
+        if (elVs) elVs.textContent = `${vsInst >= 0 ? '+' : ''}${Math.round(vsInst)} V`;
+        if (elIp) elIp.textContent = `I_p: 1,0×`;
+        if (elIs) elIs.textContent = `I_s: ${isRel.toFixed(2).replace('.', ',')}×`;
+      }
+
+      function init3D() {
+        makeCam('cv3d-fl', 0.35, -0.45, 70);
+        makeCam('cv3d-far', 0.32, -0.35, 75);
+        makeCam('cv3d-lz', 0.32, -0.38, 70);
+        makeCam('cv3d-kg', 0.55, -0.35, 80);
+        makeCam('cv3d-ind', 0.35, -0.42, 75);
+        makeCam('cv3d-gen', 0.38, -0.48, 85);
+        makeCam('cv3d-tr', 0.36, -0.42, 85);
+      }
+
+      function updateFluks() {
+        st3.flB = Number(document.getElementById('fl-b').value);
+        st3.flA = Number(document.getElementById('fl-a').value);
+        st3.flTh = Number(document.getElementById('fl-th').value);
+        const phi = st3.flB * st3.flA * Math.cos((st3.flTh * Math.PI) / 180);
+        document.getElementById('fl-b-val').textContent = `${st3.flB.toFixed(1).replace('.', ',')} T`;
+        document.getElementById('fl-a-val').textContent = `${st3.flA.toFixed(2).replace('.', ',')} m²`;
+        document.getElementById('fl-th-val').textContent = `${st3.flTh}°`;
+        document.getElementById('fl-out').textContent = `${phi.toFixed(3).replace('.', ',')} Wb`;
+        document.getElementById('cv3d-fl-hud').textContent = `θ = ${st3.flTh}° • Φ = ${phi.toFixed(3).replace('.', ',')} Wb`;
+      }
+      function updateFaradayUI() {
+        st3.farN = Number(document.getElementById('far-n').value);
+        st3.farSpd = Number(document.getElementById('far-spd').value);
+        document.getElementById('far-n-val').textContent = st3.farN;
+        document.getElementById('far-spd-val').textContent = `${st3.farSpd.toFixed(1).replace('.', ',')}×`;
+      }
+      function updateKG() {
+        st3.kgB = Number(document.getElementById('kg-b').value);
+        st3.kgL = Number(document.getElementById('kg-l').value);
+        st3.kgV = Number(document.getElementById('kg-v').value);
+        const emf = st3.kgB * st3.kgL * st3.kgV;
+        document.getElementById('kg-b-val').textContent = `${st3.kgB.toFixed(1).replace('.', ',')} T`;
+        document.getElementById('kg-l-val').textContent = `${st3.kgL.toFixed(1).replace('.', ',')} m`;
+        document.getElementById('kg-v-val').textContent = `${st3.kgV} m/s`;
+        document.getElementById('kg-out').textContent = `${emf.toFixed(2).replace('.', ',')} V`;
+        document.getElementById('cv3d-kg-hud').textContent = `ε = ${emf.toFixed(2).replace('.', ',')} V • ${emf > 0 ? 'lampu menyala terang' : 'batang diam'}`;
+      }
+      function updateInduktor() {
+        st3.indL = Number(document.getElementById('ind-l').value);
+        st3.indI = Number(document.getElementById('ind-i').value);
+        st3.indW = 0.5 * st3.indL * st3.indI * st3.indI;
+        document.getElementById('ind-l-val').textContent = `${st3.indL.toFixed(1).replace('.', ',')} H`;
+        document.getElementById('ind-i-val').textContent = `${st3.indI} A`;
+        document.getElementById('ind-out').textContent = `${st3.indW.toFixed(2).replace('.', ',')} J`;
+      }
+      function updateGenerator() {
+        st3.genW = Number(document.getElementById('gen-w').value);
+        st3.genN = Number(document.getElementById('gen-n').value);
+        const emax = st3.genW * st3.genN * 0.1;
+        document.getElementById('gen-w-val').textContent = `${st3.genW.toFixed(1).replace('.', ',')} rad/s`;
+        document.getElementById('gen-n-val').textContent = st3.genN;
+        document.getElementById('gen-out').textContent = `${emax.toFixed(1).replace('.', ',')} V`;
+        document.getElementById('cv3d-gen-hud').textContent = st3.genMode === 'ac' ? `Generator AC • ε_maks = ${emax.toFixed(1).replace('.', ',')} V (sinus)` : `Generator DC • ε_maks = ${emax.toFixed(1).replace('.', ',')} V (searah)`;
+      }
+      function updateTrafo() {
+        st3.trVp = Number(document.getElementById('tr-vp').value);
+        st3.trNp = Number(document.getElementById('tr-np').value);
+        st3.trNs = Number(document.getElementById('tr-ns').value);
+        const vs = st3.trVp * (st3.trNs / st3.trNp);
+        const tp = st3.trNs > st3.trNp ? 'Step-Up' : st3.trNs < st3.trNp ? 'Step-Down' : 'Isolasi (1:1)';
+        document.getElementById('tr-vp-val').textContent = `${st3.trVp} V`;
+        document.getElementById('tr-np-val').textContent = st3.trNp;
+        document.getElementById('tr-ns-val').textContent = st3.trNs;
+        document.getElementById('tr-out-vs').textContent = `${vs.toFixed(0)} V`;
+        document.getElementById('tr-out-type').textContent = tp;
+        const iRatio = (st3.trNp / st3.trNs).toFixed(2).replace('.', ',');
+        document.getElementById('cv3d-tr-hud').textContent = `Trafo ${tp}: V_p = ${st3.trVp} V → V_s = ${vs.toFixed(0)} V • Rasio Arus I_s/I_p = ${iRatio}×`;
+      }
+
+      let lastTs = 0;
+      function animate3D(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts; st3.t += dt;
+        drawFluks3D(st3.t);
+        drawFaraday3D(st3.t, dt);
+        drawLenz3D(st3.t);
+        drawKawatGerak3D(st3.t);
+        drawInduktor3D(st3.t);
+        drawGenerator3D(st3.t, dt);
+        drawTrafo3D(st3.t);
+        requestAnimationFrame(animate3D);
+      }
+
+      function renderPractice() {
+        const c = document.getElementById('practice-list');
+        c.innerHTML = PRACTICE_PROBLEMS.map((p, i) => `<div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3"><div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-500">Soal ${i + 1}</span><span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${p.level === 'Dasar' ? 'bg-emerald-50 text-emerald-700' : p.level === 'Menengah' ? 'bg-teal-50 text-teal-700' : 'bg-amber-50 text-amber-700'}">${p.level}</span></div><p class="text-sm text-slate-800 leading-relaxed">${p.q}</p><div class="flex items-center gap-2"><input type="number" step="any" data-prac-input="${i}" placeholder="Jawaban (${p.unit})" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600" /><button type="button" data-prac-check="${i}" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold">Cek</button><button type="button" data-prac-toggle="${i}" class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700">Pembahasan</button></div><div id="prac-fb-${i}" class="hidden text-sm font-semibold"></div><div id="prac-sol-${i}" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-700">${p.sol}</div></div>`).join('');
+        c.querySelectorAll('[data-prac-check]').forEach(btn => btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.pracCheck), val = parseFloat(c.querySelector(`[data-prac-input="${i}"]`).value), fb = document.getElementById(`prac-fb-${i}`), p = PRACTICE_PROBLEMS[i];
+          if (isNaN(val)) { fb.textContent = 'Masukkan angka terlebih dahulu.'; fb.className = 'text-sm font-semibold text-amber-700'; return; }
+          if (Math.abs(val - p.answer) <= p.tol) { fb.textContent = `✓ Benar! (${p.answer} ${p.unit})`; fb.className = 'text-sm font-semibold text-emerald-700'; }
+          else { fb.textContent = '✕ Belum tepat. Periksa kembali atau buka Pembahasan.'; fb.className = 'text-sm font-semibold text-rose-600'; }
+        }));
+        c.querySelectorAll('[data-prac-toggle]').forEach(btn => btn.addEventListener('click', () => document.getElementById(`prac-sol-${btn.dataset.pracToggle}`).classList.toggle('hidden')));
+      }
+
+      function renderQuiz() {
+        const s = getCurrentStudent(), ans = s ? (s.quizAnswers || {}) : {}, score = calcQuizScore(s);
+        document.getElementById('quiz-score-pill').textContent = `Skor: ${score.correct}/${QUIZ_ITEMS.length}`;
+        const list = document.getElementById('quiz-list');
+        list.innerHTML = QUIZ_ITEMS.map((item, qi) => {
+          const picked = ans[qi];
+          return `<div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3"><div class="font-bold text-slate-900">${qi + 1}. ${item.q}</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${item.opts.map((opt, oi) => {
+            let cls = 'border-slate-200 hover:border-emerald-400 bg-white text-slate-700';
+            if (picked !== undefined) { if (oi === item.ans) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-bold'; else if (oi === Number(picked)) cls = 'border-rose-400 bg-rose-50 text-rose-800'; }
+            return `<button type="button" data-q="${qi}" data-o="${oi}" class="text-left px-4 py-2.5 rounded-xl border text-sm transition ${cls}">${opt}</button>`;
+          }).join('')}</div>${picked !== undefined ? `<div class="text-xs rounded-lg p-2.5 bg-slate-50 border border-slate-200 text-slate-700"><strong>Pembahasan:</strong> ${item.exp}</div>` : ''}</div>`;
+        }).join('');
+        list.querySelectorAll('[data-q]').forEach(btn => btn.addEventListener('click', () => {
+          if (!session || session.role !== 'siswa') { showToast('Masuk sebagai siswa untuk menyimpan skor kuis.'); return; }
+          const st = getCurrentStudent(); st.quizAnswers[btn.dataset.q] = Number(btn.dataset.o); safeSet(STORAGE_STUDENTS, students); renderQuiz();
+        }));
+      }
+
+      function getFilteredStudents() {
+        const q = (document.getElementById('guru-search').value || '').trim().toLowerCase(), kf = document.getElementById('guru-filter-kelas').value;
+        return students.filter(s => (kf === 'ALL' || s.kelas === kf) && (!q || s.name.toLowerCase().includes(q) || s.nis.toLowerCase().includes(q)));
+      }
+      function renderGuru() {
+        const list = getFilteredStudents();
+        const avgPct = students.length ? Math.round(students.reduce((a, s) => a + (s.completed.length / MODULES.length) * 100, 0) / students.length) : 0;
+        const avgQuiz = students.length ? (students.reduce((a, s) => a + calcQuizScore(s).correct, 0) / students.length).toFixed(1).replace('.', ',') : '0';
+        const tuntas = students.filter(s => s.completed.length === MODULES.length).length;
+        document.getElementById('guru-kpis').innerHTML = [
+          { l: 'Total Siswa', v: students.length, c: 'text-slate-900' },
+          { l: 'Rata-rata Progres', v: `${avgPct}%`, c: 'text-emerald-700' },
+          { l: 'Rata-rata Kuis', v: `${avgQuiz}/${QUIZ_ITEMS.length}`, c: 'text-teal-700' },
+          { l: 'Siswa Tuntas', v: tuntas, c: 'text-emerald-800' }
+        ].map(k => `<div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs font-semibold text-slate-500">${k.l}</div><div class="text-2xl font-extrabold mt-1 ${k.c}">${k.v}</div></div>`).join('');
+        const tbody = document.getElementById('guru-tbody');
+        tbody.innerHTML = list.map(s => {
+          const pct = Math.round((s.completed.length / MODULES.length) * 100), q = calcQuizScore(s);
+          return `<tr class="hover:bg-slate-50"><td class="px-3 py-3 font-semibold text-slate-900">${s.name}</td><td class="px-3 py-3">${s.kelas}</td><td class="px-3 py-3 font-mono text-xs">${s.nis}</td><td class="px-3 py-3"><div class="flex items-center gap-2"><div class="w-20 h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-emerald-600" style="width:${pct}%"></div></div><span class="text-xs font-bold">${s.completed.length}/${MODULES.length}</span></div></td><td class="px-3 py-3 font-bold">${q.answered ? `${q.correct}/${QUIZ_ITEMS.length}` : 'Belum'}</td><td class="px-3 py-3 text-right space-x-1"><button type="button" data-detail="${s.nis}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold">Detail</button><button type="button" data-del="${s.nis}" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold">Hapus</button></td></tr>`;
+        }).join('') || `<tr><td colspan="6" class="text-center py-6 text-slate-400">Tidak ada data siswa yang cocok.</td></tr>`;
+        tbody.querySelectorAll('[data-detail]').forEach(btn => btn.addEventListener('click', () => {
+          const s = students.find(x => x.nis === btn.dataset.detail); if (!s) return;
+          document.getElementById('detail-name').textContent = `${s.name} (${s.kelas})`;
+          document.getElementById('detail-body').innerHTML = `<div class="text-xs text-slate-500">NIS: ${s.nis}</div><div class="space-y-1">${MODULES.map(m => `<div class="flex items-center justify-between text-xs py-1 border-b border-slate-100"><span>${m.num}. ${m.title}</span><span class="font-bold ${s.completed.includes(m.id) ? 'text-emerald-600' : 'text-slate-400'}">${s.completed.includes(m.id) ? '✓ Selesai' : 'Belum'}</span></div>`).join('')}</div>`;
+          document.getElementById('detail-modal').classList.remove('hidden'); document.getElementById('detail-modal').classList.add('flex');
+        }));
+        tbody.querySelectorAll('[data-del]').forEach(btn => btn.addEventListener('click', () => {
+          students = students.filter(x => x.nis !== btn.dataset.del); safeSet(STORAGE_STUDENTS, students); renderGuru(); showToast('Data siswa dihapus.');
+        }));
+      }
+
+      function buildRows() {
+        const header = ['Nama', 'Kelas', 'NIS', 'Modul Selesai', 'Total Modul', 'Persentase', 'Skor Kuis'];
+        const rows = getFilteredStudents().map(s => { const q = calcQuizScore(s); return [s.name, s.kelas, s.nis, s.completed.length, MODULES.length, `${Math.round((s.completed.length / MODULES.length) * 100)}%`, q.answered ? `${q.correct}/${QUIZ_ITEMS.length}` : 'Belum']; });
+        return { header, rows };
+      }
+      function buildCSV() { const { header, rows } = buildRows(); const esc = v => `"${String(v).replace(/"/g, '""')}"`; return [header.map(esc).join(','), ...rows.map(r => r.map(esc).join(','))].join('\n'); }
+      function buildTSV() { const { header, rows } = buildRows(); return [header.join('\t'), ...rows.map(r => r.join('\t'))].join('\n'); }
+      function buildXLSHTML() { const { header, rows } = buildRows(); return `<table border="1" style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:12px;"><thead><tr style="background:#047857;color:#fff;">${header.map(h => `<th style="padding:6px 10px;">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td style="padding:6px 10px;">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }
+      function downloadBlob(c, m, f) { try { const b = new Blob([c], { type: m }), u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = f; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000); showToast(`Mengunduh ${f}`); } catch (e) { showToast('Unduhan otomatis diblokir — silakan gunakan Salin.'); } }
+      function copyText(t) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => showToast('Disalin!')).catch(() => fallbackCopy(t)); else fallbackCopy(t); }
+      function fallbackCopy(t) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); showToast('Disalin!'); } catch (e) { showToast('Gagal menyalin.'); } ta.remove(); }
+      function openExportModal(mode) {
+        currentExportMode = mode;
+        const ta = document.getElementById('export-textarea'), prev = document.getElementById('export-table-preview'), title = document.getElementById('export-modal-title'), cb = document.getElementById('export-copy-btn');
+        if (mode === 'csv') { title.textContent = 'Ekspor Laporan CSV'; ta.value = buildCSV(); ta.classList.remove('hidden'); prev.classList.add('hidden'); cb.textContent = 'Salin CSV'; }
+        else { title.textContent = 'Ekspor Laporan Excel (XLS)'; prev.innerHTML = buildXLSHTML(); prev.classList.remove('hidden'); ta.classList.add('hidden'); cb.textContent = 'Salin Tabel (Excel)'; }
+        document.getElementById('export-modal').classList.remove('hidden'); document.getElementById('export-modal').classList.add('flex');
+      }
+
+      // Bindings
+      populateClassSelects(); applyScale(safeGet(STORAGE_SCALE, '16'));
+      document.querySelectorAll('.scale-btn').forEach(b => b.addEventListener('click', () => applyScale(b.dataset.scale)));
+      document.getElementById('tab-login-siswa').addEventListener('click', () => { document.getElementById('form-login-siswa').classList.remove('hidden'); document.getElementById('form-login-guru').classList.add('hidden'); document.getElementById('tab-login-siswa').classList.add('bg-white', 'text-emerald-700', 'shadow-sm'); document.getElementById('tab-login-guru').classList.remove('bg-white', 'text-emerald-700', 'shadow-sm'); });
+      document.getElementById('tab-login-guru').addEventListener('click', () => { document.getElementById('form-login-guru').classList.remove('hidden'); document.getElementById('form-login-siswa').classList.add('hidden'); document.getElementById('tab-login-guru').classList.add('bg-white', 'text-emerald-700', 'shadow-sm'); document.getElementById('tab-login-siswa').classList.remove('bg-white', 'text-emerald-700', 'shadow-sm'); });
+      document.getElementById('form-login-siswa').addEventListener('submit', e => { e.preventDefault(); const n = document.getElementById('input-siswa-nama').value.trim(), k = document.getElementById('input-siswa-kelas').value, nis = document.getElementById('input-siswa-nis').value.trim(); if (!n || !nis) return; session = { role: 'siswa', name: n, kelas: k, nis }; safeSet(STORAGE_SESSION, session); getCurrentStudent(); updateAuthUI(); });
+      document.getElementById('form-login-guru').addEventListener('submit', e => { e.preventDefault(); const n = document.getElementById('input-guru-nama').value.trim() || 'Pak Khoir', c = document.getElementById('input-guru-kode').value.trim(), err = document.getElementById('login-guru-error'); if (c !== 'GURU123') { err.textContent = 'Kode akses salah. Gunakan GURU123.'; err.classList.remove('hidden'); return; } err.classList.add('hidden'); session = { role: 'guru', name: n }; safeSet(STORAGE_SESSION, session); updateAuthUI(); });
+      document.getElementById('btn-logout').addEventListener('click', () => { session = null; safeSet(STORAGE_SESSION, null); updateAuthUI(); });
+      document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchPage(b.dataset.page)));
+      document.querySelectorAll('.complete-btn').forEach(b => b.addEventListener('click', () => toggleComplete(b.dataset.complete)));
+      document.getElementById('btn-reset-progress').addEventListener('click', () => { if (!session || session.role !== 'siswa') return; const s = getCurrentStudent(); s.completed = []; s.quizAnswers = {}; safeSet(STORAGE_STUDENTS, students); renderHome(); renderQuiz(); showToast('Progres diatur ulang.'); });
+      ['fl-b', 'fl-a', 'fl-th'].forEach(id => document.getElementById(id).addEventListener('input', updateFluks));
+      ['far-n', 'far-spd'].forEach(id => document.getElementById(id).addEventListener('input', updateFaradayUI));
+      document.getElementById('far-pos').addEventListener('input', () => { st3.farAuto = false; document.getElementById('far-auto-btn').textContent = 'Osilasi Otomatis: OFF'; document.getElementById('far-pos-val').textContent = document.getElementById('far-pos').value; });
+      document.getElementById('far-auto-btn').addEventListener('click', () => { st3.farAuto = !st3.farAuto; document.getElementById('far-auto-btn').textContent = st3.farAuto ? 'Osilasi Otomatis: ON' : 'Osilasi Otomatis: OFF'; document.getElementById('far-pos-val').textContent = st3.farAuto ? 'Auto' : document.getElementById('far-pos').value; });
+      function updateLenzUI() {
+        const dir = st3.lzDir, pole = st3.lzPole;
+        const inducedPole = pole * dir; // +1=U, -1=S facing magnet
+        const isRepel = dir > 0;
+        const poleName = pole > 0 ? 'U' : 'S';
+        const faceName = inducedPole > 0 ? 'U' : 'S';
+        const actText = isRepel ? 'mendekat' : 'menjauh';
+        const forceText = isRepel ? 'Tolak-Menolak' : 'Tarik-Menarik';
+        const dPhiText = isRepel ? 'Bertambah (+)' : 'Berkurang (−)';
+        const currDirText = inducedPole > 0 ? 'Berlawanan Jarum Jam' : 'Searah Jarum Jam';
+
+        document.getElementById('lz-in').className = dir > 0 ? 'px-2.5 py-1.5 rounded-lg bg-white text-rose-700 shadow-sm transition' : 'px-2.5 py-1.5 rounded-lg text-slate-600 transition';
+        document.getElementById('lz-out').className = dir < 0 ? 'px-2.5 py-1.5 rounded-lg bg-white text-emerald-700 shadow-sm transition' : 'px-2.5 py-1.5 rounded-lg text-slate-600 transition';
+        document.getElementById('lz-pole-u').className = pole > 0 ? 'px-2.5 py-1.5 rounded-lg bg-white text-rose-700 shadow-sm transition' : 'px-2.5 py-1.5 rounded-lg text-slate-600 transition';
+        document.getElementById('lz-pole-s').className = pole < 0 ? 'px-2.5 py-1.5 rounded-lg bg-white text-blue-700 shadow-sm transition' : 'px-2.5 py-1.5 rounded-lg text-slate-600 transition';
+
+        const spdEl = document.getElementById('lz-spd-val');
+        if (spdEl) spdEl.textContent = `${st3.lzSpd.toFixed(1).replace('.', ',')}×`;
+        const dPhiEl = document.getElementById('lz-out-dphi');
+        if (dPhiEl) { dPhiEl.textContent = dPhiText; dPhiEl.className = `text-xs font-extrabold mt-0.5 ${isRepel ? 'text-rose-700' : 'text-emerald-700'}`; }
+        const faceEl = document.getElementById('lz-out-face');
+        if (faceEl) { faceEl.textContent = `${faceName} • ${forceText}`; faceEl.className = `text-xs font-extrabold mt-0.5 ${inducedPole > 0 ? 'text-rose-700' : 'text-blue-700'}`; }
+        const currEl = document.getElementById('lz-out-curr');
+        if (currEl) currEl.textContent = currDirText;
+        document.getElementById('cv3d-lz-hud').textContent = `Kutub ${poleName} ${actText} → wajah cincin jadi ${faceName} (${forceText.toLowerCase()})`;
+      }
+      document.getElementById('lz-in').addEventListener('click', () => { st3.lzDir = 1; updateLenzUI(); });
+      document.getElementById('lz-out').addEventListener('click', () => { st3.lzDir = -1; updateLenzUI(); });
+      document.getElementById('lz-pole-u').addEventListener('click', () => { st3.lzPole = 1; updateLenzUI(); });
+      document.getElementById('lz-pole-s').addEventListener('click', () => { st3.lzPole = -1; updateLenzUI(); });
+      document.getElementById('lz-spd').addEventListener('input', () => { st3.lzSpd = Number(document.getElementById('lz-spd').value); updateLenzUI(); });
+      updateLenzUI();
+      ['kg-b', 'kg-l', 'kg-v'].forEach(id => document.getElementById(id).addEventListener('input', updateKG));
+      ['ind-l', 'ind-i'].forEach(id => document.getElementById(id).addEventListener('input', updateInduktor));
+      ['gen-w', 'gen-n'].forEach(id => document.getElementById(id).addEventListener('input', updateGenerator));
+      document.getElementById('gen-ac').addEventListener('click', () => { st3.genMode = 'ac'; document.getElementById('gen-ac').className = 'px-2.5 py-1 rounded-lg bg-white text-emerald-700 shadow-sm'; document.getElementById('gen-dc').className = 'px-2.5 py-1 rounded-lg text-slate-600'; updateGenerator(); });
+      document.getElementById('gen-dc').addEventListener('click', () => { st3.genMode = 'dc'; document.getElementById('gen-dc').className = 'px-2.5 py-1 rounded-lg bg-white text-teal-700 shadow-sm'; document.getElementById('gen-ac').className = 'px-2.5 py-1 rounded-lg text-slate-600'; updateGenerator(); });
+      ['tr-vp', 'tr-np', 'tr-ns'].forEach(id => document.getElementById(id).addEventListener('input', updateTrafo));
+      document.getElementById('guru-search').addEventListener('input', renderGuru);
+      document.getElementById('guru-filter-kelas').addEventListener('change', renderGuru);
+      document.getElementById('btn-export-csv').addEventListener('click', () => openExportModal('csv'));
+      document.getElementById('btn-export-xls').addEventListener('click', () => openExportModal('xls'));
+      document.getElementById('btn-download-xls').addEventListener('click', () => downloadBlob('\uFEFF' + buildXLSHTML(), 'application/vnd.ms-excel;charset=utf-8', 'Laporan_Induksi_Elektromagnetik.xls'));
+      document.getElementById('btn-reset-demo').addEventListener('click', () => { students = JSON.parse(JSON.stringify(SEED_STUDENTS)); safeSet(STORAGE_STUDENTS, students); renderGuru(); showToast('Data contoh dikembalikan.'); });
+      document.getElementById('export-modal-close').addEventListener('click', () => { document.getElementById('export-modal').classList.add('hidden'); document.getElementById('export-modal').classList.remove('flex'); });
+      document.getElementById('export-copy-btn').addEventListener('click', () => copyText(currentExportMode === 'csv' ? buildCSV() : buildTSV()));
+      document.getElementById('export-download-btn').addEventListener('click', () => { if (currentExportMode === 'csv') downloadBlob('\uFEFF' + buildCSV(), 'text/csv;charset=utf-8', 'Laporan_Induksi_Elektromagnetik.csv'); else downloadBlob('\uFEFF' + buildXLSHTML(), 'application/vnd.ms-excel;charset=utf-8', 'Laporan_Induksi_Elektromagnetik.xls'); });
+      document.getElementById('detail-modal-close').addEventListener('click', () => { document.getElementById('detail-modal').classList.add('hidden'); document.getElementById('detail-modal').classList.remove('flex'); });
+
+      init3D(); updateFluks(); updateFaradayUI(); updateKG(); updateInduktor(); updateGenerator(); updateTrafo(); requestAnimationFrame(animate3D); renderPractice(); renderQuiz(); updateAuthUI();
+    })();
+  </script>
+</body>
+</html>

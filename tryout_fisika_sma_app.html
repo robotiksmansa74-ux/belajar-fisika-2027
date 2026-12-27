@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tryout &amp; Bank Soal Terpadu — Fisika SMA (31 Topik)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root { --accent: #be123c; --accent2: #dc2626; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- LOGIN VIEW -->
+  <div id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-rose-950 via-red-950 to-slate-950">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-rose-100 overflow-hidden">
+      <div class="bg-gradient-to-r from-rose-700 to-red-600 p-6 text-white text-center">
+        <div class="inline-flex items-center justify-center w-20 h-12 rounded-2xl bg-white/15 backdrop-blur mb-3 font-extrabold text-sm">CBT</div>
+        <h1 class="text-2xl font-extrabold tracking-tight">Tryout Fisika SMA</h1>
+        <p class="text-rose-100 text-sm mt-1">Bank Soal Terpadu 60 Soal • Lintas 31 Topik Kelas X–XII</p>
+      </div>
+      <div class="p-6 space-y-5">
+        <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl text-sm font-bold">
+          <button type="button" id="tab-siswa" class="py-2 rounded-lg bg-white text-rose-700 shadow-sm transition">Login Siswa</button>
+          <button type="button" id="tab-guru" class="py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">Login Guru</button>
+        </div>
+
+        <form id="form-siswa" class="space-y-3.5">
+          <div>
+            <label for="s-nama" class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap</label>
+            <input id="s-nama" type="text" required placeholder="Contoh: Raka Pratama" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-rose-500 outline-none" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="s-kelas" class="block text-xs font-bold text-slate-700 mb-1">Kelas</label>
+              <select id="s-kelas" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-rose-500 outline-none"></select>
+            </div>
+            <div>
+              <label for="s-nis" class="block text-xs font-bold text-slate-700 mb-1">NIS / Kode Siswa</label>
+              <input id="s-nis" type="text" required placeholder="181801" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-rose-500 outline-none" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold text-sm shadow transition">Masuk Ruang Tryout</button>
+        </form>
+
+        <form id="form-guru" class="space-y-3.5 hidden">
+          <div>
+            <label for="g-nama" class="block text-xs font-bold text-slate-700 mb-1">Nama Guru</label>
+            <input id="g-nama" type="text" value="Pak Khoir" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-rose-500 outline-none" />
+          </div>
+          <div>
+            <label for="g-kode" class="block text-xs font-bold text-slate-700 mb-1">Kode Akses Guru</label>
+            <input id="g-kode" type="password" required placeholder="Demo: GURU123" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-rose-500 outline-none" />
+            <p class="text-[11px] text-slate-500 mt-1">Kode akses demo: <span class="font-mono font-bold text-slate-700">GURU123</span></p>
+          </div>
+          <p id="guru-err" class="text-xs font-semibold text-rose-600 hidden"></p>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow transition">Masuk Dashboard Guru</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app-view" class="hidden min-h-screen flex flex-col">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-700 to-red-600 text-white font-extrabold flex items-center justify-center shadow-sm text-xs">TO</div>
+          <div>
+            <div class="font-extrabold text-slate-900 leading-tight">Tryout &amp; Bank Soal Terpadu Fisika SMA</div>
+            <div id="user-badge" class="text-xs text-slate-500 font-medium"></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="inline-flex items-center bg-slate-100 rounded-lg p-0.5 border border-slate-200" title="Mode Proyektor (Ukuran Teks)">
+            <button type="button" data-scale="16" class="scale-btn px-2 py-1 rounded text-xs font-bold">A</button>
+            <button type="button" data-scale="18" class="scale-btn px-2 py-1 rounded text-xs font-bold">A+</button>
+            <button type="button" data-scale="20" class="scale-btn px-2 py-1 rounded text-xs font-bold">A++</button>
+          </div>
+          <span id="header-pill" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-rose-50 text-rose-800 text-xs font-bold border border-rose-200 tabular-nums"></span>
+          <button type="button" id="btn-home" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Beranda</button>
+          <button type="button" id="btn-logout" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Keluar</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6"></main>
+
+    <footer class="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
+      Tryout Fisika SMA Terpadu • Asumsi standar <span class="font-semibold text-slate-700">g = 10 m/s²</span> • c = 3 × 10⁸ m/s • k = 9 × 10⁹ N·m²/C²
+    </footer>
+  </div>
+
+  <!-- MODAL UMUM -->
+  <div id="modal-overlay" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200">
+        <h3 id="modal-title" class="font-extrabold text-slate-900"></h3>
+        <button type="button" id="modal-close" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto text-sm"></div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    const LS_RECORDS = 'tryout_fisika_sma_records_v1';
+    const LS_SESSION = 'tryout_fisika_sma_session_v1';
+    const LS_SCALE   = 'tryout_fisika_sma_scale_v1';
+    const TEACHER_CODE = 'GURU123';
+
+    const CLASSES = [];
+    for (const lvl of ['X', 'XI', 'XII']) {
+      for (let i = 1; i <= 10; i++) CLASSES.push(`${lvl} ${i}`);
+    }
+
+    // === BANK SOAL 60 BUTIR (TERVERIFIKASI MATEMATIS) ===
+    // 20 Mekanika & Pengukuran (id 0..19)
+    // 20 Gelombang, Optik & Kalor (id 20..39)
+    // 20 Listrik, Magnet, Modern & Energi (id 40..59)
+    const QUESTIONS = [
+      // --- BIDANG 1: MEKANIKA & PENGUKURAN ---
+      { bid:'Mekanika & Pengukuran', topic:'Dimensi', q:'Dimensi dari daya (P = W/t) adalah...', opts:['[M][L]²[T]⁻²','[M][L]²[T]⁻³','[M][L][T]⁻²','[M][L]⁻¹[T]⁻²'], ans:1, sol:'Usaha [W] = [M][L]²[T]⁻², dibagi waktu [T] menjadi [M][L]²[T]⁻³.' },
+      { bid:'Mekanika & Pengukuran', topic:'Jangka Sorong', q:'Jangka sorong menunjukkan skala utama 3,2 cm tepat di kiri nol nonius, dan garis nonius ke-6 berimpit lurus. Hasil pengukurannya adalah...', opts:['3,20 cm','3,26 cm','3,62 cm','3,80 cm'], ans:1, sol:'Hasil = 3,2 + (6 × 0,01) = 3,26 cm.' },
+      { bid:'Mekanika & Pengukuran', topic:'Vektor', q:'Dua vektor gaya 6 N dan 8 N saling tegak lurus (90°). Besar resultannya adalah...', opts:['2 N','10 N','12 N','14 N'], ans:1, sol:'R = √(6² + 8²) = √100 = 10 N.' },
+      { bid:'Mekanika & Pengukuran', topic:'Vektor', q:'Hasil perkalian silang î × ĵ pada sistem koordinat tangan kanan adalah...', opts:['−k̂','0','+k̂','+î'], ans:2, sol:'Secara siklik: î × ĵ = +k̂.' },
+      { bid:'Mekanika & Pengukuran', topic:'Gerak Lurus', q:'Benda mula-mula diam dipercepat konstan 4 m/s² selama 5 sekon. Jarak yang ditempuhnya adalah...', opts:['20 m','40 m','50 m','100 m'], ans:2, sol:'s = ½ a t² = ½ × 4 × 25 = 50 m.' },
+      { bid:'Mekanika & Pengukuran', topic:'Gerak Parabola', q:'Bola dilempar dengan kecepatan awal 20 m/s dan sudut elevasi 30° (g = 10 m/s²). Tinggi maksimum yang dicapai adalah...', opts:['5 m','10 m','15 m','20 m'], ans:0, sol:'h_max = (v₀² sin² 30°) / (2g) = (400 × 0,25) / 20 = 5 m.' },
+      { bid:'Mekanika & Pengukuran', topic:'Gerak Melingkar', q:'Benda bergerak melingkar beraturan dengan laju 6 m/s pada lintasan berjari-jari 3 m. Percepatan sentripetalnya adalah...', opts:['2 m/s²','6 m/s²','12 m/s²','18 m/s²'], ans:2, sol:'a_s = v² / R = 36 / 3 = 12 m/s².' },
+      { bid:'Mekanika & Pengukuran', topic:'Hukum Newton', q:'Balok 4 kg ditarik gaya mendatar 20 N di lantai licin. Percepatan balok tersebut adalah...', opts:['2 m/s²','4 m/s²','5 m/s²','8 m/s²'], ans:2, sol:'a = F / m = 20 / 4 = 5 m/s².' },
+      { bid:'Mekanika & Pengukuran', topic:'Hukum Newton', q:'Benda 5 kg berada di atas lantai datar dengan koefisien gesek kinetik μ_k = 0,2 (g = 10 m/s²). Gaya gesek kinetik yang bekerja adalah...', opts:['1 N','5 N','10 N','25 N'], ans:2, sol:'f_k = μ_k N = 0,2 × (5 × 10) = 10 N.' },
+      { bid:'Mekanika & Pengukuran', topic:'Usaha & Energi', q:'Benda bermassa 2 kg bergerak dengan kecepatan 10 m/s. Energi kinetiknya adalah...', opts:['20 J','50 J','100 J','200 J'], ans:2, sol:'E_k = ½ m v² = ½ × 2 × 100 = 100 J.' },
+      { bid:'Mekanika & Pengukuran', topic:'Usaha & Energi', q:'Buah kelapa 2 kg jatuh bebas dari ketinggian 5 m (g = 10 m/s²). Kecepatan saat menyentuh tanah adalah...', opts:['5 m/s','10 m/s','15 m/s','20 m/s'], ans:1, sol:'v = √(2gh) = √(2 × 10 × 5) = √100 = 10 m/s.' },
+      { bid:'Mekanika & Pengukuran', topic:'Momentum & Impuls', q:'Benda 2 kg yang semula diam diberi impuls sebesar 16 N·s. Kecepatan benda setelah impuls adalah...', opts:['4 m/s','8 m/s','16 m/s','32 m/s'], ans:1, sol:'I = m Δv ⇒ Δv = 16 / 2 = 8 m/s.' },
+      { bid:'Mekanika & Pengukuran', topic:'Momentum & Impuls', q:'Dua bola bermassa sama (1 kg) bertumbukan lenting sempurna. Bola A bergerak +4 m/s dan bola B diam. Kecepatan bola A dan B setelah tumbukan adalah...', opts:['v_A = 0, v_B = +4 m/s','v_A = +2 m/s, v_B = +2 m/s','v_A = −4 m/s, v_B = 0','v_A = +4 m/s, v_B = +4 m/s'], ans:0, sol:'Untuk massa sama pada tumbukan lenting sempurna, keduanya bertukar kecepatan: v_A\' = 0, v_B\' = +4 m/s.' },
+      { bid:'Mekanika & Pengukuran', topic:'Dinamika Rotasi', q:'Gaya 12 N bekerja tegak lurus di ujung lengan momen sepanjang 0,5 m. Besar torsi terhadap poros adalah...', opts:['3 N·m','6 N·m','12 N·m','24 N·m'], ans:1, sol:'τ = r F sin 90° = 0,5 × 12 = 6 N·m.' },
+      { bid:'Mekanika & Pengukuran', topic:'Dinamika Rotasi', q:'Momen inersia silinder pejal bermassa M dan berjari-jari R terhadap sumbu pusatnya adalah...', opts:['MR²','½ MR²','⅖ MR²','⅓ MR²'], ans:1, sol:'Silinder pejal memiliki I = ½ MR².' },
+      { bid:'Mekanika & Pengukuran', topic:'Elastisitas & Hooke', q:'Dua pegas identik masing-masing k = 100 N/m disusun paralel. Konstanta pegas penggantinya adalah...', opts:['50 N/m','100 N/m','200 N/m','400 N/m'], ans:2, sol:'Paralel: k_p = k₁ + k₂ = 100 + 100 = 200 N/m.' },
+      { bid:'Mekanika & Pengukuran', topic:'Elastisitas & Hooke', q:'Sebuah pegas dengan k = 200 N/m ditarik hingga bertambah panjang 0,1 m. Energi potensial elastis pegas adalah...', opts:['1 J','2 J','10 J','20 J'], ans:0, sol:'E_p = ½ k Δx² = ½ × 200 × 0,01 = 1 J.' },
+      { bid:'Mekanika & Pengukuran', topic:'Gravitasi Newton', q:'Dua benda bermassa saling tarik dengan gaya 36 N pada jarak r. Jika jaraknya dijadikan 3r, gaya gravitasinya menjadi...', opts:['4 N','9 N','12 N','18 N'], ans:0, sol:'F ∝ 1/r² ⇒ F\' = 36 / 3² = 4 N.' },
+      { bid:'Mekanika & Pengukuran', topic:'Fluida Statis', q:'Tekanan hidrostatis pada kedalaman 4 m di bawah permukaan air (ρ = 1.000 kg/m³, g = 10 m/s²) adalah...', opts:['4.000 Pa','10.000 Pa','40.000 Pa','100.000 Pa'], ans:2, sol:'P_h = ρ g h = 1000 × 10 × 4 = 40.000 Pa.' },
+      { bid:'Mekanika & Pengukuran', topic:'Fluida Dinamis', q:'Air mengalir dalam pipa berluas penampang 4 cm² dengan laju 3 m/s. Jika penampang menyempit menjadi 2 cm², laju air menjadi...', opts:['1,5 m/s','3 m/s','6 m/s','12 m/s'], ans:2, sol:'Kontinuitas: A₁v₁ = A₂v₂ ⇒ 4 × 3 = 2 × v₂ ⇒ v₂ = 6 m/s.' },
+
+      // --- BIDANG 2: GELOMBANG, OPTIK & KALOR ---
+      { bid:'Gelombang, Optik & Kalor', topic:'Getaran Harmonis', q:'Sebuah bandul sederhana memiliki panjang tali 1 m (g = 10 m/s²). Jika panjang talinya diperpanjang menjadi 4 m, periode bandul menjadi...', opts:['½ kali','2 kali','4 kali','Tetap'], ans:1, sol:'T ∝ √L. Saat L menjadi 4L, T menjadi √4 = 2 kali semula.' },
+      { bid:'Gelombang, Optik & Kalor', topic:'Getaran Harmonis', q:'Benda bermassa 1 kg bergetar harmonis pada pegas dengan k = 100 N/m. Frekuensi sudut (ω) getarannya adalah...', opts:['5 rad/s','10 rad/s','20 rad/s','100 rad/s'], ans:1, sol:'ω = √(k/m) = √(100/1) = 10 rad/s.' },
+      { bid:'Gelombang, Optik & Kalor', topic:'Gelombang Mekanik', q:'Gelombang berjalan memiliki frekuensi 5 Hz dan panjang gelombang 2 m. Cepat rambat gelombangnya adalah...', opts:['2,5 m/s','5 m/s','7 m/s','10 m/s'], ans:3, sol:'v = λ f = 2 × 5 = 10 m/s.' },
+      { bid:'Gelombang, Optik & Kalor', topic:'Gelombang Mekanik', q:'Gelombang yang arah getarnya tegak lurus terhadap arah rambatannya disebut...', opts:['Gelombang longitudinal','Gelombang transversal','Gelombang bunyi','Gelombang stasioner'], ans:1, sol:'Ciri gelombang transversal adalah arah getar ⊥ arah rambat (contoh: cahaya, tali).' },
+      { bid:'Gelombang, Optik & Kalor', topic:'Gelombang Bunyi', q:'Intensitas bunyi pada suatu titik adalah 10⁻⁶ W/m². Jika I₀ = 10⁻¹² W/m², taraf intensitas bunyi tersebut adalah...', opts:['40 dB','50 dB','60 dB','80 dB'], ans:2, sol:'TI = 10 log(10⁻⁶ / 10⁻¹²) = 10 × 6 = 60 dB.' },
+      { bid:'Gelombang, Optik & Kalor', topic:'Gelombang Bunyi', q:'Saat ambulans yang membunyikan sirine bergerak mendekati pengamat yang diam, frekuensi bunyi yang didengar pengamat akan...', opts:['Lebih tinggi','Lebih rendah','Tetap sama','Menjadi nol'], ans:0, sol:'Efek Doppler: sumber mendekat memperpendek panjang gelombang sehingga f_p > f_s.' },
+      { bid:'Gelombang, Optik & Kalor', topic:'Gelombang Cahaya', q:'Celah ganda Young disinari cahaya monokromatis. Jika jarak antarkisi d diperkecil menjadi setengahnya, jarak antarpita terang (Δy) akan...', opts:['Menjadi setengahnya','Tetap','Menjadi 2 kali','Menjadi 4 kali'], ans:2, sol:'Δy = λ L / d. Jika d → ½ d, maka Δy menjadi 2 kali.' },
+      { bid:'Gelombang, Optik & Kalor', topic:'Gelombang Cahaya', q:'Peristiwa terurainya cahaya putih menjadi spektrum warna merah hingga ungu saat melewati prisma disebut...', opts:['Difraksi','Polarisasi','Dispersi','Interferensi'], ans:2, sol:'Dispersi terjadi karena perbedaan indeks bias untuk tiap panjang gelombang warna.' },
+      { bid:'Gelombang, Optik & Kalor', topic:'Alat Optik', q:'Benda diletakkan 30 cm di depan cermin cekung berfokus 20 cm. Jarak bayangan yang terbentuk adalah...', opts:['12 cm','20 cm','40 cm','60 cm'], ans:3, sol:'1/s\' = 1/20 − 1/30 = (3 − 2)/60 = 1/60 ⇒ s\' = 60 cm (nyata, terbalik, diperbesar).' },
+      { bid:'Gelombang, Optik & Kalor', topic:'Alat Optik', q:'Seorang penderita miopi (rabun jauh) memiliki titik jauh 2 m. Kekuatan lensa kacamata yang dibutuhkan adalah...', opts:['+0,5 D','−0,5 D','+2,0 D','−2,0 D'], ans:1, sol:'P = −1 / PR = −1 / 2 = −0,5 Dioptri (lensa cekung).' },
+      { bid:'Gelombang, Optik & Kalor', topic:'Suhu & Kalor', q:'Suhu 27°C jika dinyatakan dalam skala Kelvin adalah...', opts:['246 K','273 K','300 K','327 K'], ans:2, sol:'T(K) = 27 + 273 = 300 K.' },
+      { bid:'Gelombang, Optik & Kalor', topic:'Suhu & Kalor', q:'Kalor yang dibutuhkan untuk menaikkan suhu 2 kg air (c = 4.200 J/kg·°C) sebesar 10°C adalah...', opts:['8.400 J','42.000 J','84.000 J','420.000 J'], ans:2, sol:'Q = m c ΔT = 2 × 4.200 × 10 = 84.000 J.' },
+      { bid:'Gelombang, Optik & Kalor', topic:'Suhu & Kalor', q:'Perpindahan kalor yang tidak memerlukan medium perantara adalah...', opts:['Konduksi','Konveksi','Radiasi','Adveksi'], ans:2, sol:'Radiasi merambat melalui gelombang elektromagnetik sehingga dapat menembus ruang hampa.' },
+      { bid:'Gelombang, Optik & Kalor', topic:'Teori Kinetik Gas', q:'Gas ideal pada suhu tetap memiliki tekanan 4 atm dan volume 6 L. Jika volumenya diperkecil menjadi 3 L, tekanannya menjadi...', opts:['2 atm','4 atm','6 atm','8 atm'], ans:3, sol:'Hukum Boyle: P₁V₁ = P₂V₂ ⇒ 4 × 6 = P₂ × 3 ⇒ P₂ = 8 atm.' },
+      { bid:'Gelombang, Optik & Kalor', topic:'Teori Kinetik Gas', q:'Jika suhu mutlak suatu gas ideal dinaikkan menjadi 4 kali semula, kelajuan efektif (v_rms) molekulnya menjadi...', opts:['½ kali','2 kali','4 kali','16 kali'], ans:1, sol:'v_rms ∝ √T ⇒ √4 = 2 kali semula.' },
+      { bid:'Gelombang, Optik & Kalor', topic:'Teori Kinetik Gas', q:'Gas ideal monoatomik (f = 3) sebanyak 2 mol memiliki energi dalam U sebesar...', opts:['RT','(3/2) RT','3 RT','5 RT'], ans:2, sol:'U = (3/2) n R T = (3/2) × 2 × R T = 3 RT.' },
+      { bid:'Gelombang, Optik & Kalor', topic:'Termodinamika', q:'Pada proses isokhorik (volume tetap), usaha luar (W) yang dilakukan oleh gas adalah...', opts:['Nol','P ΔV','n R ΔT','−ΔU'], ans:0, sol:'Karena ΔV = 0, maka W = P ΔV = 0.' },
+      { bid:'Gelombang, Optik & Kalor', topic:'Termodinamika', q:'Sebuah gas menyerap kalor 500 J dan melakukan usaha sebesar 200 J. Perubahan energi dalam (ΔU) gas adalah...', opts:['+300 J','+700 J','−300 J','−700 J'], ans:0, sol:'Hukum I Termodinamika: ΔU = Q − W = 500 − 200 = +300 J.' },
+      { bid:'Gelombang, Optik & Kalor', topic:'Termodinamika', q:'Mesin Carnot bekerja antara reservoir panas 600 K dan dingin 300 K. Efisiensi maksimumnya adalah...', opts:['25%','50%','60%','75%'], ans:1, sol:'η = (1 − T₂/T₁) × 100% = (1 − 300/600) × 100% = 50%.' },
+      { bid:'Gelombang, Optik & Kalor', topic:'Termodinamika', q:'Hukum II Termodinamika menyatakan bahwa kalor secara spontan mengalir dari...', opts:['Benda dingin ke benda panas','Benda panas ke benda dingin','Tekanan rendah ke tinggi','Suhu konstan ke nol mutlak'], ans:1, sol:'Arah alami perpindahan kalor selalu dari suhu tinggi ke suhu rendah.' },
+
+      // --- BIDANG 3: LISTRIK, MAGNET, MODERN & ENERGI ---
+      { bid:'Listrik, Magnet & Modern', topic:'Listrik Statis', q:'Dua muatan listrik saling menolak dengan gaya F. Jika jarak antarmuatan diperbesar menjadi 2 kali semula, gaya Coulombnya menjadi...', opts:['¼ F','½ F','2 F','4 F'], ans:0, sol:'F ∝ 1/r² ⇒ F\' = F / 2² = ¼ F.' },
+      { bid:'Listrik, Magnet & Modern', topic:'Listrik Statis', q:'Dua kapasitor masing-masing 6 μF dihubungkan seri. Kapasitas penggantinya adalah...', opts:['3 μF','6 μF','12 μF','36 μF'], ans:0, sol:'Seri: 1/C_s = 1/6 + 1/6 = 2/6 ⇒ C_s = 3 μF.' },
+      { bid:'Listrik, Magnet & Modern', topic:'Listrik Dinamis', q:'Tiga resistor identik masing-masing 6 Ω disusun paralel. Hambatan penggantinya adalah...', opts:['2 Ω','3 Ω','6 Ω','18 Ω'], ans:0, sol:'R_p = 6 / 3 = 2 Ω.' },
+      { bid:'Listrik, Magnet & Modern', topic:'Listrik Dinamis', q:'Sebuah lampu bertuliskan 24 W / 12 V dipasang pada tegangan 12 V. Besar kuat arus yang mengalir adalah...', opts:['0,5 A','1 A','2 A','4 A'], ans:2, sol:'I = P / V = 24 / 12 = 2 A.' },
+      { bid:'Listrik, Magnet & Modern', topic:'Listrik Dinamis', q:'Rumah memakai lampu 100 W selama 10 jam setiap hari. Energi listrik yang dikonsumsi dalam 1 hari adalah...', opts:['0,1 kWh','1 kWh','10 kWh','100 kWh'], ans:1, sol:'E = 100 W × 10 jam = 1.000 Wh = 1 kWh.' },
+      { bid:'Listrik, Magnet & Modern', topic:'Medan Magnet', q:'Arah gaya Lorentz pada muatan positif yang bergerak dalam medan magnet ditentukan menggunakan...', opts:['Kaidah tangan kiri saja','Kaidah tangan kanan (F⃗ = q v⃗ × B⃗)','Hukum Ohm','Hukum Snellius'], ans:1, sol:'F⃗ = q(v⃗ × B⃗) mengikuti aturan tangan kanan pada koordinat tangan kanan.' },
+      { bid:'Listrik, Magnet & Modern', topic:'Medan Magnet', q:'Kawat lurus panjang berarus 2 A. Induksi magnet pada jarak 0,1 m dari kawat (μ₀ = 4π × 10⁻⁷ Wb/A·m) adalah...', opts:['2 × 10⁻⁶ T','4 × 10⁻⁶ T','8 × 10⁻⁶ T','2 × 10⁻⁵ T'], ans:1, sol:'B = (μ₀ I) / (2π a) = (4π × 10⁻⁷ × 2) / (0,2π) = 4 × 10⁻⁶ T.' },
+      { bid:'Listrik, Magnet & Modern', topic:'Induksi EM', q:'Sebuah transformator ideal memiliki lilitan primer 500 dan sekunder 100. Jika tegangan primer 220 V, tegangan sekundernya adalah...', opts:['22 V','44 V','110 V','1.100 V'], ans:1, sol:'V_s / V_p = N_s / N_p ⇒ V_s = (100/500) × 220 = 44 V.' },
+      { bid:'Listrik, Magnet & Modern', topic:'Induksi EM', q:'Menurut hukum Lenz, arah arus induksi selalu sedemikian rupa sehingga...', opts:['Memperkuat perubahan fluks penyebabnya','Menentang perubahan fluks penyebabnya','Selalu searah jarum jam','Menghilangkan hambatan kawat'], ans:1, sol:'Tanda negatif pada hukum Faraday-Lenz menyatakan arus induksi menentang perubahan fluks magnet.' },
+      { bid:'Listrik, Magnet & Modern', topic:'Rangkaian AC', q:'Resonansi pada rangkaian seri RLC terjadi ketika...', opts:['R = X_L','X_L = X_C','V_R = 0','f = 0'], ans:1, sol:'Saat X_L = X_C, impedansi Z mencapai nilai minimum (Z = R).' },
+      { bid:'Listrik, Magnet & Modern', topic:'Gelombang EM', q:'Urutan gelombang elektromagnetik dari frekuensi paling tinggi ke paling rendah adalah...', opts:['Radio, mikro, inframerah, sinar-X','Sinar gama, sinar-X, ultraviolet, cahaya tampak','Cahaya tampak, inframerah, UV, gama','Mikro, radio, UV, sinar-X'], ans:1, sol:'Sinar gama memiliki energi dan frekuensi paling tinggi.' },
+      { bid:'Listrik, Magnet & Modern', topic:'Relativitas Khusus', q:'Pada kecepatan 0,6c (faktor Lorentz γ = 1,25), selang waktu menurut pengamat diam dibanding waktu proper (Δt₀) akan mengalami dilatasi sebesar...', opts:['0,6 Δt₀','0,8 Δt₀','1,25 Δt₀','2,0 Δt₀'], ans:2, sol:'Δt = γ Δt₀ = 1,25 Δt₀ (waktu pengamat bergerak tampak melambat).' },
+      { bid:'Listrik, Magnet & Modern', topic:'Fisika Kuantum', q:'Menurut teori foton Einstein, energi satu foton berbanding lurus dengan...', opts:['Panjang gelombang λ','Frekuensi f','Massa diam m₀','Kecepatan pengamat'], ans:1, sol:'E = h f = h c / λ.' },
+      { bid:'Listrik, Magnet & Modern', topic:'Fisika Kuantum', q:'Agar terjadi efek fotolistrik pada logam, syarat utamanya adalah...', opts:['Intensitas cahaya harus tak hingga','Frekuensi cahaya datang ≥ frekuensi ambang logam (f₀)','Panjang gelombang > 1 meter','Suhu logam harus 0 K'], ans:1, sol:'Elektron lepas hanya jika energi foton (hf) ≥ fungsi kerja logam (hf₀).' },
+      { bid:'Listrik, Magnet & Modern', topic:'Fisika Inti', q:'Suatu zat radioaktif memiliki waktu paruh 10 hari. Setelah 30 hari, sisa zat yang belum meluruh adalah...', opts:['1/2 bagian','1/4 bagian','1/8 bagian','1/16 bagian'], ans:2, sol:'n = 30/10 = 3 kali paruh ⇒ N = (1/2)³ N₀ = 1/8 N₀.' },
+      { bid:'Listrik, Magnet & Modern', topic:'Fisika Inti', q:'Radiasi inti atom yang tidak bermassa dan tidak bermuatan listrik adalah...', opts:['Partikel alfa','Partikel beta','Sinar gama','Proton'], ans:2, sol:'Sinar gama adalah foton berenergi tinggi tanpa massa dan muatan.' },
+      { bid:'Listrik, Magnet & Modern', topic:'Teknologi Digital', q:'Bilangan biner 1011₂ jika dikonversi ke sistem desimal adalah...', opts:['9','10','11','13'], ans:2, sol:'1×8 + 0×4 + 1×2 + 1×1 = 11.' },
+      { bid:'Listrik, Magnet & Modern', topic:'Teknologi Digital', q:'Gerbang logika yang menghasilkan output 1 HANYA jika semua inputnya bernilai 1 adalah...', opts:['OR','AND','NOT','XOR'], ans:1, sol:'Gerbang AND: Y = A · B.' },
+      { bid:'Listrik, Magnet & Modern', topic:'Sumber Energi', q:'Sebuah PLTA memiliki debit 10 m³/s, head 40 m, dan efisiensi 80% (g = 10 m/s², ρ = 1.000 kg/m³). Daya listriknya adalah...', opts:['1,6 MW','3,2 MW','4,0 MW','8,0 MW'], ans:1, sol:'P = 0,8 × 1000 × 10 × 10 × 40 = 3,2 × 10⁶ W = 3,2 MW.' },
+      { bid:'Listrik, Magnet & Modern', topic:'Pemanasan Global', q:'Jika kecepatan angin memutar turbin PLTB menjadi 2 kali semula, daya kinetik angin meningkat menjadi...', opts:['2 kali','4 kali','6 kali','8 kali'], ans:3, sol:'P ∝ v³ ⇒ 2³ = 8 kali semula.' }
+    ];
+
+    const PACKAGES = [
+      { id:'mekanika', title:'Paket 1 • Mekanika & Pengukuran', desc:'Dimensi, Jangka Sorong, Vektor, Kinematika, Newton, Energi, Momentum, Rotasi, Hooke, Gravitasi & Fluida.', minutes:40, count:20, badge:'20 Soal • 40 Menit', color:'from-blue-700 to-indigo-600', indices: Array.from({length:20},(_,i)=>i) },
+      { id:'gelombang', title:'Paket 2 • Gelombang, Optik & Kalor', desc:'Getaran Harmonis, Gelombang, Bunyi, Cahaya, Alat Optik, Suhu/Kalor, Teori Kinetik Gas & Termodinamika.', minutes:40, count:20, badge:'20 Soal • 40 Menit', color:'from-emerald-700 to-teal-600', indices: Array.from({length:20},(_,i)=>20+i) },
+      { id:'listrik', title:'Paket 3 • Listrik, Magnet & Modern', desc:'Listrik Statis/Dinamis, Magnet, Induksi EM, AC, Gel. EM, Relativitas, Kuantum, Inti, Digital & Energi.', minutes:40, count:20, badge:'20 Soal • 40 Menit', color:'from-violet-700 to-purple-600', indices: Array.from({length:20},(_,i)=>40+i) },
+      { id:'terpadu', title:'Paket 4 • Tryout Terpadu (US / SNBT)', desc:'Simulasi ujian komprehensif 30 soal proporsional lintas seluruh 31 topik Fisika SMA.', minutes:60, count:30, badge:'30 Soal • 60 Menit', color:'from-rose-700 to-red-600', indices: [0,1,2,4,5,7,9,11,13,15,20,22,24,26,28,31,33,35,37,38,40,42,44,46,47,49,51,53,54,58] }
+    ];
+
+    const DEMO_RECORDS = [
+      { id:'r1', nis:'181801', nama:'Raka Pratama', kelas:'XII 1', pkgId:'terpadu', pkgTitle:'Paket 4 • Tryout Terpadu (US / SNBT)', score:90, correct:27, wrong:3, blank:0, total:30, durationSec:2140, date:'2026-12-27 21:20' },
+      { id:'r2', nis:'181802', nama:'Zahra Amelia', kelas:'XII 4', pkgId:'mekanika', pkgTitle:'Paket 1 • Mekanika & Pengukuran', score:85, correct:17, wrong:2, blank:1, total:20, durationSec:1680, date:'2026-12-27 20:15' },
+      { id:'r3', nis:'181803', nama:'Dimas Wijaya', kelas:'XI 7', pkgId:'gelombang', pkgTitle:'Paket 2 • Gelombang, Optik & Kalor', score:70, correct:14, wrong:5, blank:1, total:20, durationSec:1920, date:'2026-12-27 19:30' }
+    ];
+
+    function loadJSON(key, fallback) {
+      try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : fallback; } catch (e) { return fallback; }
+    }
+    function saveJSON(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+
+    let records = loadJSON(LS_RECORDS, null);
+    if (!Array.isArray(records) || records.length === 0) { records = JSON.parse(JSON.stringify(DEMO_RECORDS)); saveJSON(LS_RECORDS, records); }
+    let session = loadJSON(LS_SESSION, null);
+    let timerInt = null;
+    let examState = null;
+
+    function stopTimer() { if (timerInt !== null) { clearInterval(timerInt); timerInt = null; } }
+    function fmtTime(sec) {
+      const m = Math.floor(Math.max(0, sec) / 60), s = Math.max(0, sec) % 60;
+      return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }
+    function nowStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+    }
+
+    document.getElementById('s-kelas').innerHTML = CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
+
+    function applyScale(px) {
+      const val = [16, 18, 20].includes(Number(px)) ? Number(px) : 16;
+      document.documentElement.style.fontSize = val + 'px'; saveJSON(LS_SCALE, val);
+      document.querySelectorAll('.scale-btn').forEach(b => {
+        const active = Number(b.dataset.scale) === val;
+        b.className = `scale-btn px-2 py-1 rounded text-xs font-bold transition ${active ? 'bg-rose-700 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-200'}`;
+      });
+    }
+    applyScale(loadJSON(LS_SCALE, 16));
+    document.querySelectorAll('.scale-btn').forEach(b => b.addEventListener('click', () => applyScale(b.dataset.scale)));
+
+    const modalOv = document.getElementById('modal-overlay');
+    function openModal(title, html) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = html;
+      modalOv.classList.remove('hidden'); modalOv.classList.add('flex');
+    }
+    function closeModal() { modalOv.classList.add('hidden'); modalOv.classList.remove('flex'); }
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    modalOv.addEventListener('click', e => { if (e.target === modalOv) closeModal(); });
+
+    const tabSiswa = document.getElementById('tab-siswa'), tabGuru = document.getElementById('tab-guru');
+    const formSiswa = document.getElementById('form-siswa'), formGuru = document.getElementById('form-guru');
+    tabSiswa.addEventListener('click', () => {
+      tabSiswa.className = 'py-2 rounded-lg bg-white text-rose-700 shadow-sm transition';
+      tabGuru.className = 'py-2 rounded-lg text-slate-600 hover:text-slate-900 transition';
+      formSiswa.classList.remove('hidden'); formGuru.classList.add('hidden');
+    });
+    tabGuru.addEventListener('click', () => {
+      tabGuru.className = 'py-2 rounded-lg bg-white text-rose-700 shadow-sm transition';
+      tabSiswa.className = 'py-2 rounded-lg text-slate-600 hover:text-slate-900 transition';
+      formGuru.classList.remove('hidden'); formSiswa.classList.add('hidden');
+    });
+
+    formSiswa.addEventListener('submit', e => {
+      e.preventDefault();
+      const nama = document.getElementById('s-nama').value.trim();
+      const kelas = document.getElementById('s-kelas').value;
+      const nis = document.getElementById('s-nis').value.trim();
+      if (!nama || !nis) return;
+      session = { role: 'siswa', nama, kelas, nis }; saveJSON(LS_SESSION, session); bootApp();
+    });
+    formGuru.addEventListener('submit', e => {
+      e.preventDefault();
+      const nama = document.getElementById('g-nama').value.trim() || 'Pak Khoir';
+      const kode = document.getElementById('g-kode').value.trim();
+      if (kode !== TEACHER_CODE) {
+        const el = document.getElementById('guru-err');
+        el.textContent = 'Kode akses salah. Gunakan GURU123 untuk mode demo.';
+        el.classList.remove('hidden'); return;
+      }
+      document.getElementById('guru-err').classList.add('hidden');
+      session = { role: 'guru', nama }; saveJSON(LS_SESSION, session); bootApp();
+    });
+    document.getElementById('btn-logout').addEventListener('click', () => {
+      stopTimer(); examState = null; session = null; saveJSON(LS_SESSION, null);
+      document.getElementById('app-view').classList.add('hidden');
+      document.getElementById('login-view').classList.remove('hidden');
+    });
+    document.getElementById('btn-home').addEventListener('click', () => {
+      stopTimer(); examState = null;
+      if (session.role === 'guru') renderTeacherDashboard();
+      else renderHome();
+    });
+
+    const main = document.getElementById('main-content');
+    function updateHeader() {
+      const badge = document.getElementById('user-badge');
+      const pill = document.getElementById('header-pill');
+      if (session.role === 'guru') {
+        badge.textContent = `Guru • ${session.nama} (Dashboard Rekap)`;
+        pill.textContent = `${records.length} Riwayat Tryout`;
+      } else {
+        badge.textContent = `${session.nama} • Kelas ${session.kelas} • NIS ${session.nis}`;
+        const mine = records.filter(r => r.nis === session.nis);
+        pill.textContent = `${mine.length} Tryout Selesai`;
+      }
+    }
+
+    // === STUDENT HOME: PACKAGE SELECTION & HISTORY ===
+    function renderHome() {
+      updateHeader();
+      const mine = records.filter(r => r.nis === session.nis).slice().reverse();
+      main.innerHTML = `
+        <section class="bg-gradient-to-r from-rose-700 to-red-600 rounded-3xl p-6 text-white shadow-lg">
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/15 text-xs font-bold mb-2">SIMULASI UJIAN BERBASIS KOMPUTER</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold">Pilih Paket Tryout Fisika SMA</h2>
+          <p class="text-rose-100 text-sm mt-1 max-w-2xl">Dilengkapi timer hitung mundur, penanda ragu-ragu, analisis skor per bidang, dan pembahasan lengkap di akhir ujian.</p>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${PACKAGES.map(p => `
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+              <div class="bg-gradient-to-r ${p.color} px-5 py-4 text-white">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-white/80">${p.badge}</div>
+                <h3 class="text-lg font-extrabold mt-0.5">${p.title}</h3>
+              </div>
+              <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+                <p class="text-xs sm:text-sm text-slate-600">${p.desc}</p>
+                <button type="button" data-pkg="${p.id}" class="btn-start w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">Mulai Tryout →</button>
+              </div>
+            </div>
+          `).join('')}
+        </section>
+
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <h3 class="font-extrabold text-slate-900 text-sm mb-3">Riwayat Nilai Saya</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-600"><tr><th class="p-2.5">Tanggal</th><th class="p-2.5">Paket</th><th class="p-2.5">Benar/Total</th><th class="p-2.5">Waktu</th><th class="p-2.5">Skor</th></tr></thead>
+              <tbody class="divide-y divide-slate-100">
+                ${mine.length ? mine.map(r => `<tr><td class="p-2.5 text-slate-500">${r.date}</td><td class="p-2.5 font-bold">${r.pkgTitle}</td><td class="p-2.5 tabular-nums">${r.correct}/${r.total}</td><td class="p-2.5 tabular-nums">${fmtTime(r.durationSec)}</td><td class="p-2.5 font-extrabold text-rose-700 tabular-nums">${r.score}</td></tr>`).join('') :
+                  `<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada riwayat pengerjaan tryout.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </section>`;
+
+      main.querySelectorAll('.btn-start').forEach(b => b.addEventListener('click', () => startExam(b.dataset.pkg)));
+    }
+
+    // === EXAM ENGINE ===
+    function startExam(pkgId) {
+      const pkg = PACKAGES.find(p => p.id === pkgId);
+      if (!pkg) return;
+      examState = {
+        pkg,
+        qs: pkg.indices.map(i => QUESTIONS[i]),
+        answers: Array(pkg.indices.length).fill(-1),
+        flags: Array(pkg.indices.length).fill(false),
+        idx: 0,
+        totalSec: pkg.minutes * 60,
+        leftSec: pkg.minutes * 60
+      };
+      stopTimer();
+      renderExam();
+      timerInt = setInterval(() => {
+        if (!examState) { stopTimer(); return; }
+        examState.leftSec--;
+        const tEl = document.getElementById('exam-timer');
+        if (tEl) {
+          tEl.textContent = fmtTime(examState.leftSec);
+          tEl.className = `font-mono font-extrabold text-base tabular-nums px-3 py-1 rounded-xl ${examState.leftSec < 60 ? 'bg-red-600 text-white animate-pulse' : examState.leftSec < 300 ? 'bg-amber-400 text-slate-900' : 'bg-slate-900 text-white'}`;
+        }
+        if (examState.leftSec <= 0) { stopTimer(); finishExam(); }
+      }, 1000);
+    }
+
+    function renderExam() {
+      const st = examState;
+      const q = st.qs[st.idx];
+      const answeredCount = st.answers.filter(a => a !== -1).length;
+      const flagCount = st.flags.filter(Boolean).length;
+      const optsLet = ['A', 'B', 'C', 'D'];
+
+      main.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <section class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="bg-slate-50 border-b border-slate-200 px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-rose-700 text-white text-xs font-extrabold">Soal ${st.idx + 1} / ${st.qs.length}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 text-xs font-bold">${q.topic}</span>
+              </div>
+              <div id="exam-timer" class="font-mono font-extrabold text-base tabular-nums px-3 py-1 rounded-xl ${st.leftSec < 60 ? 'bg-red-600 text-white' : st.leftSec < 300 ? 'bg-amber-400 text-slate-900' : 'bg-slate-900 text-white'}">${fmtTime(st.leftSec)}</div>
+            </div>
+            <div class="p-6 space-y-5">
+              <p class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed">${q.q}</p>
+              <div class="space-y-2.5">
+                ${q.opts.map((opt, j) => {
+                  const sel = st.answers[st.idx] === j;
+                  return `<button type="button" data-opt="${j}" class="opt-btn w-full text-left flex items-start gap-3 p-3.5 rounded-xl border-2 transition ${sel ? 'border-rose-600 bg-rose-50 text-rose-950 font-bold' : 'border-slate-200 bg-white hover:border-slate-300 text-slate-800'}">
+                    <span class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-xs font-extrabold ${sel ? 'bg-rose-700 text-white' : 'bg-slate-100 text-slate-700'}">${optsLet[j]}</span>
+                    <span class="pt-0.5 text-sm sm:text-base">${opt}</span>
+                  </button>`;
+                }).join('')}
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
+                <button type="button" id="ex-prev" ${st.idx===0?'disabled':''} class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-800 text-xs font-bold">← Sebelumnya</button>
+                <button type="button" id="ex-flag" class="px-4 py-2 rounded-xl text-xs font-bold transition ${st.flags[st.idx] ? 'bg-amber-400 text-slate-950' : 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'}">${st.flags[st.idx] ? '★ Ditandai Ragu' : '☆ Ragu-ragu'}</button>
+                ${st.idx < st.qs.length - 1
+                  ? `<button type="button" id="ex-next" class="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold">Berikutnya →</button>`
+                  : `<button type="button" id="ex-submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow">Kumpulkan Ujian ✓</button>`}
+              </div>
+            </div>
+          </section>
+
+          <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+            <div>
+              <h3 class="font-extrabold text-sm text-slate-900">Navigasi Nomor Soal</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">Dijawab: <strong>${answeredCount}</strong> • Ragu: <strong>${flagCount}</strong> • Kosong: <strong>${st.qs.length - answeredCount}</strong></p>
+            </div>
+            <div class="grid grid-cols-5 gap-2">
+              ${st.qs.map((_, i) => {
+                const isCur = i === st.idx;
+                const isFl = st.flags[i];
+                const isAn = st.answers[i] !== -1;
+                let cls = 'bg-slate-100 text-slate-700 border-slate-200';
+                if (isFl) cls = 'bg-amber-300 text-slate-950 border-amber-400';
+                else if (isAn) cls = 'bg-emerald-600 text-white border-emerald-700';
+                if (isCur) cls += ' ring-2 ring-rose-600 ring-offset-1';
+                return `<button type="button" data-go="${i}" class="nav-q h-10 rounded-lg border text-xs font-extrabold tabular-nums ${cls}">${i+1}</button>`;
+              }).join('')}
+            </div>
+            <button type="button" id="ex-submit-side" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow">Selesai &amp; Kumpulkan Ujian</button>
+          </aside>
+        </div>`;
+
+      main.querySelectorAll('.opt-btn').forEach(b => b.addEventListener('click', () => { st.answers[st.idx] = Number(b.dataset.opt); renderExam(); }));
+      main.querySelectorAll('.nav-q').forEach(b => b.addEventListener('click', () => { st.idx = Number(b.dataset.go); renderExam(); }));
+      document.getElementById('ex-prev')?.addEventListener('click', () => { if (st.idx > 0) { st.idx--; renderExam(); } });
+      document.getElementById('ex-next')?.addEventListener('click', () => { if (st.idx < st.qs.length - 1) { st.idx++; renderExam(); } });
+      document.getElementById('ex-flag')?.addEventListener('click', () => { st.flags[st.idx] = !st.flags[st.idx]; renderExam(); });
+      const confirmSub = () => {
+        const an = st.answers.filter(a => a !== -1).length;
+        const bl = st.qs.length - an;
+        openModal('Konfirmasi Kumpulkan Ujian', `
+          <div class="space-y-4">
+            <p class="text-slate-700">Anda telah menjawab <strong>${an}</strong> dari <strong>${st.qs.length}</strong> soal (${bl} belum dijawab, ${st.flags.filter(Boolean).length} ragu-ragu).</p>
+            <div class="flex justify-end gap-2">
+              <button type="button" id="cf-no" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold">Kembali ke Soal</button>
+              <button type="button" id="cf-yes" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Ya, Kumpulkan</button>
+            </div>
+          </div>`);
+        document.getElementById('cf-no').addEventListener('click', closeModal);
+        document.getElementById('cf-yes').addEventListener('click', () => { closeModal(); finishExam(); });
+      };
+      document.getElementById('ex-submit')?.addEventListener('click', confirmSub);
+      document.getElementById('ex-submit-side')?.addEventListener('click', confirmSub);
+    }
+
+    function finishExam() {
+      stopTimer();
+      const st = examState;
+      let correct = 0, wrong = 0, blank = 0;
+      const byBid = {};
+      st.qs.forEach((q, i) => {
+        if (!byBid[q.bid]) byBid[q.bid] = { c: 0, t: 0 };
+        byBid[q.bid].t++;
+        const a = st.answers[i];
+        if (a === -1) blank++;
+        else if (a === q.ans) { correct++; byBid[q.bid].c++; }
+        else wrong++;
+      });
+      const score = Math.round((correct / st.qs.length) * 100);
+      const durationSec = Math.max(1, st.totalSec - st.leftSec);
+      const rec = {
+        id: 'r_' + Date.now(),
+        nis: session.nis, nama: session.nama, kelas: session.kelas,
+        pkgId: st.pkg.id, pkgTitle: st.pkg.title,
+        score, correct, wrong, blank, total: st.qs.length, durationSec, date: nowStr()
+      };
+      records.push(rec); saveJSON(LS_RECORDS, records); updateHeader();
+      renderReview(st, rec, byBid);
+    }
+
+    function renderReview(st, rec, byBid) {
+      const optsLet = ['A','B','C','D'];
+      let filter = 'all';
+      function draw() {
+        const list = st.qs.map((q, i) => ({ q, i, a: st.answers[i], ok: st.answers[i] === q.ans }))
+          .filter(x => filter === 'all' || (filter === 'ok' ? x.ok : !x.ok));
+        const pred = rec.score >= 90 ? 'Sangat Baik (A)' : rec.score >= 75 ? 'Baik (B)' : rec.score >= 60 ? 'Cukup (C)' : 'Perlu Penguatan (D)';
+        main.innerHTML = `
+          <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="bg-gradient-to-r from-rose-700 to-red-600 p-6 text-white flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-rose-100">${rec.pkgTitle}</div>
+                <h2 class="text-2xl font-extrabold mt-1">Hasil Tryout: ${pred}</h2>
+                <p class="text-xs text-rose-100 mt-1">Waktu pengerjaan: ${fmtTime(rec.durationSec)} • ${rec.date}</p>
+              </div>
+              <div class="bg-white text-rose-700 rounded-2xl px-6 py-3 text-center shadow">
+                <div class="text-4xl font-extrabold tabular-nums">${rec.score}</div>
+                <div class="text-[11px] font-bold uppercase tracking-wider">Skor Akhir</div>
+              </div>
+            </div>
+            <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div class="grid grid-cols-3 gap-3 text-center">
+                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-2xl font-extrabold text-emerald-700 tabular-nums">${rec.correct}</div><div class="text-xs font-bold text-emerald-800">Benar</div></div>
+                <div class="p-3 rounded-xl bg-rose-50 border border-rose-200"><div class="text-2xl font-extrabold text-rose-700 tabular-nums">${rec.wrong}</div><div class="text-xs font-bold text-rose-800">Salah</div></div>
+                <div class="p-3 rounded-xl bg-slate-100 border border-slate-200"><div class="text-2xl font-extrabold text-slate-700 tabular-nums">${rec.blank}</div><div class="text-xs font-bold text-slate-600">Kosong</div></div>
+              </div>
+              <div class="space-y-2 text-xs">
+                <div class="font-extrabold text-slate-700">Analisis Penguasaan per Bidang:</div>
+                ${Object.entries(byBid).map(([k,v]) => {
+                  const pct = Math.round((v.c / v.t) * 100);
+                  return `<div><div class="flex justify-between font-bold mb-0.5"><span>${k}</span><span class="tabular-nums">${v.c}/${v.t} (${pct}%)</span></div><div class="h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${pct>=75?'bg-emerald-500':pct>=50?'bg-amber-500':'bg-rose-500'}" style="width:${pct}%"></div></div></div>`;
+                }).join('')}
+              </div>
+            </div>
+          </section>
+
+          <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-extrabold text-slate-900">Pembahasan Soal</h3>
+              <div class="flex gap-1.5 text-xs font-bold">
+                <button type="button" data-f="all" class="rv-f px-3 py-1.5 rounded-lg ${filter==='all'?'bg-rose-700 text-white':'bg-slate-100 text-slate-700'}">Semua</button>
+                <button type="button" data-f="bad" class="rv-f px-3 py-1.5 rounded-lg ${filter==='bad'?'bg-rose-700 text-white':'bg-slate-100 text-slate-700'}">Salah / Kosong</button>
+                <button type="button" data-f="ok" class="rv-f px-3 py-1.5 rounded-lg ${filter==='ok'?'bg-rose-700 text-white':'bg-slate-100 text-slate-700'}">Benar</button>
+              </div>
+            </div>
+            <div class="space-y-3">
+              ${list.map(({q,i,a,ok}) => `
+                <div class="p-4 rounded-xl border ${ok?'border-emerald-200 bg-emerald-50/40':'border-rose-200 bg-rose-50/40'} text-xs space-y-1.5">
+                  <div class="flex items-center justify-between"><span class="font-extrabold text-slate-700">Soal ${i+1} • ${q.topic}</span><span class="font-bold ${ok?'text-emerald-700':'text-rose-700'}">${ok?'✓ Benar':a===-1?'Kosong':'✕ Salah'}</span></div>
+                  <p class="text-sm font-semibold text-slate-900">${q.q}</p>
+                  <div>Jawaban Anda: <strong>${a===-1?'-':`${optsLet[a]}. ${q.opts[a]}`}</strong> • Kunci: <strong class="text-emerald-800">${optsLet[q.ans]}. ${q.opts[q.ans]}</strong></div>
+                  <div class="text-slate-700 bg-white/80 p-2.5 rounded-lg border border-slate-200"><strong>Pembahasan:</strong> ${q.sol}</div>
+                </div>
+              `).join('')}
+            </div>
+          </section>`;
+        main.querySelectorAll('.rv-f').forEach(b => b.addEventListener('click', () => { filter = b.dataset.f; draw(); }));
+      }
+      draw();
+    }
+
+    // === TEACHER DASHBOARD & EXPORTS ===
+    function buildRowsData(list) {
+      return list.map(r => [r.nis, r.nama, r.kelas, r.pkgTitle, `${r.correct}/${r.total}`, r.score, fmtTime(r.durationSec), r.date]);
+    }
+    function downloadXLS(list) {
+      const headers = ['NIS','Nama','Kelas','Paket Tryout','Benar/Total','Skor','Waktu','Tanggal'];
+      const rows = buildRowsData(list);
+      const html = `<html><head><meta charset="UTF-8"/></head><body><table border="1"><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></body></html>`;
+      const blob = new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'rekap_tryout_fisika_sma.xls';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function renderTeacherDashboard() {
+      updateHeader();
+      main.innerHTML = `
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500 font-bold">Total Pengerjaan</div><div id="kpi-tot" class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">0</div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500 font-bold">Rata-rata Skor</div><div id="kpi-avg" class="text-2xl font-extrabold text-rose-700 mt-1 tabular-nums">0</div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500 font-bold">Skor Tertinggi</div><div id="kpi-max" class="text-2xl font-extrabold text-emerald-700 mt-1 tabular-nums">0</div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500 font-bold">Tuntas (≥75)</div><div id="kpi-pass" class="text-2xl font-extrabold text-indigo-700 mt-1 tabular-nums">0%</div></div>
+        </section>
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="t-search" type="text" placeholder="Cari nama / NIS..." class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-rose-500" />
+              <select id="t-kelas" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+                <option value="">Semua Kelas (30)</option>${CLASSES.map(c=>`<option value="${c}">${c}</option>`).join('')}
+              </select>
+              <select id="t-pkg" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+                <option value="">Semua Paket</option>${PACKAGES.map(p=>`<option value="${p.id}">${p.title}</option>`).join('')}
+              </select>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btn-csv" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">Ekspor CSV</button>
+              <button type="button" id="btn-xls-modal" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">Ekspor XLS</button>
+              <button type="button" id="btn-xls-dl" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Download XLS</button>
+              <button type="button" id="btn-reset-demo" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">Reset Demo</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-600 uppercase tracking-wider">
+                <tr><th class="px-3 py-2.5">NIS</th><th class="px-3 py-2.5">Nama</th><th class="px-3 py-2.5">Kelas</th><th class="px-3 py-2.5">Paket</th><th class="px-3 py-2.5">Benar</th><th class="px-3 py-2.5">Skor</th><th class="px-3 py-2.5">Waktu</th><th class="px-3 py-2.5 text-right">Aksi</th></tr>
+              </thead>
+              <tbody id="t-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </section>`;
+
+      function getFiltered() {
+        const q = document.getElementById('t-search').value.trim().toLowerCase();
+        const k = document.getElementById('t-kelas').value;
+        const p = document.getElementById('t-pkg').value;
+        return records.filter(r => (!k || r.kelas === k) && (!p || r.pkgId === p) && (!q || r.nama.toLowerCase().includes(q) || r.nis.toLowerCase().includes(q)));
+      }
+      function renderRows() {
+        const list = getFiltered();
+        const tot = list.length;
+        const avg = tot ? Math.round(list.reduce((a,b)=>a+b.score,0)/tot) : 0;
+        const mx = tot ? Math.max(...list.map(x=>x.score)) : 0;
+        const pass = tot ? Math.round((list.filter(x=>x.score>=75).length/tot)*100) : 0;
+        document.getElementById('kpi-tot').textContent = tot;
+        document.getElementById('kpi-avg').textContent = avg;
+        document.getElementById('kpi-max').textContent = mx;
+        document.getElementById('kpi-pass').textContent = `${pass}%`;
+        document.getElementById('t-tbody').innerHTML = list.length ? list.map(r => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2.5 font-mono text-slate-600">${r.nis}</td>
+            <td class="px-3 py-2.5 font-bold text-slate-900">${r.nama}</td>
+            <td class="px-3 py-2.5">${r.kelas}</td>
+            <td class="px-3 py-2.5">${r.pkgTitle}</td>
+            <td class="px-3 py-2.5 tabular-nums">${r.correct}/${r.total}</td>
+            <td class="px-3 py-2.5 tabular-nums font-extrabold ${r.score>=75?'text-emerald-700':'text-rose-700'}">${r.score}</td>
+            <td class="px-3 py-2.5 tabular-nums">${fmtTime(r.durationSec)}</td>
+            <td class="px-3 py-2.5 text-right"><button type="button" data-del="${r.id}" class="btn-del px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus</button></td>
+          </tr>`).join('') : `<tr><td colspan="8" class="px-3 py-6 text-center text-slate-500">Tidak ada data tryout yang cocok.</td></tr>`;
+
+        main.querySelectorAll('.btn-del').forEach(b => b.addEventListener('click', () => {
+          records = records.filter(x => x.id !== b.dataset.del);
+          saveJSON(LS_RECORDS, records); updateHeader(); renderRows();
+        }));
+      }
+
+      document.getElementById('t-search').addEventListener('input', renderRows);
+      document.getElementById('t-kelas').addEventListener('change', renderRows);
+      document.getElementById('t-pkg').addEventListener('change', renderRows);
+      document.getElementById('btn-csv').addEventListener('click', () => {
+        const headers = ['NIS','Nama','Kelas','Paket Tryout','Benar/Total','Skor','Waktu','Tanggal'];
+        const csv = [headers.join(','), ...buildRowsData(getFiltered()).map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(','))].join('\n');
+        openModal('Ekspor CSV', `<textarea readonly class="w-full h-56 p-3 rounded-xl border border-slate-300 font-mono text-xs">${csv}</textarea><button type="button" id="cp-csv" class="mt-3 px-4 py-2 rounded-lg bg-rose-700 text-white text-xs font-bold">Salin CSV</button>`);
+        document.getElementById('cp-csv').addEventListener('click', () => navigator.clipboard && navigator.clipboard.writeText(csv));
+      });
+      document.getElementById('btn-xls-modal').addEventListener('click', () => {
+        const list = getFiltered();
+        const headers = ['NIS','Nama','Kelas','Paket Tryout','Benar/Total','Skor','Waktu','Tanggal'];
+        const rows = buildRowsData(list);
+        const tsv = [headers.join('\t'), ...rows.map(r=>r.join('\t'))].join('\n');
+        openModal('Pratinjau Ekspor XLS', `
+          <div class="overflow-x-auto border border-slate-200 rounded-xl"><table class="w-full text-xs text-left"><thead class="bg-slate-100"><tr>${headers.map(h=>`<th class="p-2">${h}</th>`).join('')}</tr></thead><tbody class="divide-y">${rows.map(r=>`<tr>${r.map(c=>`<td class="p-2">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+          <div class="mt-3 flex gap-2">
+            <button type="button" id="cp-tsv" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold">Salin Tabel (TSV)</button>
+            <button type="button" id="dl-xls-m" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold">Download XLS</button>
+          </div>`);
+        document.getElementById('cp-tsv').addEventListener('click', () => navigator.clipboard && navigator.clipboard.writeText(tsv));
+        document.getElementById('dl-xls-m').addEventListener('click', () => downloadXLS(list));
+      });
+      document.getElementById('btn-xls-dl').addEventListener('click', () => downloadXLS(getFiltered()));
+      document.getElementById('btn-reset-demo').addEventListener('click', () => {
+        records = JSON.parse(JSON.stringify(DEMO_RECORDS)); saveJSON(LS_RECORDS, records); updateHeader(); renderRows();
+      });
+      renderRows();
+    }
+
+    function bootApp() {
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+      if (session.role === 'guru') renderTeacherDashboard();
+      else renderHome();
+    }
+    if (session) bootApp();
+  })();
+  </script>
+</body>
+</html>

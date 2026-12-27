@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Belajar Getaran Harmonis Sederhana — Modul Interaktif</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    html { font-size: 16px; transition: font-size 0.15s ease; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .scale-btn.active { background-color: #0d9488; color: #ffffff; }
+    .page-section { display: none; }
+    .page-section.active { display: block; animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    input[type="range"] { accent-color: #0d9488; }
+    .nav-pill.active { background-color: #f0fdfa; color: #115e59; font-weight: 600; }
+    .modal-backdrop { background-color: rgba(15, 23, 42, 0.55); }
+    .formula-box { background: linear-gradient(135deg, #f0fdfa 0%, #f8fafc 100%); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header id="app-header" class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold text-sm shrink-0">GH</div>
+        <div class="min-w-0">
+          <div class="font-bold text-sm sm:text-base text-slate-900 truncate">Akademi Getaran Harmonis</div>
+          <div class="text-[11px] text-slate-500 hidden sm:block">Fisika SMA · 7 Modul Interaktif</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div id="student-progress-wrap" class="hidden sm:flex items-center gap-2">
+          <span id="progress-label" class="text-xs font-medium text-slate-600 whitespace-nowrap">0/7 modul</span>
+          <div class="w-20 h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-teal-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+        <div id="user-badge" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700"></div>
+        <div class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-[11px] font-semibold" role="group" aria-label="Ukuran tampilan">
+          <button type="button" data-scale="16" title="Normal (100%)" class="scale-btn active px-2 py-1 rounded-md text-slate-700 hover:bg-white transition">A</button>
+          <button type="button" data-scale="18" title="Besar (112,5%)" class="scale-btn px-2 py-1 rounded-md text-slate-700 hover:bg-white transition">A+</button>
+          <button type="button" data-scale="20" title="Mode Proyektor (125%)" class="scale-btn px-2 py-1 rounded-md text-slate-700 hover:bg-white transition">A++</button>
+        </div>
+        <button type="button" id="btn-logout" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition">Keluar</button>
+      </div>
+    </div>
+
+    <!-- Student Nav -->
+    <nav id="student-nav" class="border-t border-slate-100 bg-white overflow-x-auto hidden">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 flex items-center gap-1 py-1.5 min-w-max">
+        <button type="button" data-page="beranda" class="nav-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">Beranda</button>
+        <button type="button" data-page="konsep" class="nav-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">1. Konsep GHS</button>
+        <button type="button" data-page="pegas" class="nav-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">2. Pegas</button>
+        <button type="button" data-page="bandul" class="nav-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">3. Bandul</button>
+        <button type="button" data-page="persamaan" class="nav-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">4. Persamaan</button>
+        <button type="button" data-page="energi" class="nav-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">5. Energi</button>
+        <button type="button" data-page="latihan" class="nav-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">6. Latihan</button>
+        <button type="button" data-page="kuis" class="nav-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">7. Kuis</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== LOGIN ==================== -->
+    <section id="page-login" class="page-section active">
+      <div class="max-w-xl mx-auto mt-4 sm:mt-10">
+        <div class="text-center mb-7">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-teal-600 text-white flex items-center justify-center font-bold text-xl shadow-md mb-4">GH</div>
+          <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">Akademi Getaran Harmonis</h1>
+          <p class="text-sm text-slate-600 mt-2">Platform belajar interaktif Fisika SMA — 7 modul lengkap dengan simulasi pegas &amp; bandul, penurunan rumus, penerapan nyata, dan mode proyektor.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50">
+            <button type="button" id="tab-siswa" class="py-3 text-sm font-semibold text-teal-700 bg-white border-b-2 border-teal-600 transition">Masuk Siswa</button>
+            <button type="button" id="tab-guru" class="py-3 text-sm font-medium text-slate-500 hover:text-slate-700 transition">Masuk Guru</button>
+          </div>
+
+          <form id="form-login-siswa" class="p-6 space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="siswa-nama">Nama Lengkap</label>
+              <input id="siswa-nama" type="text" required placeholder="Contoh: Nadia Kusuma" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1" for="siswa-nis">NIS / Absen</label>
+                <input id="siswa-nis" type="text" required placeholder="Contoh: 103404" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1" for="siswa-kelas">Kelas</label>
+                <select id="siswa-kelas" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+              </div>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition">Masuk ke Modul Siswa</button>
+            <p class="text-[11px] text-slate-500 text-center">Progres &amp; nilai kuis otomatis tersimpan di perangkat ini dan muncul di Dashboard Guru.</p>
+          </form>
+
+          <form id="form-login-guru" class="p-6 space-y-4 hidden">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="guru-nama">Nama Guru</label>
+              <input id="guru-nama" type="text" required value="Pak Khoir" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="guru-kode">Kode Akses Guru</label>
+              <input id="guru-kode" type="password" required placeholder="Masukkan kode akses" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              <p class="text-[11px] text-slate-500 mt-1">Kode demo: <span class="font-mono font-semibold text-slate-700">GURU123</span></p>
+            </div>
+            <p id="guru-error" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">Kode akses salah. Gunakan GURU123 untuk mode demo.</p>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition">Buka Dashboard Guru</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BERANDA ==================== -->
+    <section id="page-beranda" class="page-section">
+      <div class="bg-gradient-to-br from-teal-600 to-teal-800 rounded-3xl p-6 sm:p-8 text-white shadow-sm mb-6">
+        <span class="inline-block text-xs font-semibold uppercase tracking-wide bg-white/15 px-3 py-1 rounded-full mb-3">Fisika SMA · g = 10 m/s²</span>
+        <h2 class="text-2xl sm:text-3xl font-bold">Getaran Harmonis Sederhana (GHS)</h2>
+        <p class="text-teal-50 text-sm sm:text-base mt-2 max-w-3xl">Pelajari gerak bolak-balik di sekitar titik setimbang—dari ayunan bandul dan pegas hingga persamaan simpangan serta kekekalan energi getaran—lengkap dengan simulasi interaktif.</p>
+        <div class="mt-5 flex flex-wrap gap-3">
+          <button type="button" data-goto="konsep" class="px-5 py-2.5 rounded-xl bg-white text-teal-800 text-sm font-semibold hover:bg-teal-50 transition">Mulai Belajar →</button>
+          <button type="button" data-goto="pegas" class="px-5 py-2.5 rounded-xl bg-teal-500/40 text-white border border-white/25 text-sm font-semibold hover:bg-teal-500/60 transition">Buka Simulasi Pegas</button>
+          <button type="button" data-goto="bandul" class="px-5 py-2.5 rounded-xl bg-teal-500/40 text-white border border-white/25 text-sm font-semibold hover:bg-teal-500/60 transition">Buka Simulasi Bandul</button>
+        </div>
+      </div>
+
+      <h3 class="text-base font-bold text-slate-900 mb-3">Peta Belajar (7 Modul)</h3>
+      <div id="roadmap-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- ==================== MODUL 1: KONSEP GHS ==================== -->
+    <section id="page-konsep" class="page-section">
+      <div class="mb-6">
+        <span class="text-xs font-semibold uppercase tracking-wide text-teal-600">Modul 1 dari 7</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-1">Konsep, Periode &amp; Frekuensi</h2>
+        <p class="text-slate-600 text-sm mt-1">Gerak harmonis sederhana adalah gerak bolak-balik secara periodik akibat gaya pemulih yang sebanding dengan simpangan dan berarah menuju titik setimbang.</p>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-5 mb-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <h3 class="font-bold text-slate-900 mb-3">Konsep &amp; Penurunan Rumus</h3>
+          <div class="formula-box border border-teal-100 rounded-xl p-4 text-center mb-4">
+            <div class="text-xl font-bold text-teal-800">T = t / n &nbsp;·&nbsp; f = n / t &nbsp;·&nbsp; T = 1 / f &nbsp;·&nbsp; ω = 2πf</div>
+            <div class="text-xs text-slate-600 mt-1">T = periode (s) · f = frekuensi (Hz) · ω = kecepatan sudut (rad/s)</div>
+          </div>
+          <div class="text-xs font-semibold uppercase tracking-wide text-teal-700 mb-2">Syarat Gaya Pemulih</div>
+          <ol class="text-sm text-slate-700 space-y-2 list-decimal list-inside">
+            <li>Gaya pemulih pegas mengikuti Hukum Hooke: <span class="font-mono bg-slate-100 px-1.5 py-0.5 rounded">F = −k · y</span></li>
+            <li>Tanda negatif (−) menunjukkan arah gaya <strong>selalu berlawanan</strong> dengan arah simpangan (selalu kembali ke titik setimbang).</li>
+            <li>Gabungkan dengan Hukum II Newton <span class="font-mono bg-slate-100 px-1.5 py-0.5 rounded">F = m · a</span> sehingga diperoleh percepatan <span class="font-mono bg-slate-100 px-1.5 py-0.5 rounded">a = −(k/m) · y = −ω² · y</span>.</li>
+          </ol>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <h3 class="font-bold text-slate-900 mb-3">Kalkulator Periode &amp; Frekuensi</h3>
+          <div class="space-y-4 mb-5">
+            <label class="block">
+              <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                <span>Jumlah getaran (n)</span>
+                <span id="kon-val-n" class="font-bold text-teal-700">20 getaran</span>
+              </div>
+              <input id="kon-in-n" type="range" min="1" max="100" step="1" value="20" class="w-full" />
+            </label>
+            <label class="block">
+              <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                <span>Waktu total (t)</span>
+                <span id="kon-val-t" class="font-bold text-teal-700">10 s</span>
+              </div>
+              <input id="kon-in-t" type="range" min="1" max="60" step="1" value="10" class="w-full" />
+            </label>
+          </div>
+          <div class="grid grid-cols-3 gap-3 text-center">
+            <div class="bg-teal-50 rounded-xl p-3">
+              <div class="text-xs text-teal-700">Periode (T)</div>
+              <div id="kon-out-T" class="text-lg font-bold text-teal-900 tabular-nums mt-1">0,50 s</div>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-3">
+              <div class="text-xs text-slate-500">Frekuensi (f)</div>
+              <div id="kon-out-f" class="text-lg font-bold text-slate-900 tabular-nums mt-1">2,00 Hz</div>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-3">
+              <div class="text-xs text-slate-500">ω (rad/s)</div>
+              <div id="kon-out-w" class="text-lg font-bold text-slate-900 tabular-nums mt-1">12,57</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <h3 class="font-bold text-slate-900 mb-3">Penerapan dalam Kehidupan Sehari-hari</h3>
+        <div class="grid sm:grid-cols-3 gap-3 text-sm">
+          <div class="bg-slate-50 rounded-xl p-4">
+            <div class="font-semibold text-slate-900 mb-1">Shockbreaker Kendaraan</div>
+            <p class="text-xs text-slate-600">Peredam pegas menyerap guncangan jalan berlubang dan mengembalikan bodi mobil ke posisi setimbang dengan nyaman.</p>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-4">
+            <div class="font-semibold text-slate-900 mb-1">Jam Bandul &amp; Metronom</div>
+            <p class="text-xs text-slate-600">Periode ayunan yang tetap membuat bandul bisa dipakai untuk menjaga ketepatan waktu dan tempo musik.</p>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-4">
+            <div class="font-semibold text-slate-900 mb-1">Senar Gitar</div>
+            <p class="text-xs text-slate-600">Saat dipetik, senar bergetar cepat di sekitar posisi lurusnya menghasilkan bunyi dengan frekuensi nada tertentu.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-between items-center gap-3">
+        <button type="button" data-goto="beranda" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">← Beranda</button>
+        <button type="button" class="complete-next-btn px-5 py-2.5 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition" data-complete="konsep" data-next="pegas">Selesai &amp; Lanjut ke Pegas →</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODUL 2: PEGAS (SIMULASI ANIMASI) ==================== -->
+    <section id="page-pegas" class="page-section">
+      <div class="mb-6">
+        <span class="text-xs font-semibold uppercase tracking-wide text-teal-600">Modul 2 dari 7</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-1">Getaran Sistem Pegas (Hukum Hooke)</h2>
+        <p class="text-slate-600 text-sm mt-1">Ubah massa beban (m), konstanta pegas (k), dan amplitudo (A), lalu amati gerak naik-turun pegas secara langsung.</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm mb-5">
+        <div class="grid lg:grid-cols-5 gap-6 items-center">
+          <div class="lg:col-span-2 bg-slate-50 border border-slate-200 rounded-xl overflow-hidden">
+            <svg id="spr-svg" viewBox="0 0 280 280" class="w-full h-auto block" role="img" aria-label="Simulasi animasi getaran pegas">
+              <rect x="60" y="14" width="160" height="10" rx="3" fill="#475569" />
+              <line x1="25" y1="145" x2="255" y2="145" stroke="#99f6e4" stroke-width="2" stroke-dasharray="5 4" />
+              <text x="30" y="139" font-size="12" font-weight="600" fill="#0f766e">Setimbang (y = 0)</text>
+              <path id="spr-coil" d="" fill="none" stroke="#0d9488" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" />
+              <g id="spr-mass-grp" transform="translate(140, 145)">
+                <rect x="-32" y="0" width="64" height="44" rx="10" fill="#0f766e" stroke="#ffffff" stroke-width="2" />
+                <text id="spr-mass-lbl" x="0" y="27" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">1 kg</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="lg:col-span-3 space-y-4">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="spr-play" class="px-4 py-2 bg-teal-600 text-white text-sm font-semibold rounded-xl hover:bg-teal-700 transition">Mulai Getaran</button>
+              <button type="button" id="spr-reset" class="px-4 py-2 bg-slate-100 text-slate-700 text-sm font-medium rounded-xl hover:bg-slate-200 transition">Ulangi</button>
+            </div>
+            <div class="grid sm:grid-cols-3 gap-4">
+              <label class="block">
+                <div class="flex justify-between text-xs font-medium text-slate-700 mb-1"><span>Massa (m)</span><span id="spr-val-m" class="font-bold text-teal-700">1,0 kg</span></div>
+                <input id="spr-in-m" type="range" min="0.5" max="5" step="0.5" value="1" class="w-full" />
+              </label>
+              <label class="block">
+                <div class="flex justify-between text-xs font-medium text-slate-700 mb-1"><span>Konstanta (k)</span><span id="spr-val-k" class="font-bold text-teal-700">40 N/m</span></div>
+                <input id="spr-in-k" type="range" min="10" max="100" step="5" value="40" class="w-full" />
+              </label>
+              <label class="block">
+                <div class="flex justify-between text-xs font-medium text-slate-700 mb-1"><span>Amplitudo (A)</span><span id="spr-val-a" class="font-bold text-teal-700">0,20 m</span></div>
+                <input id="spr-in-a" type="range" min="0.05" max="0.3" step="0.05" value="0.2" class="w-full" />
+              </label>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+              <div class="bg-teal-50 rounded-xl p-3">
+                <div class="text-xs text-teal-700">Periode (T)</div>
+                <div id="spr-out-T" class="text-lg font-bold text-teal-900 tabular-nums mt-0.5">0,99 s</div>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-3">
+                <div class="text-xs text-slate-500">Frekuensi (f)</div>
+                <div id="spr-out-f" class="text-lg font-bold text-slate-900 tabular-nums mt-0.5">1,01 Hz</div>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-3">
+                <div class="text-xs text-slate-500">Simpangan (y)</div>
+                <div id="spr-out-y" class="text-lg font-bold text-slate-900 tabular-nums mt-0.5">0,00 m</div>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-3">
+                <div class="text-xs text-slate-500">Kecepatan (v)</div>
+                <div id="spr-out-v" class="text-lg font-bold text-slate-900 tabular-nums mt-0.5">1,26 m/s</div>
+              </div>
+            </div>
+            <div class="formula-box border border-teal-100 rounded-xl p-3.5 text-sm">
+              <div class="font-bold text-teal-800 mb-1">T = 2π √(m / k) &nbsp;·&nbsp; f = (1 / 2π) √(k / m)</div>
+              <p class="text-xs text-slate-600">Diturunkan dari menyamakan <span class="font-mono">ω² = k / m</span> dengan <span class="font-mono">ω = 2π / T</span>. Makin besar massa, periode makin lambat; makin kaku pegas (k besar), getaran makin cepat.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <h3 class="font-bold text-slate-900 mb-2">Susunan Pegas Seri &amp; Paralel</h3>
+        <div class="grid sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+          <div class="bg-slate-50 rounded-xl p-4">
+            <div class="font-semibold text-slate-900 mb-1">Susunan Seri (lebih lentur)</div>
+            <div class="font-mono text-teal-800 font-bold mb-1">1/k_s = 1/k₁ + 1/k₂</div>
+            <p class="text-xs text-slate-600">Konstanta pengganti mengecil sehingga pegas lebih mudah memanjang.</p>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-4">
+            <div class="font-semibold text-slate-900 mb-1">Susunan Paralel (lebih kaku)</div>
+            <div class="font-mono text-teal-800 font-bold mb-1">k_p = k₁ + k₂</div>
+            <p class="text-xs text-slate-600">Konstanta pengganti membesar—seperti pegas ganda pada kasur springbed atau truk beban berat.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-between items-center gap-3">
+        <button type="button" data-goto="konsep" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">← Konsep GHS</button>
+        <button type="button" class="complete-next-btn px-5 py-2.5 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition" data-complete="pegas" data-next="bandul">Selesai &amp; Lanjut ke Bandul →</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODUL 3: BANDUL (SIMULASI ANIMASI) ==================== -->
+    <section id="page-bandul" class="page-section">
+      <div class="mb-6">
+        <span class="text-xs font-semibold uppercase tracking-wide text-teal-600">Modul 3 dari 7</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-1">Bandul Sederhana</h2>
+        <p class="text-slate-600 text-sm mt-1">Untuk sudut simpangan kecil, periode bandul hanya bergantung pada panjang tali (L) dan percepatan gravitasi (g)—tidak bergantung pada massa bandul.</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm mb-5">
+        <div class="grid lg:grid-cols-5 gap-6 items-center">
+          <div class="lg:col-span-2 bg-slate-50 border border-slate-200 rounded-xl overflow-hidden">
+            <svg id="pnd-svg" viewBox="0 0 320 260" class="w-full h-auto block" role="img" aria-label="Simulasi animasi bandul sederhana">
+              <rect x="80" y="14" width="160" height="8" rx="3" fill="#475569" />
+              <line x1="160" y1="22" x2="160" y2="235" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4" />
+              <line id="pnd-rod" x1="160" y1="22" x2="160" y2="180" stroke="#0f766e" stroke-width="3" />
+              <circle cx="160" cy="22" r="5" fill="#0f172a" />
+              <circle id="pnd-bob" cx="160" cy="180" r="18" fill="#0d9488" stroke="#ffffff" stroke-width="2.5" />
+            </svg>
+          </div>
+
+          <div class="lg:col-span-3 space-y-4">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="pnd-play" class="px-4 py-2 bg-teal-600 text-white text-sm font-semibold rounded-xl hover:bg-teal-700 transition">Ayunkan Bandul</button>
+              <button type="button" id="pnd-reset" class="px-4 py-2 bg-slate-100 text-slate-700 text-sm font-medium rounded-xl hover:bg-slate-200 transition">Ulangi</button>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <label class="block">
+                <div class="flex justify-between text-xs font-medium text-slate-700 mb-1"><span>Panjang Tali (L)</span><span id="pnd-val-l" class="font-bold text-teal-700">1,0 m</span></div>
+                <input id="pnd-in-l" type="range" min="0.5" max="4.0" step="0.5" value="1" class="w-full" />
+              </label>
+              <label class="block">
+                <div class="flex justify-between text-xs font-medium text-slate-700 mb-1"><span>Sudut Awal (θ₀)</span><span id="pnd-val-th" class="font-bold text-teal-700">20°</span></div>
+                <input id="pnd-in-th" type="range" min="5" max="40" step="5" value="20" class="w-full" />
+              </label>
+            </div>
+            <div class="grid grid-cols-3 gap-3 text-center">
+              <div class="bg-teal-50 rounded-xl p-3">
+                <div class="text-xs text-teal-700">Periode (T)</div>
+                <div id="pnd-out-T" class="text-lg font-bold text-teal-900 tabular-nums mt-0.5">1,99 s</div>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-3">
+                <div class="text-xs text-slate-500">Frekuensi (f)</div>
+                <div id="pnd-out-f" class="text-lg font-bold text-slate-900 tabular-nums mt-0.5">0,50 Hz</div>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-3">
+                <div class="text-xs text-slate-500">Sudut (θ)</div>
+                <div id="pnd-out-th" class="text-lg font-bold text-slate-900 tabular-nums mt-0.5">20,0°</div>
+              </div>
+            </div>
+            <div class="formula-box border border-teal-100 rounded-xl p-4 text-sm">
+              <div class="font-bold text-teal-800 mb-1">T = 2π √(L / g) &nbsp;·&nbsp; g = 10 m/s²</div>
+              <p class="text-xs text-slate-600 leading-relaxed">Penurunan: gaya pemulih tangensial <span class="font-mono">F = −mg sin θ</span>. Untuk sudut kecil, <span class="font-mono">sin θ ≈ y / L</span> sehingga <span class="font-mono">a = −(g/L) y</span>. Bandingkan dengan <span class="font-mono">a = −ω²y</span> maka <span class="font-mono">ω = √(g/L)</span> dan <span class="font-mono">T = 2π√(L/g)</span>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-between items-center gap-3">
+        <button type="button" data-goto="pegas" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">← Pegas</button>
+        <button type="button" class="complete-next-btn px-5 py-2.5 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition" data-complete="bandul" data-next="persamaan">Selesai &amp; Lanjut ke Persamaan →</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODUL 4: PERSAMAAN GHS ==================== -->
+    <section id="page-persamaan" class="page-section">
+      <div class="mb-6">
+        <span class="text-xs font-semibold uppercase tracking-wide text-teal-600">Modul 4 dari 7</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-1">Persamaan Simpangan, Kecepatan &amp; Percepatan</h2>
+        <p class="text-slate-600 text-sm mt-1">Kecepatan adalah turunan simpangan terhadap waktu, dan percepatan adalah turunan kecepatan terhadap waktu.</p>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-5 mb-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-3">
+          <h3 class="font-bold text-slate-900">Tiga Persamaan Utama</h3>
+          <div class="formula-box border border-teal-100 rounded-xl p-3.5 text-sm">
+            <div class="font-bold text-teal-800">1. Simpangan: y = A · sin(ωt)</div>
+            <div class="text-xs text-slate-600 mt-0.5">Maksimum di titik balik (±A).</div>
+          </div>
+          <div class="formula-box border border-teal-100 rounded-xl p-3.5 text-sm">
+            <div class="font-bold text-teal-800">2. Kecepatan: v = dy/dt = Aω · cos(ωt)</div>
+            <div class="text-xs text-slate-600 mt-0.5">Maksimum (v_maks = Aω) saat melewati titik setimbang (y = 0).</div>
+          </div>
+          <div class="formula-box border border-teal-100 rounded-xl p-3.5 text-sm">
+            <div class="font-bold text-teal-800">3. Percepatan: a = dv/dt = −Aω² · sin(ωt) = −ω²y</div>
+            <div class="text-xs text-slate-600 mt-0.5">Maksimum (a_maks = Aω²) di titik balik saat simpangan terbesar.</div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <h3 class="font-bold text-slate-900 mb-3">Penjelajah Fase (ωt)</h3>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden mb-4">
+            <svg viewBox="0 0 360 130" class="w-full h-auto block" role="img" aria-label="Kurva sinus simpangan GHS">
+              <line x1="20" y1="65" x2="340" y2="65" stroke="#94a3b8" stroke-width="1.5" />
+              <path id="eq-wave" d="" fill="none" stroke="#0d9488" stroke-width="2.5" />
+              <circle id="eq-dot" cx="20" cy="65" r="6" fill="#e11d48" stroke="#ffffff" stroke-width="2" />
+            </svg>
+          </div>
+          <label class="block mb-4">
+            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1"><span>Sudut Fase (ωt)</span><span id="eq-val-deg" class="font-bold text-teal-700">90°</span></div>
+            <input id="eq-in-deg" type="range" min="0" max="360" step="15" value="90" class="w-full" />
+          </label>
+          <div class="grid grid-cols-3 gap-2 text-center text-xs">
+            <div class="bg-teal-50 rounded-xl p-2.5"><div class="text-teal-700">y / A</div><div id="eq-out-y" class="text-base font-bold text-teal-900 tabular-nums mt-0.5">+1,00</div></div>
+            <div class="bg-slate-50 rounded-xl p-2.5"><div class="text-slate-500">v / (Aω)</div><div id="eq-out-v" class="text-base font-bold text-slate-900 tabular-nums mt-0.5">0,00</div></div>
+            <div class="bg-slate-50 rounded-xl p-2.5"><div class="text-slate-500">a / (Aω²)</div><div id="eq-out-a" class="text-base font-bold text-slate-900 tabular-nums mt-0.5">−1,00</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-between items-center gap-3">
+        <button type="button" data-goto="bandul" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">← Bandul</button>
+        <button type="button" class="complete-next-btn px-5 py-2.5 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition" data-complete="persamaan" data-next="energi">Selesai &amp; Lanjut ke Energi →</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODUL 5: ENERGI GHS ==================== -->
+    <section id="page-energi" class="page-section">
+      <div class="mb-6">
+        <span class="text-xs font-semibold uppercase tracking-wide text-teal-600">Modul 5 dari 7</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-1">Energi Getaran Harmonis</h2>
+        <p class="text-slate-600 text-sm mt-1">Tanpa gesekan, jumlah energi potensial dan energi kinetik selalu konstan sama dengan energi mekanik maksimum (½kA²).</p>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-5 mb-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <h3 class="font-bold text-slate-900 mb-3">Rumus &amp; Penurunan</h3>
+          <div class="formula-box border border-teal-100 rounded-xl p-4 text-center mb-4">
+            <div class="text-lg font-bold text-teal-800">Em = Ep + Ek = ½kA²</div>
+            <div class="text-xs text-slate-600 mt-1">Ep = ½ky² · Ek = ½k(A² − y²)</div>
+          </div>
+          <ol class="text-sm text-slate-700 space-y-2 list-decimal list-inside">
+            <li>Energi potensial pegas pada simpangan y: <span class="font-mono bg-slate-100 px-1.5 py-0.5 rounded">Ep = ½ky²</span></li>
+            <li>Saat y = A (titik balik), kecepatan v = 0 sehingga <span class="font-mono bg-slate-100 px-1.5 py-0.5 rounded">Em = Ep_maks = ½kA²</span></li>
+            <li>Karena Em kekal, maka <span class="font-mono bg-slate-100 px-1.5 py-0.5 rounded">Ek = Em − Ep = ½k(A² − y²)</span>.</li>
+          </ol>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <h3 class="font-bold text-slate-900 mb-3">Simulator Pertukaran Energi (k = 100 N/m, A = 0,2 m)</h3>
+          <label class="block mb-4">
+            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1"><span>Simpangan (y)</span><span id="en-val-y" class="font-bold text-teal-700">0,10 m</span></div>
+            <input id="en-in-y" type="range" min="-0.2" max="0.2" step="0.01" value="0.1" class="w-full" />
+          </label>
+          <div class="space-y-3">
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1"><span>Energi Potensial (Ep)</span><span id="en-out-ep" class="font-bold text-teal-700">0,50 J</span></div>
+              <div class="h-4 bg-slate-100 rounded-full overflow-hidden"><div id="en-bar-ep" class="h-full bg-teal-600 transition-all" style="width: 25%;"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1"><span>Energi Kinetik (Ek)</span><span id="en-out-ek" class="font-bold text-sky-700">1,50 J</span></div>
+              <div class="h-4 bg-slate-100 rounded-full overflow-hidden"><div id="en-bar-ek" class="h-full bg-sky-500 transition-all" style="width: 75%;"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1"><span>Energi Mekanik Total (Em)</span><span class="font-bold text-slate-900">2,00 J (Tetap)</span></div>
+              <div class="h-4 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-slate-800" style="width: 100%;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-between items-center gap-3">
+        <button type="button" data-goto="persamaan" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">← Persamaan</button>
+        <button type="button" class="complete-next-btn px-5 py-2.5 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition" data-complete="energi" data-next="latihan">Selesai &amp; Lanjut ke Latihan →</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODUL 6: LATIHAN ==================== -->
+    <section id="page-latihan" class="page-section">
+      <div class="mb-6">
+        <span class="text-xs font-semibold uppercase tracking-wide text-teal-600">Modul 6 dari 7</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-1">Latihan Soal Bertingkat</h2>
+        <p class="text-slate-600 text-sm mt-1">Gunakan <strong>g = 10 m/s²</strong> dan <strong>π = 3,14</strong>. Masukkan angka saja.</p>
+      </div>
+      <div id="practice-list" class="space-y-4"></div>
+      <div class="mt-6 flex justify-between items-center gap-3">
+        <button type="button" data-goto="energi" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">← Energi</button>
+        <button type="button" class="complete-next-btn px-5 py-2.5 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition" data-complete="latihan" data-next="kuis">Selesai &amp; Lanjut ke Kuis →</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODUL 7: KUIS ==================== -->
+    <section id="page-kuis" class="page-section">
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wide text-teal-600">Modul 7 dari 7</span>
+          <h2 class="text-2xl font-bold text-slate-900 mt-1">Kuis Evaluasi Getaran Harmonis</h2>
+          <p class="text-slate-600 text-sm mt-1">Pilih satu jawaban terbaik untuk melihat umpan balik langsung dan menyimpan skor ke Dashboard Guru.</p>
+        </div>
+        <div class="bg-teal-50 border border-teal-200 rounded-xl px-4 py-2 text-right">
+          <div class="text-[11px] font-medium text-teal-700">Skor Kuis</div>
+          <div id="quiz-score-live" class="text-lg font-bold text-teal-900 tabular-nums">0/0</div>
+        </div>
+      </div>
+      <div id="quiz-list" class="space-y-4"></div>
+      <div class="mt-6 flex justify-between items-center gap-3">
+        <button type="button" data-goto="latihan" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">← Latihan</button>
+        <button type="button" id="btn-reset-quiz" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">Ulangi Kuis</button>
+      </div>
+    </section>
+
+    <!-- ==================== DASHBOARD GURU ==================== -->
+    <section id="page-guru" class="page-section">
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wide text-teal-600">Panel Guru · Pak Khoir</span>
+          <h2 class="text-2xl font-bold text-slate-900 mt-1">Dashboard Nilai &amp; Progres Siswa</h2>
+          <p class="text-slate-600 text-sm mt-1">Pantau ketuntasan 7 modul Getaran Harmonis dan unduh rekap nilai.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="btn-export-csv" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">Ekspor CSV</button>
+          <button type="button" id="btn-export-xls" class="px-3.5 py-2 rounded-xl border border-teal-200 bg-teal-50 text-xs sm:text-sm font-semibold text-teal-700 hover:bg-teal-100 transition">Ekspor XLS</button>
+          <button type="button" id="btn-download-xls" class="px-3.5 py-2 rounded-xl bg-teal-600 text-white text-xs sm:text-sm font-semibold hover:bg-teal-700 transition">Download XLS</button>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-4 gap-3 mb-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs text-slate-500">Total Siswa</div>
+          <div id="guru-stat-total" class="text-2xl font-bold text-slate-900 tabular-nums mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs text-slate-500">Tuntas (7/7 Modul)</div>
+          <div id="guru-stat-done" class="text-2xl font-bold text-emerald-700 tabular-nums mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs text-slate-500">Rata-rata Progres</div>
+          <div id="guru-stat-avgprog" class="text-2xl font-bold text-teal-700 tabular-nums mt-1">0%</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs text-slate-500">Rata-rata Kuis</div>
+          <div id="guru-stat-avgquiz" class="text-2xl font-bold text-slate-900 tabular-nums mt-1">-</div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-100 flex flex-wrap gap-3 items-center justify-between">
+          <input id="guru-search" type="text" placeholder="Cari nama atau NIS siswa..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <select id="guru-filter-kelas" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="SEMUA">Semua Kelas</option>
+          </select>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-xs font-semibold uppercase text-slate-500 border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3">Siswa</th>
+                <th class="px-4 py-3">Kelas</th>
+                <th class="px-4 py-3">Progres Modul</th>
+                <th class="px-4 py-3">Nilai Kuis</th>
+                <th class="px-4 py-3">Terakhir Aktif</th>
+                <th class="px-4 py-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="guru-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modals -->
+  <div id="modal-detail" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6">
+      <div class="flex items-start justify-between mb-4">
+        <div>
+          <h3 id="detail-nama" class="text-lg font-bold text-slate-900">Nama Siswa</h3>
+          <p id="detail-meta" class="text-xs text-slate-500">NIS · Kelas</p>
+        </div>
+        <button type="button" id="detail-close" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+      <div id="detail-body" class="space-y-2 text-sm"></div>
+    </div>
+  </div>
+
+  <div id="modal-csv" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-2xl w-full p-6">
+      <div class="flex items-start justify-between mb-3">
+        <h3 class="text-lg font-bold text-slate-900">Ekspor Data CSV</h3>
+        <button type="button" id="csv-close" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+      <textarea id="csv-preview" readonly rows="8" class="w-full font-mono text-xs bg-slate-50 border border-slate-300 rounded-xl p-3 mb-3"></textarea>
+      <div id="csv-status" class="hidden text-xs font-medium rounded-lg px-3 py-2 mb-3"></div>
+      <div class="flex flex-wrap gap-2 justify-end">
+        <button type="button" id="csv-copy" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Salin CSV</button>
+        <button type="button" id="csv-download" class="px-4 py-2 rounded-xl bg-teal-600 text-white text-xs font-semibold hover:bg-teal-700">Unduh .csv</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-xls" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-3xl w-full p-6">
+      <div class="flex items-start justify-between mb-3">
+        <h3 class="text-lg font-bold text-slate-900">Ekspor Data XLS (Excel)</h3>
+        <button type="button" id="xls-close" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+      <div id="xls-table-preview" class="max-h-64 overflow-auto border border-slate-200 rounded-xl mb-3 text-xs"></div>
+      <div id="xls-status" class="hidden text-xs font-medium rounded-lg px-3 py-2 mb-3"></div>
+      <div class="flex flex-wrap gap-2 justify-end">
+        <button type="button" id="xls-copy" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Salin Tabel untuk Excel</button>
+        <button type="button" id="xls-download" class="px-4 py-2 rounded-xl bg-teal-600 text-white text-xs font-semibold hover:bg-teal-700">Download .xls</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TEACHER_CODE = 'GURU123';
+    const STORAGE_STUDENTS = 'ghs_app_students_v1';
+    const STORAGE_SESSION = 'ghs_app_session_v1';
+
+    const CLASSES = [];
+    ['X', 'XI', 'XII'].forEach(lvl => {
+      for (let i = 1; i <= 10; i++) CLASSES.push(`${lvl} ${i}`);
+    });
+
+    const MODULES = [
+      { id: 'konsep', title: 'Konsep, T & f', desc: 'Gaya pemulih, periode, frekuensi, kecepatan sudut, dan penerapannya.' },
+      { id: 'pegas', title: 'Sistem Pegas', desc: 'Simulasi animasi getaran pegas, Hukum Hooke, seri & paralel.' },
+      { id: 'bandul', title: 'Bandul Sederhana', desc: 'Simulasi ayunan bandul dan pengaruh panjang tali terhadap periode.' },
+      { id: 'persamaan', title: 'Persamaan GHS', desc: 'Penjelajah fase kurva sinus untuk y, v, dan a terhadap ωt.' },
+      { id: 'energi', title: 'Energi Getaran', desc: 'Simulator pertukaran Ep dan Ek dengan Em = ½kA² selalu tetap.' },
+      { id: 'latihan', title: 'Latihan Bertingkat', desc: '4 soal numerik lengkap dengan Cek Jawaban dan pembahasan.' },
+      { id: 'kuis', title: 'Kuis Evaluasi', desc: '6 soal pilihan ganda dengan umpan balik instan & rekap skor.' }
+    ];
+
+    const DEFAULT_STUDENTS = [
+      { nis: '103401', nama: 'Nadia Kusuma', kelas: 'X 3', completed: ['konsep','pegas','bandul','persamaan','energi','latihan','kuis'], quizCorrect: 6, quizAnswered: 6, lastActive: '26/12/2026 09:20' },
+      { nis: '103402', nama: 'Bima Aditya', kelas: 'X 6', completed: ['konsep','pegas','bandul','persamaan'], quizCorrect: 2, quizAnswered: 3, lastActive: '26/12/2026 10:05' },
+      { nis: '103403', nama: 'Putri Amelia', kelas: 'XI 4', completed: ['konsep','pegas'], quizCorrect: 0, quizAnswered: 0, lastActive: '25/12/2026 15:10' }
+    ];
+
+    function fmtId(num, dec = 2) {
+      return Number(num).toFixed(dec).replace('.', ',');
+    }
+    function escHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+    function cloneDefaults() {
+      return DEFAULT_STUDENTS.map(s => ({ ...s, completed: [...s.completed] }));
+    }
+    function nowStamp() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    let students = cloneDefaults();
+    let session = null;
+    let completed = new Set();
+    let quizAnswers = {};
+
+    try {
+      const savedS = localStorage.getItem(STORAGE_STUDENTS);
+      if (savedS) students = JSON.parse(savedS);
+      const savedSess = localStorage.getItem(STORAGE_SESSION);
+      if (savedSess) session = JSON.parse(savedSess);
+    } catch (e) {}
+
+    function saveStudents() { try { localStorage.setItem(STORAGE_STUDENTS, JSON.stringify(students)); } catch (e) {} }
+    function saveSession() { try { localStorage.setItem(STORAGE_SESSION, JSON.stringify(session)); } catch (e) {} }
+
+    function syncActiveStudent() {
+      if (!session || session.role !== 'siswa') return;
+      const idx = students.findIndex(s => s.nis === session.nis);
+      const quizCorrect = Object.entries(quizAnswers).filter(([qid, ans]) => QUIZ_ITEMS[qid] && ans === QUIZ_ITEMS[qid].ans).length;
+      const quizAnswered = Object.keys(quizAnswers).length;
+      const record = { nis: session.nis, nama: session.nama, kelas: session.kelas, completed: Array.from(completed), quizCorrect, quizAnswered, lastActive: nowStamp() };
+      if (idx >= 0) students[idx] = record; else students.push(record);
+      saveStudents();
+    }
+
+    function saveProgress() {
+      const count = completed.size;
+      const pct = Math.round((count / MODULES.length) * 100);
+      document.getElementById('progress-label').textContent = `${count}/${MODULES.length} modul`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+      renderRoadmap();
+      syncActiveStudent();
+    }
+
+    const siswaKelasEl = document.getElementById('siswa-kelas');
+    const guruFilterEl = document.getElementById('guru-filter-kelas');
+    CLASSES.forEach(k => {
+      const o1 = document.createElement('option'); o1.value = k; o1.textContent = k; siswaKelasEl.appendChild(o1);
+      const o2 = document.createElement('option'); o2.value = k; o2.textContent = k; guruFilterEl.appendChild(o2);
+    });
+
+    function updateHeaderForSession() {
+      const header = document.getElementById('app-header');
+      const nav = document.getElementById('student-nav');
+      const prog = document.getElementById('student-progress-wrap');
+      const badge = document.getElementById('user-badge');
+      if (!session) { header.classList.add('hidden'); return; }
+      header.classList.remove('hidden');
+      badge.classList.remove('hidden');
+      if (session.role === 'guru') {
+        nav.classList.add('hidden'); prog.classList.add('hidden');
+        badge.textContent = `Guru: ${session.nama}`;
+      } else {
+        nav.classList.remove('hidden'); prog.classList.remove('hidden');
+        badge.textContent = `${session.nama} · ${session.kelas}`;
+      }
+    }
+
+    function renderRoadmap() {
+      const grid = document.getElementById('roadmap-grid');
+      if (!grid) return;
+      grid.innerHTML = MODULES.map((m, i) => {
+        const done = completed.has(m.id);
+        return `<button type="button" data-goto="${m.id}" class="text-left bg-white rounded-2xl border ${done ? 'border-emerald-200' : 'border-slate-200'} p-5 shadow-sm hover:border-teal-300 hover:shadow transition flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-teal-600">Modul ${i+1}</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${done ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">${done ? 'Selesai' : 'Belum'}</span>
+          </div>
+          <div class="font-bold text-slate-900">${escHtml(m.title)}</div>
+          <p class="text-xs text-slate-600 leading-relaxed">${escHtml(m.desc)}</p>
+        </button>`;
+      }).join('');
+      grid.querySelectorAll('[data-goto]').forEach(el => el.addEventListener('click', () => goToPage(el.getAttribute('data-goto'))));
+    }
+
+    function goToPage(id) {
+      document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(`page-${id}`);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-pill').forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-page') === id));
+      if (id === 'guru') renderGuruDashboard();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('tab-siswa').addEventListener('click', () => {
+      document.getElementById('form-login-siswa').classList.remove('hidden');
+      document.getElementById('form-login-guru').classList.add('hidden');
+      document.getElementById('tab-siswa').className = 'py-3 text-sm font-semibold text-teal-700 bg-white border-b-2 border-teal-600 transition';
+      document.getElementById('tab-guru').className = 'py-3 text-sm font-medium text-slate-500 hover:text-slate-700 transition';
+    });
+    document.getElementById('tab-guru').addEventListener('click', () => {
+      document.getElementById('form-login-guru').classList.remove('hidden');
+      document.getElementById('form-login-siswa').classList.add('hidden');
+      document.getElementById('tab-guru').className = 'py-3 text-sm font-semibold text-teal-700 bg-white border-b-2 border-teal-600 transition';
+      document.getElementById('tab-siswa').className = 'py-3 text-sm font-medium text-slate-500 hover:text-slate-700 transition';
+    });
+
+    function loadStudentStateByNis(nis) {
+      const found = students.find(s => s.nis === nis);
+      completed = new Set(found ? found.completed : []);
+      quizAnswers = {};
+      saveProgress();
+      renderQuiz();
+    }
+
+    document.getElementById('form-login-siswa').addEventListener('submit', e => {
+      e.preventDefault();
+      const nama = document.getElementById('siswa-nama').value.trim();
+      const nis = document.getElementById('siswa-nis').value.trim();
+      const kelas = siswaKelasEl.value;
+      if (!nama || !nis) return;
+      session = { role: 'siswa', nama, nis, kelas };
+      saveSession(); loadStudentStateByNis(nis); updateHeaderForSession(); goToPage('beranda');
+    });
+    document.getElementById('form-login-guru').addEventListener('submit', e => {
+      e.preventDefault();
+      const nama = document.getElementById('guru-nama').value.trim() || 'Pak Khoir';
+      const kode = document.getElementById('guru-kode').value.trim();
+      const err = document.getElementById('guru-error');
+      if (kode !== TEACHER_CODE) { err.classList.remove('hidden'); return; }
+      err.classList.add('hidden');
+      session = { role: 'guru', nama };
+      saveSession(); updateHeaderForSession(); goToPage('guru');
+    });
+    document.getElementById('btn-logout').addEventListener('click', () => {
+      session = null; saveSession(); updateHeaderForSession(); goToPage('login');
+    });
+
+    document.querySelectorAll('.nav-pill').forEach(b => b.addEventListener('click', () => goToPage(b.getAttribute('data-page'))));
+    document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => goToPage(b.getAttribute('data-goto'))));
+    document.querySelectorAll('.complete-next-btn').forEach(b => b.addEventListener('click', () => {
+      completed.add(b.getAttribute('data-complete')); saveProgress(); goToPage(b.getAttribute('data-next'));
+    }));
+
+    // -------- Modul 1: Konsep GHS --------
+    (function initKonsep() {
+      const nEl = document.getElementById('kon-in-n');
+      const tEl = document.getElementById('kon-in-t');
+      function update() {
+        const n = parseFloat(nEl.value);
+        const t = parseFloat(tEl.value);
+        const T = t / n;
+        const f = n / t;
+        const w = 2 * Math.PI * f;
+        document.getElementById('kon-val-n').textContent = `${n} getaran`;
+        document.getElementById('kon-val-t').textContent = `${t} s`;
+        document.getElementById('kon-out-T').textContent = `${fmtId(T, 2)} s`;
+        document.getElementById('kon-out-f').textContent = `${fmtId(f, 2)} Hz`;
+        document.getElementById('kon-out-w').textContent = fmtId(w, 2);
+      }
+      [nEl, tEl].forEach(el => el.addEventListener('input', update));
+      update();
+    })();
+
+    // -------- Modul 2: Simulasi Pegas --------
+    (function initSpring() {
+      const mEl = document.getElementById('spr-in-m');
+      const kEl = document.getElementById('spr-in-k');
+      const aEl = document.getElementById('spr-in-a');
+      const playBtn = document.getElementById('spr-play');
+      const resetBtn = document.getElementById('spr-reset');
+      let t = 0, playing = false, raf = 0, lastTs = 0;
+
+      function buildCoil(yEnd) {
+        const y0 = 24;
+        const coils = 9;
+        const seg = (yEnd - y0) / (coils * 2);
+        let d = `M 140 ${y0}`;
+        for (let i = 0; i < coils * 2; i++) {
+          const y = y0 + (i + 1) * seg;
+          const x = i % 2 === 0 ? 118 : 162;
+          d += ` L ${x} ${y.toFixed(1)}`;
+        }
+        d += ` L 140 ${yEnd.toFixed(1)}`;
+        return d;
+      }
+
+      function render() {
+        const m = parseFloat(mEl.value);
+        const k = parseFloat(kEl.value);
+        const A = parseFloat(aEl.value);
+        const w = Math.sqrt(k / m);
+        const T = (2 * Math.PI) / w;
+        const f = 1 / T;
+        const y = A * Math.sin(w * t);
+        const v = A * w * Math.cos(w * t);
+
+        document.getElementById('spr-val-m').textContent = `${fmtId(m, 1)} kg`;
+        document.getElementById('spr-val-k').textContent = `${k} N/m`;
+        document.getElementById('spr-val-a').textContent = `${fmtId(A, 2)} m`;
+        document.getElementById('spr-mass-lbl').textContent = `${fmtId(m, 1)} kg`;
+        document.getElementById('spr-out-T').textContent = `${fmtId(T, 2)} s`;
+        document.getElementById('spr-out-f').textContent = `${fmtId(f, 2)} Hz`;
+        document.getElementById('spr-out-y').textContent = `${fmtId(y, 2)} m`;
+        document.getElementById('spr-out-v').textContent = `${fmtId(v, 2)} m/s`;
+
+        const yPx = 145 + y * 240;
+        document.getElementById('spr-coil').setAttribute('d', buildCoil(yPx));
+        document.getElementById('spr-mass-grp').setAttribute('transform', `translate(140, ${yPx.toFixed(1)})`);
+      }
+
+      function tick(ts) {
+        if (!playing) return;
+        const dt = lastTs ? Math.min(0.04, (ts - lastTs) / 1000) : 1 / 60;
+        lastTs = ts;
+        t += dt;
+        render();
+        raf = requestAnimationFrame(tick);
+      }
+
+      [mEl, kEl, aEl].forEach(el => el.addEventListener('input', render));
+      playBtn.addEventListener('click', () => {
+        playing = !playing;
+        playBtn.textContent = playing ? 'Jeda' : 'Mulai Getaran';
+        if (playing) { lastTs = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
+        else cancelAnimationFrame(raf);
+      });
+      resetBtn.addEventListener('click', () => {
+        playing = false; cancelAnimationFrame(raf); t = 0; playBtn.textContent = 'Mulai Getaran'; render();
+      });
+      render();
+    })();
+
+    // -------- Modul 3: Simulasi Bandul --------
+    (function initPendulum() {
+      const G = 10;
+      const lEl = document.getElementById('pnd-in-l');
+      const thEl = document.getElementById('pnd-in-th');
+      const playBtn = document.getElementById('pnd-play');
+      const resetBtn = document.getElementById('pnd-reset');
+      let t = 0, playing = false, raf = 0, lastTs = 0;
+
+      function render() {
+        const L = parseFloat(lEl.value);
+        const th0Deg = parseFloat(thEl.value);
+        const th0 = (th0Deg * Math.PI) / 180;
+        const w = Math.sqrt(G / L);
+        const T = (2 * Math.PI) / w;
+        const f = 1 / T;
+        const th = th0 * Math.cos(w * t);
+        const thDeg = (th * 180) / Math.PI;
+
+        document.getElementById('pnd-val-l').textContent = `${fmtId(L, 1)} m`;
+        document.getElementById('pnd-val-th').textContent = `${th0Deg}°`;
+        document.getElementById('pnd-out-T').textContent = `${fmtId(T, 2)} s`;
+        document.getElementById('pnd-out-f').textContent = `${fmtId(f, 2)} Hz`;
+        document.getElementById('pnd-out-th').textContent = `${fmtId(thDeg, 1)}°`;
+
+        const pxLen = 80 + (L / 4) * 110;
+        const bx = 160 + Math.sin(th) * pxLen;
+        const by = 22 + Math.cos(th) * pxLen;
+        document.getElementById('pnd-rod').setAttribute('x2', bx.toFixed(1));
+        document.getElementById('pnd-rod').setAttribute('y2', by.toFixed(1));
+        document.getElementById('pnd-bob').setAttribute('cx', bx.toFixed(1));
+        document.getElementById('pnd-bob').setAttribute('cy', by.toFixed(1));
+      }
+
+      function tick(ts) {
+        if (!playing) return;
+        const dt = lastTs ? Math.min(0.04, (ts - lastTs) / 1000) : 1 / 60;
+        lastTs = ts;
+        t += dt;
+        render();
+        raf = requestAnimationFrame(tick);
+      }
+
+      [lEl, thEl].forEach(el => el.addEventListener('input', render));
+      playBtn.addEventListener('click', () => {
+        playing = !playing;
+        playBtn.textContent = playing ? 'Jeda' : 'Ayunkan Bandul';
+        if (playing) { lastTs = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
+        else cancelAnimationFrame(raf);
+      });
+      resetBtn.addEventListener('click', () => {
+        playing = false; cancelAnimationFrame(raf); t = 0; playBtn.textContent = 'Ayunkan Bandul'; render();
+      });
+      render();
+    })();
+
+    // -------- Modul 4: Penjelajah Fase --------
+    (function initEq() {
+      const wave = document.getElementById('eq-wave');
+      let d = '';
+      for (let i = 0; i <= 360; i += 5) {
+        const x = 20 + (i / 360) * 320;
+        const y = 65 - Math.sin((i * Math.PI) / 180) * 46;
+        d += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1);
+      }
+      wave.setAttribute('d', d);
+
+      const degEl = document.getElementById('eq-in-deg');
+      function update() {
+        const deg = parseFloat(degEl.value);
+        const rad = (deg * Math.PI) / 180;
+        const s = Math.sin(rad), c = Math.cos(rad), a = -s;
+        document.getElementById('eq-val-deg').textContent = `${deg}°`;
+        document.getElementById('eq-out-y').textContent = (s >= 0 ? '+' : '') + fmtId(s, 2);
+        document.getElementById('eq-out-v').textContent = (c >= 0 ? '+' : '') + fmtId(c, 2);
+        document.getElementById('eq-out-a').textContent = (a >= 0 ? '+' : '') + fmtId(a, 2);
+        document.getElementById('eq-dot').setAttribute('cx', (20 + (deg / 360) * 320).toFixed(1));
+        document.getElementById('eq-dot').setAttribute('cy', (65 - s * 46).toFixed(1));
+      }
+      degEl.addEventListener('input', update);
+      update();
+    })();
+
+    // -------- Modul 5: Energi GHS --------
+    (function initEnergy() {
+      const yEl = document.getElementById('en-in-y');
+      const k = 100, A = 0.2, Em = 0.5 * k * A * A; // 2 J
+      function update() {
+        const y = parseFloat(yEl.value);
+        const Ep = 0.5 * k * y * y;
+        const Ek = Math.max(0, Em - Ep);
+        document.getElementById('en-val-y').textContent = `${fmtId(y, 2)} m`;
+        document.getElementById('en-out-ep').textContent = `${fmtId(Ep, 2)} J`;
+        document.getElementById('en-out-ek').textContent = `${fmtId(Ek, 2)} J`;
+        document.getElementById('en-bar-ep').style.width = `${(Ep / Em * 100).toFixed(1)}%`;
+        document.getElementById('en-bar-ek').style.width = `${(Ek / Em * 100).toFixed(1)}%`;
+      }
+      yEl.addEventListener('input', update);
+      update();
+    })();
+
+    // -------- Modul 6: Latihan --------
+    const PRACTICE_ITEMS = [
+      { level: 'Mudah · Frekuensi', q: 'Sebuah bandul bergetar sebanyak 20 kali dalam waktu 5 sekon. Berapa frekuensinya (Hz)?', ans: 4, tol: 0.05, sol: 'f = n / t = 20 / 5 = 4 Hz.' },
+      { level: 'Sedang · Hukum Hooke', q: 'Sebuah pegas dengan konstanta 200 N/m ditarik hingga bertambah panjang 0,1 m. Berapa gaya pemulihnya (N)?', ans: 20, tol: 0.2, sol: 'Besar gaya pemulih F = k · Δx = 200 × 0,1 = 20 N.' },
+      { level: 'Menengah · Periode Bandul', q: 'Bandul sederhana memiliki panjang tali 10 m di tempat dengan g = 10 m/s². Berapa periodenya (s)? (π = 3,14)', ans: 6.28, tol: 0.08, sol: 'T = 2π √(L / g) = 2 × 3,14 × √(10 / 10) = 6,28 s.' },
+      { level: 'Menantang · Energi Mekanik', q: 'Sistem pegas (k = 100 N/m) bergetar harmonis dengan amplitudo 0,2 m. Berapa energi mekanik totalnya (J)?', ans: 2, tol: 0.05, sol: 'Em = ½ k A² = 0,5 × 100 × (0,2)² = 0,5 × 100 × 0,04 = 2 J.' }
+    ];
+
+    function renderPractice() {
+      const wrap = document.getElementById('practice-list');
+      wrap.innerHTML = PRACTICE_ITEMS.map((item, idx) => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="text-xs font-semibold text-teal-600 mb-1">Soal ${idx+1} · ${escHtml(item.level)}</div>
+          <p class="text-sm text-slate-800 mb-3">${escHtml(item.q)}</p>
+          <div class="flex flex-wrap gap-2 items-center">
+            <input id="prac-in-${idx}" type="text" placeholder="Jawaban angka..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm w-44 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <button type="button" data-prac-check="${idx}" class="px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition">Cek Jawaban</button>
+          </div>
+          <div id="prac-fb-${idx}" class="hidden mt-3 text-xs rounded-xl p-3 border"></div>
+        </div>
+      `).join('');
+      wrap.querySelectorAll('[data-prac-check]').forEach(btn => btn.addEventListener('click', () => {
+        const idx = parseInt(btn.getAttribute('data-prac-check'), 10);
+        const item = PRACTICE_ITEMS[idx];
+        const raw = document.getElementById(`prac-in-${idx}`).value.trim().replace(',', '.');
+        const val = parseFloat(raw);
+        const fb = document.getElementById(`prac-fb-${idx}`);
+        fb.classList.remove('hidden');
+        if (Number.isNaN(val)) {
+          fb.className = 'mt-3 text-xs rounded-xl p-3 border bg-amber-50 border-amber-200 text-amber-800';
+          fb.textContent = 'Masukkan angka yang valid terlebih dahulu.'; return;
+        }
+        const ok = Math.abs(val - item.ans) <= item.tol;
+        fb.className = ok ? 'mt-3 text-xs rounded-xl p-3 border bg-emerald-50 border-emerald-200 text-emerald-800' : 'mt-3 text-xs rounded-xl p-3 border bg-rose-50 border-rose-200 text-rose-800';
+        fb.innerHTML = ok ? `<strong>Benar!</strong> Pembahasan: ${escHtml(item.sol)}` : `<strong>Belum tepat.</strong> Jawaban benar: <strong>${fmtId(item.ans, item.ans % 1 === 0 ? 0 : 2)}</strong>. Pembahasan: ${escHtml(item.sol)}`;
+      }));
+    }
+
+    // -------- Modul 7: Kuis --------
+    const QUIZ_ITEMS = [
+      { q: 'Hubungan yang benar antara periode (T) dan frekuensi (f) adalah ...', opts: ['T = f', 'T = 1 / f', 'T = 2πf', 'f = T²'], ans: 1, exp: 'Periode dan frekuensi saling berbanding terbalik: T = 1/f.' },
+      { q: 'Pada getaran pegas, jika massa beban diperbesar menjadi 4 kali semula, maka periodenya menjadi ...', opts: ['½ kali', 'Tetap', '2 kali', '4 kali'], ans: 2, exp: 'T = 2π√(m/k), sehingga √4 = 2 kali semula.' },
+      { q: 'Besaran yang TIDAK memengaruhi periode bandul sederhana (sudut kecil) adalah ...', opts: ['Panjang tali', 'Percepatan gravitasi', 'Massa bandul', 'Tidak ada'], ans: 2, exp: 'Rumus T = 2π√(L/g) tidak memuat massa bandul (m).' },
+      { q: 'Kecepatan benda pada gerak harmonis sederhana mencapai nilai maksimum saat berada di ...', opts: ['Titik setimbang (y = 0)', 'Simpangan maksimum (+A)', 'Simpangan minimum (−A)', 'Setengah amplitudo'], ans: 0, exp: 'Di y = 0, seluruh energi berubah menjadi energi kinetik sehingga v maksimum.' },
+      { q: 'Dua pegas identik berkonstanta k disusun paralel. Konstanta penggantinya adalah ...', opts: ['½ k', 'k', '2 k', '4 k'], ans: 2, exp: 'Susunan paralel: k_p = k₁ + k₂ = k + k = 2k.' },
+      { q: 'Jika amplitudo getaran pegas digandakan menjadi 2 kali semula, maka energi mekanik totalnya menjadi ...', opts: ['Tetap', '2 kali', '4 kali', '8 kali'], ans: 2, exp: 'Em = ½kA² berbanding lurus dengan kuadrat amplitudo (2² = 4 kali).' }
+    ];
+
+    function renderQuiz() {
+      const wrap = document.getElementById('quiz-list');
+      let correctCount = 0;
+      const answeredCount = Object.keys(quizAnswers).length;
+      wrap.innerHTML = QUIZ_ITEMS.map((item, qid) => {
+        const picked = quizAnswers[qid];
+        const isDone = picked !== undefined;
+        if (isDone && picked === item.ans) correctCount++;
+        return `<div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="text-xs font-semibold text-teal-600 mb-1">Pertanyaan ${qid+1} dari ${QUIZ_ITEMS.length}</div>
+          <p class="text-sm font-medium text-slate-900 mb-3">${escHtml(item.q)}</p>
+          <div class="grid sm:grid-cols-2 gap-2">
+            ${item.opts.map((opt, oid) => {
+              let cls = 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-teal-50 hover:border-teal-300';
+              if (isDone) {
+                if (oid === item.ans) cls = 'border-emerald-400 bg-emerald-50 text-emerald-900 font-semibold';
+                else if (oid === picked) cls = 'border-rose-400 bg-rose-50 text-rose-900';
+                else cls = 'border-slate-100 bg-slate-50 text-slate-400';
+              }
+              return `<button type="button" data-q="${qid}" data-o="${oid}" ${isDone ? 'disabled' : ''} class="text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm transition ${cls}">${String.fromCharCode(65+oid)}. ${escHtml(opt)}</button>`;
+            }).join('')}
+          </div>
+          ${isDone ? `<div class="mt-3 text-xs rounded-xl p-3 border ${picked === item.ans ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'}"><strong>${picked === item.ans ? 'Benar!' : 'Kurang tepat.'}</strong> ${escHtml(item.exp)}</div>` : ''}
+        </div>`;
+      }).join('');
+      document.getElementById('quiz-score-live').textContent = `${correctCount}/${answeredCount}`;
+      wrap.querySelectorAll('[data-q]').forEach(btn => btn.addEventListener('click', () => {
+        const qid = parseInt(btn.getAttribute('data-q'), 10);
+        const oid = parseInt(btn.getAttribute('data-o'), 10);
+        quizAnswers[qid] = oid;
+        if (Object.keys(quizAnswers).length === QUIZ_ITEMS.length) completed.add('kuis');
+        renderQuiz(); saveProgress();
+      }));
+    }
+    document.getElementById('btn-reset-quiz').addEventListener('click', () => { quizAnswers = {}; renderQuiz(); syncActiveStudent(); });
+
+    // -------- Dashboard Guru --------
+    function renderGuruDashboard() {
+      const q = document.getElementById('guru-search').value.trim().toLowerCase();
+      const fk = guruFilterEl.value;
+      const filtered = students.filter(s => (!q || s.nama.toLowerCase().includes(q) || s.nis.toLowerCase().includes(q)) && (fk === 'SEMUA' || s.kelas === fk));
+      const doneCount = filtered.filter(s => s.completed.length === MODULES.length).length;
+      const avgProg = filtered.length ? Math.round(filtered.reduce((a, s) => a + (s.completed.length / MODULES.length) * 100, 0) / filtered.length) : 0;
+      const quizRows = filtered.filter(s => s.quizAnswered > 0);
+      const avgQuiz = quizRows.length ? Math.round(quizRows.reduce((a, s) => a + (s.quizCorrect / s.quizAnswered) * 100, 0) / quizRows.length) + '%' : '-';
+      document.getElementById('guru-stat-total').textContent = filtered.length;
+      document.getElementById('guru-stat-done').textContent = doneCount;
+      document.getElementById('guru-stat-avgprog').textContent = `${avgProg}%`;
+      document.getElementById('guru-stat-avgquiz').textContent = avgQuiz;
+      const tbody = document.getElementById('guru-tbody');
+      if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-sm text-slate-500">Tidak ada siswa yang cocok dengan filter.</td></tr>'; return; }
+      tbody.innerHTML = filtered.map(s => {
+        const pct = Math.round((s.completed.length / MODULES.length) * 100);
+        const quizTxt = s.quizAnswered > 0 ? `${s.quizCorrect}/${s.quizAnswered} (${Math.round(s.quizCorrect/s.quizAnswered*100)}%)` : 'Belum';
+        return `<tr class="hover:bg-slate-50">
+          <td class="px-4 py-3"><div class="font-semibold text-slate-900">${escHtml(s.nama)}</div><div class="text-xs text-slate-500">NIS ${escHtml(s.nis)}</div></td>
+          <td class="px-4 py-3"><span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${escHtml(s.kelas)}</span></td>
+          <td class="px-4 py-3"><div class="flex items-center gap-2"><div class="w-20 h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-teal-600" style="width:${pct}%"></div></div><span class="text-xs font-medium text-slate-700 tabular-nums">${s.completed.length}/${MODULES.length}</span></div></td>
+          <td class="px-4 py-3 text-xs font-semibold text-slate-800 tabular-nums">${escHtml(quizTxt)}</td>
+          <td class="px-4 py-3 text-xs text-slate-500 tabular-nums">${escHtml(s.lastActive || '-')}</td>
+          <td class="px-4 py-3 text-right"><button type="button" data-detail-nis="${escHtml(s.nis)}" class="text-xs font-semibold text-teal-600 hover:text-teal-800">Detail</button></td>
+        </tr>`;
+      }).join('');
+      tbody.querySelectorAll('[data-detail-nis]').forEach(btn => btn.addEventListener('click', () => openDetailModal(btn.getAttribute('data-detail-nis'))));
+    }
+
+    function openDetailModal(nis) {
+      const s = students.find(x => x.nis === nis); if (!s) return;
+      document.getElementById('detail-nama').textContent = s.nama;
+      document.getElementById('detail-meta').textContent = `NIS ${s.nis} · Kelas ${s.kelas}`;
+      document.getElementById('detail-body').innerHTML = MODULES.map((m, i) => {
+        const ok = s.completed.includes(m.id);
+        return `<div class="flex items-center justify-between py-1.5 border-b border-slate-100 last:border-0"><span class="text-slate-700">${i+1}. ${escHtml(m.title)}</span><span class="text-xs font-semibold px-2 py-0.5 rounded-full ${ok ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">${ok ? 'Selesai' : 'Belum'}</span></div>`;
+      }).join('');
+      const modal = document.getElementById('modal-detail'); modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+    document.getElementById('detail-close').addEventListener('click', () => { const m = document.getElementById('modal-detail'); m.classList.add('hidden'); m.classList.remove('flex'); });
+    document.getElementById('guru-search').addEventListener('input', renderGuruDashboard);
+    guruFilterEl.addEventListener('change', renderGuruDashboard);
+
+    // Exports
+    const EXPORT_HEADERS = ['NIS', 'Nama', 'Kelas', 'Modul Selesai', 'Persentase', 'Skor Kuis', 'Nilai Kuis', 'Terakhir Aktif'];
+    function getExportRows() {
+      return students.map(s => [s.nis, s.nama, s.kelas, `${s.completed.length}/${MODULES.length}`, `${Math.round(s.completed.length / MODULES.length * 100)}%`, s.quizAnswered > 0 ? `${s.quizCorrect}/${s.quizAnswered}` : 'Belum', s.quizAnswered > 0 ? `${Math.round(s.quizCorrect / s.quizAnswered * 100)}%` : '-', s.lastActive || '-']);
+    }
+    function copyFallback(text, onDone) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => onDone(true)).catch(() => {
+          const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+          const ok = document.execCommand('copy'); document.body.removeChild(ta); onDone(ok);
+        });
+      } else {
+        const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+        const ok = document.execCommand('copy'); document.body.removeChild(ta); onDone(ok);
+      }
+    }
+    function showCsvStatus(msg, ok = true) { const el = document.getElementById('csv-status'); el.className = `text-xs font-medium rounded-lg px-3 py-2 mb-3 ${ok ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}`; el.textContent = msg; el.classList.remove('hidden'); }
+    function showXlsStatus(msg, ok = true) { const el = document.getElementById('xls-status'); el.className = `text-xs font-medium rounded-lg px-3 py-2 mb-3 ${ok ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}`; el.textContent = msg; el.classList.remove('hidden'); }
+
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      const csv = [EXPORT_HEADERS, ...getExportRows()].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      document.getElementById('csv-preview').value = csv; document.getElementById('csv-status').classList.add('hidden');
+      const m = document.getElementById('modal-csv'); m.classList.remove('hidden'); m.classList.add('flex');
+    });
+    document.getElementById('csv-close').addEventListener('click', () => { const m = document.getElementById('modal-csv'); m.classList.add('hidden'); m.classList.remove('flex'); });
+    document.getElementById('csv-copy').addEventListener('click', () => copyFallback(document.getElementById('csv-preview').value, ok => showCsvStatus(ok ? 'CSV berhasil disalin!' : 'Gagal menyalin otomatis.', ok)));
+    document.getElementById('csv-download').addEventListener('click', () => {
+      const blob = new Blob(['\uFEFF' + document.getElementById('csv-preview').value], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'rekap_getaran_harmonis.csv';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showCsvStatus('File CSV telah diminta untuk diunduh. Gunakan Salin CSV jika diblokir pratinjau.');
+    });
+
+    function prepareXlsData() {
+      const rows = getExportRows();
+      const tblHtml = `<table border="1" style="border-collapse:collapse;width:100%;"><thead><tr>${EXPORT_HEADERS.map(h => `<th style="background:#f0fdfa;padding:6px 8px;text-align:left;">${escHtml(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(v => `<td style="padding:6px 8px;">${escHtml(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+      const tsv = [EXPORT_HEADERS, ...rows].map(r => r.join('\t')).join('\n');
+      return { tblHtml, tsv };
+    }
+    function triggerXlsDownload() {
+      const { tblHtml } = prepareXlsData();
+      const blob = new Blob([`\uFEFF<html><head><meta charset="utf-8"></head><body>${tblHtml}</body></html>`], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'rekap_getaran_harmonis.xls';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    document.getElementById('btn-export-xls').addEventListener('click', () => { const { tblHtml } = prepareXlsData(); document.getElementById('xls-table-preview').innerHTML = tblHtml; document.getElementById('xls-status').classList.add('hidden'); const m = document.getElementById('modal-xls'); m.classList.remove('hidden'); m.classList.add('flex'); });
+    document.getElementById('btn-download-xls').addEventListener('click', () => { const { tblHtml } = prepareXlsData(); document.getElementById('xls-table-preview').innerHTML = tblHtml; triggerXlsDownload(); showXlsStatus('Download .xls dijalankan. Jika diblokir, klik Salin Tabel untuk Excel.'); const m = document.getElementById('modal-xls'); m.classList.remove('hidden'); m.classList.add('flex'); });
+    document.getElementById('xls-close').addEventListener('click', () => { const m = document.getElementById('modal-xls'); m.classList.add('hidden'); m.classList.remove('flex'); });
+    document.getElementById('xls-copy').addEventListener('click', () => copyFallback(prepareXlsData().tsv, ok => showXlsStatus(ok ? 'Tabel Excel (TSV) berhasil disalin!' : 'Gagal menyalin otomatis.', ok)));
+    document.getElementById('xls-download').addEventListener('click', () => { triggerXlsDownload(); showXlsStatus('Download .xls dijalankan. Jika diblokir, klik Salin Tabel untuk Excel.'); });
+
+    // -------- Pengatur Ukuran Tampilan / Mode Proyektor --------
+    (function initDisplayScale() {
+      const KEY = 'ghs_app_scale_v1';
+      const buttons = document.querySelectorAll('.scale-btn');
+      function applyScale(px) {
+        const size = [16, 18, 20].includes(px) ? px : 16;
+        document.documentElement.style.fontSize = size + 'px';
+        buttons.forEach(b => b.classList.toggle('active', parseInt(b.getAttribute('data-scale'), 10) === size));
+        try { localStorage.setItem(KEY, String(size)); } catch (e) {}
+      }
+      let saved = 16;
+      try { const raw = parseInt(localStorage.getItem(KEY) || '16', 10); if ([16, 18, 20].includes(raw)) saved = raw; } catch (e) {}
+      applyScale(saved);
+      buttons.forEach(b => b.addEventListener('click', () => applyScale(parseInt(b.getAttribute('data-scale'), 10))));
+    })();
+
+    // Init
+    renderPractice();
+    renderQuiz();
+    renderRoadmap();
+    if (session) {
+      updateHeaderForSession();
+      if (session.role === 'guru') goToPage('guru');
+      else { loadStudentStateByNis(session.nis); goToPage('beranda'); }
+    } else {
+      goToPage('login');
+    }
+  </script>
+</body>
+</html>

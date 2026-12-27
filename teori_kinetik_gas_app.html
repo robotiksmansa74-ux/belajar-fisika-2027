@@ -1,0 +1,1905 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorium Fisika 3D — Teori Kinetik Gas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root { --accent: #6d28d9; --accent2: #9333ea; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .formula-box { font-family: 'Inter', Georgia, Cambria, "Times New Roman", serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .sim-fs-panel.is-fs,
+    .sim-fs-panel:fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 60 !important;
+      border-radius: 0 !important;
+      border: none !important;
+      margin: 0 !important;
+      padding: 1rem 1.25rem !important;
+      display: grid !important;
+      grid-template-columns: minmax(270px, 330px) minmax(0, 1fr) !important;
+      grid-template-rows: 1fr !important;
+      align-items: stretch !important;
+      gap: 1rem !important;
+      overflow: hidden !important;
+      background: #f1f5f9 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+    }
+    .sim-fs-panel.is-fs > .sim-controls-col,
+    .sim-fs-panel:fullscreen > .sim-controls-col {
+      grid-column: 1 / 2 !important;
+      grid-row: 1 / 2 !important;
+      width: auto !important;
+      min-width: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 0.85rem !important;
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 1rem !important;
+      padding: 1.1rem !important;
+      overflow-y: auto !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
+    }
+    .sim-fs-panel.is-fs > .sim-controls-col .grid,
+    .sim-fs-panel:fullscreen > .sim-controls-col .grid {
+      grid-template-columns: 1fr !important;
+      gap: 0.8rem !important;
+    }
+    .sim-fs-panel.is-fs > .sim-stage-col,
+    .sim-fs-panel:fullscreen > .sim-stage-col {
+      grid-column: 2 / 3 !important;
+      grid-row: 1 / 2 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      min-width: 0 !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+    }
+    .sim-fs-panel.is-fs .sim3d-wrap,
+    .sim-fs-panel:fullscreen .sim3d-wrap {
+      flex: 1 1 auto !important;
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    .sim-fs-panel.is-fs canvas,
+    .sim-fs-panel:fullscreen canvas {
+      width: 100% !important;
+      height: 100% !important;
+      max-height: calc(100vh - 5rem) !important;
+      object-fit: contain !important;
+    }
+    @media (max-width: 860px) {
+      .sim-fs-panel.is-fs,
+      .sim-fs-panel:fullscreen {
+        grid-template-columns: 1fr !important;
+        grid-template-rows: auto minmax(280px, 1fr) !important;
+        overflow-y: auto !important;
+      }
+      .sim-fs-panel.is-fs > .sim-controls-col,
+      .sim-fs-panel:fullscreen > .sim-controls-col {
+        grid-column: 1 / -1 !important;
+        grid-row: 1 / 2 !important;
+      }
+      .sim-fs-panel.is-fs > .sim-stage-col,
+      .sim-fs-panel:fullscreen > .sim-stage-col {
+        grid-column: 1 / -1 !important;
+        grid-row: 2 / 3 !important;
+      }
+      .sim-fs-panel.is-fs canvas,
+      .sim-fs-panel:fullscreen canvas {
+        max-height: 58vh !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- LOGIN VIEW -->
+  <div id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-violet-950 via-purple-950 to-slate-950">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-violet-100 overflow-hidden">
+      <div class="bg-gradient-to-r from-violet-700 to-purple-600 p-6 text-white text-center">
+        <div class="inline-flex items-center justify-center w-20 h-12 rounded-2xl bg-white/15 backdrop-blur mb-3 font-extrabold text-sm">PV=nRT</div>
+        <h1 class="text-2xl font-extrabold tracking-tight">Teori Kinetik Gas</h1>
+        <p class="text-violet-100 text-sm mt-1">10 Modul • Simulasi 3D Partikel, Maxwell-Boltzmann &amp; Difusi</p>
+      </div>
+      <div class="p-6 space-y-5">
+        <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl text-sm font-bold">
+          <button type="button" id="tab-siswa" class="py-2 rounded-lg bg-white text-violet-700 shadow-sm transition">Login Siswa</button>
+          <button type="button" id="tab-guru" class="py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">Login Guru</button>
+        </div>
+
+        <form id="form-siswa" class="space-y-3.5">
+          <div>
+            <label for="s-nama" class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap</label>
+            <input id="s-nama" type="text" required placeholder="Contoh: Raka Pratama" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-violet-500 outline-none" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="s-kelas" class="block text-xs font-bold text-slate-700 mb-1">Kelas</label>
+              <select id="s-kelas" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-violet-500 outline-none"></select>
+            </div>
+            <div>
+              <label for="s-nis" class="block text-xs font-bold text-slate-700 mb-1">NIS / Kode Siswa</label>
+              <input id="s-nis" type="text" required placeholder="151501" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-violet-500 outline-none" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-violet-700 hover:bg-violet-800 text-white font-bold text-sm shadow transition">Masuk sebagai Siswa</button>
+        </form>
+
+        <form id="form-guru" class="space-y-3.5 hidden">
+          <div>
+            <label for="g-nama" class="block text-xs font-bold text-slate-700 mb-1">Nama Guru</label>
+            <input id="g-nama" type="text" value="Pak Khoir" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-violet-500 outline-none" />
+          </div>
+          <div>
+            <label for="g-kode" class="block text-xs font-bold text-slate-700 mb-1">Kode Akses Guru</label>
+            <input id="g-kode" type="password" required placeholder="Demo: GURU123" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-violet-500 outline-none" />
+            <p class="text-[11px] text-slate-500 mt-1">Kode akses demo: <span class="font-mono font-bold text-slate-700">GURU123</span></p>
+          </div>
+          <p id="guru-err" class="text-xs font-semibold text-rose-600 hidden"></p>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow transition">Masuk Dashboard Guru</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app-view" class="hidden min-h-screen flex flex-col">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-700 to-purple-600 text-white font-extrabold flex items-center justify-center shadow-sm text-xs">TKG</div>
+          <div>
+            <div class="font-extrabold text-slate-900 leading-tight">Teori Kinetik Gas</div>
+            <div id="user-badge" class="text-xs text-slate-500 font-medium"></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="inline-flex items-center bg-slate-100 rounded-lg p-0.5 border border-slate-200" title="Mode Proyektor (Ukuran Teks)">
+            <button type="button" data-scale="16" class="scale-btn px-2 py-1 rounded text-xs font-bold">A</button>
+            <button type="button" data-scale="18" class="scale-btn px-2 py-1 rounded text-xs font-bold">A+</button>
+            <button type="button" data-scale="20" class="scale-btn px-2 py-1 rounded text-xs font-bold">A++</button>
+          </div>
+          <span id="progress-pill" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-violet-50 text-violet-700 text-xs font-bold border border-violet-200 tabular-nums"></span>
+          <button type="button" id="btn-logout" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Keluar</button>
+        </div>
+      </div>
+      <nav id="module-nav" class="bg-slate-50 border-t border-slate-200 overflow-x-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex gap-1.5 py-2 min-w-max"></div>
+      </nav>
+    </header>
+
+    <main id="main-content" class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6"></main>
+
+    <footer class="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
+      Laboratorium Fisika SMA 3D • R = 8,314 J/(mol·K) • k = 1,38 × 10⁻²³ J/K • Nₐ = 6,02 × 10²³ mol⁻¹ • <span class="font-semibold text-slate-700">1 atm = 1,013 × 10⁵ Pa</span>
+    </footer>
+  </div>
+
+  <!-- MODAL UMUM -->
+  <div id="modal-overlay" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200">
+        <h3 id="modal-title" class="font-extrabold text-slate-900"></h3>
+        <button type="button" id="modal-close" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto text-sm"></div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    const R_GAS = 8.314;       // J/(mol.K)
+    const R_ATM = 0.08206;     // L.atm/(mol.K)
+    const K_B = 1.38e-23;      // J/K
+    const N_A = 6.02e23;       // 1/mol
+    const LS_STUDENTS = 'teori_kinetik_gas_students_v1';
+    const LS_SESSION  = 'teori_kinetik_gas_session_v1';
+    const LS_SCALE    = 'teori_kinetik_gas_scale_v1';
+    const TEACHER_CODE = 'GURU123';
+
+    const GASES = {
+      h2:  { name: 'Hidrogen (H₂)',   M: 0.002, Mr: 2,  f: 5, gamma: 1.40, type: 'Diatomik',   color: '#38bdf8' },
+      he:  { name: 'Helium (He)',     M: 0.004, Mr: 4,  f: 3, gamma: 1.67, type: 'Monoatomik', color: '#a78bfa' },
+      nh3: { name: 'Amonia (NH₃)',    M: 0.017, Mr: 17, f: 6, gamma: 1.33, type: 'Poliatomik', color: '#34d399' },
+      n2:  { name: 'Nitrogen (N₂)',   M: 0.028, Mr: 28, f: 5, gamma: 1.40, type: 'Diatomik',   color: '#60a5fa' },
+      o2:  { name: 'Oksigen (O₂)',    M: 0.032, Mr: 32, f: 5, gamma: 1.40, type: 'Diatomik',   color: '#f472b6' },
+      hcl: { name: 'HCl',             M: 0.0365,Mr: 36.5,f:5, gamma: 1.40, type: 'Diatomik',   color: '#fbbf24' },
+      ar:  { name: 'Argon (Ar)',      M: 0.040, Mr: 40, f: 3, gamma: 1.67, type: 'Monoatomik', color: '#c084fc' },
+      co2: { name: 'CO₂',             M: 0.044, Mr: 44, f: 6, gamma: 1.33, type: 'Poliatomik', color: '#fb7185' }
+    };
+
+    const CLASSES = [];
+    for (const lvl of ['X', 'XI', 'XII']) {
+      for (let i = 1; i <= 10; i++) CLASSES.push(`${lvl} ${i}`);
+    }
+
+    const MODULES = [
+      { id: 'ideal',      label: '1. Gas Ideal (PV=nRT)' },
+      { id: 'hukumgas',   label: '2. Boyle, Charles & Gay-Lussac' },
+      { id: 'tekanan',    label: '3. Tekanan Mikroskopis' },
+      { id: 'kelajuan',   label: '4. Kelajuan Molekul' },
+      { id: 'ekipartisi', label: '5. Ekipartisi & Energi Dalam' },
+      { id: 'difusi',     label: '6. Difusi & Hukum Graham' },
+      { id: 'kalor',      label: '7. Kapasitas Kalor (Cₚ, Cᵥ)' },
+      { id: 'sandbox',    label: '8. Lab Bebas Gas Ideal' },
+      { id: 'latihan',    label: '9. Latihan (10 Soal)' },
+      { id: 'kuis',       label: '10. Kuis (10 Soal)' }
+    ];
+
+    const DEMO_STUDENTS = [
+      {
+        nis: '151501', nama: 'Bima Saputra', kelas: 'XI 2',
+        completed: MODULES.map(m => m.id),
+        practice: { 0:true,1:true,2:true,3:true,4:true,5:true,6:true,7:true,8:true,9:true },
+        quiz: { answers: [1,2,0,3,1,2,0,1,3,2], score: 10, total: 10 },
+        lastActive: '2026-12-27 21:40'
+      },
+      {
+        nis: '151502', nama: 'Citra Lestari', kelas: 'XI 5',
+        completed: ['ideal','hukumgas','tekanan','kelajuan','ekipartisi'],
+        practice: { 0:true,1:true,2:true,3:false },
+        quiz: { answers: [1,2,1,3], score: 3, total: 4 },
+        lastActive: '2026-12-27 20:15'
+      },
+      {
+        nis: '151503', nama: 'Dimas Wijaya', kelas: 'XI 9',
+        completed: ['ideal','hukumgas'],
+        practice: { 0:true },
+        quiz: null,
+        lastActive: '2026-12-27 19:20'
+      }
+    ];
+
+    const PRACTICE_QS = [
+      {
+        level: 'Dasar',
+        q: 'Gas ideal bermassa tetap pada suhu konstan memiliki tekanan 4 atm dan volume 6 L. Jika tekanannya diperkecil menjadi 2 atm, berapakah volume gas sekarang (L)?',
+        ans: 12, tol: 0.2, unit: 'L',
+        sol: 'Hukum Boyle: P₁V₁ = P₂V₂ ⇒ 4 × 6 = 2 × V₂ ⇒ V₂ = 24 / 2 = 12 L.'
+      },
+      {
+        level: 'Dasar',
+        q: 'Gas berada dalam ruang tertutup pada suhu 27°C (300 K) dan tekanan 2 atm. Jika suhu dinaikkan menjadi 177°C (450 K) pada volume tetap, berapakah tekanannya sekarang (atm)?',
+        ans: 3, tol: 0.05, unit: 'atm',
+        sol: 'Hukum Gay-Lussac: P₁/T₁ = P₂/T₂ ⇒ 2/300 = P₂/450 ⇒ P₂ = 2 × 1,5 = 3 atm.'
+      },
+      {
+        level: 'Dasar',
+        q: 'Hitung volume (L) dari 2 mol gas ideal pada suhu 27°C (300 K) dan tekanan 2 atm! (Gunakan R = 0,082 L·atm/mol·K)',
+        ans: 24.6, tol: 0.5, unit: 'L',
+        sol: 'PV = nRT ⇒ V = (2 × 0,082 × 300) / 2 = 24,6 L.'
+      },
+      {
+        level: 'Menengah',
+        q: 'Sebuah gas ideal monoatomik sebanyak 2 mol bersuhu 300 K. Hitung energi dalam gas tersebut dalam kilojoule (kJ)! (R = 8,314 J/mol·K)',
+        ans: 7.48, tol: 0.2, unit: 'kJ',
+        sol: 'Monoatomik memiliki f = 3. U = (3/2) nRT = 1,5 × 2 × 8,314 × 300 = 7.482,6 J ≈ 7,48 kJ.'
+      },
+      {
+        level: 'Menengah',
+        q: 'Gas oksigen (O₂, M = 0,032 kg/mol) berada pada suhu 300 K. Hitung kelajuan efektif (v_rms) molekul O₂ dalam m/s! (R = 8,314 J/mol·K)',
+        ans: 483.6, tol: 10, unit: 'm/s',
+        sol: 'v_rms = √(3RT/M) = √(3 × 8,314 × 300 / 0,032) = √(233.831,25) ≈ 483,6 m/s.'
+      },
+      {
+        level: 'Menengah',
+        q: 'Jika suhu mutlak suatu gas ideal dinaikkan menjadi 4 kali suhu semula, menjadi berapa kali kelajuan efektif (v_rms) molekul gas tersebut?',
+        ans: 2, tol: 0.05, unit: 'kali',
+        sol: 'v_rms ∝ √T. Jika T′ = 4T, maka v_rms′ = √4 · v_rms = 2 kali semula.'
+      },
+      {
+        level: 'Menengah',
+        q: 'Suatu gas diatomik pada suhu ruang (f = 5) dipanaskan pada volume tetap sehingga suhunya naik 100 K. Jika jumlah gas 1 mol, hitung kalor yang diserap gas dalam Joule! (R = 8,314 J/mol·K)',
+        ans: 2078.5, tol: 30, unit: 'J',
+        sol: 'Cᵥ = (5/2) nR = 2,5 × 1 × 8,314 = 20,785 J/K. Q = Cᵥ ΔT = 20,785 × 100 = 2.078,5 J.'
+      },
+      {
+        level: 'HOTS',
+        q: 'Perbandingan laju efusi gas He (Mᵣ = 4) terhadap gas O₂ (Mᵣ = 32) pada suhu dan tekanan sama adalah ... (gunakan √8 ≈ 2,83)',
+        ans: 2.83, tol: 0.1, unit: 'kali',
+        sol: 'Hukum Graham: r_He / r_O₂ = √(M_O₂ / M_He) = √(32 / 4) = √8 ≈ 2,83.'
+      },
+      {
+        level: 'HOTS',
+        q: 'Sebuah tabung bervolume 5 L berisi gas bertekanan 4 atm dan suhu 27°C. Gas dipindahkan ke tabung 10 L dan dipanaskan hingga 177°C (450 K). Berapakah tekanan akhirnya (atm)?',
+        ans: 3, tol: 0.1, unit: 'atm',
+        sol: 'P₁V₁/T₁ = P₂V₂/T₂ ⇒ (4 × 5)/300 = (P₂ × 10)/450 ⇒ P₂ = (20/300) × (450/10) = 3 atm.'
+      },
+      {
+        level: 'HOTS',
+        q: 'Berapakah perbandingan kapasitas kalor molar gas ideal γ = Cₚ/Cᵥ untuk gas diatomik pada suhu sedang (f = 5)?',
+        ans: 1.4, tol: 0.02, unit: '-',
+        sol: 'γ = (f + 2) / f = (5 + 2) / 5 = 7/5 = 1,40.'
+      }
+    ];
+
+    const QUIZ_QS = [
+      {
+        q: 'Berikut ini yang BUKAN termasuk asumsi dasar gas ideal adalah...',
+        opts: [
+          'Ukuran partikel sangat kecil dibandingkan volume wadah',
+          'Gaya tarik-menarik antarpartikel sangat besar saat tidak bertumbukan',
+          'Tumbukan antarpartikel dan dinding bersifat lenting sempurna',
+          'Gerak partikel acak dan mengikuti hukum Newton'
+        ],
+        ans: 1,
+        sol: 'Dalam gas ideal, gaya tarik-menarik maupun tolak-menolak antarpartikel dianggap nol (diabaikan) kecuali saat tumbukan.'
+      },
+      {
+        q: 'Pada proses isotermal (suhu tetap), hubungan antara tekanan (P) dan volume (V) gas ideal adalah...',
+        opts: ['P sebanding dengan V', 'P sebanding dengan V²', 'P berbanding terbalik dengan V', 'P tidak bergantung pada V'],
+        ans: 2,
+        sol: 'Hukum Boyle: pada T konstan, PV = konstan, sehingga P ∝ 1/V.'
+      },
+      {
+        q: 'Dari persamaan P = (2/3)(N/V)E_k, besaran energi kinetik rata-rata partikel gas ideal hanya bergantung pada...',
+        opts: ['Suhu mutlak gas (T)', 'Massa molekul gas (Mᵣ)', 'Volume wadah (V)', 'Jumlah mol gas (n)'],
+        ans: 0,
+        sol: 'E_k = (f/2)kT, sehingga pada jenis gas tertentu energi kinetik rata-rata hanya bergantung pada suhu mutlak T.'
+      },
+      {
+        q: 'Urutan besar kelajuan molekul dalam distribusi Maxwell-Boltzmann dari yang paling kecil ke paling besar adalah...',
+        opts: ['v_rms < v_avg < v_p', 'v_avg < v_p < v_rms', 'v_rms < v_p < v_avg', 'v_p < v_avg < v_rms'],
+        ans: 3,
+        sol: '√2 ≈ 1,41 (v_p) < √(8/π) ≈ 1,60 (v_avg) < √3 ≈ 1,73 (v_rms).'
+      },
+      {
+        q: 'Energi dalam (U) 1 mol gas monoatomik (He, f = 3) pada suhu mutlak T dinyatakan oleh...',
+        opts: ['(1/2) RT', '(3/2) RT', '(5/2) RT', '(7/2) RT'],
+        ans: 1,
+        sol: 'Gas monoatomik hanya memiliki 3 derajat kebebasan translasi, sehingga U = (3/2)nRT.'
+      },
+      {
+        q: 'Gas diatomik pada suhu tinggi (mengalami translasi, rotasi, dan vibrasi) memiliki derajat kebebasan sebesar...',
+        opts: ['f = 3', 'f = 5', 'f = 7', 'f = 9'],
+        ans: 2,
+        sol: '3 translasi + 2 rotasi + 2 vibrasi (kinetik & potensial vibrasi) = 7 derajat kebebasan.'
+      },
+      {
+        q: 'Menurut Hukum Graham, pada suhu dan tekanan sama, gas yang paling cepat berdifusi adalah...',
+        opts: ['Hidrogen (H₂, Mᵣ = 2)', 'Helium (He, Mᵣ = 4)', 'Oksigen (O₂, Mᵣ = 32)', 'Karbon dioksida (CO₂, Mᵣ = 44)'],
+        ans: 0,
+        sol: 'Laju difusi r ∝ 1/√M. Massa molar paling kecil (H₂) berdifusi paling cepat.'
+      },
+      {
+        q: 'Mengapa kapasitas kalor pada tekanan tetap (Cₚ) selalu lebih besar daripada pada volume tetap (Cᵥ)?',
+        opts: [
+          'Pada volume tetap gas melakukan usaha luar',
+          'Pada tekanan tetap sebagian kalor digunakan untuk melakukan usaha luar (W = PΔV)',
+          'Massa molekul gas berubah saat dipanaskan',
+          'Konstanta gas umum R bernilai negatif'
+        ],
+        ans: 1,
+        sol: 'Hubungan Mayer: Cₚ − Cᵥ = nR. Pada P tetap, gas memuai sehingga kalor juga harus membiayai usaha W = PΔV.'
+      },
+      {
+        q: 'Dalam tabung panjang, gas NH₃ (Mᵣ = 17) dilepas dari ujung kiri dan HCl (Mᵣ = 36,5) dari ujung kanan secara bersamaan. Cincin putih NH₄Cl akan terbentuk...',
+        opts: ['Tepat di tengah tabung', 'Lebih dekat ke ujung NH₃', 'Di luar tabung', 'Lebih dekat ke ujung HCl'],
+        ans: 3,
+        sol: 'Karena NH₃ lebih ringan, laju difusinya lebih cepat sehingga menempuh jarak lebih jauh dan bertemu lebih dekat ke ujung HCl.'
+      },
+      {
+        q: 'Nilai rasio kapasitas kalor γ = Cₚ/Cᵥ untuk gas monoatomik ideal adalah...',
+        opts: ['1,20', '1,33', '1,67', '2,00'],
+        ans: 2,
+        sol: 'Untuk gas monoatomik (f = 3): γ = (3 + 2)/3 = 5/3 ≈ 1,67.'
+      }
+    ];
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) { return fallback; }
+    }
+    function saveJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    let students = loadJSON(LS_STUDENTS, null);
+    if (!Array.isArray(students) || students.length === 0) {
+      students = JSON.parse(JSON.stringify(DEMO_STUDENTS));
+      saveJSON(LS_STUDENTS, students);
+    }
+    let session = loadJSON(LS_SESSION, null);
+    let currentModule = MODULES[0].id;
+    let activeRAF = null;
+
+    function stopAnim() {
+      if (activeRAF !== null) { cancelAnimationFrame(activeRAF); activeRAF = null; }
+    }
+
+    // Populate class dropdown
+    const sKelasEl = document.getElementById('s-kelas');
+    sKelasEl.innerHTML = CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
+
+    // Projector scale
+    function applyScale(px) {
+      const val = [16, 18, 20].includes(Number(px)) ? Number(px) : 16;
+      document.documentElement.style.fontSize = val + 'px';
+      saveJSON(LS_SCALE, val);
+      document.querySelectorAll('.scale-btn').forEach(b => {
+        const active = Number(b.dataset.scale) === val;
+        b.className = `scale-btn px-2 py-1 rounded text-xs font-bold transition ${active ? 'bg-violet-700 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-200'}`;
+      });
+    }
+    applyScale(loadJSON(LS_SCALE, 16));
+    document.querySelectorAll('.scale-btn').forEach(b => b.addEventListener('click', () => applyScale(b.dataset.scale)));
+
+    // Modal helper
+    const modalOv = document.getElementById('modal-overlay');
+    function openModal(title, html) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = html;
+      modalOv.classList.remove('hidden'); modalOv.classList.add('flex');
+    }
+    function closeModal() { modalOv.classList.add('hidden'); modalOv.classList.remove('flex'); }
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    modalOv.addEventListener('click', e => { if (e.target === modalOv) closeModal(); });
+
+    // Login tabs
+    const tabSiswa = document.getElementById('tab-siswa');
+    const tabGuru = document.getElementById('tab-guru');
+    const formSiswa = document.getElementById('form-siswa');
+    const formGuru = document.getElementById('form-guru');
+    tabSiswa.addEventListener('click', () => {
+      tabSiswa.className = 'py-2 rounded-lg bg-white text-violet-700 shadow-sm transition';
+      tabGuru.className = 'py-2 rounded-lg text-slate-600 hover:text-slate-900 transition';
+      formSiswa.classList.remove('hidden'); formGuru.classList.add('hidden');
+    });
+    tabGuru.addEventListener('click', () => {
+      tabGuru.className = 'py-2 rounded-lg bg-white text-violet-700 shadow-sm transition';
+      tabSiswa.className = 'py-2 rounded-lg text-slate-600 hover:text-slate-900 transition';
+      formGuru.classList.remove('hidden'); formSiswa.classList.add('hidden');
+    });
+
+    function nowStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+    }
+
+    function getStudentRec() {
+      if (!session || session.role !== 'siswa') return null;
+      let s = students.find(x => x.nis === session.nis);
+      if (!s) {
+        s = { nis: session.nis, nama: session.nama, kelas: session.kelas, completed: [], practice: {}, quiz: null, lastActive: nowStr() };
+        students.push(s); saveJSON(LS_STUDENTS, students);
+      }
+      return s;
+    }
+
+    function markComplete(modId) {
+      const s = getStudentRec(); if (!s) return;
+      if (!s.completed.includes(modId)) s.completed.push(modId);
+      s.lastActive = nowStr(); saveJSON(LS_STUDENTS, students);
+      updateHeaderStats(); renderNav();
+    }
+
+    formSiswa.addEventListener('submit', e => {
+      e.preventDefault();
+      const nama = document.getElementById('s-nama').value.trim();
+      const kelas = document.getElementById('s-kelas').value;
+      const nis = document.getElementById('s-nis').value.trim();
+      if (!nama || !nis) return;
+      session = { role: 'siswa', nama, kelas, nis };
+      saveJSON(LS_SESSION, session);
+      getStudentRec();
+      bootApp();
+    });
+
+    formGuru.addEventListener('submit', e => {
+      e.preventDefault();
+      const nama = document.getElementById('g-nama').value.trim() || 'Pak Khoir';
+      const kode = document.getElementById('g-kode').value.trim();
+      const errEl = document.getElementById('guru-err');
+      if (kode !== TEACHER_CODE) {
+        errEl.textContent = 'Kode akses salah. Gunakan GURU123 untuk mode demo.';
+        errEl.classList.remove('hidden'); return;
+      }
+      errEl.classList.add('hidden');
+      session = { role: 'guru', nama };
+      saveJSON(LS_SESSION, session);
+      bootApp();
+    });
+
+    document.getElementById('btn-logout').addEventListener('click', () => {
+      stopAnim(); session = null; saveJSON(LS_SESSION, null);
+      document.getElementById('app-view').classList.add('hidden');
+      document.getElementById('login-view').classList.remove('hidden');
+    });
+
+    function updateHeaderStats() {
+      const badge = document.getElementById('user-badge');
+      const pill = document.getElementById('progress-pill');
+      if (session.role === 'guru') {
+        badge.textContent = `Guru • ${session.nama} (Mode Dashboard)`;
+        pill.textContent = `${students.length} Siswa Terdaftar`;
+      } else {
+        const s = getStudentRec();
+        badge.textContent = `${session.nama} • Kelas ${session.kelas} • NIS ${session.nis}`;
+        pill.textContent = `Progres ${s.completed.length}/${MODULES.length}`;
+      }
+    }
+
+    function renderNav() {
+      const navInner = document.querySelector('#module-nav > div');
+      if (session.role === 'guru') {
+        navInner.innerHTML = `<button type="button" id="nav-guru-dash" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white">Dashboard Guru</button>` +
+          MODULES.map(m => `<button type="button" data-mod="${m.id}" class="nav-mod px-3 py-1.5 rounded-lg text-xs font-semibold transition ${currentModule === m.id ? 'bg-violet-700 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-200'}">${m.label}</button>`).join('');
+        document.getElementById('nav-guru-dash').addEventListener('click', () => { stopAnim(); renderTeacherDashboard(); });
+      } else {
+        const s = getStudentRec();
+        navInner.innerHTML = MODULES.map(m => {
+          const done = s.completed.includes(m.id);
+          const act = currentModule === m.id;
+          return `<button type="button" data-mod="${m.id}" class="nav-mod px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 ${act ? 'bg-violet-700 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-200'}">
+            ${done ? `<span class="${act ? 'text-violet-200' : 'text-emerald-600'}">✓</span>` : ''}${m.label}
+          </button>`;
+        }).join('');
+      }
+      navInner.querySelectorAll('.nav-mod').forEach(btn => {
+        btn.addEventListener('click', () => { currentModule = btn.dataset.mod; renderNav(); renderModule(currentModule); });
+      });
+    }
+
+    // === ZERO-DEPENDENCY RIGHT-HANDED 3D ENGINE ===
+    // Right-handed coordinate system: +x right, +y up, +z toward viewer (d = camDist - z2)
+    function create3DStage(canvas, opts = {}) {
+      const ctx = canvas.getContext('2d');
+      const state = {
+        rx: opts.rx ?? -0.32,
+        ry: opts.ry ?? 0.52,
+        zoom: opts.zoom ?? 1.0,
+        camDist: opts.camDist ?? 8.6,
+        fov: opts.fov ?? 540,
+        dragging: false, lx: 0, ly: 0
+      };
+
+      function project(x, y, z) {
+        const cy = Math.cos(state.ry), sy = Math.sin(state.ry);
+        const cx = Math.cos(state.rx), sx = Math.sin(state.rx);
+        const x1 = x * cy + z * sy;
+        const z1 = -x * sy + z * cy;
+        const y2 = y * cx - z1 * sx;
+        const z2 = y * sx + z1 * cx;
+        const d = Math.max(1.2, state.camDist - z2);
+        const scale = (state.fov * state.zoom) / d;
+        return { x: canvas.width / 2 + x1 * scale, y: canvas.height / 2 - y2 * scale, s: scale, z: z2 };
+      }
+
+      function line3D(a, b, color, width = 2, dash = null) {
+        const pa = project(a[0], a[1], a[2]), pb = project(b[0], b[1], b[2]);
+        ctx.save();
+        if (dash) ctx.setLineDash(dash);
+        ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+        ctx.restore();
+      }
+
+      function arrow3D(a, b, color, width = 2.5, label = '') {
+        const pa = project(a[0], a[1], a[2]), pb = project(b[0], b[1], b[2]);
+        const dx = pb.x - pa.x, dy = pb.y - pa.y, len = Math.hypot(dx, dy);
+        if (len < 2) return;
+        ctx.save();
+        ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+        const ux = dx / len, uy = dy / len, hs = Math.min(11, Math.max(6, len * 0.25));
+        ctx.beginPath();
+        ctx.moveTo(pb.x, pb.y);
+        ctx.lineTo(pb.x - ux * hs - uy * hs * 0.48, pb.y - uy * hs + ux * hs * 0.48);
+        ctx.lineTo(pb.x - ux * hs + uy * hs * 0.48, pb.y - uy * hs - ux * hs * 0.48);
+        ctx.closePath(); ctx.fill();
+        if (label) {
+          ctx.font = 'bold 12px Inter, sans-serif';
+          ctx.fillText(label, pb.x + ux * 8 + 2, pb.y + uy * 8 + 4);
+        }
+        ctx.restore();
+      }
+
+      function sphere3D(c, rWorld, baseColor, highlight = '#ffffff') {
+        const p = project(c[0], c[1], c[2]);
+        const r = Math.max(2, rWorld * p.s);
+        const g = ctx.createRadialGradient(p.x - r * 0.32, p.y - r * 0.32, r * 0.1, p.x, p.y, r);
+        g.addColorStop(0, highlight); g.addColorStop(0.32, baseColor); g.addColorStop(1, '#0f172a');
+        ctx.save(); ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        return p;
+      }
+
+      function box3D(x0, x1, y0, y1, z0, z1, stroke = 'rgba(148,163,184,0.45)', fillFace = null) {
+        const pts = [
+          [x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],
+          [x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]
+        ];
+        if (fillFace) {
+          const f = [[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[0,3,7,4],[1,2,6,5]];
+          f.forEach(idx => {
+            ctx.save(); ctx.fillStyle = fillFace;
+            ctx.beginPath();
+            idx.forEach((pi, k) => {
+              const p = project(pts[pi][0], pts[pi][1], pts[pi][2]);
+              if (k === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+            });
+            ctx.closePath(); ctx.fill(); ctx.restore();
+          });
+        }
+        const edges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+        edges.forEach(([a, b]) => line3D(pts[a], pts[b], stroke, 1.5));
+      }
+
+      function quad3D(pts, fill, stroke = null, lw = 1.2) {
+        ctx.save();
+        ctx.beginPath();
+        pts.forEach((pt, i) => {
+          const p = project(pt[0], pt[1], pt[2]);
+          if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+        });
+        ctx.closePath();
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+        ctx.restore();
+      }
+
+      function clearStudio(hudText = '') {
+        const bg = ctx.createRadialGradient(canvas.width/2, canvas.height*0.42, 40, canvas.width/2, canvas.height/2, canvas.width*0.72);
+        bg.addColorStop(0, '#1e1b4b'); bg.addColorStop(1, '#020617');
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Floor reference grid
+        ctx.save();
+        for (let i = -3; i <= 3; i++) {
+          line3D([i, -1.9, -3], [i, -1.9, 3], 'rgba(148,163,184,0.12)', 1);
+          line3D([-3, -1.9, i], [3, -1.9, i], 'rgba(148,163,184,0.12)', 1);
+        }
+        ctx.restore();
+
+        // Subtle badge top-left
+        ctx.save();
+        ctx.fillStyle = 'rgba(15,23,42,0.72)';
+        ctx.strokeStyle = 'rgba(167,139,250,0.35)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.roundRect(12, 12, 232, 26, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ddd6fe'; ctx.font = '600 11px Inter, sans-serif';
+        ctx.fillText('3D • Seret untuk memutar sudut pandang', 22, 29);
+        if (hudText) {
+          ctx.font = '700 12px Inter, sans-serif';
+          const w = Math.max(150, ctx.measureText(hudText).width + 24);
+          ctx.fillStyle = 'rgba(15,23,42,0.82)';
+          ctx.beginPath(); ctx.roundRect(canvas.width - w - 12, 12, w, 28, 8); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillText(hudText, canvas.width - w, 30);
+        }
+        ctx.restore();
+      }
+
+      // Pointer & wheel controls
+      canvas.style.cursor = 'grab';
+      canvas.addEventListener('pointerdown', e => {
+        state.dragging = true; state.lx = e.clientX; state.ly = e.clientY;
+        canvas.style.cursor = 'grabbing'; canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', e => {
+        if (!state.dragging) return;
+        const dx = e.clientX - state.lx, dy = e.clientY - state.ly;
+        state.lx = e.clientX; state.ly = e.clientY;
+        state.ry += dx * 0.0085;
+        state.rx = Math.max(-1.25, Math.min(1.25, state.rx + dy * 0.0085));
+      });
+      canvas.addEventListener('pointerup', () => { state.dragging = false; canvas.style.cursor = 'grab'; });
+      canvas.addEventListener('pointercancel', () => { state.dragging = false; canvas.style.cursor = 'grab'; });
+      canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        state.zoom = Math.max(0.5, Math.min(2.8, state.zoom * (e.deltaY < 0 ? 1.08 : 0.92)));
+        if (opts.onZoom) opts.onZoom(state.zoom);
+      }, { passive: false });
+
+      return { ctx, state, project, line3D, arrow3D, sphere3D, box3D, quad3D, clearStudio };
+    }
+
+    function wireStageToolbar(panelEl, stageObj) {
+      const zLabel = panelEl.querySelector('.zoom-label');
+      const setZ = z => {
+        stageObj.state.zoom = Math.max(0.5, Math.min(2.8, z));
+        if (zLabel) zLabel.textContent = Math.round(stageObj.state.zoom * 100) + '%';
+      };
+      stageObj.state._syncZoom = () => { if (zLabel) zLabel.textContent = Math.round(stageObj.state.zoom * 100) + '%'; };
+      panelEl.querySelector('.zoom-out')?.addEventListener('click', () => setZ(stageObj.state.zoom - 0.15));
+      panelEl.querySelector('.zoom-reset')?.addEventListener('click', () => { setZ(1.0); stageObj.state.rx = -0.32; stageObj.state.ry = 0.52; });
+      panelEl.querySelector('.zoom-in')?.addEventListener('click', () => setZ(stageObj.state.zoom + 0.15));
+      const fsBtn = panelEl.querySelector('.fs-toggle');
+      const toggleFS = () => {
+        const isFs = panelEl.classList.toggle('is-fs');
+        if (fsBtn) fsBtn.textContent = isFs ? '✕ Keluar' : '⛶ Fullscreen';
+        if (isFs) document.body.style.overflow = 'hidden';
+        else document.body.style.overflow = '';
+      };
+      fsBtn?.addEventListener('click', toggleFS);
+      const escHandler = e => {
+        if (e.key === 'Escape' && panelEl.classList.contains('is-fs')) toggleFS();
+      };
+      document.addEventListener('keydown', escHandler);
+    }
+
+    function stageCardHTML(controlsHTML, stageId = 'sim-canvas', height = 430) {
+      return `
+        <section class="sim-fs-panel bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <div class="sim-controls-col lg:col-span-4 space-y-4">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+              <h3 class="font-extrabold text-slate-900 text-sm">Panel Kontrol Simulasi</h3>
+              <span class="px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 text-[10px] font-bold">LIVE 3D</span>
+            </div>
+            ${controlsHTML}
+          </div>
+          <div class="sim-stage-col lg:col-span-8 flex flex-col gap-2 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900 text-slate-200 px-3 py-1.5 rounded-xl text-xs">
+              <span class="font-semibold text-violet-300">Tampilan Studio 3D (Kanan-Tangan)</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" class="zoom-out px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 font-bold">−</button>
+                <button type="button" class="zoom-reset zoom-label px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 font-mono font-bold tabular-nums">100%</button>
+                <button type="button" class="zoom-in px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 font-bold">+</button>
+                <button type="button" class="fs-toggle ml-1 px-2.5 py-0.5 rounded bg-violet-700 hover:bg-violet-600 text-white font-bold">⛶ Fullscreen</button>
+              </div>
+            </div>
+            <div class="sim3d-wrap rounded-xl overflow-hidden bg-slate-950 border border-slate-800 shadow-inner">
+              <canvas id="${stageId}" width="820" height="${height}" class="w-full h-auto block touch-none"></canvas>
+            </div>
+          </div>
+        </section>`;
+    }
+
+    function conceptHeaderHTML(badge, title, subtitle, formulas, symbols, apps) {
+      return `
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-gradient-to-r from-violet-700 to-purple-600 px-5 py-4 text-white flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-bold tracking-wide mb-1">${badge}</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold">${title}</h2>
+              <p class="text-violet-100 text-xs sm:text-sm mt-0.5">${subtitle}</p>
+            </div>
+            <button type="button" id="btn-mark-done" class="px-3.5 py-2 rounded-xl bg-white text-violet-800 hover:bg-violet-50 font-bold text-xs shadow-sm transition">Tandai Selesai ✓</button>
+          </div>
+          <div class="p-5 grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs sm:text-sm">
+            <div class="bg-violet-50 border border-violet-200 rounded-xl p-4 space-y-2">
+              <div class="font-extrabold text-violet-900 uppercase tracking-wider text-[11px]">Rumus Utama</div>
+              <div class="formula-box space-y-1.5 text-slate-900">${formulas}</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1.5">
+              <div class="font-extrabold text-slate-700 uppercase tracking-wider text-[11px]">Keterangan Simbol &amp; Satuan</div>
+              <ul class="space-y-1 text-slate-700 text-xs">${symbols.map(x => `<li>• ${x}</li>`).join('')}</ul>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-1.5">
+              <div class="font-extrabold text-emerald-900 uppercase tracking-wider text-[11px]">Penerapan Sehari-hari</div>
+              <ul class="space-y-1 text-emerald-950 text-xs">${apps.map(x => `<li>• ${x}</li>`).join('')}</ul>
+            </div>
+          </div>
+        </section>`;
+    }
+
+    // Helper: spawn gas particles inside box [x0,x1] x [y0,y1] x [z0,z1]
+    function makeParticles(count, bounds, speed = 1.6, color = '#a78bfa', radius = 0.085) {
+      const arr = [];
+      for (let i = 0; i < count; i++) {
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        const sp = speed * (0.6 + 0.8 * Math.random());
+        arr.push({
+          x: bounds.x0 + 0.15 + Math.random() * Math.max(0.2, bounds.x1 - bounds.x0 - 0.3),
+          y: bounds.y0 + 0.15 + Math.random() * Math.max(0.2, bounds.y1 - bounds.y0 - 0.3),
+          z: bounds.z0 + 0.15 + Math.random() * Math.max(0.2, bounds.z1 - bounds.z0 - 0.3),
+          vx: sp * Math.sin(phi) * Math.cos(theta),
+          vy: sp * Math.sin(phi) * Math.sin(theta),
+          vz: sp * Math.cos(phi),
+          c: color, r: radius
+        });
+      }
+      return arr;
+    }
+
+    function stepParticles(arr, bounds, speedScale, dt) {
+      let wallHits = 0;
+      for (const p of arr) {
+        p.x += p.vx * speedScale * dt;
+        p.y += p.vy * speedScale * dt;
+        p.z += p.vz * speedScale * dt;
+        if (p.x - p.r < bounds.x0) { p.x = bounds.x0 + p.r; p.vx = Math.abs(p.vx); wallHits++; }
+        if (p.x + p.r > bounds.x1) { p.x = bounds.x1 - p.r; p.vx = -Math.abs(p.vx); wallHits++; }
+        if (p.y - p.r < bounds.y0) { p.y = bounds.y0 + p.r; p.vy = Math.abs(p.vy); wallHits++; }
+        if (p.y + p.r > bounds.y1) { p.y = bounds.y1 - p.r; p.vy = -Math.abs(p.vy); wallHits++; }
+        if (p.z - p.r < bounds.z0) { p.z = bounds.z0 + p.r; p.vz = Math.abs(p.vz); wallHits++; }
+        if (p.z + p.r > bounds.z1) { p.z = bounds.z1 - p.r; p.vz = -Math.abs(p.vz); wallHits++; }
+      }
+      return wallHits;
+    }
+
+    // === MODULE RENDERER ===
+    const main = document.getElementById('main-content');
+
+    function bindMarkDone(id) {
+      const btn = document.getElementById('btn-mark-done');
+      if (!btn) return;
+      const s = getStudentRec();
+      if (s && s.completed.includes(id)) {
+        btn.textContent = 'Sudah Selesai ✓';
+        btn.className = 'px-3.5 py-2 rounded-xl bg-emerald-500 text-white font-bold text-xs shadow-sm';
+      }
+      btn.addEventListener('click', () => {
+        markComplete(id);
+        btn.textContent = 'Sudah Selesai ✓';
+        btn.className = 'px-3.5 py-2 rounded-xl bg-emerald-500 text-white font-bold text-xs shadow-sm';
+      });
+    }
+
+    function renderModule(id) {
+      stopAnim();
+      if (id === 'ideal') return modIdeal();
+      if (id === 'hukumgas') return modHukumGas();
+      if (id === 'tekanan') return modTekanan();
+      if (id === 'kelajuan') return modKelajuan();
+      if (id === 'ekipartisi') return modEkipartisi();
+      if (id === 'difusi') return modDifusi();
+      if (id === 'kalor') return modKalor();
+      if (id === 'sandbox') return modSandbox();
+      if (id === 'latihan') return modLatihan();
+      if (id === 'kuis') return modKuis();
+    }
+
+    // 1. Gas Ideal (PV = nRT)
+    function modIdeal() {
+      main.innerHTML = conceptHeaderHTML(
+        'Modul 1 • Persamaan Keadaan',
+        'Gas Ideal & Persamaan PV = nRT',
+        'Hubungan makroskopis antara tekanan (P), volume (V), jumlah mol (n), dan suhu mutlak (T) dalam wadah tertutup.',
+        `<div class="text-lg font-extrabold text-violet-800">P · V = n · R · T</div>
+         <div class="text-sm font-bold text-slate-700">P · V = N · k · T</div>
+         <div class="text-xs text-slate-600">dengan N = n · Nₐ dan R = Nₐ · k</div>`,
+        [
+          '<b>P</b> = tekanan gas (Pa atau atm)',
+          '<b>V</b> = volume wadah (m³ atau L)',
+          '<b>n</b> = jumlah zat gas (mol)',
+          '<b>T</b> = suhu mutlak (K = °C + 273)',
+          '<b>R</b> = 8,314 J/(mol·K) = 0,0821 L·atm/(mol·K)'
+        ],
+        [
+          'Pengisian tabung oksigen medis dan elpiji',
+          'Perhitungan tekanan ban kendaraan saat cuaca panas',
+          'Balon udara panas dan balon cuaca stratosfer'
+        ]
+      ) + stageCardHTML(`
+        <div class="space-y-3 text-xs">
+          <div><div class="flex justify-between font-bold mb-1"><span>Jumlah Mol (n)</span><span id="id-n-v" class="tabular-nums text-violet-700">2,0 mol</span></div>
+            <input id="id-n" type="range" min="0.5" max="5" step="0.1" value="2" class="w-full accent-violet-700" /></div>
+          <div><div class="flex justify-between font-bold mb-1"><span>Volume Wadah (V)</span><span id="id-v-v" class="tabular-nums text-violet-700">20 L</span></div>
+            <input id="id-v" type="range" min="8" max="40" step="1" value="20" class="w-full accent-violet-700" /></div>
+          <div><div class="flex justify-between font-bold mb-1"><span>Suhu Mutlak (T)</span><span id="id-t-v" class="tabular-nums text-violet-700">300 K</span></div>
+            <input id="id-t" type="range" min="150" max="600" step="10" value="300" class="w-full accent-violet-700" /></div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
+            <div class="flex justify-between"><span>Tekanan (atm):</span><strong id="id-patm" class="tabular-nums text-violet-800">2,46 atm</strong></div>
+            <div class="flex justify-between"><span>Tekanan (kPa):</span><strong id="id-pkpa" class="tabular-nums">249,4 kPa</strong></div>
+            <div class="flex justify-between"><span>Jumlah Partikel (N):</span><strong id="id-N" class="tabular-nums">1,20 × 10²⁴</strong></div>
+            <div class="flex justify-between"><span>Suhu Celcius:</span><strong id="id-tc" class="tabular-nums">27 °C</strong></div>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-relaxed">Geser piston (Volume) atau naikkan suhu untuk melihat kecepatan partikel dan tekanan dinding berubah secara langsung.</p>
+        </div>
+      `);
+      bindMarkDone('ideal');
+
+      const canvas = document.getElementById('sim-canvas');
+      const stage = create3DStage(canvas, { rx: -0.28, ry: 0.45, camDist: 8.8 });
+      wireStageToolbar(main.querySelector('.sim-fs-panel'), stage);
+
+      const nEl = document.getElementById('id-n'), vEl = document.getElementById('id-v'), tEl = document.getElementById('id-t');
+      let bounds = { x0: -1.8, x1: 1.8, y0: -1.3, y1: 0.9, z0: -1.2, z1: 1.2 };
+      const pool = makeParticles(70, bounds, 1.5, '#a78bfa', 0.08);
+
+      function updateReadout() {
+        const n = Number(nEl.value), V = Number(vEl.value), T = Number(tEl.value);
+        const P_atm = (n * R_ATM * T) / V;
+        const P_kpa = (n * R_GAS * T) / (V * 1e-3) / 1000;
+        document.getElementById('id-n-v').textContent = `${n.toFixed(1).replace('.',',')} mol`;
+        document.getElementById('id-v-v').textContent = `${V} L`;
+        document.getElementById('id-t-v').textContent = `${T} K`;
+        document.getElementById('id-patm').textContent = `${P_atm.toFixed(2).replace('.',',')} atm`;
+        document.getElementById('id-pkpa').textContent = `${P_kpa.toFixed(1).replace('.',',')} kPa`;
+        document.getElementById('id-N').textContent = `${(n * 6.02).toFixed(2).replace('.',',')} × 10²³`;
+        document.getElementById('id-tc').textContent = `${T - 273} °C`;
+        return { n, V, T, P_atm };
+      }
+
+      let last = performance.now();
+      function tick(now) {
+        const dt = Math.min(0.04, (now - last) / 1000); last = now;
+        const { n, V, T, P_atm } = updateReadout();
+        const activeCount = Math.max(8, Math.min(70, Math.round(n * 14)));
+        const hRatio = 0.7 + ((V - 8) / 32) * 2.1; // piston height
+        bounds.y1 = bounds.y0 + hRatio;
+        const spScale = Math.sqrt(T / 300) * 1.15;
+
+        const active = pool.slice(0, activeCount);
+        stepParticles(active, bounds, spScale, dt);
+
+        // Color reflects temperature
+        const tempCol = T < 250 ? '#38bdf8' : T < 400 ? '#a78bfa' : T < 500 ? '#fb923c' : '#f43f5e';
+        stage.clearStudio(`P = ${P_atm.toFixed(2)} atm • T = ${T} K`);
+        // Fixed container frame
+        stage.box3D(-1.8, 1.8, -1.3, 1.5, -1.2, 1.2, 'rgba(148,163,184,0.32)', 'rgba(139,92,246,0.04)');
+        // Particles sorted by z
+        active.sort((a,b) => stage.project(a.x,a.y,a.z).z - stage.project(b.x,b.y,b.z).z);
+        active.forEach(p => stage.sphere3D([p.x, p.y, p.z], p.r, tempCol));
+        // Piston plate + handle
+        const py = bounds.y1;
+        stage.quad3D([[-1.78,py,-1.18],[1.78,py,-1.18],[1.78,py,1.18],[-1.78,py,1.18]], 'rgba(148,163,184,0.45)', '#e2e8f0', 2);
+        stage.line3D([0, py, 0], [0, py + 1.0, 0], '#cbd5e1', 6);
+        stage.quad3D([[-0.5, py+1.0, -0.2],[0.5, py+1.0, -0.2],[0.5, py+1.0, 0.2],[-0.5, py+1.0, 0.2]], '#64748b', '#e2e8f0', 1.5);
+        // Pressure arrows on walls
+        const arrowLen = Math.min(0.65, 0.16 + P_atm * 0.055);
+        stage.arrow3D([1.8, (bounds.y0+py)/2, 0], [1.8 + arrowLen, (bounds.y0+py)/2, 0], '#f59e0b', 2.4, 'P');
+        stage.arrow3D([0, py, 0], [0, py + arrowLen, 0], '#f59e0b', 2.4, '');
+
+        stage.state._syncZoom?.();
+        activeRAF = requestAnimationFrame(tick);
+      }
+      activeRAF = requestAnimationFrame(tick);
+    }
+
+    // 2. Boyle, Charles & Gay-Lussac
+    function modHukumGas() {
+      main.innerHTML = conceptHeaderHTML(
+        'Modul 2 • Hukum-Hukum Gas Klasik',
+        'Hukum Boyle, Charles & Gay-Lussac',
+        'Mengamati hubungan dua variabel gas saat variabel ketiga dijaga tetap (isotermal, isobarik, dan isokhorik).',
+        `<div class="text-sm font-bold text-violet-800">• Boyle (T tetap): P₁V₁ = P₂V₂</div>
+         <div class="text-sm font-bold text-violet-800">• Charles (P tetap): V₁/T₁ = V₂/T₂</div>
+         <div class="text-sm font-bold text-violet-800">• Gay-Lussac (V tetap): P₁/T₁ = P₂/T₂</div>`,
+        [
+          '<b>Isotermal</b> = proses pada suhu konstan (T tetap)',
+          '<b>Isobarik</b> = proses pada tekanan konstan (P tetap)',
+          '<b>Isokhorik</b> = proses pada volume konstan (V tetap)',
+          '<b>Hukum Gabungan</b>: (P₁V₁)/T₁ = (P₂V₂)/T₂'
+        ],
+        [
+          'Pompa sepeda (Hukum Boyle: menekan piston mengecilkan V, menaikkan P)',
+          'Balon yang mengembang saat dipanaskan (Hukum Charles)',
+          'Kaleng aerosol tidak boleh dibakar (Hukum Gay-Lussac)'
+        ]
+      ) + stageCardHTML(`
+        <div class="space-y-3 text-xs">
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-mode="boyle" class="hg-mode py-1.5 rounded-lg bg-violet-700 text-white font-bold">Boyle</button>
+            <button type="button" data-mode="charles" class="hg-mode py-1.5 rounded-lg bg-slate-100 text-slate-700 font-bold">Charles</button>
+            <button type="button" data-mode="gay" class="hg-mode py-1.5 rounded-lg bg-slate-100 text-slate-700 font-bold">Gay-Lussac</button>
+          </div>
+          <div><div class="flex justify-between font-bold mb-1"><span id="hg-sl-label">Volume (V)</span><span id="hg-sl-v" class="tabular-nums text-violet-700">20 L</span></div>
+            <input id="hg-sl" type="range" min="10" max="40" step="1" value="20" class="w-full accent-violet-700" /></div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
+            <div class="flex justify-between"><span>Proses:</span><strong id="hg-proc" class="text-violet-700">Isotermal (T=300 K)</strong></div>
+            <div class="flex justify-between"><span>P:</span><strong id="hg-p" class="tabular-nums">2,46 atm</strong></div>
+            <div class="flex justify-between"><span>V:</span><strong id="hg-v" class="tabular-nums">20,0 L</strong></div>
+            <div class="flex justify-between"><span>T:</span><strong id="hg-t" class="tabular-nums">300 K</strong></div>
+          </div>
+          <canvas id="hg-chart" width="280" height="155" class="w-full rounded-xl bg-slate-950 border border-slate-800"></canvas>
+        </div>
+      `);
+      bindMarkDone('hukumgas');
+
+      const canvas = document.getElementById('sim-canvas');
+      const chart = document.getElementById('hg-chart');
+      const cctx = chart.getContext('2d');
+      const stage = create3DStage(canvas, { rx: -0.25, ry: 0.42, camDist: 8.6 });
+      wireStageToolbar(main.querySelector('.sim-fs-panel'), stage);
+
+      let mode = 'boyle';
+      const sl = document.getElementById('hg-sl');
+      const pool = makeParticles(44, {x0:-1.2,x1:1.2,y0:-1.3,y1:0.9,z0:-1.0,z1:1.0}, 1.5, '#38bdf8', 0.08);
+
+      main.querySelectorAll('.hg-mode').forEach(b => b.addEventListener('click', () => {
+        mode = b.dataset.mode;
+        main.querySelectorAll('.hg-mode').forEach(x => {
+          x.className = `hg-mode py-1.5 rounded-lg font-bold ${x.dataset.mode === mode ? 'bg-violet-700 text-white' : 'bg-slate-100 text-slate-700'}`;
+        });
+        if (mode === 'boyle') { sl.min = 10; sl.max = 40; sl.value = 20; document.getElementById('hg-sl-label').textContent = 'Volume (V)'; }
+        if (mode === 'charles') { sl.min = 200; sl.max = 600; sl.value = 300; document.getElementById('hg-sl-label').textContent = 'Suhu (T)'; }
+        if (mode === 'gay') { sl.min = 200; sl.max = 600; sl.value = 300; document.getElementById('hg-sl-label').textContent = 'Suhu (T)'; }
+      }));
+
+      function drawChart(P, V, T) {
+        cctx.fillStyle = '#0f172a'; cctx.fillRect(0, 0, chart.width, chart.height);
+        cctx.strokeStyle = 'rgba(148,163,184,0.4)'; cctx.lineWidth = 1.2;
+        cctx.beginPath(); cctx.moveTo(36, 14); cctx.lineTo(36, 130); cctx.lineTo(266, 130); cctx.stroke();
+        cctx.fillStyle = '#cbd5e1'; cctx.font = 'bold 10px Inter, sans-serif';
+        cctx.strokeStyle = '#a78bfa'; cctx.lineWidth = 2.4;
+        cctx.beginPath();
+        let px = 36, py = 130;
+        if (mode === 'boyle') {
+          cctx.fillText('P (atm)', 4, 22); cctx.fillText('V (L)', 235, 146);
+          for (let v = 10; v <= 40; v++) {
+            const p = (2 * R_ATM * 300) / v;
+            const x = 36 + ((v - 10) / 30) * 224;
+            const y = 130 - Math.min(1, p / 5.5) * 108;
+            if (v === 10) cctx.moveTo(x, y); else cctx.lineTo(x, y);
+          }
+          cctx.stroke();
+          px = 36 + ((V - 10) / 30) * 224; py = 130 - Math.min(1, P / 5.5) * 108;
+        } else if (mode === 'charles') {
+          cctx.fillText('V (L)', 6, 22); cctx.fillText('T (K)', 235, 146);
+          cctx.moveTo(36 + (200/600)*224, 130 - ((2*R_ATM*200/2)/55)*108);
+          cctx.lineTo(36 + 224, 130 - ((2*R_ATM*600/2)/55)*108);
+          cctx.stroke();
+          px = 36 + (T / 600) * 224; py = 130 - Math.min(1, V / 55) * 108;
+        } else {
+          cctx.fillText('P (atm)', 4, 22); cctx.fillText('T (K)', 235, 146);
+          cctx.moveTo(36 + (200/600)*224, 130 - ((2*R_ATM*200/20)/5.5)*108);
+          cctx.lineTo(36 + 224, 130 - ((2*R_ATM*600/20)/5.5)*108);
+          cctx.stroke();
+          px = 36 + (T / 600) * 224; py = 130 - Math.min(1, P / 5.5) * 108;
+        }
+        cctx.fillStyle = '#fbbf24'; cctx.beginPath(); cctx.arc(px, py, 5, 0, Math.PI * 2); cctx.fill();
+      }
+
+      let last = performance.now();
+      function tick(now) {
+        const dt = Math.min(0.04, (now - last) / 1000); last = now;
+        const val = Number(sl.value);
+        let P, V, T, proc;
+        if (mode === 'boyle') { V = val; T = 300; P = (2 * R_ATM * T) / V; proc = 'Isotermal (T=300 K)'; document.getElementById('hg-sl-v').textContent = `${V} L`; }
+        else if (mode === 'charles') { T = val; P = 2.0; V = (2 * R_ATM * T) / P; proc = 'Isobarik (P=2,0 atm)'; document.getElementById('hg-sl-v').textContent = `${T} K`; }
+        else { T = val; V = 20; P = (2 * R_ATM * T) / V; proc = 'Isokhorik (V=20 L)'; document.getElementById('hg-sl-v').textContent = `${T} K`; }
+
+        document.getElementById('hg-proc').textContent = proc;
+        document.getElementById('hg-p').textContent = `${P.toFixed(2).replace('.',',')} atm`;
+        document.getElementById('hg-v').textContent = `${V.toFixed(1).replace('.',',')} L`;
+        document.getElementById('hg-t').textContent = `${T} K`;
+        drawChart(P, V, T);
+
+        const bounds = { x0: -1.3, x1: 1.3, y0: -1.3, y1: -1.3 + Math.max(0.65, Math.min(2.7, (V / 50) * 2.7)), z0: -1.0, z1: 1.0 };
+        stepParticles(pool, bounds, Math.sqrt(T / 300) * 1.15, dt);
+
+        const pCol = T < 280 ? '#38bdf8' : T < 440 ? '#a78bfa' : '#fb7185';
+        stage.clearStudio(`${proc.split(' ')[0]} • P=${P.toFixed(2)} atm`);
+        stage.box3D(-1.3, 1.3, -1.3, 1.5, -1.0, 1.0, 'rgba(148,163,184,0.35)', 'rgba(147,51,234,0.05)');
+        pool.forEach(p => stage.sphere3D([p.x,p.y,p.z], p.r, pCol));
+        const py = bounds.y1;
+        stage.quad3D([[-1.28,py,-0.98],[1.28,py,-0.98],[1.28,py,0.98],[-1.28,py,0.98]], 'rgba(203,213,225,0.45)', '#f8fafc', 2);
+        stage.line3D([0, py, 0], [0, py + 0.9, 0], '#cbd5e1', 5);
+        // Simple manometer bar on right
+        stage.box3D(1.7, 2.05, -1.3, 1.2, -0.15, 0.15, '#64748b');
+        const mh = -1.3 + Math.min(2.45, (P / 5.5) * 2.45);
+        stage.quad3D([[1.73,-1.28,0],[2.02,-1.28,0],[2.02,mh,0],[1.73,mh,0]], '#f59e0b', '#fde68a', 1);
+
+        stage.state._syncZoom?.();
+        activeRAF = requestAnimationFrame(tick);
+      }
+      activeRAF = requestAnimationFrame(tick);
+    }
+
+    // 3. Tekanan & Tumbukan Mikroskopis
+    function modTekanan() {
+      main.innerHTML = conceptHeaderHTML(
+        'Modul 3 • Pandangan Mikroskopis',
+        'Tekanan Gas & Tumbukan Dinding',
+        'Tekanan makroskopis muncul dari impuls total partikel-partikel gas yang menumbuk dinding wadah secara kontinu.',
+        `<div class="text-lg font-extrabold text-violet-800">P = (1/3) · (N m₀ v²_rms) / V</div>
+         <div class="text-sm font-bold text-slate-700">P = (2/3) · (N / V) · E_k</div>
+         <div class="text-xs text-slate-600">E_k rata-rata = (1/2) m₀ v²_rms = (3/2) k T</div>`,
+        [
+          '<b>N</b> = jumlah total partikel gas',
+          '<b>m₀</b> = massa satu molekul gas (kg)',
+          '<b>v_rms</b> = kelajuan efektif / root-mean-square (m/s)',
+          '<b>E_k</b> = energi kinetik rata-rata translasi (J)'
+        ],
+        [
+          'Tekanan udara di atmosfer Bumi',
+          'Sensor tekanan (barometer) bekerja dari gaya tumbukan molekul',
+          'Meningkatnya tekanan panci presto saat suhu naik'
+        ]
+      ) + stageCardHTML(`
+        <div class="space-y-3 text-xs">
+          <div><div class="flex justify-between font-bold mb-1"><span>Jumlah Partikel Simulasi</span><span id="tk-n-v" class="text-violet-700 tabular-nums">35</span></div>
+            <input id="tk-n" type="range" min="10" max="80" step="5" value="35" class="w-full accent-violet-700" /></div>
+          <div><div class="flex justify-between font-bold mb-1"><span>Suhu (T)</span><span id="tk-t-v" class="text-violet-700 tabular-nums">300 K</span></div>
+            <input id="tk-t" type="range" min="150" max="700" step="10" value="300" class="w-full accent-violet-700" /></div>
+          <div><div class="flex justify-between font-bold mb-1"><span>Massa Molar (Mᵣ)</span><span id="tk-m-v" class="text-violet-700 tabular-nums">28 g/mol (N₂)</span></div>
+            <input id="tk-m" type="range" min="2" max="44" step="2" value="28" class="w-full accent-violet-700" /></div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
+            <div class="flex justify-between"><span>Tumbukan / detik:</span><strong id="tk-hits" class="tabular-nums text-amber-600">0</strong></div>
+            <div class="flex justify-between"><span>v_rms (nyata):</span><strong id="tk-vrms" class="tabular-nums">517 m/s</strong></div>
+            <div class="flex justify-between"><span>E_k translasi rata-rata:</span><strong id="tk-ek" class="tabular-nums">6,21 × 10⁻²¹ J</strong></div>
+          </div>
+          <p class="text-[11px] text-slate-500">Perhatikan: partikel yang lebih ringan (Mᵣ kecil) bergerak lebih cepat sehingga frekuensi tumbukan meningkat, tetapi impuls per tumbukan lebih kecil.</p>
+        </div>
+      `);
+      bindMarkDone('tekanan');
+
+      const canvas = document.getElementById('sim-canvas');
+      const stage = create3DStage(canvas, { rx: -0.32, ry: 0.55, camDist: 8.4 });
+      wireStageToolbar(main.querySelector('.sim-fs-panel'), stage);
+
+      const bounds = { x0: -1.6, x1: 1.6, y0: -1.4, y1: 1.4, z0: -1.3, z1: 1.3 };
+      const pool = makeParticles(80, bounds, 1.8, '#c084fc', 0.08);
+      let hitHist = [], last = performance.now();
+
+      function tick(now) {
+        const dt = Math.min(0.04, (now - last) / 1000); last = now;
+        const N = Number(document.getElementById('tk-n').value);
+        const T = Number(document.getElementById('tk-t').value);
+        const Mr = Number(document.getElementById('tk-m').value);
+        document.getElementById('tk-n-v').textContent = N;
+        document.getElementById('tk-t-v').textContent = `${T} K`;
+        document.getElementById('tk-m-v').textContent = `${Mr} g/mol`;
+
+        const vrms = Math.sqrt((3 * R_GAS * T) / (Mr / 1000));
+        const ek = 1.5 * K_B * T;
+        document.getElementById('tk-vrms').textContent = `${Math.round(vrms)} m/s`;
+        document.getElementById('tk-ek').textContent = `${(ek * 1e21).toFixed(2).replace('.',',')} × 10⁻²¹ J`;
+
+        const active = pool.slice(0, N);
+        const spScale = Math.sqrt(T / 300) * Math.sqrt(28 / Mr) * 0.9;
+        const hits = stepParticles(active, bounds, spScale, dt);
+        hitHist.push({ t: now, h: hits });
+        hitHist = hitHist.filter(x => now - x.t <= 1000);
+        const hps = hitHist.reduce((a,b) => a + b.h, 0);
+        document.getElementById('tk-hits').textContent = `${hps} tumbukan/dtk`;
+
+        stage.clearStudio(`v_rms = ${Math.round(vrms)} m/s`);
+        stage.box3D(-1.6, 1.6, -1.4, 1.4, -1.3, 1.3, hits > 0 ? 'rgba(251,191,36,0.75)' : 'rgba(148,163,184,0.45)', 'rgba(124,58,237,0.05)');
+        const r = Math.min(0.13, 0.055 + (Mr / 44) * 0.065);
+        active.forEach(p => { p.r = r; stage.sphere3D([p.x, p.y, p.z], r, '#c084fc'); });
+        // Show velocity vector on first 3 particles
+        active.slice(0, 3).forEach(p => {
+          const s = 0.25 * spScale;
+          stage.arrow3D([p.x,p.y,p.z], [p.x+p.vx*s, p.y+p.vy*s, p.z+p.vz*s], '#34d399', 1.8);
+        });
+        stage.state._syncZoom?.();
+        activeRAF = requestAnimationFrame(tick);
+      }
+      activeRAF = requestAnimationFrame(tick);
+    }
+
+    // 4. Kelajuan Molekul & Distribusi Maxwell-Boltzmann
+    function modKelajuan() {
+      main.innerHTML = conceptHeaderHTML(
+        'Modul 4 • Distribusi Kecepatan',
+        'Kelajuan Molekul (v_p, v_avg, v_rms)',
+        'Bandingkan kecepatan distribusi Maxwell-Boltzmann antara gas ringan dan berat pada suhu yang sama.',
+        `<div class="text-xs sm:text-sm font-bold text-violet-800">v_p = √(2RT / M) ≈ 1,41 √(RT/M)</div>
+         <div class="text-xs sm:text-sm font-bold text-violet-800">v_avg = √(8RT / πM) ≈ 1,60 √(RT/M)</div>
+         <div class="text-xs sm:text-sm font-bold text-violet-800">v_rms = √(3RT / M) ≈ 1,73 √(RT/M)</div>`,
+        [
+          '<b>v_p</b> = kelajuan paling mungkin (puncak kurva)',
+          '<b>v_avg</b> = kelajuan rata-rata seluruh molekul',
+          '<b>v_rms</b> = kelajuan efektif (akar rata-rata kuadrat)',
+          '<b>M</b> = massa molar gas (kg/mol)'
+        ],
+        [
+          'Alasan atmosfer Bumi kehilangan H₂ dan He tetapi menahan N₂ dan O₂',
+          'Pemisahan isotop uranium melalui metode sentrifugasi',
+          'Laju reaksi kimia yang meningkat saat suhu dinaikkan'
+        ]
+      ) + stageCardHTML(`
+        <div class="space-y-3 text-xs">
+          <div><label class="font-bold block mb-1">Gas A (Biru)</label>
+            <select id="kl-g1" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">${Object.entries(GASES).map(([k,g])=>`<option value="${k}" ${k==='he'?'selected':''}>${g.name} (${g.Mr} g/mol)</option>`).join('')}</select></div>
+          <div><label class="font-bold block mb-1">Gas B (Merah Muda)</label>
+            <select id="kl-g2" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">${Object.entries(GASES).map(([k,g])=>`<option value="${k}" ${k==='o2'?'selected':''}>${g.name} (${g.Mr} g/mol)</option>`).join('')}</select></div>
+          <div><div class="flex justify-between font-bold mb-1"><span>Suhu (T)</span><span id="kl-t-v" class="text-violet-700 tabular-nums">300 K</span></div>
+            <input id="kl-t" type="range" min="100" max="800" step="20" value="300" class="w-full accent-violet-700" /></div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1 text-[11px]" id="kl-stats"></div>
+          <canvas id="kl-chart" width="280" height="150" class="w-full rounded-xl bg-slate-950 border border-slate-800"></canvas>
+        </div>
+      `);
+      bindMarkDone('kelajuan');
+
+      const canvas = document.getElementById('sim-canvas');
+      const chart = document.getElementById('kl-chart'), cctx = chart.getContext('2d');
+      const stage = create3DStage(canvas, { rx: -0.24, ry: 0.35, camDist: 8.8 });
+      wireStageToolbar(main.querySelector('.sim-fs-panel'), stage);
+
+      const bA = { x0: -2.3, x1: -0.15, y0: -1.3, y1: 1.2, z0: -1.0, z1: 1.0 };
+      const bB = { x0: 0.15, x1: 2.3, y0: -1.3, y1: 1.2, z0: -1.0, z1: 1.0 };
+      const pA = makeParticles(24, bA, 1.5, '#38bdf8', 0.075);
+      const pB = makeParticles(24, bB, 1.5, '#f472b6', 0.095);
+
+      function mb(v, M, T) {
+        const a = M / (2 * R_GAS * T);
+        return 4 * Math.PI * Math.pow(a / Math.PI, 1.5) * v * v * Math.exp(-a * v * v);
+      }
+
+      function drawMB(g1, g2, T) {
+        cctx.fillStyle = '#0f172a'; cctx.fillRect(0, 0, chart.width, chart.height);
+        cctx.strokeStyle = 'rgba(148,163,184,0.35)'; cctx.lineWidth = 1;
+        cctx.beginPath(); cctx.moveTo(20, 130); cctx.lineTo(270, 130); cctx.stroke();
+        const vMax = 2600;
+        let maxP = 0;
+        for (let v = 0; v <= vMax; v += 25) maxP = Math.max(maxP, mb(v, g1.M, T), mb(v, g2.M, T));
+        const plot = (g, col) => {
+          cctx.strokeStyle = col; cctx.lineWidth = 2.2; cctx.beginPath();
+          for (let v = 0; v <= vMax; v += 20) {
+            const x = 20 + (v / vMax) * 246;
+            const y = 130 - (mb(v, g.M, T) / (maxP || 1)) * 108;
+            if (v === 0) cctx.moveTo(x, y); else cctx.lineTo(x, y);
+          }
+          cctx.stroke();
+        };
+        plot(g1, '#38bdf8'); plot(g2, '#f472b6');
+        cctx.fillStyle = '#cbd5e1'; cctx.font = 'bold 9px Inter, sans-serif';
+        cctx.fillText('0', 18, 143); cctx.fillText('1300 m/s', 120, 143); cctx.fillText('2600', 246, 143);
+      }
+
+      let last = performance.now();
+      function tick(now) {
+        const dt = Math.min(0.04, (now - last) / 1000); last = now;
+        const g1 = GASES[document.getElementById('kl-g1').value];
+        const g2 = GASES[document.getElementById('kl-g2').value];
+        const T = Number(document.getElementById('kl-t').value);
+        document.getElementById('kl-t-v').textContent = `${T} K`;
+        const vrms1 = Math.sqrt(3*R_GAS*T/g1.M), vp1 = Math.sqrt(2*R_GAS*T/g1.M);
+        const vrms2 = Math.sqrt(3*R_GAS*T/g2.M), vp2 = Math.sqrt(2*R_GAS*T/g2.M);
+        document.getElementById('kl-stats').innerHTML = `
+          <div class="flex justify-between text-sky-700 font-bold"><span>${g1.name}</span><span>v_rms ${Math.round(vrms1)} • v_p ${Math.round(vp1)} m/s</span></div>
+          <div class="flex justify-between text-pink-700 font-bold"><span>${g2.name}</span><span>v_rms ${Math.round(vrms2)} • v_p ${Math.round(vp2)} m/s</span></div>`;
+        drawMB(g1, g2, T);
+
+        stepParticles(pA, bA, vrms1 / 600, dt);
+        stepParticles(pB, bB, vrms2 / 600, dt);
+
+        stage.clearStudio(`Komparasi T = ${T} K`);
+        stage.box3D(-2.3, -0.15, -1.3, 1.2, -1.0, 1.0, 'rgba(56,189,248,0.55)', 'rgba(56,189,248,0.05)');
+        stage.box3D(0.15, 2.3, -1.3, 1.2, -1.0, 1.0, 'rgba(244,114,182,0.55)', 'rgba(244,114,182,0.05)');
+        pA.forEach(p => stage.sphere3D([p.x,p.y,p.z], p.r, '#38bdf8'));
+        pB.forEach(p => stage.sphere3D([p.x,p.y,p.z], p.r, '#f472b6'));
+        stage.state._syncZoom?.();
+        activeRAF = requestAnimationFrame(tick);
+      }
+      activeRAF = requestAnimationFrame(tick);
+    }
+
+    // 5. Teorema Ekipartisi & Energi Dalam
+    function modEkipartisi() {
+      main.innerHTML = conceptHeaderHTML(
+        'Modul 5 • Derajat Kebebasan',
+        'Teorema Ekipartisi & Energi Dalam (U)',
+        'Setiap derajat kebebasan molekul gas menyumbangkan energi kinetik rata-rata sebesar ½ kT.',
+        `<div class="text-lg font-extrabold text-violet-800">U = (f / 2) · n · R · T</div>
+         <div class="text-sm font-bold text-slate-700">E_k = (f / 2) · k · T</div>
+         <div class="text-xs text-slate-600">f = 3 (mono), 5 (diatomik sedang), 7 (diatomik tinggi), 6 (poliatomik)</div>`,
+        [
+          '<b>f</b> = derajat kebebasan gerak molekul',
+          '<b>U</b> = energi dalam total gas ideal (J)',
+          '<b>Translasi</b> = 3 arah (x, y, z)',
+          '<b>Rotasi</b> = 2 sumbu (diatomik) / 3 sumbu (poliatomik)'
+        ],
+        [
+          'Perbedaan efisiensi mesin yang memakai helium vs nitrogen',
+          'Penyimpanan energi termal pada gas bersuhu sangat tinggi',
+          'Analisis spektroskopi getaran dan rotasi molekul'
+        ]
+      ) + stageCardHTML(`
+        <div class="space-y-3 text-xs">
+          <div class="space-y-1.5">
+            <label class="font-bold block">Jenis Molekul Gas</label>
+            <button type="button" data-f="3" class="ek-btn w-full text-left px-3 py-2 rounded-lg bg-violet-700 text-white font-bold">Monoatomik (He, Ar) • f = 3</button>
+            <button type="button" data-f="5" class="ek-btn w-full text-left px-3 py-2 rounded-lg bg-slate-100 text-slate-700 font-bold">Diatomik Sedang (N₂, O₂) • f = 5</button>
+            <button type="button" data-f="7" class="ek-btn w-full text-left px-3 py-2 rounded-lg bg-slate-100 text-slate-700 font-bold">Diatomik Tinggi (Vibrasi) • f = 7</button>
+            <button type="button" data-f="6" class="ek-btn w-full text-left px-3 py-2 rounded-lg bg-slate-100 text-slate-700 font-bold">Poliatomik (CO₂, NH₃) • f = 6</button>
+          </div>
+          <div><div class="flex justify-between font-bold mb-1"><span>Jumlah Mol (n)</span><span id="ek-n-v" class="tabular-nums text-violet-700">2,0 mol</span></div>
+            <input id="ek-n" type="range" min="1" max="5" step="0.5" value="2" class="w-full accent-violet-700" /></div>
+          <div><div class="flex justify-between font-bold mb-1"><span>Suhu (T)</span><span id="ek-t-v" class="tabular-nums text-violet-700">300 K</span></div>
+            <input id="ek-t" type="range" min="150" max="1200" step="50" value="300" class="w-full accent-violet-700" /></div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+            <div class="flex justify-between"><span>Energi Dalam (U):</span><strong id="ek-U" class="tabular-nums text-violet-800">7,48 kJ</strong></div>
+            <div class="flex justify-between"><span>E_k per molekul:</span><strong id="ek-ek" class="tabular-nums">6,21 × 10⁻²¹ J</strong></div>
+          </div>
+        </div>
+      `);
+      bindMarkDone('ekipartisi');
+
+      const canvas = document.getElementById('sim-canvas');
+      const stage = create3DStage(canvas, { rx: -0.26, ry: 0.48, camDist: 7.5 });
+      wireStageToolbar(main.querySelector('.sim-fs-panel'), stage);
+
+      let f = 3, tAnim = 0;
+      main.querySelectorAll('.ek-btn').forEach(b => b.addEventListener('click', () => {
+        f = Number(b.dataset.f);
+        main.querySelectorAll('.ek-btn').forEach(x => {
+          x.className = `ek-btn w-full text-left px-3 py-2 rounded-lg font-bold ${Number(x.dataset.f)===f ? 'bg-violet-700 text-white' : 'bg-slate-100 text-slate-700'}`;
+        });
+      }));
+
+      let last = performance.now();
+      function tick(now) {
+        const dt = Math.min(0.04, (now - last) / 1000); last = now;
+        const n = Number(document.getElementById('ek-n').value);
+        const T = Number(document.getElementById('ek-t').value);
+        document.getElementById('ek-n-v').textContent = `${n.toFixed(1).replace('.',',')} mol`;
+        document.getElementById('ek-t-v').textContent = `${T} K`;
+        const U = (f / 2) * n * R_GAS * T;
+        const ek = (f / 2) * K_B * T;
+        document.getElementById('ek-U').textContent = `${(U/1000).toFixed(2).replace('.',',')} kJ`;
+        document.getElementById('ek-ek').textContent = `${(ek*1e21).toFixed(2).replace('.',',')} × 10⁻²¹ J`;
+
+        tAnim += dt * Math.sqrt(T / 300) * 1.4;
+        stage.clearStudio(`f = ${f} • U = ${(U/1000).toFixed(2)} kJ`);
+
+        // Translasi axes arrows
+        stage.arrow3D([0,0,0], [2.1,0,0], '#ef4444', 1.8, 'x');
+        stage.arrow3D([0,0,0], [0,2.1,0], '#22c55e', 1.8, 'y');
+        stage.arrow3D([0,0,0], [0,0,2.1], '#3b82f6', 1.8, 'z');
+
+        const cx = Math.sin(tAnim * 1.2) * 0.55;
+        const cy = Math.cos(tAnim * 0.9) * 0.45;
+        const cz = Math.sin(tAnim * 0.7) * 0.35;
+
+        if (f === 3) {
+          stage.sphere3D([cx, cy, cz], 0.45, '#a78bfa');
+        } else if (f === 5 || f === 7) {
+          const vib = f === 7 ? Math.sin(tAnim * 8.5) * 0.25 : 0;
+          const bond = 0.72 + vib;
+          const ang = tAnim * 1.8;
+          const dx = Math.cos(ang) * bond, dy = Math.sin(ang) * bond * 0.7;
+          const dz = Math.sin(ang * 0.6) * bond * 0.5;
+          stage.line3D([cx - dx, cy - dy, cz - dz], [cx + dx, cy + dy, cz + dz], f===7 ? '#fbbf24' : '#e2e8f0', 7);
+          stage.sphere3D([cx - dx, cy - dy, cz - dz], 0.34, '#60a5fa');
+          stage.sphere3D([cx + dx, cy + dy, cz + dz], 0.34, '#60a5fa');
+        } else {
+          // Poliatomik (trigonal/pyramid-like)
+          const ang = tAnim * 1.6;
+          stage.sphere3D([cx, cy, cz], 0.32, '#f43f5e');
+          for (let k = 0; k < 3; k++) {
+            const a = ang + (k * Math.PI * 2) / 3;
+            const px = cx + Math.cos(a) * 0.85, py = cy + Math.sin(a) * 0.55, pz = cz + Math.sin(a + ang) * 0.6;
+            stage.line3D([cx, cy, cz], [px, py, pz], '#cbd5e1', 5);
+            stage.sphere3D([px, py, pz], 0.24, '#34d399');
+          }
+        }
+        stage.state._syncZoom?.();
+        activeRAF = requestAnimationFrame(tick);
+      }
+      activeRAF = requestAnimationFrame(tick);
+    }
+
+    // 6. Difusi & Hukum Graham
+    function modDifusi() {
+      main.innerHTML = conceptHeaderHTML(
+        'Modul 6 • Difusi & Efusi',
+        'Hukum Graham tentang Difusi Gas',
+        'Gas bermassa molar lebih kecil berdifusi lebih cepat sehingga menempuh jarak lebih jauh dalam waktu yang sama.',
+        `<div class="text-lg font-extrabold text-violet-800">r₁ / r₂ = √(M₂ / M₁)</div>
+         <div class="text-sm font-bold text-slate-700">x₁ / x₂ = √(M₂ / M₁)</div>`,
+        [
+          '<b>r₁, r₂</b> = laju difusi / efusi gas 1 dan gas 2',
+          '<b>M₁, M₂</b> = massa molar gas (g/mol atau kg/mol)',
+          '<b>x₁, x₂</b> = jarak tempuh pertemuan dalam tabung panjang L'
+        ],
+        [
+          'Eksperimen cincin putih NH₄Cl dari difusi NH₃ dan HCl',
+          'Penyebaran aroma parfum di dalam ruangan',
+          'Bocornya gas helium lebih cepat dari balon lateks dibanding udara'
+        ]
+      ) + stageCardHTML(`
+        <div class="space-y-3 text-xs">
+          <div><label class="font-bold block mb-1">Gas Kiri (r₁)</label>
+            <select id="df-g1" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">${Object.entries(GASES).map(([k,g])=>`<option value="${k}" ${k==='nh3'?'selected':''}>${g.name} (${g.Mr})</option>`).join('')}</select></div>
+          <div><label class="font-bold block mb-1">Gas Kanan (r₂)</label>
+            <select id="df-g2" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">${Object.entries(GASES).map(([k,g])=>`<option value="${k}" ${k==='hcl'?'selected':''}>${g.name} (${g.Mr})</option>`).join('')}</select></div>
+          <div class="flex gap-2">
+            <button type="button" id="df-start" class="flex-1 py-2 rounded-lg bg-violet-700 hover:bg-violet-800 text-white font-bold">▶ Mulai Difusi</button>
+            <button type="button" id="df-reset" class="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 font-bold">↺</button>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+            <div class="flex justify-between"><span>Rasio r₁/r₂:</span><strong id="df-ratio" class="tabular-nums text-violet-800">1,47</strong></div>
+            <div class="flex justify-between"><span>Titik temu (dari kiri):</span><strong id="df-meet" class="tabular-nums">59,4% L</strong></div>
+          </div>
+        </div>
+      `);
+      bindMarkDone('difusi');
+
+      const canvas = document.getElementById('sim-canvas');
+      const stage = create3DStage(canvas, { rx: -0.22, ry: 0.2, camDist: 9.2 });
+      wireStageToolbar(main.querySelector('.sim-fs-panel'), stage);
+
+      let running = true, prog = 0;
+      document.getElementById('df-start').addEventListener('click', () => { running = true; if (prog >= 1) prog = 0; });
+      document.getElementById('df-reset').addEventListener('click', () => { prog = 0; running = false; });
+
+      let last = performance.now();
+      function tick(now) {
+        const dt = Math.min(0.04, (now - last) / 1000); last = now;
+        const g1 = GASES[document.getElementById('df-g1').value];
+        const g2 = GASES[document.getElementById('df-g2').value];
+        const ratio = Math.sqrt(g2.Mr / g1.Mr);
+        const frac = ratio / (1 + ratio); // meeting position from left [0..1]
+        document.getElementById('df-ratio').textContent = ratio.toFixed(2).replace('.',',');
+        document.getElementById('df-meet').textContent = `${(frac*100).toFixed(1).replace('.',',')}% L`;
+
+        if (running) prog = Math.min(1, prog + dt * 0.25);
+
+        const xL = -2.6, xR = 2.6, xMeet = xL + (xR - xL) * frac;
+        const f1 = xL + (xMeet - xL) * prog;
+        const f2 = xR - (xR - xMeet) * prog;
+
+        stage.clearStudio(`Titik temu ${(frac*100).toFixed(1)}% dari kiri`);
+        // Glass tube
+        stage.box3D(xL, xR, -0.6, 0.6, -0.6, 0.6, 'rgba(148,163,184,0.45)', 'rgba(255,255,255,0.03)');
+        // Cloud 1
+        stage.quad3D([[xL,-0.55,0],[f1,-0.55,0],[f1,0.55,0],[xL,0.55,0]], 'rgba(52,211,153,0.32)');
+        // Cloud 2
+        stage.quad3D([[f2,-0.55,0],[xR,-0.55,0],[xR,0.55,0],[f2,0.55,0]], 'rgba(251,191,36,0.32)');
+        // Moving front particles
+        for (let i = 0; i < 12; i++) {
+          const y = Math.sin(now * 0.005 + i) * 0.4;
+          const z = Math.cos(now * 0.004 + i * 1.3) * 0.35;
+          stage.sphere3D([xL + ((f1 - xL) * (i + 1) / 12), y, z], 0.08, g1.color);
+          stage.sphere3D([xR - ((xR - f2) * (i + 1) / 12), -y, z], 0.095, g2.color);
+        }
+        // Reaction ring when met
+        if (prog > 0.96) {
+          stage.quad3D([[xMeet-0.08,-0.58,-0.55],[xMeet+0.08,-0.58,-0.55],[xMeet+0.08,0.58,0.55],[xMeet-0.08,0.58,0.55]], 'rgba(255,255,255,0.8)', '#ffffff', 2);
+        }
+        stage.arrow3D([xL, -0.95, 0], [xMeet, -0.95, 0], '#34d399', 2, `x₁`);
+        stage.arrow3D([xR, -0.95, 0], [xMeet, -0.95, 0], '#fbbf24', 2, `x₂`);
+
+        stage.state._syncZoom?.();
+        activeRAF = requestAnimationFrame(tick);
+      }
+      activeRAF = requestAnimationFrame(tick);
+    }
+
+    // 7. Kapasitas Kalor Gas (Cp, Cv & Hubungan Mayer)
+    function modKalor() {
+      main.innerHTML = conceptHeaderHTML(
+        'Modul 7 • Kapasitas Kalor Gas',
+        'Cₚ, Cᵥ & Hubungan Mayer',
+        'Pemanasan gas pada tekanan tetap memerlukan kalor lebih besar daripada volume tetap karena sebagian energi dipakai melakukan usaha luar.',
+        `<div class="text-sm font-bold text-violet-800">Cᵥ = (f / 2) n R &nbsp;|&nbsp; Cₚ = Cᵥ + n R</div>
+         <div class="text-sm font-bold text-slate-700">γ = Cₚ / Cᵥ = (f + 2) / f</div>`,
+        [
+          '<b>Cᵥ</b> = kapasitas kalor volume tetap (isokhorik)',
+          '<b>Cₚ</b> = kapasitas kalor tekanan tetap (isobarik)',
+          '<b>γ</b> = konstanta Laplace (1,67 mono • 1,40 di • 1,33 poli)'
+        ],
+        [
+          'Menghitung kecepatan rambat bunyi di udara (v = √(γRT/M))',
+          'Siklus kompresi dan ekspansi adiabatik pada mesin diesel',
+          'Perancangan sistem pendingin dan kompresor gas'
+        ]
+      ) + stageCardHTML(`
+        <div class="space-y-3 text-xs">
+          <div><label class="font-bold block mb-1">Jenis Gas</label>
+            <select id="klr-g" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">
+              <option value="3">Monoatomik (He, Ar) — f=3, γ=1,67</option>
+              <option value="5" selected>Diatomik (N₂, O₂) — f=5, γ=1,40</option>
+              <option value="6">Poliatomik (CO₂) — f=6, γ=1,33</option>
+            </select></div>
+          <div><div class="flex justify-between font-bold mb-1"><span>Kenaikan Suhu (ΔT)</span><span id="klr-dt-v" class="text-violet-700 tabular-nums">100 K</span></div>
+            <input id="klr-dt" type="range" min="20" max="200" step="10" value="100" class="w-full accent-violet-700" /></div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
+            <div class="flex justify-between"><span>Q Isokhorik (ΔU):</span><strong id="klr-qv" class="tabular-nums text-sky-700">2,08 kJ</strong></div>
+            <div class="flex justify-between"><span>Q Isobarik (ΔU + W):</span><strong id="klr-qp" class="tabular-nums text-rose-700">2,91 kJ</strong></div>
+            <div class="flex justify-between"><span>Usaha Luar (W = PΔV):</span><strong id="klr-w" class="tabular-nums text-amber-700">0,83 kJ</strong></div>
+            <div class="flex justify-between"><span>Rasio γ = Cₚ/Cᵥ:</span><strong id="klr-gam" class="tabular-nums">1,40</strong></div>
+          </div>
+          <p class="text-[11px] text-slate-500">Kiri: Volume Tetap (piston terkunci). Kanan: Tekanan Tetap (piston naik menghasilkan usaha W = nRΔT).</p>
+        </div>
+      `);
+      bindMarkDone('kalor');
+
+      const canvas = document.getElementById('sim-canvas');
+      const stage = create3DStage(canvas, { rx: -0.25, ry: 0.3, camDist: 8.8 });
+      wireStageToolbar(main.querySelector('.sim-fs-panel'), stage);
+
+      const pL = makeParticles(22, {x0:-2.1,x1:-0.4,y0:-1.2,y1:0.2,z0:-0.9,z1:0.9}, 1.2, '#38bdf8', 0.08);
+      const pR = makeParticles(22, {x0:0.4,x1:2.1,y0:-1.2,y1:0.2,z0:-0.9,z1:0.9}, 1.2, '#fb7185', 0.08);
+      let last = performance.now();
+
+      function tick(now) {
+        const dt = Math.min(0.04, (now - last) / 1000); last = now;
+        const f = Number(document.getElementById('klr-g').value);
+        const dT = Number(document.getElementById('klr-dt').value);
+        document.getElementById('klr-dt-v').textContent = `${dT} K`;
+        const Qv = (f / 2) * R_GAS * dT;
+        const W = R_GAS * dT;
+        const Qp = Qv + W;
+        const gam = (f + 2) / f;
+        document.getElementById('klr-qv').textContent = `${(Qv/1000).toFixed(2).replace('.',',')} kJ`;
+        document.getElementById('klr-qp').textContent = `${(Qp/1000).toFixed(2).replace('.',',')} kJ`;
+        document.getElementById('klr-w').textContent = `${(W/1000).toFixed(2).replace('.',',')} kJ`;
+        document.getElementById('klr-gam').textContent = gam.toFixed(2).replace('.',',');
+
+        const lift = (dT / 200) * 1.15;
+        const bL = { x0:-2.1, x1:-0.4, y0:-1.2, y1:0.2, z0:-0.9, z1:0.9 };
+        const bR = { x0:0.4, x1:2.1, y0:-1.2, y1:0.2 + lift, z0:-0.9, z1:0.9 };
+        const sp = 0.8 + (dT / 200) * 1.2;
+        stepParticles(pL, bL, sp, dt);
+        stepParticles(pR, bR, sp, dt);
+
+        stage.clearStudio(`Isokhorik vs Isobarik (ΔT=${dT} K)`);
+        stage.box3D(-2.1, -0.4, -1.2, 1.4, -0.9, 0.9, 'rgba(56,189,248,0.55)', 'rgba(56,189,248,0.04)');
+        stage.box3D(0.4, 2.1, -1.2, 1.4, -0.9, 0.9, 'rgba(251,113,133,0.55)', 'rgba(251,113,133,0.04)');
+        pL.forEach(p => stage.sphere3D([p.x,p.y,p.z], p.r, '#38bdf8'));
+        pR.forEach(p => stage.sphere3D([p.x,p.y,p.z], p.r, '#fb7185'));
+        // Pistons
+        stage.quad3D([[-2.08,0.2,-0.88],[-0.42,0.2,-0.88],[-0.42,0.2,0.88],[-2.08,0.2,0.88]], 'rgba(148,163,184,0.65)', '#e2e8f0', 2);
+        stage.quad3D([[0.42,bR.y1,-0.88],[2.08,bR.y1,-0.88],[2.08,bR.y1,0.88],[0.42,bR.y1,0.88]], 'rgba(251,191,36,0.65)', '#fde68a', 2);
+        if (lift > 0.1) stage.arrow3D([1.25, bR.y1, 0], [1.25, bR.y1 + 0.55, 0], '#fbbf24', 2.4, 'W');
+
+        stage.state._syncZoom?.();
+        activeRAF = requestAnimationFrame(tick);
+      }
+      activeRAF = requestAnimationFrame(tick);
+    }
+
+    // 8. Lab Bebas Gas Ideal (Sandbox)
+    function modSandbox() {
+      let logs = [];
+      main.innerHTML = conceptHeaderHTML(
+        'Modul 8 • Eksperimen Terbuka',
+        'Lab Bebas Gas Ideal (Sandbox 3D)',
+        'Pilih jenis gas nyata, atur bebas jumlah mol, volume, dan suhu, lalu catat hasil pengukuran ke dalam tabel.',
+        `<div class="text-sm font-bold text-violet-800">ρ = (P · M) / (R · T)</div>
+         <div class="text-sm font-bold text-slate-700">v_rms = √(3RT / M) • U = (f/2) nRT</div>`,
+        [
+          '<b>ρ</b> = massa jenis gas (kg/m³)',
+          '<b>γ</b> = rasio kapasitas kalor gas',
+          'Klik <b>Catat Data</b> untuk menyimpan kombinasi variabel'
+        ],
+        [
+          'Verifikasi tabel pengamatan praktikum gas ideal',
+          'Simulasi cepat berbagai gas (He, H₂, N₂, O₂, CO₂)'
+        ]
+      ) + stageCardHTML(`
+        <div class="space-y-3 text-xs">
+          <div><label class="font-bold block mb-1">Pilih Gas</label>
+            <select id="sb-g" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">${Object.entries(GASES).map(([k,g])=>`<option value="${k}" ${k==='n2'?'selected':''}>${g.name} (${g.type})</option>`).join('')}</select></div>
+          <div><div class="flex justify-between font-bold mb-1"><span>n (mol)</span><span id="sb-n-v" class="tabular-nums text-violet-700">2,0</span></div>
+            <input id="sb-n" type="range" min="0.5" max="6" step="0.5" value="2" class="w-full accent-violet-700" /></div>
+          <div><div class="flex justify-between font-bold mb-1"><span>V (L)</span><span id="sb-v-v" class="tabular-nums text-violet-700">25</span></div>
+            <input id="sb-v" type="range" min="5" max="60" step="1" value="25" class="w-full accent-violet-700" /></div>
+          <div><div class="flex justify-between font-bold mb-1"><span>T (K)</span><span id="sb-t-v" class="tabular-nums text-violet-700">300</span></div>
+            <input id="sb-t" type="range" min="150" max="750" step="10" value="300" class="w-full accent-violet-700" /></div>
+          <div class="grid grid-cols-2 gap-1.5 text-[11px] bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+            <div>P: <strong id="sb-p" class="tabular-nums">-</strong></div>
+            <div>ρ: <strong id="sb-rho" class="tabular-nums">-</strong></div>
+            <div>v_rms: <strong id="sb-vrms" class="tabular-nums">-</strong></div>
+            <div>U: <strong id="sb-u" class="tabular-nums">-</strong></div>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" id="sb-log" class="flex-1 py-2 rounded-lg bg-violet-700 hover:bg-violet-800 text-white font-bold">+ Catat Data</button>
+            <button type="button" id="sb-clr" class="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 font-bold">Bersih</button>
+          </div>
+        </div>
+      `) + `<section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 overflow-x-auto">
+        <h4 class="font-extrabold text-sm text-slate-900 mb-2">Tabel Hasil Pengamatan (maks. 8 baris)</h4>
+        <table class="w-full text-xs text-left">
+          <thead class="bg-slate-50 text-slate-600"><tr><th class="p-2">Gas</th><th class="p-2">n (mol)</th><th class="p-2">V (L)</th><th class="p-2">T (K)</th><th class="p-2">P (atm)</th><th class="p-2">v_rms (m/s)</th><th class="p-2">U (kJ)</th></tr></thead>
+          <tbody id="sb-tbody" class="divide-y divide-slate-100"><tr><td colspan="7" class="p-3 text-center text-slate-400">Belum ada data tercatat.</td></tr></tbody>
+        </table>
+      </section>`;
+      bindMarkDone('sandbox');
+
+      const canvas = document.getElementById('sim-canvas');
+      const stage = create3DStage(canvas, { rx: -0.3, ry: 0.5, camDist: 8.8 });
+      wireStageToolbar(main.querySelector('.sim-fs-panel'), stage);
+      const pool = makeParticles(70, {x0:-1.7,x1:1.7,y0:-1.3,y1:1.0,z0:-1.1,z1:1.1}, 1.5, '#a78bfa', 0.08);
+
+      function getVals() {
+        const g = GASES[document.getElementById('sb-g').value];
+        const n = Number(document.getElementById('sb-n').value);
+        const V = Number(document.getElementById('sb-v').value);
+        const T = Number(document.getElementById('sb-t').value);
+        const P_atm = (n * R_ATM * T) / V;
+        const P_pa = (n * R_GAS * T) / (V * 1e-3);
+        const rho = (P_pa * g.M) / (R_GAS * T);
+        const vrms = Math.sqrt((3 * R_GAS * T) / g.M);
+        const U = (g.f / 2) * n * R_GAS * T / 1000;
+        return { g, n, V, T, P_atm, rho, vrms, U };
+      }
+      function renderLog() {
+        const tb = document.getElementById('sb-tbody');
+        tb.innerHTML = logs.length ? logs.map(r => `<tr><td class="p-2 font-bold">${r.gas}</td><td class="p-2">${r.n}</td><td class="p-2">${r.V}</td><td class="p-2">${r.T}</td><td class="p-2">${r.P}</td><td class="p-2">${r.vrms}</td><td class="p-2">${r.U}</td></tr>`).join('') :
+          `<tr><td colspan="7" class="p-3 text-center text-slate-400">Belum ada data tercatat.</td></tr>`;
+      }
+      document.getElementById('sb-log').addEventListener('click', () => {
+        const v = getVals();
+        logs.unshift({ gas: v.g.name, n: v.n, V: v.V, T: v.T, P: v.P_atm.toFixed(2), vrms: Math.round(v.vrms), U: v.U.toFixed(2) });
+        if (logs.length > 8) logs.pop();
+        renderLog();
+      });
+      document.getElementById('sb-clr').addEventListener('click', () => { logs = []; renderLog(); });
+
+      let last = performance.now();
+      function tick(now) {
+        const dt = Math.min(0.04, (now - last) / 1000); last = now;
+        const v = getVals();
+        document.getElementById('sb-n-v').textContent = v.n;
+        document.getElementById('sb-v-v').textContent = v.V;
+        document.getElementById('sb-t-v').textContent = v.T;
+        document.getElementById('sb-p').textContent = `${v.P_atm.toFixed(2)} atm`;
+        document.getElementById('sb-rho').textContent = `${v.rho.toFixed(2)} kg/m³`;
+        document.getElementById('sb-vrms').textContent = `${Math.round(v.vrms)} m/s`;
+        document.getElementById('sb-u').textContent = `${v.U.toFixed(2)} kJ`;
+
+        const h = 0.6 + ((v.V - 5) / 55) * 2.1;
+        const bounds = { x0:-1.7, x1:1.7, y0:-1.3, y1:-1.3 + h, z0:-1.1, z1:1.1 };
+        const act = pool.slice(0, Math.min(70, Math.max(8, Math.round(v.n * 11))));
+        stepParticles(act, bounds, v.vrms / 550, dt);
+
+        stage.clearStudio(`${v.g.name} • P=${v.P_atm.toFixed(2)} atm`);
+        stage.box3D(-1.7, 1.7, -1.3, 1.4, -1.1, 1.1, 'rgba(148,163,184,0.35)', 'rgba(109,40,217,0.04)');
+        act.forEach(p => stage.sphere3D([p.x,p.y,p.z], 0.08, v.g.color));
+        stage.quad3D([[-1.68,bounds.y1,-1.08],[1.68,bounds.y1,-1.08],[1.68,bounds.y1,1.08],[-1.68,bounds.y1,1.08]], 'rgba(203,213,225,0.45)', '#f8fafc', 2);
+        stage.state._syncZoom?.();
+        activeRAF = requestAnimationFrame(tick);
+      }
+      activeRAF = requestAnimationFrame(tick);
+    }
+
+    // 9. Latihan (10 Soal Bertingkat)
+    function modLatihan() {
+      const s = getStudentRec();
+      const pr = (s && s.practice) ? s.practice : {};
+      main.innerHTML = `
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-900">Latihan Soal Bertingkat (10 Soal)</h2>
+              <p class="text-xs text-slate-500">Dasar, Menengah, dan HOTS • Gunakan titik (.) atau koma (,) untuk desimal.</p>
+            </div>
+            <button type="button" id="btn-mark-done" class="px-3.5 py-2 rounded-xl bg-violet-700 text-white text-xs font-bold">Tandai Modul Selesai ✓</button>
+          </div>
+          <div class="space-y-4">
+            ${PRACTICE_QS.map((item, i) => `
+              <div class="p-4 rounded-xl border ${pr[i] ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-slate-50/50'} space-y-2.5">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${item.level==='Dasar'?'bg-sky-100 text-sky-800':item.level==='Menengah'?'bg-amber-100 text-amber-800':'bg-rose-100 text-rose-800'}">${item.level}</span>
+                  <span class="text-xs font-bold text-slate-500">Soal ${i+1}</span>
+                  ${pr[i] ? '<span class="ml-auto text-xs font-bold text-emerald-700">✓ Benar</span>' : ''}
+                </div>
+                <p class="text-sm font-medium text-slate-900">${item.q}</p>
+                <div class="flex flex-wrap items-center gap-2">
+                  <input id="pq-in-${i}" type="text" placeholder="Jawaban (${item.unit})" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm w-40 bg-white outline-none focus:ring-2 focus:ring-violet-500" />
+                  <button type="button" data-i="${i}" class="pq-chk px-3.5 py-1.5 rounded-lg bg-violet-700 hover:bg-violet-800 text-white text-xs font-bold">Periksa</button>
+                </div>
+                <div id="pq-fb-${i}" class="text-xs hidden"></div>
+              </div>
+            `).join('')}
+          </div>
+        </section>`;
+      bindMarkDone('latihan');
+      main.querySelectorAll('.pq-chk').forEach(btn => btn.addEventListener('click', () => {
+        const i = Number(btn.dataset.i), item = PRACTICE_QS[i];
+        const raw = document.getElementById(`pq-in-${i}`).value.trim().replace(',', '.');
+        const val = parseFloat(raw);
+        const fb = document.getElementById(`pq-fb-${i}`);
+        fb.classList.remove('hidden');
+        if (isNaN(val)) { fb.className = 'text-xs font-semibold text-amber-700'; fb.textContent = 'Masukkan angka yang valid.'; return; }
+        const ok = Math.abs(val - item.ans) <= item.tol;
+        fb.className = `text-xs p-2.5 rounded-lg ${ok ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'}`;
+        fb.innerHTML = `<strong>${ok ? 'Benar!' : `Belum tepat (kunci: ${item.ans} ${item.unit}).`}</strong> Pembahasan: ${item.sol}`;
+        const rec = getStudentRec();
+        if (rec) {
+          rec.practice = rec.practice || {};
+          rec.practice[i] = ok; rec.lastActive = nowStr();
+          saveJSON(LS_STUDENTS, students);
+        }
+      }));
+    }
+
+    // 10. Kuis Pemahaman (10 Soal PG)
+    function modKuis() {
+      const s = getStudentRec();
+      const prev = s && s.quiz ? s.quiz : null;
+      main.innerHTML = `
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-900">Kuis Pemahaman (10 Soal)</h2>
+              <p class="text-xs text-slate-500">Pilih satu jawaban terbaik untuk setiap pertanyaan lalu klik Nilai Kuis.</p>
+            </div>
+            ${prev ? `<span class="px-3 py-1.5 rounded-xl bg-violet-100 text-violet-800 text-xs font-bold">Skor Terakhir: ${prev.score}/${prev.total}</span>` : ''}
+          </div>
+          <form id="quiz-form" class="space-y-4">
+            ${QUIZ_QS.map((item, i) => `
+              <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2">
+                <p class="text-sm font-bold text-slate-900">${i+1}. ${item.q}</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                  ${item.opts.map((opt, j) => `
+                    <label class="flex items-start gap-2 p-2 rounded-lg bg-white border border-slate-200 cursor-pointer hover:border-violet-400">
+                      <input type="radio" name="qz-${i}" value="${j}" ${prev && prev.answers[i]===j ? 'checked':''} class="mt-0.5 accent-violet-700" />
+                      <span>${opt}</span>
+                    </label>`).join('')}
+                </div>
+                <div id="qz-fb-${i}" class="text-xs hidden"></div>
+              </div>
+            `).join('')}
+            <div class="flex flex-wrap items-center gap-3">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-violet-700 hover:bg-violet-800 text-white font-bold text-sm shadow">Nilai Kuis</button>
+              <span id="qz-res" class="text-sm font-extrabold text-violet-800"></span>
+            </div>
+          </form>
+        </section>`;
+
+      document.getElementById('quiz-form').addEventListener('submit', e => {
+        e.preventDefault();
+        let score = 0; const answers = [];
+        QUIZ_QS.forEach((item, i) => {
+          const picked = document.querySelector(`input[name="qz-${i}"]:checked`);
+          const val = picked ? Number(picked.value) : -1;
+          answers.push(val);
+          const ok = val === item.ans;
+          if (ok) score++;
+          const fb = document.getElementById(`qz-fb-${i}`);
+          fb.className = `text-xs p-2 rounded-lg ${ok ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'}`;
+          fb.innerHTML = `<strong>${ok ? 'Benar!' : 'Kurang tepat.'}</strong> ${item.sol}`;
+        });
+        document.getElementById('qz-res').textContent = `Skor Anda: ${score}/${QUIZ_QS.length} (${Math.round(score/QUIZ_QS.length*100)}%)`;
+        const rec = getStudentRec();
+        if (rec) {
+          rec.quiz = { answers, score, total: QUIZ_QS.length };
+          markComplete('kuis');
+        }
+      });
+    }
+
+    // === TEACHER DASHBOARD & EXPORTS ===
+    function buildRowsData(list) {
+      return list.map(s => [
+        s.nis, s.nama, s.kelas,
+        `${(s.completed||[]).length}/${MODULES.length}`,
+        `${Object.values(s.practice||{}).filter(Boolean).length}/${PRACTICE_QS.length}`,
+        s.quiz ? `${s.quiz.score}/${s.quiz.total}` : 'Belum',
+        s.lastActive || '-'
+      ]);
+    }
+
+    function downloadXLS(list) {
+      const headers = ['NIS','Nama','Kelas','Progres Modul','Latihan Benar','Skor Kuis','Aktif Terakhir'];
+      const rows = buildRowsData(list);
+      const html = `<html><head><meta charset="UTF-8"/></head><body><table border="1"><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></body></html>`;
+      const blob = new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'rekap_teori_kinetik_gas.xls';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function renderTeacherDashboard() {
+      main.innerHTML = `
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500 font-bold">Total Siswa</div><div id="kpi-total" class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">0</div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500 font-bold">Rata-rata Progres</div><div id="kpi-prog" class="text-2xl font-extrabold text-violet-700 mt-1 tabular-nums">0</div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500 font-bold">Sudah Kuis</div><div id="kpi-quiz" class="text-2xl font-extrabold text-emerald-700 mt-1 tabular-nums">0</div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500 font-bold">Rata-rata Kuis</div><div id="kpi-avg" class="text-2xl font-extrabold text-purple-700 mt-1 tabular-nums">0%</div></div>
+        </section>
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="t-search" type="text" placeholder="Cari nama / NIS..." class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-violet-500" />
+              <select id="t-kelas" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+                <option value="">Semua Kelas (30)</option>${CLASSES.map(c=>`<option value="${c}">${c}</option>`).join('')}
+              </select>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btn-csv" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">Ekspor CSV</button>
+              <button type="button" id="btn-xls-modal" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">Ekspor XLS</button>
+              <button type="button" id="btn-xls-dl" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Download XLS</button>
+              <button type="button" id="btn-reset-demo" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">Reset Demo</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-600 uppercase tracking-wider">
+                <tr><th class="px-3 py-2.5">NIS</th><th class="px-3 py-2.5">Nama</th><th class="px-3 py-2.5">Kelas</th><th class="px-3 py-2.5">Progres</th><th class="px-3 py-2.5">Latihan</th><th class="px-3 py-2.5">Kuis</th><th class="px-3 py-2.5 text-right">Aksi</th></tr>
+              </thead>
+              <tbody id="t-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </section>`;
+
+      function getFiltered() {
+        const q = document.getElementById('t-search').value.trim().toLowerCase();
+        const k = document.getElementById('t-kelas').value;
+        return students.filter(s => (!k || s.kelas === k) && (!q || s.nama.toLowerCase().includes(q) || s.nis.toLowerCase().includes(q)));
+      }
+      function renderRows() {
+        const list = getFiltered(), total = students.length;
+        const avgProg = total ? (students.reduce((a,s)=>a+(s.completed?s.completed.length:0),0)/total) : 0;
+        const quizzed = students.filter(s => s.quiz);
+        const avgQuiz = quizzed.length ? (quizzed.reduce((a,s)=>a+(s.quiz.score/s.quiz.total)*100,0)/quizzed.length) : 0;
+        document.getElementById('kpi-total').textContent = total;
+        document.getElementById('kpi-prog').textContent = `${avgProg.toFixed(1)}/${MODULES.length}`;
+        document.getElementById('kpi-quiz').textContent = `${quizzed.length}/${total}`;
+        document.getElementById('kpi-avg').textContent = `${avgQuiz.toFixed(0)}%`;
+        document.getElementById('t-tbody').innerHTML = list.length ? list.map(s => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2.5 font-mono text-slate-600">${s.nis}</td>
+            <td class="px-3 py-2.5 font-bold text-slate-900">${s.nama}</td>
+            <td class="px-3 py-2.5">${s.kelas}</td>
+            <td class="px-3 py-2.5 tabular-nums font-semibold text-violet-700">${(s.completed||[]).length}/${MODULES.length}</td>
+            <td class="px-3 py-2.5 tabular-nums">${Object.values(s.practice||{}).filter(Boolean).length}/${PRACTICE_QS.length}</td>
+            <td class="px-3 py-2.5 tabular-nums font-bold">${s.quiz ? `${s.quiz.score}/${s.quiz.total}` : '<span class="text-slate-400">Belum</span>'}</td>
+            <td class="px-3 py-2.5 text-right space-x-1">
+              <button type="button" data-det="${s.nis}" class="btn-det px-2.5 py-1 rounded-lg bg-violet-50 text-violet-700 font-bold">Detail</button>
+              <button type="button" data-del="${s.nis}" class="btn-del px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus</button>
+            </td>
+          </tr>`).join('') : `<tr><td colspan="7" class="px-3 py-6 text-center text-slate-500">Tidak ada data siswa yang cocok.</td></tr>`;
+
+        main.querySelectorAll('.btn-det').forEach(b => b.addEventListener('click', () => {
+          const s = students.find(x => x.nis === b.dataset.det); if (!s) return;
+          openModal(`Detail Progres — ${s.nama}`, `
+            <div class="space-y-3 text-xs">
+              <div class="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl">
+                <div><strong>NIS:</strong> ${s.nis}</div><div><strong>Kelas:</strong> ${s.kelas}</div>
+                <div><strong>Progres:</strong> ${s.completed.length}/${MODULES.length}</div><div><strong>Aktif:</strong> ${s.lastActive || '-'}</div>
+              </div>
+              <div><strong>Modul Selesai:</strong><div class="flex flex-wrap gap-1.5 mt-1">${s.completed.map(id=>`<span class="px-2 py-0.5 rounded bg-violet-100 text-violet-800 font-bold">${id}</span>`).join('') || '-'}</div></div>
+              <div><strong>Skor Kuis:</strong> ${s.quiz ? `${s.quiz.score}/${s.quiz.total}` : 'Belum mengerjakan'}</div>
+            </div>`);
+        }));
+        main.querySelectorAll('.btn-del').forEach(b => b.addEventListener('click', () => {
+          students = students.filter(x => x.nis !== b.dataset.del);
+          saveJSON(LS_STUDENTS, students); updateHeaderStats(); renderRows();
+        }));
+      }
+
+      document.getElementById('t-search').addEventListener('input', renderRows);
+      document.getElementById('t-kelas').addEventListener('change', renderRows);
+      document.getElementById('btn-csv').addEventListener('click', () => {
+        const headers = ['NIS','Nama','Kelas','Progres Modul','Latihan Benar','Skor Kuis','Aktif Terakhir'];
+        const csv = [headers.join(','), ...buildRowsData(getFiltered()).map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(','))].join('\n');
+        openModal('Ekspor CSV', `<textarea readonly class="w-full h-56 p-3 rounded-xl border border-slate-300 font-mono text-xs">${csv}</textarea><button type="button" id="cp-csv" class="mt-3 px-4 py-2 rounded-lg bg-violet-700 text-white text-xs font-bold">Salin CSV</button>`);
+        document.getElementById('cp-csv').addEventListener('click', () => navigator.clipboard && navigator.clipboard.writeText(csv));
+      });
+      document.getElementById('btn-xls-modal').addEventListener('click', () => {
+        const list = getFiltered();
+        const headers = ['NIS','Nama','Kelas','Progres Modul','Latihan Benar','Skor Kuis','Aktif Terakhir'];
+        const rows = buildRowsData(list);
+        const tsv = [headers.join('\t'), ...rows.map(r=>r.join('\t'))].join('\n');
+        openModal('Pratinjau Ekspor XLS', `
+          <div class="overflow-x-auto border border-slate-200 rounded-xl"><table class="w-full text-xs text-left"><thead class="bg-slate-100"><tr>${headers.map(h=>`<th class="p-2">${h}</th>`).join('')}</tr></thead><tbody class="divide-y">${rows.map(r=>`<tr>${r.map(c=>`<td class="p-2">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+          <div class="mt-3 flex gap-2">
+            <button type="button" id="cp-tsv" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold">Salin Tabel (TSV)</button>
+            <button type="button" id="dl-xls-m" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold">Download XLS</button>
+          </div>`);
+        document.getElementById('cp-tsv').addEventListener('click', () => navigator.clipboard && navigator.clipboard.writeText(tsv));
+        document.getElementById('dl-xls-m').addEventListener('click', () => downloadXLS(list));
+      });
+      document.getElementById('btn-xls-dl').addEventListener('click', () => downloadXLS(getFiltered()));
+      document.getElementById('btn-reset-demo').addEventListener('click', () => {
+        students = JSON.parse(JSON.stringify(DEMO_STUDENTS));
+        saveJSON(LS_STUDENTS, students); updateHeaderStats(); renderRows();
+      });
+      renderRows();
+    }
+
+    function bootApp() {
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+      updateHeaderStats(); renderNav();
+      if (session.role === 'guru') renderTeacherDashboard();
+      else renderModule(currentModule);
+    }
+
+    if (session) bootApp();
+  })();
+  </script>
+</body>
+</html>

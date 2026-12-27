@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorium Fisika 3D — Besaran, Pengukuran &amp; Vektor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root { --accent: #d97706; --accent2: #ea580c; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .formula-box { font-family: 'Inter', Georgia, Cambria, "Times New Roman", serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .sim-fs-panel.is-fs,
+    .sim-fs-panel:fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 60 !important;
+      border-radius: 0 !important;
+      border: none !important;
+      margin: 0 !important;
+      padding: 1rem 1.25rem !important;
+      display: grid !important;
+      grid-template-columns: minmax(270px, 330px) minmax(0, 1fr) !important;
+      grid-template-rows: 1fr !important;
+      align-items: stretch !important;
+      gap: 1rem !important;
+      overflow: hidden !important;
+      background: #f1f5f9 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+    }
+    .sim-fs-panel.is-fs > .sim-controls-col,
+    .sim-fs-panel:fullscreen > .sim-controls-col {
+      grid-column: 1 / 2 !important;
+      grid-row: 1 / 2 !important;
+      width: auto !important;
+      min-width: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 0.85rem !important;
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 1rem !important;
+      padding: 1.1rem !important;
+      overflow-y: auto !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
+    }
+    .sim-fs-panel.is-fs > .sim-controls-col .grid,
+    .sim-fs-panel:fullscreen > .sim-controls-col .grid {
+      grid-template-columns: 1fr !important;
+      gap: 0.8rem !important;
+    }
+    .sim-fs-panel.is-fs > .sim-stage-col,
+    .sim-fs-panel:fullscreen > .sim-stage-col {
+      grid-column: 2 / 3 !important;
+      grid-row: 1 / 2 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      min-width: 0 !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+    }
+    .sim-fs-panel.is-fs .sim3d-wrap,
+    .sim-fs-panel:fullscreen .sim3d-wrap {
+      flex: 1 1 auto !important;
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    .sim-fs-panel.is-fs canvas,
+    .sim-fs-panel:fullscreen canvas {
+      width: 100% !important;
+      height: 100% !important;
+      max-height: calc(100vh - 5rem) !important;
+      object-fit: contain !important;
+    }
+    @media (max-width: 860px) {
+      .sim-fs-panel.is-fs,
+      .sim-fs-panel:fullscreen {
+        grid-template-columns: 1fr !important;
+        grid-template-rows: auto minmax(280px, 1fr) !important;
+        overflow-y: auto !important;
+      }
+      .sim-fs-panel.is-fs > .sim-controls-col,
+      .sim-fs-panel:fullscreen > .sim-controls-col {
+        grid-column: 1 / -1 !important;
+        grid-row: 1 / 2 !important;
+      }
+      .sim-fs-panel.is-fs > .sim-stage-col,
+      .sim-fs-panel:fullscreen > .sim-stage-col {
+        grid-column: 1 / -1 !important;
+        grid-row: 2 / 3 !important;
+      }
+      .sim-fs-panel.is-fs canvas,
+      .sim-fs-panel:fullscreen canvas {
+        max-height: 58vh !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- LOGIN VIEW -->
+  <div id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-amber-950 via-orange-950 to-slate-950">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-amber-100 overflow-hidden">
+      <div class="bg-gradient-to-r from-amber-600 to-orange-600 p-6 text-white text-center">
+        <div class="inline-flex items-center justify-center w-20 h-12 rounded-2xl bg-white/15 backdrop-blur mb-3 font-extrabold text-sm">A×B</div>
+        <h1 class="text-2xl font-extrabold tracking-tight">Pengukuran &amp; Vektor</h1>
+        <p class="text-amber-100 text-sm mt-1">10 Modul • Dimensi, Jangka Sorong, Mikrometer &amp; Vektor 3D</p>
+      </div>
+      <div class="p-6 space-y-5">
+        <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl text-sm font-bold">
+          <button type="button" id="tab-siswa" class="py-2 rounded-lg bg-white text-amber-700 shadow-sm transition">Login Siswa</button>
+          <button type="button" id="tab-guru" class="py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">Login Guru</button>
+        </div>
+
+        <form id="form-siswa" class="space-y-3.5">
+          <div>
+            <label for="s-nama" class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap</label>
+            <input id="s-nama" type="text" required placeholder="Contoh: Nadia Putri" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="s-kelas" class="block text-xs font-bold text-slate-700 mb-1">Kelas</label>
+              <select id="s-kelas" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-amber-500 outline-none"></select>
+            </div>
+            <div>
+              <label for="s-nis" class="block text-xs font-bold text-slate-700 mb-1">NIS / Kode Siswa</label>
+              <input id="s-nis" type="text" required placeholder="161601" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm shadow transition">Masuk sebagai Siswa</button>
+        </form>
+
+        <form id="form-guru" class="space-y-3.5 hidden">
+          <div>
+            <label for="g-nama" class="block text-xs font-bold text-slate-700 mb-1">Nama Guru</label>
+            <input id="g-nama" type="text" value="Pak Khoir" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
+          </div>
+          <div>
+            <label for="g-kode" class="block text-xs font-bold text-slate-700 mb-1">Kode Akses Guru</label>
+            <input id="g-kode" type="password" required placeholder="Demo: GURU123" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
+            <p class="text-[11px] text-slate-500 mt-1">Kode akses demo: <span class="font-mono font-bold text-slate-700">GURU123</span></p>
+          </div>
+          <p id="guru-err" class="text-xs font-semibold text-rose-600 hidden"></p>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow transition">Masuk Dashboard Guru</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app-view" class="hidden min-h-screen flex flex-col">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-600 to-orange-600 text-white font-extrabold flex items-center justify-center shadow-sm text-xs">SI</div>
+          <div>
+            <div class="font-extrabold text-slate-900 leading-tight">Besaran, Satuan, Pengukuran &amp; Vektor</div>
+            <div id="user-badge" class="text-xs text-slate-500 font-medium"></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="inline-flex items-center bg-slate-100 rounded-lg p-0.5 border border-slate-200" title="Mode Proyektor (Ukuran Teks)">
+            <button type="button" data-scale="16" class="scale-btn px-2 py-1 rounded text-xs font-bold">A</button>
+            <button type="button" data-scale="18" class="scale-btn px-2 py-1 rounded text-xs font-bold">A+</button>
+            <button type="button" data-scale="20" class="scale-btn px-2 py-1 rounded text-xs font-bold">A++</button>
+          </div>
+          <span id="progress-pill" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 text-xs font-bold border border-amber-200 tabular-nums"></span>
+          <button type="button" id="btn-logout" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Keluar</button>
+        </div>
+      </div>
+      <nav id="module-nav" class="bg-slate-50 border-t border-slate-200 overflow-x-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex gap-1.5 py-2 min-w-max"></div>
+      </nav>
+    </header>
+
+    <main id="main-content" class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6"></main>
+
+    <footer class="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
+      Laboratorium Fisika SMA 3D • 7 Besaran Pokok SI • <span class="font-semibold text-slate-700">Kaidah Tangan Kanan (î × ĵ = k̂)</span>
+    </footer>
+  </div>
+
+  <!-- MODAL UMUM -->
+  <div id="modal-overlay" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200">
+        <h3 id="modal-title" class="font-extrabold text-slate-900"></h3>
+        <button type="button" id="modal-close" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto text-sm"></div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    const LS_STUDENTS = 'pengukuran_vektor_students_v1';
+    const LS_SESSION  = 'pengukuran_vektor_session_v1';
+    const LS_SCALE    = 'pengukuran_vektor_scale_v1';
+    const TEACHER_CODE = 'GURU123';
+
+    const CLASSES = [];
+    for (const lvl of ['X', 'XI', 'XII']) {
+      for (let i = 1; i <= 10; i++) CLASSES.push(`${lvl} ${i}`);
+    }
+
+    const MODULES = [
+      { id: 'dimensi',    label: '1. Besaran & Dimensi' },
+      { id: 'konversi',   label: '2. Konversi & Notasi Ilmiah' },
+      { id: 'sorong',     label: '3. Jangka Sorong' },
+      { id: 'mikrometer', label: '4. Mikrometer Sekrup' },
+      { id: 'ap',         label: '5. Angka Penting & Galat' },
+      { id: 'komponen',   label: '6. Vektor 3D & Komponen' },
+      { id: 'resultan',   label: '7. Penjumlahan Vektor' },
+      { id: 'perkalian',  label: '8. Dot & Cross Product' },
+      { id: 'latihan',    label: '9. Latihan (10 Soal)' },
+      { id: 'kuis',       label: '10. Kuis (10 Soal)' }
+    ];
+
+    const DEMO_STUDENTS = [
+      {
+        nis: '161601', nama: 'Nadia Putri', kelas: 'X 2',
+        completed: MODULES.map(m => m.id),
+        practice: { 0:true,1:true,2:true,3:true,4:true,5:true,6:true,7:true,8:true,9:true },
+        quiz: { answers: [2,1,0,3,2,1,3,0,2,1], score: 10, total: 10 },
+        lastActive: '2026-12-27 21:55'
+      },
+      {
+        nis: '161602', nama: 'Fajar Hidayat', kelas: 'X 5',
+        completed: ['dimensi','konversi','sorong','mikrometer','ap'],
+        practice: { 0:true,1:true,2:true,3:false },
+        quiz: { answers: [2,1,0,1], score: 3, total: 4 },
+        lastActive: '2026-12-27 20:40'
+      },
+      {
+        nis: '161603', nama: 'Salsa Maharani', kelas: 'X 9',
+        completed: ['dimensi','konversi'],
+        practice: { 0:true },
+        quiz: null,
+        lastActive: '2026-12-27 19:15'
+      }
+    ];
+
+    const PRACTICE_QS = [
+      {
+        level: 'Dasar',
+        q: 'Konversikan kecepatan 72 km/jam ke dalam satuan SI (m/s)!',
+        ans: 20, tol: 0.1, unit: 'm/s',
+        sol: '72 km/jam = 72.000 m / 3.600 s = 20 m/s.'
+      },
+      {
+        level: 'Dasar',
+        q: 'Pengukuran dengan jangka sorong menunjukkan skala utama tepat di sebelah kiri nol nonius pada 2,4 cm dan garis nonius ke-7 berimpit lurus. Berapakah hasil pengukurannya (cm)?',
+        ans: 2.47, tol: 0.005, unit: 'cm',
+        sol: 'Hasil = SU + (SN × 0,01 cm) = 2,4 cm + 0,07 cm = 2,47 cm.'
+      },
+      {
+        level: 'Dasar',
+        q: 'Hasil pengukuran mikrometer sekrup: skala utama 4,5 mm dan skala putar menunjukkan angka 28. Hitung tebal pelat dalam mm!',
+        ans: 4.78, tol: 0.005, unit: 'mm',
+        sol: 'Hasil = SU + (SP × 0,01 mm) = 4,5 + 0,28 = 4,78 mm.'
+      },
+      {
+        level: 'Dasar',
+        q: 'Berapa banyak angka penting pada hasil pengukuran 0,00450 m?',
+        ans: 3, tol: 0.01, unit: 'AP',
+        sol: 'Nol di depan angka bukan nol tidak penting; nol di belakang angka bukan nol setelah koma adalah angka penting (4, 5, 0) → 3 angka penting.'
+      },
+      {
+        level: 'Menengah',
+        q: 'Sebuah balok memiliki panjang 12,5 cm (3 AP) dan lebar 4,0 cm (2 AP). Menurut aturan angka penting, luasnya ditulis sebagai ... cm².',
+        ans: 50, tol: 0.5, unit: 'cm²',
+        sol: '12,5 × 4,0 = 50,0 cm². Karena faktor terkecil memiliki 2 AP, hasil dibulatkan menjadi 2 AP = 50 cm² (atau 5,0 × 10¹ cm²).'
+      },
+      {
+        level: 'Menengah',
+        q: 'Sebuah vektor A = 6î + 8ĵ. Berapakah besar (magnitudo) vektor |A|?',
+        ans: 10, tol: 0.05, unit: 'satuan',
+        sol: '|A| = √(6² + 8²) = √(36 + 64) = √100 = 10 satuan.'
+      },
+      {
+        level: 'Menengah',
+        q: 'Dua vektor gaya masing-masing 6 N dan 8 N membentuk sudut 60° satu sama lain. Hitung besar resultannya (N)! (cos 60° = 0,5)',
+        ans: 12.17, tol: 0.2, unit: 'N',
+        sol: 'R = √(6² + 8² + 2·6·8·0,5) = √(36 + 64 + 48) = √148 ≈ 12,17 N.'
+      },
+      {
+        level: 'HOTS',
+        q: 'Hitung hasil perkalian titik (dot product) dari A = 2î + 3ĵ − 1k̂ dan B = 4î − 1ĵ + 5k̂!',
+        ans: 0, tol: 0.05, unit: '-',
+        sol: 'A · B = (2)(4) + (3)(-1) + (-1)(5) = 8 − 3 − 5 = 0 (artinya A tegak lurus B).'
+      },
+      {
+        level: 'HOTS',
+        q: 'Vektor A = 3î + 4ĵ dan B = 2k̂. Berapakah besar hasil perkalian silang |A × B|?',
+        ans: 10, tol: 0.1, unit: 'satuan²',
+        sol: '|A| = √(3²+4²) = 5, |B| = 2, sudut 90° ⇒ |A × B| = 5 × 2 × sin 90° = 10.'
+      },
+      {
+        level: 'HOTS',
+        q: 'Hitung besar vektor 3D V = 2î − 3ĵ + 6k̂!',
+        ans: 7, tol: 0.05, unit: 'satuan',
+        sol: '|V| = √(2² + (-3)² + 6²) = √(4 + 9 + 36) = √49 = 7 satuan.'
+      }
+    ];
+
+    const QUIZ_QS = [
+      {
+        q: 'Manakah kelompok yang seluruhnya merupakan besaran pokok SI?',
+        opts: ['Panjang, massa, gaya', 'Waktu, suhu, kuat arus listrik', 'Kecepatan, waktu, massa', 'Energi, panjang, jumlah zat'],
+        ans: 1,
+        sol: '7 besaran pokok SI: panjang, massa, waktu, kuat arus listrik, suhu, intensitas cahaya, dan jumlah zat.'
+      },
+      {
+        q: 'Dimensi dari gaya (F = m · a) adalah...',
+        opts: ['[M][L][T]⁻¹', '[M][L][T]⁻²', '[M][L]²[T]⁻²', '[M][L]⁻¹[T]⁻²'],
+        ans: 1,
+        sol: 'Massa = [M], percepatan = [L][T]⁻², sehingga [F] = [M][L][T]⁻².'
+      },
+      {
+        q: 'Alat ukur panjang dengan ketelitian paling tinggi di antara pilihan berikut adalah...',
+        opts: ['Mikrometer sekrup (0,01 mm)', 'Jangka sorong (0,1 mm)', 'Mistar plastik (1 mm)', 'Meteran gulung (1 mm)'],
+        ans: 0,
+        sol: 'Mikrometer sekrup memiliki NST 0,01 mm, sepuluh kali lebih teliti dibanding jangka sorong (0,1 mm).'
+      },
+      {
+        q: 'Pada pengukuran tunggal menggunakan mistar berskala terkecil 1 mm, ketidakpastian mutlak (Δx) umumnya diambil sebesar...',
+        opts: ['1 mm', '0,1 mm', '0,01 mm', '0,5 mm'],
+        ans: 3,
+        sol: 'Untuk pengukuran tunggal: Δx = ½ × NST = ½ × 1 mm = 0,5 mm.'
+      },
+      {
+        q: 'Dua hasil pengukuran dijumlahkan: 12,34 cm + 5,1 cm. Penulisan hasil sesuai aturan angka penting adalah...',
+        opts: ['17,44 cm', '17,40 cm', '17,4 cm', '17 cm'],
+        ans: 2,
+        sol: 'Pada penjumlahan/pengurangan, hasil mengikuti jumlah angka di belakang koma paling sedikit (1 desimal) → 17,4 cm.'
+      },
+      {
+        q: 'Menurut kaidah tangan kanan untuk koordinat tangan kanan, hasil dari î × ĵ adalah...',
+        opts: ['−k̂', '+k̂', '0', '+î'],
+        ans: 1,
+        sol: 'Secara siklik: î × ĵ = +k̂, ĵ × k̂ = +î, k̂ × î = +ĵ.'
+      },
+      {
+        q: 'Dua vektor A dan B menghasilkan perkalian titik A · B = 0 (dengan |A|, |B| ≠ 0). Sudut antara keduanya adalah...',
+        opts: ['0°', '45°', '60°', '90°'],
+        ans: 3,
+        sol: 'A · B = |A||B| cos θ = 0 ⇒ cos θ = 0 ⇒ θ = 90° (saling tegak lurus).'
+      },
+      {
+        q: 'Dimensi [M][L]²[T]⁻³ menyatakan besaran...',
+        opts: ['Daya', 'Usaha / Energi', 'Momentum', 'Tekanan'],
+        ans: 0,
+        sol: 'Daya P = W / t = ([M][L]²[T]⁻²) / [T] = [M][L]²[T]⁻³.'
+      },
+      {
+        q: 'Jika dua vektor gaya F₁ = 10 N dan F₂ = 10 N memiliki resultan sebesar 10 N, sudut apit kedua vektor adalah...',
+        opts: ['60°', '90°', '120°', '180°'],
+        ans: 2,
+        sol: '10² = 10² + 10² + 2·10·10 cos θ ⇒ 100 = 200 + 200 cos θ ⇒ cos θ = −0,5 ⇒ θ = 120°.'
+      },
+      {
+        q: 'Besar hasil perkalian silang |A × B| secara geometris menyatakan...',
+        opts: ['Keliling segitiga dari A dan B', 'Luas jajargenjang yang dibentuk oleh A dan B', 'Volume balok dari A dan B', 'Panjang proyeksi A pada B'],
+        ans: 1,
+        sol: 'Luas jajargenjang = alas × tinggi = |A| (|B| sin θ) = |A × B|.'
+      }
+    ];
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) { return fallback; }
+    }
+    function saveJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    let students = loadJSON(LS_STUDENTS, null);
+    if (!Array.isArray(students) || students.length === 0) {
+      students = JSON.parse(JSON.stringify(DEMO_STUDENTS));
+      saveJSON(LS_STUDENTS, students);
+    }
+    let session = loadJSON(LS_SESSION, null);
+    let currentModule = MODULES[0].id;
+    let activeRAF = null;
+    function stopAnim() { if (activeRAF !== null) { cancelAnimationFrame(activeRAF); activeRAF = null; } }
+
+    document.getElementById('s-kelas').innerHTML = CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
+
+    function applyScale(px) {
+      const val = [16, 18, 20].includes(Number(px)) ? Number(px) : 16;
+      document.documentElement.style.fontSize = val + 'px';
+      saveJSON(LS_SCALE, val);
+      document.querySelectorAll('.scale-btn').forEach(b => {
+        const active = Number(b.dataset.scale) === val;
+        b.className = `scale-btn px-2 py-1 rounded text-xs font-bold transition ${active ? 'bg-amber-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-200'}`;
+      });
+    }
+    applyScale(loadJSON(LS_SCALE, 16));
+    document.querySelectorAll('.scale-btn').forEach(b => b.addEventListener('click', () => applyScale(b.dataset.scale)));
+
+    const modalOv = document.getElementById('modal-overlay');
+    function openModal(title, html) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = html;
+      modalOv.classList.remove('hidden'); modalOv.classList.add('flex');
+    }
+    function closeModal() { modalOv.classList.add('hidden'); modalOv.classList.remove('flex'); }
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    modalOv.addEventListener('click', e => { if (e.target === modalOv) closeModal(); });
+
+    const tabSiswa = document.getElementById('tab-siswa');
+    const tabGuru = document.getElementById('tab-guru');
+    const formSiswa = document.getElementById('form-siswa');
+    const formGuru = document.getElementById('form-guru');
+    tabSiswa.addEventListener('click', () => {
+      tabSiswa.className = 'py-2 rounded-lg bg-white text-amber-700 shadow-sm transition';
+      tabGuru.className = 'py-2 rounded-lg text-slate-600 hover:text-slate-900 transition';
+      formSiswa.classList.remove('hidden'); formGuru.classList.add('hidden');
+    });
+    tabGuru.addEventListener('click', () => {
+      tabGuru.className = 'py-2 rounded-lg bg-white text-amber-700 shadow-sm transition';
+      tabSiswa.className = 'py-2 rounded-lg text-slate-600 hover:text-slate-900 transition';
+      formGuru.classList.remove('hidden'); formSiswa.classList.add('hidden');
+    });
+
+    function nowStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+    }
+
+    function getStudentRec() {
+      if (!session || session.role !== 'siswa') return null;
+      let s = students.find(x => x.nis === session.nis);
+      if (!s) {
+        s = { nis: session.nis, nama: session.nama, kelas: session.kelas, completed: [], practice: {}, quiz: null, lastActive: nowStr() };
+        students.push(s); saveJSON(LS_STUDENTS, students);
+      }
+      return s;
+    }
+    function markComplete(modId) {
+      const s = getStudentRec(); if (!s) return;
+      if (!s.completed.includes(modId)) s.completed.push(modId);
+      s.lastActive = nowStr(); saveJSON(LS_STUDENTS, students);
+      updateHeaderStats(); renderNav();
+    }
+
+    formSiswa.addEventListener('submit', e => {
+      e.preventDefault();
+      const nama = document.getElementById('s-nama').value.trim();
+      const kelas = document.getElementById('s-kelas').value;
+      const nis = document.getElementById('s-nis').value.trim();
+      if (!nama || !nis) return;
+      session = { role: 'siswa', nama, kelas, nis };
+      saveJSON(LS_SESSION, session); getStudentRec(); bootApp();
+    });
+    formGuru.addEventListener('submit', e => {
+      e.preventDefault();
+      const nama = document.getElementById('g-nama').value.trim() || 'Pak Khoir';
+      const kode = document.getElementById('g-kode').value.trim();
+      const errEl = document.getElementById('guru-err');
+      if (kode !== TEACHER_CODE) {
+        errEl.textContent = 'Kode akses salah. Gunakan GURU123 untuk mode demo.';
+        errEl.classList.remove('hidden'); return;
+      }
+      errEl.classList.add('hidden');
+      session = { role: 'guru', nama }; saveJSON(LS_SESSION, session); bootApp();
+    });
+    document.getElementById('btn-logout').addEventListener('click', () => {
+      stopAnim(); session = null; saveJSON(LS_SESSION, null);
+      document.getElementById('app-view').classList.add('hidden');
+      document.getElementById('login-view').classList.remove('hidden');
+    });
+
+    function updateHeaderStats() {
+      const badge = document.getElementById('user-badge');
+      const pill = document.getElementById('progress-pill');
+      if (session.role === 'guru') {
+        badge.textContent = `Guru • ${session.nama} (Mode Dashboard)`;
+        pill.textContent = `${students.length} Siswa Terdaftar`;
+      } else {
+        const s = getStudentRec();
+        badge.textContent = `${session.nama} • Kelas ${session.kelas} • NIS ${session.nis}`;
+        pill.textContent = `Progres ${s.completed.length}/${MODULES.length}`;
+      }
+    }
+
+    function renderNav() {
+      const navInner = document.querySelector('#module-nav > div');
+      if (session.role === 'guru') {
+        navInner.innerHTML = `<button type="button" id="nav-guru-dash" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white">Dashboard Guru</button>` +
+          MODULES.map(m => `<button type="button" data-mod="${m.id}" class="nav-mod px-3 py-1.5 rounded-lg text-xs font-semibold transition ${currentModule === m.id ? 'bg-amber-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-200'}">${m.label}</button>`).join('');
+        document.getElementById('nav-guru-dash').addEventListener('click', () => { stopAnim(); renderTeacherDashboard(); });
+      } else {
+        const s = getStudentRec();
+        navInner.innerHTML = MODULES.map(m => {
+          const done = s.completed.includes(m.id);
+          const act = currentModule === m.id;
+          return `<button type="button" data-mod="${m.id}" class="nav-mod px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 ${act ? 'bg-amber-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-200'}">
+            ${done ? `<span class="${act ? 'text-amber-100' : 'text-emerald-600'}">✓</span>` : ''}${m.label}
+          </button>`;
+        }).join('');
+      }
+      navInner.querySelectorAll('.nav-mod').forEach(btn => {
+        btn.addEventListener('click', () => { currentModule = btn.dataset.mod; renderNav(); renderModule(currentModule); });
+      });
+    }
+
+    // === ZERO-DEPENDENCY RIGHT-HANDED 3D ENGINE ===
+    function create3DStage(canvas, opts = {}) {
+      const ctx = canvas.getContext('2d');
+      const state = {
+        rx: opts.rx ?? -0.34,
+        ry: opts.ry ?? 0.56,
+        zoom: opts.zoom ?? 1.0,
+        camDist: opts.camDist ?? 8.8,
+        fov: opts.fov ?? 540,
+        dragging: false, lx: 0, ly: 0
+      };
+      function project(x, y, z) {
+        const cy = Math.cos(state.ry), sy = Math.sin(state.ry);
+        const cx = Math.cos(state.rx), sx = Math.sin(state.rx);
+        const x1 = x * cy + z * sy;
+        const z1 = -x * sy + z * cy;
+        const y2 = y * cx - z1 * sx;
+        const z2 = y * sx + z1 * cx;
+        const d = Math.max(1.2, state.camDist - z2); // Right-handed
+        const scale = (state.fov * state.zoom) / d;
+        return { x: canvas.width / 2 + x1 * scale, y: canvas.height / 2 - y2 * scale, s: scale, z: z2 };
+      }
+      function line3D(a, b, color, width = 2, dash = null) {
+        const pa = project(a[0], a[1], a[2]), pb = project(b[0], b[1], b[2]);
+        ctx.save();
+        if (dash) ctx.setLineDash(dash);
+        ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+        ctx.restore();
+      }
+      function arrow3D(a, b, color, width = 2.6, label = '') {
+        const pa = project(a[0], a[1], a[2]), pb = project(b[0], b[1], b[2]);
+        const dx = pb.x - pa.x, dy = pb.y - pa.y, len = Math.hypot(dx, dy);
+        if (len < 2) return;
+        ctx.save();
+        ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+        const ux = dx / len, uy = dy / len, hs = Math.min(12, Math.max(6, len * 0.22));
+        ctx.beginPath();
+        ctx.moveTo(pb.x, pb.y);
+        ctx.lineTo(pb.x - ux * hs - uy * hs * 0.48, pb.y - uy * hs + ux * hs * 0.48);
+        ctx.lineTo(pb.x - ux * hs + uy * hs * 0.48, pb.y - uy * hs - ux * hs * 0.48);
+        ctx.closePath(); ctx.fill();
+        if (label) {
+          ctx.font = 'bold 12px Inter, sans-serif';
+          ctx.fillText(label, pb.x + ux * 8 + 2, pb.y + uy * 8 + 4);
+        }
+        ctx.restore();
+      }
+      function sphere3D(c, rWorld, baseColor, highlight = '#ffffff') {
+        const p = project(c[0], c[1], c[2]);
+        const r = Math.max(2, rWorld * p.s);
+        const g = ctx.createRadialGradient(p.x - r * 0.32, p.y - r * 0.32, r * 0.1, p.x, p.y, r);
+        g.addColorStop(0, highlight); g.addColorStop(0.32, baseColor); g.addColorStop(1, '#0f172a');
+        ctx.save(); ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      function quad3D(pts, fill, stroke = null, lw = 1.4) {
+        ctx.save(); ctx.beginPath();
+        pts.forEach((pt, i) => {
+          const p = project(pt[0], pt[1], pt[2]);
+          if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+        });
+        ctx.closePath();
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+        ctx.restore();
+      }
+      function box3D(x0, x1, y0, y1, z0, z1, stroke = 'rgba(148,163,184,0.45)', fillFace = null) {
+        const pts = [[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];
+        if (fillFace) {
+          [[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[0,3,7,4],[1,2,6,5]].forEach(idx => quad3D(idx.map(i => pts[i]), fillFace));
+        }
+        [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]].forEach(([a,b]) => line3D(pts[a], pts[b], stroke, 1.5));
+      }
+      function drawAxes(len = 2.6) {
+        arrow3D([0,0,0], [len,0,0], '#ef4444', 1.8, '+X (î)');
+        arrow3D([0,0,0], [0,len,0], '#22c55e', 1.8, '+Y (ĵ)');
+        arrow3D([0,0,0], [0,0,len], '#38bdf8', 1.8, '+Z (k̂)');
+      }
+      function clearStudio(hudText = '') {
+        const bg = ctx.createRadialGradient(canvas.width/2, canvas.height*0.42, 40, canvas.width/2, canvas.height/2, canvas.width*0.72);
+        bg.addColorStop(0, '#1e293b'); bg.addColorStop(1, '#020617');
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        for (let i = -3; i <= 3; i++) {
+          line3D([i, -1.8, -3], [i, -1.8, 3], 'rgba(148,163,184,0.12)', 1);
+          line3D([-3, -1.8, i], [3, -1.8, i], 'rgba(148,163,184,0.12)', 1);
+        }
+        ctx.save();
+        ctx.fillStyle = 'rgba(15,23,42,0.75)';
+        ctx.strokeStyle = 'rgba(251,191,36,0.35)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.roundRect(12, 12, 232, 26, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fde68a'; ctx.font = '600 11px Inter, sans-serif';
+        ctx.fillText('3D • Seret untuk memutar sudut pandang', 22, 29);
+        if (hudText) {
+          ctx.font = '700 12px Inter, sans-serif';
+          const w = Math.max(140, ctx.measureText(hudText).width + 24);
+          ctx.fillStyle = 'rgba(15,23,42,0.85)';
+          ctx.beginPath(); ctx.roundRect(canvas.width - w - 12, 12, w, 28, 8); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#f8fafc'; ctx.fillText(hudText, canvas.width - w, 30);
+        }
+        ctx.restore();
+      }
+      canvas.style.cursor = 'grab';
+      canvas.addEventListener('pointerdown', e => { state.dragging = true; state.lx = e.clientX; state.ly = e.clientY; canvas.style.cursor = 'grabbing'; canvas.setPointerCapture(e.pointerId); });
+      canvas.addEventListener('pointermove', e => {
+        if (!state.dragging) return;
+        state.ry += (e.clientX - state.lx) * 0.0085;
+        state.rx = Math.max(-1.25, Math.min(1.25, state.rx + (e.clientY - state.ly) * 0.0085));
+        state.lx = e.clientX; state.ly = e.clientY;
+      });
+      canvas.addEventListener('pointerup', () => { state.dragging = false; canvas.style.cursor = 'grab'; });
+      canvas.addEventListener('pointercancel', () => { state.dragging = false; canvas.style.cursor = 'grab'; });
+      canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        state.zoom = Math.max(0.5, Math.min(2.8, state.zoom * (e.deltaY < 0 ? 1.08 : 0.92)));
+      }, { passive: false });
+      return { ctx, state, project, line3D, arrow3D, sphere3D, quad3D, box3D, drawAxes, clearStudio };
+    }
+
+    function wireStageToolbar(panelEl, stageObj) {
+      const zLabel = panelEl.querySelector('.zoom-label');
+      const setZ = z => { stageObj.state.zoom = Math.max(0.5, Math.min(2.8, z)); if (zLabel) zLabel.textContent = Math.round(stageObj.state.zoom * 100) + '%'; };
+      stageObj.state._syncZoom = () => { if (zLabel) zLabel.textContent = Math.round(stageObj.state.zoom * 100) + '%'; };
+      panelEl.querySelector('.zoom-out')?.addEventListener('click', () => setZ(stageObj.state.zoom - 0.15));
+      panelEl.querySelector('.zoom-reset')?.addEventListener('click', () => { setZ(1.0); stageObj.state.rx = -0.34; stageObj.state.ry = 0.56; });
+      panelEl.querySelector('.zoom-in')?.addEventListener('click', () => setZ(stageObj.state.zoom + 0.15));
+      const fsBtn = panelEl.querySelector('.fs-toggle');
+      const toggleFS = () => {
+        const isFs = panelEl.classList.toggle('is-fs');
+        if (fsBtn) fsBtn.textContent = isFs ? '✕ Keluar' : '⛶ Fullscreen';
+        document.body.style.overflow = isFs ? 'hidden' : '';
+      };
+      fsBtn?.addEventListener('click', toggleFS);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && panelEl.classList.contains('is-fs')) toggleFS(); });
+    }
+
+    function wire2DToolbar(panelEl) {
+      const state = { zoom: 1.0 };
+      const wrap = panelEl.querySelector('.sim3d-wrap');
+      const canvas = panelEl.querySelector('canvas');
+      const zLabel = panelEl.querySelector('.zoom-label');
+      const titleSpan = panelEl.querySelector('.sim-stage-title');
+      if (titleSpan) titleSpan.textContent = 'Instrumen Presisi 2D • Zoom & Fullscreen Aktif';
+      const applyZ = () => {
+        if (zLabel) zLabel.textContent = Math.round(state.zoom * 100) + '%';
+        if (canvas) { canvas.style.transform = `scale(${state.zoom})`; canvas.style.transformOrigin = 'center center'; }
+      };
+      if (wrap) wrap.style.overflow = 'hidden';
+      panelEl.querySelector('.zoom-out')?.addEventListener('click', () => { state.zoom = Math.max(0.6, state.zoom - 0.15); applyZ(); });
+      panelEl.querySelector('.zoom-reset')?.addEventListener('click', () => { state.zoom = 1.0; applyZ(); });
+      panelEl.querySelector('.zoom-in')?.addEventListener('click', () => { state.zoom = Math.min(2.6, state.zoom + 0.15); applyZ(); });
+      canvas?.addEventListener('wheel', e => {
+        e.preventDefault();
+        state.zoom = Math.max(0.6, Math.min(2.6, state.zoom * (e.deltaY < 0 ? 1.08 : 0.92)));
+        applyZ();
+      }, { passive: false });
+      const fsBtn = panelEl.querySelector('.fs-toggle');
+      const toggleFS = () => {
+        const isFs = panelEl.classList.toggle('is-fs');
+        if (fsBtn) fsBtn.textContent = isFs ? '✕ Keluar' : '⛶ Fullscreen';
+        document.body.style.overflow = isFs ? 'hidden' : '';
+      };
+      fsBtn?.addEventListener('click', toggleFS);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && panelEl.classList.contains('is-fs')) toggleFS(); });
+    }
+
+    function stageCardHTML(controlsHTML, height = 430) {
+      return `
+        <section class="sim-fs-panel bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <div class="sim-controls-col lg:col-span-4 space-y-4">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+              <h3 class="font-extrabold text-slate-900 text-sm">Panel Kontrol Simulasi</h3>
+              <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[10px] font-bold">LIVE 3D</span>
+            </div>
+            ${controlsHTML}
+          </div>
+          <div class="sim-stage-col lg:col-span-8 flex flex-col gap-2 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900 text-slate-200 px-3 py-1.5 rounded-xl text-xs">
+              <span class="sim-stage-title font-semibold text-amber-300">Tampilan Studio 3D (Kanan-Tangan)</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" class="zoom-out px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 font-bold">−</button>
+                <button type="button" class="zoom-reset zoom-label px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 font-mono font-bold tabular-nums">100%</button>
+                <button type="button" class="zoom-in px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 font-bold">+</button>
+                <button type="button" class="fs-toggle ml-1 px-2.5 py-0.5 rounded bg-amber-600 hover:bg-amber-500 text-white font-bold">⛶ Fullscreen</button>
+              </div>
+            </div>
+            <div class="sim3d-wrap rounded-xl overflow-hidden bg-slate-950 border border-slate-800 shadow-inner">
+              <canvas width="820" height="${height}" class="w-full h-auto block touch-none"></canvas>
+            </div>
+          </div>
+        </section>`;
+    }
+
+    function conceptHeaderHTML(badge, title, subtitle, formulas, symbols, apps) {
+      return `
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-gradient-to-r from-amber-600 to-orange-600 px-5 py-4 text-white flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-bold tracking-wide mb-1">${badge}</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold">${title}</h2>
+              <p class="text-amber-100 text-xs sm:text-sm mt-0.5">${subtitle}</p>
+            </div>
+            <button type="button" id="btn-mark-done" class="px-3.5 py-2 rounded-xl bg-white text-amber-800 hover:bg-amber-50 font-bold text-xs shadow-sm transition">Tandai Selesai ✓</button>
+          </div>
+          <div class="p-5 grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs sm:text-sm">
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2">
+              <div class="font-extrabold text-amber-900 uppercase tracking-wider text-[11px]">Rumus Utama</div>
+              <div class="formula-box space-y-1.5 text-slate-900">${formulas}</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1.5">
+              <div class="font-extrabold text-slate-700 uppercase tracking-wider text-[11px]">Keterangan Simbol &amp; Satuan</div>
+              <ul class="space-y-1 text-slate-700 text-xs">${symbols.map(x => `<li>• ${x}</li>`).join('')}</ul>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-1.5">
+              <div class="font-extrabold text-emerald-900 uppercase tracking-wider text-[11px]">Penerapan Sehari-hari</div>
+              <ul class="space-y-1 text-emerald-950 text-xs">${apps.map(x => `<li>• ${x}</li>`).join('')}</ul>
+            </div>
+          </div>
+        </section>`;
+    }
+
+    const main = document.getElementById('main-content');
+    function bindMarkDone(id) {
+      const btn = document.getElementById('btn-mark-done'); if (!btn) return;
+      const s = getStudentRec();
+      if (s && s.completed.includes(id)) {
+        btn.textContent = 'Sudah Selesai ✓';
+        btn.className = 'px-3.5 py-2 rounded-xl bg-emerald-500 text-white font-bold text-xs shadow-sm';
+      }
+      btn.addEventListener('click', () => {
+        markComplete(id);
+        btn.textContent = 'Sudah Selesai ✓';
+        btn.className = 'px-3.5 py-2 rounded-xl bg-emerald-500 text-white font-bold text-xs shadow-sm';
+      });
+    }
+
+    function renderModule(id) {
+      stopAnim();
+      if (id === 'dimensi') return modDimensi();
+      if (id === 'konversi') return modKonversi();
+      if (id === 'sorong') return modSorong();
+      if (id === 'mikrometer') return modMikrometer();
+      if (id === 'ap') return modAP();
+      if (id === 'komponen') return modKomponen();
+      if (id === 'resultan') return modResultan();
+      if (id === 'perkalian') return modPerkalian();
+      if (id === 'latihan') return modLatihan();
+      if (id === 'kuis') return modKuis();
+    }
+
+    // 1. Besaran & Dimensi
+    function modDimensi() {
+      const dims = {
+        v:   { name: 'Kecepatan (v)', f: 's / t', d: '[L][T]⁻¹', u: 'm/s', L:1, M:0, T:-1 },
+        a:   { name: 'Percepatan (a)', f: 'v / t', d: '[L][T]⁻²', u: 'm/s²', L:1, M:0, T:-2 },
+        F:   { name: 'Gaya (F)', f: 'm · a', d: '[M][L][T]⁻²', u: 'N (kg·m/s²)', L:1, M:1, T:-2 },
+        W:   { name: 'Usaha / Energi (W)', f: 'F · s', d: '[M][L]²[T]⁻²', u: 'J (kg·m²/s²)', L:2, M:1, T:-2 },
+        P:   { name: 'Daya (P)', f: 'W / t', d: '[M][L]²[T]⁻³', u: 'W (J/s)', L:2, M:1, T:-3 },
+        rho: { name: 'Massa Jenis (ρ)', f: 'm / V', d: '[M][L]⁻³', u: 'kg/m³', L:-3, M:1, T:0 },
+        pre: { name: 'Tekanan (p)', f: 'F / A', d: '[M][L]⁻¹[T]⁻²', u: 'Pa (N/m²)', L:-1, M:1, T:-2 }
+      };
+      main.innerHTML = conceptHeaderHTML(
+        'Modul 1 • Sistem Internasional',
+        'Besaran Pokok, Turunan & Analisis Dimensi',
+        'Dimensi menunjukkan bagaimana suatu besaran turunan tersusun dari besaran-besaran pokok SI.',
+        `<div class="text-sm font-bold text-amber-800">Panjang [L] • Massa [M] • Waktu [T]</div>
+         <div class="text-xs text-slate-700">Kuat Arus [I] • Suhu [Θ] • Jumlah Zat [N] • Cahaya [J]</div>`,
+        [
+          '<b>Besaran Pokok</b> = 7 besaran dasar yang berdiri sendiri',
+          '<b>Besaran Turunan</b> = diturunkan dari besaran pokok',
+          '<b>Kegunaan Dimensi</b> = memeriksa kebenaran rumus & kesetaraan satuan'
+        ],
+        [
+          'Standarisasi perdagangan & rekayasa teknik internasional',
+          'Memvalidasi persamaan fisika baru melalui homogenitas dimensi'
+        ]
+      ) + stageCardHTML(`
+        <div class="space-y-3 text-xs">
+          <div><label class="font-bold block mb-1">Pilih Besaran Turunan</label>
+            <select id="dm-sel" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white">${Object.entries(dims).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('')}</select></div>
+          <div id="dm-info" class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-1"></div>
+          <div class="text-[11px] text-slate-500">Visual 3D menampilkan tinggi pangkat dimensi untuk <b>[M]</b> (merah), <b>[L]</b> (hijau), dan <b>[T]</b> (biru).</div>
+        </div>
+      `) + `<section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 overflow-x-auto">
+        <h4 class="font-extrabold text-sm text-slate-900 mb-2">7 Besaran Pokok SI</h4>
+        <table class="w-full text-xs text-left">
+          <thead class="bg-slate-50 text-slate-600"><tr><th class="p-2">Besaran</th><th class="p-2">Satuan SI</th><th class="p-2">Simbol</th><th class="p-2">Dimensi</th></tr></thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr><td class="p-2 font-bold">Panjang</td><td class="p-2">meter</td><td class="p-2">m</td><td class="p-2 font-mono">[L]</td></tr>
+            <tr><td class="p-2 font-bold">Massa</td><td class="p-2">kilogram</td><td class="p-2">kg</td><td class="p-2 font-mono">[M]</td></tr>
+            <tr><td class="p-2 font-bold">Waktu</td><td class="p-2">sekon</td><td class="p-2">s</td><td class="p-2 font-mono">[T]</td></tr>
+            <tr><td class="p-2 font-bold">Kuat Arus</td><td class="p-2">ampere</td><td class="p-2">A</td><td class="p-2 font-mono">[I]</td></tr>
+            <tr><td class="p-2 font-bold">Suhu</td><td class="p-2">kelvin</td><td class="p-2">K</td><td class="p-2 font-mono">[Θ]</td></tr>
+            <tr><td class="p-2 font-bold">Jumlah Zat</td><td class="p-2">mol</td><td class="p-2">mol</td><td class="p-2 font-mono">[N]</td></tr>
+            <tr><td class="p-2 font-bold">Intensitas Cahaya</td><td class="p-2">kandela</td><td class="p-2">cd</td><td class="p-2 font-mono">[J]</td></tr>
+          </tbody>
+        </table>
+      </section>`;
+      bindMarkDone('dimensi');
+
+      const canvas = main.querySelector('.sim3d-wrap canvas');
+      const stage = create3DStage(canvas, { rx: -0.35, ry: 0.45, camDist: 8.6 });
+      wireStageToolbar(main.querySelector('.sim-fs-panel'), stage);
+
+      function drawBar(x, val, col, label) {
+        const y0 = 0, y1 = val * 0.65;
+        const w = 0.42;
+        if (Math.abs(val) > 0) {
+          stage.box3D(x - w, x + w, Math.min(y0,y1), Math.max(y0,y1), -w, w, col, col + '44');
+        } else {
+          stage.quad3D([[x-w,0,-w],[x+w,0,-w],[x+w,0,w],[x-w,0,w]], 'rgba(148,163,184,0.2)', '#94a3b8');
+        }
+        const p = stage.project(x, y1 + (val >= 0 ? 0.35 : -0.35), 0);
+        stage.ctx.fillStyle = '#f8fafc'; stage.ctx.font = 'bold 12px Inter, sans-serif'; stage.ctx.textAlign = 'center';
+        stage.ctx.fillText(`${label}^${val}`, p.x, p.y);
+      }
+
+      function tick() {
+        const item = dims[document.getElementById('dm-sel').value];
+        document.getElementById('dm-info').innerHTML = `
+          <div class="font-extrabold text-amber-900">${item.name}</div>
+          <div>Rumus: <strong>${item.f}</strong></div>
+          <div>Dimensi: <strong class="font-mono text-amber-800">${item.d}</strong></div>
+          <div>Satuan SI: <strong>${item.u}</strong></div>`;
+        stage.clearStudio(item.d);
+        stage.line3D([-2.6,0,0], [2.6,0,0], 'rgba(226,232,240,0.45)', 1.5);
+        drawBar(-1.5, item.M, '#ef4444', '[M]');
+        drawBar(0,    item.L, '#22c55e', '[L]');
+        drawBar(1.5,  item.T, '#38bdf8', '[T]');
+        stage.ctx.textAlign = 'left';
+        stage.state._syncZoom?.();
+        activeRAF = requestAnimationFrame(tick);
+      }
+      activeRAF = requestAnimationFrame(tick);
+    }
+
+    // 2. Konversi & Notasi Ilmiah
+    function modKonversi() {
+      const prefixes = [
+        { k: 'G', n: 'Giga',  p: 9 },
+        { k: 'M', n: 'Mega',  p: 6 },
+        { k: 'k', n: 'Kilo',  p: 3 },
+        { k: '',  n: 'Dasar', p: 0 },
+        { k: 'c', n: 'Senti', p: -2 },
+        { k: 'm', n: 'Mili',  p: -3 },
+        { k: 'μ', n: 'Mikro', p: -6 },
+        { k: 'n', n: 'Nano',  p: -9 }
+      ];
+      main.innerHTML = conceptHeaderHTML(
+        'Modul 2 • Awalan SI',
+        'Konversi Satuan & Notasi Ilmiah',
+        'Notasi ilmiah (a × 10ⁿ) menyederhanakan penulisan besaran fisika yang sangat besar atau sangat kecil.',
+        `<div class="text-lg font-extrabold text-amber-800">a × 10ⁿ &nbsp;(1 ≤ a &lt; 10)</div>
+         <div class="text-xs text-slate-700">1 km/jam = 1/3,6 m/s • 1 m³ = 1.000 L = 10⁶ cm³</div>`,
+        [
+          '<b>a</b> = mantisa (bilangan penting antara 1 sampai &lt; 10)',
+          '<b>n</b> = orde besaran (bilangan bulat eksponen)',
+          '<b>Awalan</b> = pangkat 10³ (kilo, mega, giga, mili, mikro, nano)'
+        ],
+        [
+          'Menyatakan ukuran atom (~10⁻¹⁰ m) dan jarak bintang (~10¹⁶ m)',
+          'Konversi kecepatan kendaraan di rambu jalan ke satuan SI'
+        ]
+      ) + stageCardHTML(`
+        <div class="space-y-3 text-xs">
+          <div><label class="font-bold block mb-1">Nilai Awal</label>
+            <input id="kv-val" type="number" step="any" value="7.5" class="w-full px-3 py-1.5 rounded-lg border border-slate-300" /></div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="font-bold block mb-1">Dari Awalan</label>
+              <select id="kv-from" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white">${prefixes.map(x=>`<option value="${x.p}" ${x.k==='k'?'selected':''}>${x.n} (10^${x.p})</option>`).join('')}</select></div>
+            <div><label class="font-bold block mb-1">Ke Awalan</label>
+              <select id="kv-to" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white">${prefixes.map(x=>`<option value="${x.p}" ${x.k==='m'?'selected':''}>${x.n} (10^${x.p})</option>`).join('')}</select></div>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-1">
+            <div>Hasil: <strong id="kv-res" class="font-mono text-amber-900">7,50 × 10⁶</strong></div>
+            <div>Selisih Orde: <strong id="kv-diff" class="font-mono">10^6</strong></div>
+          </div>
+        </div>
+      `);
+      bindMarkDone('konversi');
+      const canvas = main.querySelector('.sim3d-wrap canvas');
+      const stage = create3DStage(canvas, { rx: -0.28, ry: 0.48, camDist: 9.0 });
+      wireStageToolbar(main.querySelector('.sim-fs-panel'), stage);
+
+      function tick() {
+        const val = parseFloat(document.getElementById('kv-val').value) || 0;
+        const p1 = Number(document.getElementById('kv-from').value);
+        const p2 = Number(document.getElementById('kv-to').value);
+        const out = val * Math.pow(10, p1 - p2);
+        document.getElementById('kv-res').textContent = out === 0 ? '0' : out.toExponential(3).replace('e+', ' × 10^').replace('e', ' × 10^');
+        document.getElementById('kv-diff').textContent = `10^${p1 - p2}`;
+
+        stage.clearStudio(`Selisih orde: 10^${p1 - p2}`);
+        prefixes.forEach((pf, i) => {
+          const x = -2.8 + i * 0.8;
+          const h = 0.25 + ((pf.p + 9) / 18) * 2.4;
+          const col = pf.p === p1 ? '#f59e0b' : pf.p === p2 ? '#22c55e' : '#64748b';
+          stage.box3D(x - 0.25, x + 0.25, -1.2, -1.2 + h, -0.25, 0.25, col, col + (pf.p===p1||pf.p===p2?'88':'44'));
+          const p = stage.project(x, -1.5, 0);
+          stage.ctx.fillStyle = '#e2e8f0'; stage.ctx.font = 'bold 11px Inter, sans-serif'; stage.ctx.textAlign = 'center';
+          stage.ctx.fillText(pf.k || '1', p.x, p.y);
+        });
+        stage.ctx.textAlign = 'left';
+        stage.state._syncZoom?.();
+        activeRAF = requestAnimationFrame(tick);
+      }
+      activeRAF = requestAnimationFrame(tick);
+    }
+
+    // 3. Jangka Sorong
+    function modSorong() {
+      main.innerHTML = conceptHeaderHTML(
+        'Modul 3 • Alat Ukur Presisi',
+        'Jangka Sorong (Ketelitian 0,01 cm)',
+        'Mengukur diameter luar, diameter dalam, dan kedalaman benda dengan menggabungkan skala utama dan skala nonius.',
+        `<div class="text-lg font-extrabold text-amber-800">Hasil = SU + (SN × 0,01 cm)</div>`,
+        [
+          '<b>SU</b> = skala utama tepat di sebelah kiri garis nol nonius (cm)',
+          '<b>SN</b> = garis skala nonius yang paling lurus/berimpit dengan skala utama',
+          '<b>NST</b> = nilai skala terkecil = 0,01 cm = 0,1 mm'
+        ],
+        [
+          'Mengukur diameter pipa, baut, dan kelereng di bengkel/lab',
+          'Mengukur kedalaman lubang silinder mesin'
+        ]
+      ) + stageCardHTML(`
+        <div class="space-y-3 text-xs">
+          <div><div class="flex justify-between font-bold mb-1"><span>Ukuran Benda (cm)</span><span id="sr-v-lbl" class="tabular-nums text-amber-700">2,47 cm</span></div>
+            <input id="sr-val" type="range" min="0.20" max="4.50" step="0.01" value="2.47" class="w-full accent-amber-600" /></div>
+          <div class="flex items-center gap-2">
+            <input id="sr-hide" type="checkbox" class="accent-amber-600" />
+            <label for="sr-hide" class="font-semibold text-slate-700">Mode Latihan Baca (sembunyikan hasil)</label>
+          </div>
+          <div id="sr-readout" class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-1">
+            <div>Skala Utama (SU): <strong id="sr-su">2,4 cm</strong></div>
+            <div>Skala Nonius (SN): <strong id="sr-sn">7 (× 0,01 = 0,07 cm)</strong></div>
+            <div class="text-sm font-extrabold text-amber-900">Hasil = <span id="sr-tot">2,47 cm</span></div>
+          </div>
+        </div>
+      `, 360);
+      bindMarkDone('sorong');
+
+      wire2DToolbar(main.querySelector('.sim-fs-panel'));
+      const canvas = main.querySelector('.sim3d-wrap canvas');
+      const ctx = canvas.getContext('2d');
+      function draw() {
+        const val = Number(document.getElementById('sr-val').value);
+        const hide = document.getElementById('sr-hide').checked;
+        const mm = Math.round(val * 100); // in 0.1 mm units
+        const su = Math.floor(mm / 10) / 10;
+        const sn = mm % 10;
+        document.getElementById('sr-v-lbl').textContent = hide ? '?.?? cm' : `${val.toFixed(2).replace('.',',')} cm`;
+        document.getElementById('sr-su').textContent = hide ? '?.? cm' : `${su.toFixed(1).replace('.',',')} cm`;
+        document.getElementById('sr-sn').textContent = hide ? '? (disembunyikan)' : `${sn} (× 0,01 = 0,0${sn} cm)`;
+        document.getElementById('sr-tot').textContent = hide ? '?.?? cm' : `${val.toFixed(2).replace('.',',')} cm`;
+
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        const ox = 85, pxPerCm = 135;
+        const objW = val * pxPerCm;
+        // Main scale body (top beam)
+        ctx.fillStyle = '#cbd5e1'; ctx.fillRect(ox - 10, 96, 685, 76);
+        // Fixed jaw (left side below beam)
+        ctx.fillStyle = '#94a3b8'; ctx.fillRect(ox - 24, 96, 24, 214);
+        // Vernier sliding plate (cleanly below main scale)
+        ctx.fillStyle = '#e2e8f0'; ctx.fillRect(ox + objW - 6, 172, 166, 48);
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5; ctx.strokeRect(ox + objW - 6, 172, 166, 48);
+        // Sliding jaw (ONLY below vernier plate so it never covers main scale!)
+        ctx.fillStyle = '#64748b'; ctx.fillRect(ox + objW, 220, 24, 90);
+        // Measured object (cleanly below vernier scale!)
+        ctx.fillStyle = '#3b82f6'; ctx.fillRect(ox, 232, objW, 68);
+        ctx.strokeStyle = '#bfdbfe'; ctx.lineWidth = 2; ctx.strokeRect(ox, 232, objW, 68);
+
+        // Main scale ticks (0..4.8 cm)
+        ctx.strokeStyle = '#0f172a'; ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px Inter, sans-serif';
+        for (let i = 0; i <= 48; i++) {
+          const x = ox + (i / 10) * pxPerCm;
+          const h = i % 10 === 0 ? 30 : i % 5 === 0 ? 21 : 13;
+          ctx.lineWidth = i % 10 === 0 ? 2 : 1;
+          ctx.beginPath(); ctx.moveTo(x, 172); ctx.lineTo(x, 172 - h); ctx.stroke();
+          if (i % 10 === 0) ctx.fillText(String(i / 10), x - 4, 134);
+        }
+        // Vernier scale ticks (10 divisions = 9 mm)
+        for (let j = 0; j <= 10; j++) {
+          const x = ox + objW + (j * 0.09) * pxPerCm;
+          const aligned = !hide && j === sn;
+          ctx.strokeStyle = aligned ? '#dc2626' : '#0f172a';
+          ctx.lineWidth = aligned ? 2.6 : 1.2;
+          ctx.beginPath(); ctx.moveTo(x, 172); ctx.lineTo(x, 194); ctx.stroke();
+          ctx.fillStyle = aligned ? '#dc2626' : '#0f172a';
+          ctx.font = aligned ? 'bold 12px Inter, sans-serif' : '10px Inter, sans-serif';
+          ctx.fillText(String(j), x - 3, 210);
+        }
+        ctx.fillStyle = '#fde68a'; ctx.font = 'bold 13px Inter, sans-serif';
+        ctx.fillText(hide ? 'Mode Latihan Baca — Tentukan SU dan SN secara mandiri' : 'Jangka Sorong — Garis merah menandai skala nonius yang berimpit lurus', 24, 34);
+        activeRAF = requestAnimationFrame(draw);
+      }
+      activeRAF = requestAnimationFrame(draw);
+    }
+
+    // 4. Mikrometer Sekrup
+    function modMikrometer() {
+      main.innerHTML = conceptHeaderHTML(
+        'Modul 4 • Alat Ukur Presisi Tinggi',
+        'Mikrometer Sekrup (Ketelitian 0,01 mm)',
+        'Digunakan untuk mengukur ketebalan benda sangat tipis seperti kertas, pelat logam, dan diameter kawat.',
+        `<div class="text-lg font-extrabold text-amber-800">Hasil = SU + (SP × 0,01 mm)</div>`,
+        [
+          '<b>SU</b> = skala utama (setiap strip atas = 1 mm, bawah = 0,5 mm)',
+          '<b>SP</b> = angka pada selubung putar (bidal) yang sejajar garis poros',
+          '<b>NST</b> = 0,01 mm (1 putaran penuh = 0,50 mm)'
+        ],
+        [
+          'Mengukur ketebalan plat rem dan kawat email transformator',
+          'Kontrol kualitas lembaran plastik/logam di industri manufaktur'
+        ]
+      ) + stageCardHTML(`
+        <div class="space-y-3 text-xs">
+          <div><div class="flex justify-between font-bold mb-1"><span>Tebal Benda (mm)</span><span id="mk-lbl" class="tabular-nums text-amber-700">4,78 mm</span></div>
+            <input id="mk-val" type="range" min="0.50" max="9.99" step="0.01" value="4.78" class="w-full accent-amber-600" /></div>
+          <div class="flex items-center gap-2">
+            <input id="mk-hide" type="checkbox" class="accent-amber-600" />
+            <label for="mk-hide" class="font-semibold text-slate-700">Mode Latihan Baca</label>
+          </div>
+          <div id="mk-readout" class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-1">
+            <div>Skala Utama (SU): <strong id="mk-su">4,5 mm</strong></div>
+            <div>Skala Putar (SP): <strong id="mk-sp">28 (× 0,01 = 0,28 mm)</strong></div>
+            <div class="text-sm font-extrabold text-amber-900">Hasil = <span id="mk-tot">4,78 mm</span></div>
+          </div>
+        </div>
+      `, 360);
+      bindMarkDone('mikrometer');
+
+      wire2DToolbar(main.querySelector('.sim-fs-panel'));
+      const canvas = main.querySelector('.sim3d-wrap canvas');
+      const ctx = canvas.getContext('2d');
+      function draw() {
+        const val = Number(document.getElementById('mk-val').value);
+        const hide = document.getElementById('mk-hide').checked;
+        const hundredths = Math.round(val * 100);
+        const halfSteps = Math.floor(hundredths / 50);
+        const su = halfSteps * 0.5;
+        const sp = hundredths % 50;
+        document.getElementById('mk-lbl').textContent = hide ? '?.?? mm' : `${val.toFixed(2).replace('.',',')} mm`;
+        document.getElementById('mk-su').textContent = hide ? '?.? mm' : `${su.toFixed(1).replace('.',',')} mm`;
+        document.getElementById('mk-sp').textContent = hide ? '?? (disembunyikan)' : `${sp} (× 0,01 = ${(sp/100).toFixed(2).replace('.',',')} mm)`;
+        document.getElementById('mk-tot').textContent = hide ? '?.?? mm' : `${val.toFixed(2).replace('.',',')} mm`;
+
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        const ox = 150, pxPerMm = 36;
+        // Main sleeve
+        ctx.fillStyle = '#cbd5e1'; ctx.fillRect(ox, 125, 420, 110);
+        // Reference horizontal line
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(ox, 180); ctx.lineTo(ox + 420, 180); ctx.stroke();
+        // Main ticks (top = integer mm, bottom = 0.5 mm)
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px Inter, sans-serif';
+        for (let i = 0; i <= 10; i++) {
+          const x = ox + i * pxPerMm;
+          ctx.beginPath(); ctx.moveTo(x, 180); ctx.lineTo(x, 148); ctx.stroke();
+          ctx.fillText(String(i), x - 4, 140);
+          if (i < 10) {
+            const xh = ox + (i + 0.5) * pxPerMm;
+            ctx.beginPath(); ctx.moveTo(xh, 180); ctx.lineTo(xh, 206); ctx.stroke();
+          }
+        }
+        // Thimble moving right according to val
+        const tx = ox + val * pxPerMm;
+        ctx.fillStyle = '#64748b'; ctx.fillRect(tx, 95, 175, 170);
+        ctx.fillStyle = '#e2e8f0'; ctx.fillRect(tx, 100, 72, 160);
+        // Thimble ticks around sp
+        for (let d = -6; d <= 6; d++) {
+          const tickVal = (sp + d + 50) % 50;
+          const y = 180 - d * 12;
+          const isZero = !hide && d === 0;
+          ctx.strokeStyle = isZero ? '#dc2626' : '#0f172a';
+          ctx.lineWidth = isZero ? 2.6 : 1.2;
+          ctx.beginPath(); ctx.moveTo(tx, y); ctx.lineTo(tx + (tickVal % 5 === 0 ? 28 : 16), y); ctx.stroke();
+          if (tickVal % 5 === 0 || isZero) {
+            ctx.fillStyle = isZero ? '#dc2626' : '#0f172a';
+            ctx.font = isZero ? 'bold 12px Inter, sans-serif' : '11px Inter, sans-serif';
+            ctx.fillText(String(tickVal), tx + 34, y + 4);
+          }
+        }
+        ctx.fillStyle = '#fde68a'; ctx.font = 'bold 13px Inter, sans-serif';
+        ctx.fillText('Mikrometer Sekrup — Garis merah sejajar poros adalah nilai skala putar', 24, 34);
+        activeRAF = requestAnimationFrame(draw);
+      }
+      activeRAF = requestAnimationFrame(draw);
+    }
+
+    // 5. Angka Penting & Ketidakpastian
+    function modAP() {
+      main.innerHTML = conceptHeaderHTML(
+        'Modul 5 • Analisis Data',
+        'Angka Penting & Ketidakpastian Pengukuran',
+        'Membedakan ketepatan (akurasi) dan ketelitian (presisi) serta menghitung galat pengukuran tunggal dan berulang.',
+        `<div class="text-sm font-bold text-amber-800">Tunggal: x ± Δx &nbsp; (Δx = ½ × NST)</div>
+         <div class="text-sm font-bold text-slate-700">Berulang: x̄ ± √[Σ(xᵢ − x̄)² / (n(n−1))]</div>`,
+        [
+          '<b>Akurasi</b> = kedekatan hasil ukur terhadap nilai sebenarnya',
+          '<b>Presisi</b> = kerapatan/konsistensi antarhasil pengukuran berulang',
+          '<b>Kr</b> = ketidakpastian relatif = (Δx / x̄) × 100%'
+        ],
+        [
+          'Pelaporan data praktikum laboratorium sekolah & riset',
+          'Toleransi ukuran komponen otomotif & dirgantara'
+        ]
+      ) + stageCardHTML(`
+        <div class="space-y-3 text-xs">
+          <div><label class="font-bold block mb-1">Masukkan Data Pengukuran (pisahkan koma)</label>
+            <input id="ap-data" type="text" value="10.2, 10.1, 10.3, 10.0, 10.2" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-mono" /></div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-1">
+            <div>Jumlah Data (n): <strong id="ap-n">5</strong></div>
+            <div>Rata-rata (x̄): <strong id="ap-mean" class="tabular-nums">10,16</strong></div>
+            <div>Ketidakpastian (Δx): <strong id="ap-dx" class="tabular-nums">± 0,05</strong></div>
+            <div>Galat Relatif (Kr): <strong id="ap-kr" class="tabular-nums">0,50%</strong></div>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-d="10.0, 10.1, 9.9, 10.0, 10.0" class="ap-pre py-1.5 rounded-lg bg-emerald-100 text-emerald-900 font-bold">Akurat &amp; Presisi</button>
+            <button type="button" data-d="11.2, 11.3, 11.1, 11.2, 11.2" class="ap-pre py-1.5 rounded-lg bg-amber-100 text-amber-900 font-bold">Presisi saja</button>
+          </div>
+        </div>
+      `);
+      bindMarkDone('ap');
+      main.querySelectorAll('.ap-pre').forEach(b => b.addEventListener('click', () => { document.getElementById('ap-data').value = b.dataset.d; }));
+
+      const canvas = main.querySelector('.sim3d-wrap canvas');
+      const stage = create3DStage(canvas, { rx: -0.55, ry: 0.25, camDist: 7.8 });
+      wireStageToolbar(main.querySelector('.sim-fs-panel'), stage);
+
+      function tick() {
+        const nums = document.getElementById('ap-data').value.split(',').map(s => parseFloat(s.trim().replace(',','.'))).filter(n => !isNaN(n));
+        const n = nums.length || 1;
+        const mean = nums.reduce((a,b) => a+b, 0) / n;
+        const variance = n > 1 ? nums.reduce((a,b) => a + (b-mean)**2, 0) / (n*(n-1)) : 0;
+        const dx = Math.sqrt(variance);
+        const kr = mean !== 0 ? (dx / Math.abs(mean)) * 100 : 0;
+        document.getElementById('ap-n').textContent = nums.length;
+        document.getElementById('ap-mean').textContent = mean.toFixed(2).replace('.',',');
+        document.getElementById('ap-dx').textContent = `± ${dx.toFixed(3).replace('.',',')}`;
+        document.getElementById('ap-kr').textContent = `${kr.toFixed(2).replace('.',',')}%`;
+
+        stage.clearStudio(`x̄ = ${mean.toFixed(2)} ± ${dx.toFixed(2)}`);
+        // Target board rings on XZ plane (true value = 10.0 at center)
+        for (const [r, col] of [[2.2,'rgba(148,163,184,0.28)'],[1.4,'rgba(245,158,11,0.35)'],[0.65,'rgba(34,197,94,0.5)']]) {
+          const pts = [];
+          for (let i = 0; i <= 32; i++) { const a = (i/32)*Math.PI*2; pts.push([Math.cos(a)*r, 0, Math.sin(a)*r]); }
+          for (let i = 0; i < 32; i++) stage.line3D(pts[i], pts[i+1], col, 2);
+        }
+        nums.forEach((v, i) => {
+          const err = v - 10.0;
+          const ang = i * 2.3;
+          stage.sphere3D([err * 1.15, 0.14, Math.sin(ang) * Math.max(0.08, Math.abs(err) * 0.45)], 0.12, '#38bdf8');
+        });
+        stage.state._syncZoom?.();
+        activeRAF = requestAnimationFrame(tick);
+      }
+      activeRAF = requestAnimationFrame(tick);
+    }
+
+    // 6. Vektor 3D & Komponen
+    function modKomponen() {
+      main.innerHTML = conceptHeaderHTML(
+        'Modul 6 • Vektor Ruang',
+        'Vektor 3D & Komponen Sumbu',
+        'Setiap vektor dalam ruang dapat diuraikan menjadi komponen sepanjang sumbu x, y, dan z.',
+        `<div class="text-lg font-extrabold text-amber-800">A⃗ = Aₓ î + Aᵧ ĵ + A_z k̂</div>
+         <div class="text-sm font-bold text-slate-700">|A⃗| = √(Aₓ² + Aᵧ² + A_z²)</div>`,
+        [
+          '<b>î, ĵ, k̂</b> = vektor satuan searah sumbu +X, +Y, +Z',
+          '<b>|A⃗|</b> = besar (magnitudo) vektor',
+          '<b>Kosinus Arah</b> = cos α = Aₓ/|A|, cos β = Aᵧ/|A|, cos γ = A_z/|A|'
+        ],
+        [
+          'Navigasi pesawat & drone dalam ruang 3D',
+          'Grafika komputer, game engine, dan robotika'
+        ]
+      ) + stageCardHTML(`
+        <div class="space-y-3 text-xs">
+          <div><div class="flex justify-between font-bold mb-1"><span>Komponen Aₓ (î)</span><span id="vk-x-v" class="text-red-600 tabular-nums">2,0</span></div>
+            <input id="vk-x" type="range" min="-2.5" max="2.5" step="0.1" value="2.0" class="w-full accent-red-500" /></div>
+          <div><div class="flex justify-between font-bold mb-1"><span>Komponen Aᵧ (ĵ)</span><span id="vk-y-v" class="text-emerald-600 tabular-nums">1,5</span></div>
+            <input id="vk-y" type="range" min="-2.5" max="2.5" step="0.1" value="1.5" class="w-full accent-emerald-500" /></div>
+          <div><div class="flex justify-between font-bold mb-1"><span>Komponen A_z (k̂)</span><span id="vk-z-v" class="text-sky-600 tabular-nums">1,2</span></div>
+            <input id="vk-z" type="range" min="-2.5" max="2.5" step="0.1" value="1.2" class="w-full accent-sky-500" /></div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-1">
+            <div>Besar |A⃗|: <strong id="vk-mag" class="tabular-nums text-amber-900">2,77</strong></div>
+            <div>Vektor Satuan â: <strong id="vk-unit" class="font-mono text-[11px]"></strong></div>
+          </div>
+        </div>
+      `);
+      bindMarkDone('komponen');
+      const canvas = main.querySelector('.sim3d-wrap canvas');
+      const stage = create3DStage(canvas, { rx: -0.32, ry: 0.58, camDist: 8.2 });
+      wireStageToolbar(main.querySelector('.sim-fs-panel'), stage);
+
+      function tick() {
+        const x = Number(document.getElementById('vk-x').value);
+        const y = Number(document.getElementById('vk-y').value);
+        const z = Number(document.getElementById('vk-z').value);
+        const mag = Math.hypot(x, y, z);
+        document.getElementById('vk-x-v').textContent = x.toFixed(1).replace('.',',');
+        document.getElementById('vk-y-v').textContent = y.toFixed(1).replace('.',',');
+        document.getElementById('vk-z-v').textContent = z.toFixed(1).replace('.',',');
+        document.getElementById('vk-mag').textContent = mag.toFixed(2).replace('.',',');
+        document.getElementById('vk-unit').textContent = mag > 0 ? `(${(x/mag).toFixed(2)}, ${(y/mag).toFixed(2)}, ${(z/mag).toFixed(2)})` : '(0, 0, 0)';
+
+        stage.clearStudio(`|A| = ${mag.toFixed(2)}`);
+        stage.drawAxes(2.6);
+        stage.box3D(Math.min(0,x), Math.max(0,x), Math.min(0,y), Math.max(0,y), Math.min(0,z), Math.max(0,z), 'rgba(251,191,36,0.35)');
+        stage.arrow3D([0,0,0], [x,y,z], '#f59e0b', 3.4, 'A⃗');
+        stage.line3D([x,0,z], [x,y,z], '#94a3b8', 1.2, [4,4]);
+        stage.state._syncZoom?.();
+        activeRAF = requestAnimationFrame(tick);
+      }
+      activeRAF = requestAnimationFrame(tick);
+    }
+
+    // 7. Penjumlahan & Pengurangan Vektor
+    function modResultan() {
+      main.innerHTML = conceptHeaderHTML(
+        'Modul 7 • Operasi Linear',
+        'Penjumlahan & Pengurangan Vektor',
+        'Resultan dua vektor dapat dicari menggunakan metode jajargenjang, segitiga, atau penjumlahan komponen.',
+        `<div class="text-sm font-bold text-amber-800">R = √(A² + B² + 2AB cos θ)</div>
+         <div class="text-xs text-slate-700">R⃗ = (Aₓ ± Bₓ)î + (Aᵧ ± Bᵧ)ĵ + (A_z ± B_z)k̂</div>`,
+        [
+          '<b>θ</b> = sudut apit antara ekor vektor A⃗ dan B⃗',
+          '<b>A⃗ + B⃗</b> = penjumlahan vektor (metode jajargenjang)',
+          '<b>A⃗ − B⃗</b> = selisih vektor (A⃗ ditambah −B⃗)'
+        ],
+        [
+          'Menentukan arah perahu yang menyeberangi sungai berarus',
+          'Resultan gaya tarik pada struktur jembatan dan derek'
+        ]
+      ) + stageCardHTML(`
+        <div class="space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" id="rs-add" class="py-1.5 rounded-lg bg-amber-600 text-white font-bold">R⃗ = A⃗ + B⃗</button>
+            <button type="button" id="rs-sub" class="py-1.5 rounded-lg bg-slate-100 text-slate-700 font-bold">R⃗ = A⃗ − B⃗</button>
+          </div>
+          <div><div class="flex justify-between font-bold mb-1"><span>|A⃗|</span><span id="rs-a-v" class="text-sky-700 tabular-nums">2,0</span></div>
+            <input id="rs-a" type="range" min="0.5" max="2.5" step="0.1" value="2.0" class="w-full accent-sky-600" /></div>
+          <div><div class="flex justify-between font-bold mb-1"><span>|B⃗|</span><span id="rs-b-v" class="text-pink-700 tabular-nums">1,6</span></div>
+            <input id="rs-b" type="range" min="0.5" max="2.5" step="0.1" value="1.6" class="w-full accent-pink-600" /></div>
+          <div><div class="flex justify-between font-bold mb-1"><span>Sudut Apit θ</span><span id="rs-th-v" class="text-amber-700 tabular-nums">60°</span></div>
+            <input id="rs-th" type="range" min="0" max="180" step="5" value="60" class="w-full accent-amber-600" /></div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
+            <div>Besar Resultan |R⃗|: <strong id="rs-mag" class="tabular-nums text-amber-900">3,12</strong></div>
+          </div>
+        </div>
+      `);
+      bindMarkDone('resultan');
+      let isSub = false;
+      document.getElementById('rs-add').addEventListener('click', () => {
+        isSub = false;
+        document.getElementById('rs-add').className = 'py-1.5 rounded-lg bg-amber-600 text-white font-bold';
+        document.getElementById('rs-sub').className = 'py-1.5 rounded-lg bg-slate-100 text-slate-700 font-bold';
+      });
+      document.getElementById('rs-sub').addEventListener('click', () => {
+        isSub = true;
+        document.getElementById('rs-sub').className = 'py-1.5 rounded-lg bg-amber-600 text-white font-bold';
+        document.getElementById('rs-add').className = 'py-1.5 rounded-lg bg-slate-100 text-slate-700 font-bold';
+      });
+
+      const canvas = main.querySelector('.sim3d-wrap canvas');
+      const stage = create3DStage(canvas, { rx: -0.25, ry: 0.35, camDist: 8.6 });
+      wireStageToolbar(main.querySelector('.sim-fs-panel'), stage);
+
+      function tick() {
+        const A = Number(document.getElementById('rs-a').value);
+        const B = Number(document.getElementById('rs-b').value);
+        const deg = Number(document.getElementById('rs-th').value);
+        const rad = deg * Math.PI / 180;
+        const vA = [A, 0, 0];
+        const vB = [B * Math.cos(rad), B * Math.sin(rad), 0];
+        const vR = isSub ? [vA[0]-vB[0], vA[1]-vB[1], 0] : [vA[0]+vB[0], vA[1]+vB[1], 0];
+        const magR = Math.hypot(vR[0], vR[1]);
+        document.getElementById('rs-a-v').textContent = A.toFixed(1).replace('.',',');
+        document.getElementById('rs-b-v').textContent = B.toFixed(1).replace('.',',');
+        document.getElementById('rs-th-v').textContent = `${deg}°`;
+        document.getElementById('rs-mag').textContent = magR.toFixed(2).replace('.',',');
+
+        stage.clearStudio(`|R⃗| = ${magR.toFixed(2)} (θ=${deg}°)`);
+        stage.drawAxes(2.4);
+        stage.arrow3D([0,0,0], vA, '#38bdf8', 3, 'A⃗');
+        stage.arrow3D([0,0,0], vB, '#f472b6', 3, 'B⃗');
+        if (!isSub) {
+          stage.line3D(vA, vR, 'rgba(244,114,182,0.5)', 1.5, [4,4]);
+          stage.line3D(vB, vR, 'rgba(56,189,248,0.5)', 1.5, [4,4]);
+        } else {
+          stage.arrow3D([0,0,0], [-vB[0],-vB[1],0], 'rgba(244,114,182,0.5)', 2, '-B⃗');
+        }
+        stage.arrow3D([0,0,0], vR, '#f59e0b', 3.6, 'R⃗');
+        stage.state._syncZoom?.();
+        activeRAF = requestAnimationFrame(tick);
+      }
+      activeRAF = requestAnimationFrame(tick);
+    }
+
+    // 8. Dot & Cross Product (Kaidah Tangan Kanan)
+    function modPerkalian() {
+      main.innerHTML = conceptHeaderHTML(
+        'Modul 8 • Perkalian Vektor',
+        'Dot Product (A⃗·B⃗) & Cross Product (A⃗×B⃗)',
+        'Uji langsung kaidah tangan kanan pada sistem koordinat 3D tangan kanan (î × ĵ = +k̂).',
+        `<div class="text-sm font-bold text-amber-800">A⃗ · B⃗ = |A||B| cos θ (skalar)</div>
+         <div class="text-sm font-bold text-slate-700">|A⃗ × B⃗| = |A||B| sin θ (vektor ⊥ bidang)</div>`,
+        [
+          '<b>A⃗ · B⃗</b> = bernilai nol jika A⃗ ⊥ B⃗',
+          '<b>A⃗ × B⃗</b> = arah sesuai ibu jari tangan kanan (A⃗ diputar ke B⃗)',
+          '<b>Luas bidang</b> = besar |A⃗ × B⃗|'
+        ],
+        [
+          'Usaha mekanis W = F⃗ · s⃗ (dot product)',
+          'Torsi τ⃗ = r⃗ × F⃗ dan gaya Lorentz F⃗ = q v⃗ × B⃗ (cross product)'
+        ]
+      ) + stageCardHTML(`
+        <div class="space-y-3 text-xs">
+          <div><div class="flex justify-between font-bold mb-1"><span>|A⃗| (di sumbu +X)</span><span id="pr-a-v" class="text-red-600 tabular-nums">1,8</span></div>
+            <input id="pr-a" type="range" min="0.5" max="2.4" step="0.1" value="1.8" class="w-full accent-red-500" /></div>
+          <div><div class="flex justify-between font-bold mb-1"><span>|B⃗| (di bidang XY)</span><span id="pr-b-v" class="text-emerald-600 tabular-nums">1,6</span></div>
+            <input id="pr-b" type="range" min="0.5" max="2.4" step="0.1" value="1.6" class="w-full accent-emerald-500" /></div>
+          <div><div class="flex justify-between font-bold mb-1"><span>Sudut θ dari +X menuju +Y</span><span id="pr-th-v" class="text-amber-700 tabular-nums">90°</span></div>
+            <input id="pr-th" type="range" min="0" max="360" step="5" value="90" class="w-full accent-amber-600" /></div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-1">
+            <div>Dot (A⃗ · B⃗): <strong id="pr-dot" class="tabular-nums">0,00</strong></div>
+            <div>Cross (A⃗ × B⃗): <strong id="pr-cross" class="tabular-nums text-sky-800">+2,88 k̂</strong></div>
+            <div>Arah Cross: <strong id="pr-dir" class="text-sky-700">Keluar layar (+Z)</strong></div>
+          </div>
+        </div>
+      `);
+      bindMarkDone('perkalian');
+
+      const canvas = main.querySelector('.sim3d-wrap canvas');
+      const stage = create3DStage(canvas, { rx: -0.35, ry: 0.58, camDist: 8.8 });
+      wireStageToolbar(main.querySelector('.sim-fs-panel'), stage);
+
+      function tick() {
+        const A = Number(document.getElementById('pr-a').value);
+        const B = Number(document.getElementById('pr-b').value);
+        const deg = Number(document.getElementById('pr-th').value);
+        const rad = deg * Math.PI / 180;
+        const vA = [A, 0, 0];
+        const vB = [B * Math.cos(rad), B * Math.sin(rad), 0];
+        const dot = vA[0]*vB[0] + vA[1]*vB[1];
+        const cz = vA[0]*vB[1] - vA[1]*vB[0]; // right-handed k component
+        document.getElementById('pr-a-v').textContent = A.toFixed(1).replace('.',',');
+        document.getElementById('pr-b-v').textContent = B.toFixed(1).replace('.',',');
+        document.getElementById('pr-th-v').textContent = `${deg}°`;
+        document.getElementById('pr-dot').textContent = dot.toFixed(2).replace('.',',');
+        document.getElementById('pr-cross').textContent = `${cz>=0?'+':''}${cz.toFixed(2).replace('.',',')} k̂`;
+        document.getElementById('pr-dir').textContent = Math.abs(cz)<0.05 ? 'Nol (sejajar)' : cz>0 ? 'Keluar layar (+Z / k̂)' : 'Masuk layar (−Z / −k̂)';
+
+        stage.clearStudio(`A×B = ${cz>=0?'+':''}${cz.toFixed(2)} k̂`);
+        stage.drawAxes(2.4);
+        // Parallelogram area
+        stage.quad3D([[0,0,0], vA, [vA[0]+vB[0], vA[1]+vB[1], 0], vB], 'rgba(251,191,36,0.18)', 'rgba(251,191,36,0.55)', 1.2);
+        stage.arrow3D([0,0,0], vA, '#ef4444', 3.2, 'A⃗');
+        stage.arrow3D([0,0,0], vB, '#22c55e', 3.2, 'B⃗');
+        if (Math.abs(cz) > 0.05) {
+          stage.arrow3D([0,0,0], [0, 0, Math.max(-2.6, Math.min(2.6, cz * 0.65))], '#38bdf8', 3.8, 'A⃗×B⃗');
+        }
+        stage.state._syncZoom?.();
+        activeRAF = requestAnimationFrame(tick);
+      }
+      activeRAF = requestAnimationFrame(tick);
+    }
+
+    // 9. Latihan (10 Soal)
+    function modLatihan() {
+      const s = getStudentRec();
+      const pr = (s && s.practice) ? s.practice : {};
+      main.innerHTML = `
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-900">Latihan Soal Bertingkat (10 Soal)</h2>
+              <p class="text-xs text-slate-500">Dasar, Menengah, dan HOTS • Gunakan titik (.) atau koma (,) untuk desimal.</p>
+            </div>
+            <button type="button" id="btn-mark-done" class="px-3.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold">Tandai Modul Selesai ✓</button>
+          </div>
+          <div class="space-y-4">
+            ${PRACTICE_QS.map((item, i) => `
+              <div class="p-4 rounded-xl border ${pr[i] ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-slate-50/50'} space-y-2.5">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${item.level==='Dasar'?'bg-sky-100 text-sky-800':item.level==='Menengah'?'bg-amber-100 text-amber-800':'bg-rose-100 text-rose-800'}">${item.level}</span>
+                  <span class="text-xs font-bold text-slate-500">Soal ${i+1}</span>
+                  ${pr[i] ? '<span class="ml-auto text-xs font-bold text-emerald-700">✓ Benar</span>' : ''}
+                </div>
+                <p class="text-sm font-medium text-slate-900">${item.q}</p>
+                <div class="flex flex-wrap items-center gap-2">
+                  <input id="pq-in-${i}" type="text" placeholder="Jawaban (${item.unit})" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm w-40 bg-white outline-none focus:ring-2 focus:ring-amber-500" />
+                  <button type="button" data-i="${i}" class="pq-chk px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">Periksa</button>
+                </div>
+                <div id="pq-fb-${i}" class="text-xs hidden"></div>
+              </div>
+            `).join('')}
+          </div>
+        </section>`;
+      bindMarkDone('latihan');
+      main.querySelectorAll('.pq-chk').forEach(btn => btn.addEventListener('click', () => {
+        const i = Number(btn.dataset.i), item = PRACTICE_QS[i];
+        const raw = document.getElementById(`pq-in-${i}`).value.trim().replace(',', '.');
+        const val = parseFloat(raw);
+        const fb = document.getElementById(`pq-fb-${i}`);
+        fb.classList.remove('hidden');
+        if (isNaN(val)) { fb.className = 'text-xs font-semibold text-amber-700'; fb.textContent = 'Masukkan angka yang valid.'; return; }
+        const ok = Math.abs(val - item.ans) <= item.tol;
+        fb.className = `text-xs p-2.5 rounded-lg ${ok ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'}`;
+        fb.innerHTML = `<strong>${ok ? 'Benar!' : `Belum tepat (kunci: ${item.ans} ${item.unit}).`}</strong> Pembahasan: ${item.sol}`;
+        const rec = getStudentRec();
+        if (rec) { rec.practice = rec.practice || {}; rec.practice[i] = ok; rec.lastActive = nowStr(); saveJSON(LS_STUDENTS, students); }
+      }));
+    }
+
+    // 10. Kuis (10 Soal)
+    function modKuis() {
+      const s = getStudentRec();
+      const prev = s && s.quiz ? s.quiz : null;
+      main.innerHTML = `
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-900">Kuis Pemahaman (10 Soal)</h2>
+              <p class="text-xs text-slate-500">Pilih satu jawaban terbaik lalu klik Nilai Kuis.</p>
+            </div>
+            ${prev ? `<span class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold">Skor Terakhir: ${prev.score}/${prev.total}</span>` : ''}
+          </div>
+          <form id="quiz-form" class="space-y-4">
+            ${QUIZ_QS.map((item, i) => `
+              <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2">
+                <p class="text-sm font-bold text-slate-900">${i+1}. ${item.q}</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                  ${item.opts.map((opt, j) => `
+                    <label class="flex items-start gap-2 p-2 rounded-lg bg-white border border-slate-200 cursor-pointer hover:border-amber-400">
+                      <input type="radio" name="qz-${i}" value="${j}" ${prev && prev.answers[i]===j ? 'checked':''} class="mt-0.5 accent-amber-600" />
+                      <span>${opt}</span>
+                    </label>`).join('')}
+                </div>
+                <div id="qz-fb-${i}" class="text-xs hidden"></div>
+              </div>
+            `).join('')}
+            <div class="flex flex-wrap items-center gap-3">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm shadow">Nilai Kuis</button>
+              <span id="qz-res" class="text-sm font-extrabold text-amber-800"></span>
+            </div>
+          </form>
+        </section>`;
+      document.getElementById('quiz-form').addEventListener('submit', e => {
+        e.preventDefault();
+        let score = 0; const answers = [];
+        QUIZ_QS.forEach((item, i) => {
+          const picked = document.querySelector(`input[name="qz-${i}"]:checked`);
+          const val = picked ? Number(picked.value) : -1;
+          answers.push(val);
+          const ok = val === item.ans;
+          if (ok) score++;
+          const fb = document.getElementById(`qz-fb-${i}`);
+          fb.className = `text-xs p-2 rounded-lg ${ok ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'}`;
+          fb.innerHTML = `<strong>${ok ? 'Benar!' : 'Kurang tepat.'}</strong> ${item.sol}`;
+        });
+        document.getElementById('qz-res').textContent = `Skor Anda: ${score}/${QUIZ_QS.length} (${Math.round(score/QUIZ_QS.length*100)}%)`;
+        const rec = getStudentRec();
+        if (rec) { rec.quiz = { answers, score, total: QUIZ_QS.length }; markComplete('kuis'); }
+      });
+    }
+
+    // === TEACHER DASHBOARD & EXPORTS ===
+    function buildRowsData(list) {
+      return list.map(s => [
+        s.nis, s.nama, s.kelas,
+        `${(s.completed||[]).length}/${MODULES.length}`,
+        `${Object.values(s.practice||{}).filter(Boolean).length}/${PRACTICE_QS.length}`,
+        s.quiz ? `${s.quiz.score}/${s.quiz.total}` : 'Belum',
+        s.lastActive || '-'
+      ]);
+    }
+    function downloadXLS(list) {
+      const headers = ['NIS','Nama','Kelas','Progres Modul','Latihan Benar','Skor Kuis','Aktif Terakhir'];
+      const rows = buildRowsData(list);
+      const html = `<html><head><meta charset="UTF-8"/></head><body><table border="1"><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></body></html>`;
+      const blob = new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'rekap_pengukuran_vektor.xls';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function renderTeacherDashboard() {
+      main.innerHTML = `
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500 font-bold">Total Siswa</div><div id="kpi-total" class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">0</div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500 font-bold">Rata-rata Progres</div><div id="kpi-prog" class="text-2xl font-extrabold text-amber-700 mt-1 tabular-nums">0</div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500 font-bold">Sudah Kuis</div><div id="kpi-quiz" class="text-2xl font-extrabold text-emerald-700 mt-1 tabular-nums">0</div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500 font-bold">Rata-rata Kuis</div><div id="kpi-avg" class="text-2xl font-extrabold text-orange-700 mt-1 tabular-nums">0%</div></div>
+        </section>
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="t-search" type="text" placeholder="Cari nama / NIS..." class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-amber-500" />
+              <select id="t-kelas" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+                <option value="">Semua Kelas (30)</option>${CLASSES.map(c=>`<option value="${c}">${c}</option>`).join('')}
+              </select>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btn-csv" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">Ekspor CSV</button>
+              <button type="button" id="btn-xls-modal" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">Ekspor XLS</button>
+              <button type="button" id="btn-xls-dl" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Download XLS</button>
+              <button type="button" id="btn-reset-demo" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">Reset Demo</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-600 uppercase tracking-wider">
+                <tr><th class="px-3 py-2.5">NIS</th><th class="px-3 py-2.5">Nama</th><th class="px-3 py-2.5">Kelas</th><th class="px-3 py-2.5">Progres</th><th class="px-3 py-2.5">Latihan</th><th class="px-3 py-2.5">Kuis</th><th class="px-3 py-2.5 text-right">Aksi</th></tr>
+              </thead>
+              <tbody id="t-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </section>`;
+
+      function getFiltered() {
+        const q = document.getElementById('t-search').value.trim().toLowerCase();
+        const k = document.getElementById('t-kelas').value;
+        return students.filter(s => (!k || s.kelas === k) && (!q || s.nama.toLowerCase().includes(q) || s.nis.toLowerCase().includes(q)));
+      }
+      function renderRows() {
+        const list = getFiltered(), total = students.length;
+        const avgProg = total ? (students.reduce((a,s)=>a+(s.completed?s.completed.length:0),0)/total) : 0;
+        const quizzed = students.filter(s => s.quiz);
+        const avgQuiz = quizzed.length ? (quizzed.reduce((a,s)=>a+(s.quiz.score/s.quiz.total)*100,0)/quizzed.length) : 0;
+        document.getElementById('kpi-total').textContent = total;
+        document.getElementById('kpi-prog').textContent = `${avgProg.toFixed(1)}/${MODULES.length}`;
+        document.getElementById('kpi-quiz').textContent = `${quizzed.length}/${total}`;
+        document.getElementById('kpi-avg').textContent = `${avgQuiz.toFixed(0)}%`;
+        document.getElementById('t-tbody').innerHTML = list.length ? list.map(s => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2.5 font-mono text-slate-600">${s.nis}</td>
+            <td class="px-3 py-2.5 font-bold text-slate-900">${s.nama}</td>
+            <td class="px-3 py-2.5">${s.kelas}</td>
+            <td class="px-3 py-2.5 tabular-nums font-semibold text-amber-700">${(s.completed||[]).length}/${MODULES.length}</td>
+            <td class="px-3 py-2.5 tabular-nums">${Object.values(s.practice||{}).filter(Boolean).length}/${PRACTICE_QS.length}</td>
+            <td class="px-3 py-2.5 tabular-nums font-bold">${s.quiz ? `${s.quiz.score}/${s.quiz.total}` : '<span class="text-slate-400">Belum</span>'}</td>
+            <td class="px-3 py-2.5 text-right space-x-1">
+              <button type="button" data-det="${s.nis}" class="btn-det px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 font-bold">Detail</button>
+              <button type="button" data-del="${s.nis}" class="btn-del px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus</button>
+            </td>
+          </tr>`).join('') : `<tr><td colspan="7" class="px-3 py-6 text-center text-slate-500">Tidak ada data siswa yang cocok.</td></tr>`;
+
+        main.querySelectorAll('.btn-det').forEach(b => b.addEventListener('click', () => {
+          const s = students.find(x => x.nis === b.dataset.det); if (!s) return;
+          openModal(`Detail Progres — ${s.nama}`, `
+            <div class="space-y-3 text-xs">
+              <div class="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl">
+                <div><strong>NIS:</strong> ${s.nis}</div><div><strong>Kelas:</strong> ${s.kelas}</div>
+                <div><strong>Progres:</strong> ${s.completed.length}/${MODULES.length}</div><div><strong>Aktif:</strong> ${s.lastActive || '-'}</div>
+              </div>
+              <div><strong>Modul Selesai:</strong><div class="flex flex-wrap gap-1.5 mt-1">${s.completed.map(id=>`<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">${id}</span>`).join('') || '-'}</div></div>
+              <div><strong>Skor Kuis:</strong> ${s.quiz ? `${s.quiz.score}/${s.quiz.total}` : 'Belum mengerjakan'}</div>
+            </div>`);
+        }));
+        main.querySelectorAll('.btn-del').forEach(b => b.addEventListener('click', () => {
+          students = students.filter(x => x.nis !== b.dataset.del);
+          saveJSON(LS_STUDENTS, students); updateHeaderStats(); renderRows();
+        }));
+      }
+
+      document.getElementById('t-search').addEventListener('input', renderRows);
+      document.getElementById('t-kelas').addEventListener('change', renderRows);
+      document.getElementById('btn-csv').addEventListener('click', () => {
+        const headers = ['NIS','Nama','Kelas','Progres Modul','Latihan Benar','Skor Kuis','Aktif Terakhir'];
+        const csv = [headers.join(','), ...buildRowsData(getFiltered()).map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(','))].join('\n');
+        openModal('Ekspor CSV', `<textarea readonly class="w-full h-56 p-3 rounded-xl border border-slate-300 font-mono text-xs">${csv}</textarea><button type="button" id="cp-csv" class="mt-3 px-4 py-2 rounded-lg bg-amber-600 text-white text-xs font-bold">Salin CSV</button>`);
+        document.getElementById('cp-csv').addEventListener('click', () => navigator.clipboard && navigator.clipboard.writeText(csv));
+      });
+      document.getElementById('btn-xls-modal').addEventListener('click', () => {
+        const list = getFiltered();
+        const headers = ['NIS','Nama','Kelas','Progres Modul','Latihan Benar','Skor Kuis','Aktif Terakhir'];
+        const rows = buildRowsData(list);
+        const tsv = [headers.join('\t'), ...rows.map(r=>r.join('\t'))].join('\n');
+        openModal('Pratinjau Ekspor XLS', `
+          <div class="overflow-x-auto border border-slate-200 rounded-xl"><table class="w-full text-xs text-left"><thead class="bg-slate-100"><tr>${headers.map(h=>`<th class="p-2">${h}</th>`).join('')}</tr></thead><tbody class="divide-y">${rows.map(r=>`<tr>${r.map(c=>`<td class="p-2">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+          <div class="mt-3 flex gap-2">
+            <button type="button" id="cp-tsv" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold">Salin Tabel (TSV)</button>
+            <button type="button" id="dl-xls-m" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold">Download XLS</button>
+          </div>`);
+        document.getElementById('cp-tsv').addEventListener('click', () => navigator.clipboard && navigator.clipboard.writeText(tsv));
+        document.getElementById('dl-xls-m').addEventListener('click', () => downloadXLS(list));
+      });
+      document.getElementById('btn-xls-dl').addEventListener('click', () => downloadXLS(getFiltered()));
+      document.getElementById('btn-reset-demo').addEventListener('click', () => {
+        students = JSON.parse(JSON.stringify(DEMO_STUDENTS));
+        saveJSON(LS_STUDENTS, students); updateHeaderStats(); renderRows();
+      });
+      renderRows();
+    }
+
+    function bootApp() {
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+      updateHeaderStats(); renderNav();
+      if (session.role === 'guru') renderTeacherDashboard();
+      else renderModule(currentModule);
+    }
+    if (session) bootApp();
+  })();
+  </script>
+</body>
+</html>

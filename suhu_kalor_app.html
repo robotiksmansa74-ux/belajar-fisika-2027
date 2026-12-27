@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Akademi Suhu &amp; Kalor — Fisika SMA Interaktif</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .nav-btn.active {
+      background-color: #c2410c;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(194, 65, 12, 0.25);
+    }
+    .scale-btn.active {
+      background-color: #c2410c;
+      color: #ffffff;
+    }
+    @keyframes heatWave {
+      0% { transform: translateX(0px); opacity: 0.9; }
+      100% { transform: translateX(18px); opacity: 0; }
+    }
+    @keyframes riseHeat {
+      0% { transform: translateY(0px); opacity: 0.85; }
+      100% { transform: translateY(-22px); opacity: 0; }
+    }
+    .heat-arrow { animation: heatWave 1.4s ease-out infinite; }
+    .steam-anim { animation: riseHeat 2s ease-out infinite; }
+    .steam-anim-2 { animation: riseHeat 2.4s ease-out 0.7s infinite; }
+    .formula-box {
+      font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-xl"></div>
+
+  <!-- LOGIN VIEW -->
+  <div id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-orange-50 via-white to-rose-50">
+    <div class="w-full max-w-lg bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+      <div class="bg-gradient-to-r from-orange-600 to-rose-600 px-6 py-6 text-white">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center shrink-0">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 14.76V3.5a2.5 2.5 0 00-5 0v11.26a4.5 4.5 0 105 0z"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-2xl font-extrabold tracking-tight">Akademi Suhu &amp; Kalor</h1>
+            <p class="text-orange-100 text-sm">Fisika SMA Interaktif • Konversi, Pemuaian, Asas Black &amp; Radiasi</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-6">
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl mb-5">
+          <button type="button" id="tab-login-siswa" class="py-2.5 px-3 rounded-lg text-sm font-semibold bg-white text-orange-700 shadow-sm transition">Siswa</button>
+          <button type="button" id="tab-login-guru" class="py-2.5 px-3 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition">Guru</button>
+        </div>
+
+        <form id="form-login-siswa" class="space-y-4">
+          <div>
+            <label for="input-siswa-nama" class="block text-sm font-semibold text-slate-700 mb-1">Nama Lengkap</label>
+            <input id="input-siswa-nama" type="text" required placeholder="Contoh: Dina Kartika" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-orange-600 focus:ring-2 focus:ring-orange-200 outline-none" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="input-siswa-kelas" class="block text-sm font-semibold text-slate-700 mb-1">Kelas</label>
+              <select id="input-siswa-kelas" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm bg-white focus:border-orange-600 focus:ring-2 focus:ring-orange-200 outline-none"></select>
+            </div>
+            <div>
+              <label for="input-siswa-nis" class="block text-sm font-semibold text-slate-700 mb-1">NIS / Kode Siswa</label>
+              <input id="input-siswa-nis" type="text" required placeholder="Contoh: 105304" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-orange-600 focus:ring-2 focus:ring-orange-200 outline-none" />
+            </div>
+          </div>
+          <button type="submit" class="w-full rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 transition shadow-md">Masuk sebagai Siswa</button>
+        </form>
+
+        <form id="form-login-guru" class="space-y-4 hidden">
+          <div>
+            <label for="input-guru-nama" class="block text-sm font-semibold text-slate-700 mb-1">Nama Guru</label>
+            <input id="input-guru-nama" type="text" value="Pak Khoir" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-orange-600 focus:ring-2 focus:ring-orange-200 outline-none" />
+          </div>
+          <div>
+            <label for="input-guru-kode" class="block text-sm font-semibold text-slate-700 mb-1">Kode Akses Guru</label>
+            <input id="input-guru-kode" type="password" required placeholder="Masukkan kode akses" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-orange-600 focus:ring-2 focus:ring-orange-200 outline-none" />
+            <p class="text-xs text-slate-500 mt-1.5">Kode demo guru: <span class="font-mono font-semibold text-slate-700">GURU123</span></p>
+          </div>
+          <p id="login-guru-error" class="hidden text-sm text-rose-600 font-medium"></p>
+          <button type="submit" class="w-full rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 transition shadow-md">Masuk ke Dashboard Guru</button>
+        </form>
+
+        <p class="mt-5 text-xs text-center text-slate-500">Data progres tersimpan lokal. Konstanta: <span class="font-semibold">c_air = 4.200 J/kg°C</span>, <span class="font-semibold">c_es = 2.100 J/kg°C</span>, <span class="font-semibold">L_es = 336.000 J/kg</span>.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app-view" class="hidden flex-col min-h-screen">
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-orange-600 text-white flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 14.76V3.5a2.5 2.5 0 00-5 0v11.26a4.5 4.5 0 105 0z"/>
+            </svg>
+          </div>
+          <div class="truncate">
+            <div class="font-extrabold text-slate-900 leading-tight truncate">Akademi Suhu &amp; Kalor</div>
+            <div id="user-badge" class="text-xs text-slate-500 truncate">Siswa</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="flex items-center gap-1 bg-slate-100 rounded-xl p-1 border border-slate-200" title="Ukuran tampilan (Mode Proyektor)">
+            <span class="hidden sm:inline text-[11px] font-semibold text-slate-500 px-1.5">Layar:</span>
+            <button type="button" data-scale="16" class="scale-btn px-2 py-1 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition">A</button>
+            <button type="button" data-scale="18" class="scale-btn px-2 py-1 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition">A+</button>
+            <button type="button" data-scale="20" class="scale-btn px-2 py-1 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition">A++</button>
+          </div>
+          <button type="button" id="btn-logout" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">Keluar</button>
+        </div>
+      </div>
+
+      <nav class="border-t border-slate-100 bg-slate-50/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-2 overflow-x-auto">
+          <button type="button" data-page="beranda" class="nav-btn active shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">Beranda</button>
+          <button type="button" data-page="suhu" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">1. Skala Suhu</button>
+          <button type="button" data-page="pemuaian" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">2. Pemuaian</button>
+          <button type="button" data-page="kalor" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">3. Kalor &amp; Wujud</button>
+          <button type="button" data-page="black" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">4. Asas Black</button>
+          <button type="button" data-page="perpindahan" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">5. Perpindahan</button>
+          <button type="button" data-page="latihan" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">6. Latihan Soal</button>
+          <button type="button" data-page="kuis" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">7. Kuis</button>
+          <button type="button" data-page="guru" id="nav-guru-btn" class="nav-btn hidden shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">Dashboard Guru</button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+      <!-- BERANDA -->
+      <section id="page-beranda" class="page-section space-y-6">
+        <div class="bg-gradient-to-br from-orange-700 via-orange-600 to-rose-600 rounded-3xl p-6 sm:p-8 text-white shadow-lg">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="max-w-2xl space-y-3">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold">Peta Belajar • 7 Modul Mendalam</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Bagaimana panas berpindah, memuaikan logam, dan mengubah wujud es menjadi uap?</h2>
+              <p class="text-orange-100 leading-relaxed">Kuasai konversi skala termometer (C, R, F, K &amp; skala X), pemuaian zat padat/cair, kurva pemanasan kalor laten, Asas Black, serta konduksi, konveksi &amp; radiasi Stefan-Boltzmann lengkap dengan contoh soal terselesaikan.</p>
+            </div>
+            <div class="bg-white/15 backdrop-blur rounded-2xl p-5 min-w-[240px] border border-white/20">
+              <div class="text-xs font-semibold text-orange-100 uppercase tracking-wider">Progres Belajar</div>
+              <div class="flex items-end gap-2 mt-1">
+                <span id="home-progress-count" class="text-3xl font-extrabold">0/7</span>
+                <span class="text-sm text-orange-100 pb-1">modul selesai</span>
+              </div>
+              <div class="w-full h-2.5 bg-white/20 rounded-full overflow-hidden mt-3">
+                <div id="home-progress-bar" class="h-full bg-amber-300 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <button type="button" id="btn-reset-progress" class="mt-4 w-full py-2 px-3 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold transition">Atur Ulang Progres</button>
+            </div>
+          </div>
+        </div>
+        <div id="home-module-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- MODUL 1: SUHU & KONVERSI SKALA -->
+      <section id="page-suhu" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-orange-700">Modul 1</div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Suhu &amp; Konversi Skala Termometer</h2>
+          </div>
+          <button type="button" data-complete="suhu" class="complete-btn px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+              <h3 class="font-bold text-lg text-slate-900">Prinsip &amp; Perbandingan Skala</h3>
+              <ol class="space-y-2 text-sm text-slate-700 list-decimal pl-5">
+                <li><strong>Titik tetap bawah (tb) &amp; atas (ta):</strong> Celcius (0°–100°), Reamur (0°–80°), Fahrenheit (32°–212°), Kelvin (273–373 K).</li>
+                <li>Perbandingan umum untuk termometer sembarang (skala X vs Y): <span class="formula-box font-bold text-orange-800">(X − X_b)/(X_a − X_b) = (Y − Y_b)/(Y_a − Y_b)</span>.</li>
+                <li>Perbandingan ringkas: <span class="formula-box font-bold text-orange-800">C : R : (F − 32) : (K − 273) = 5 : 4 : 9 : 5</span>.</li>
+              </ol>
+              <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-950 space-y-1">
+                <div class="font-bold">Contoh Termometer Skala X</div>
+                <p>Termometer X menunjuk 20°X saat es mencair dan 140°X saat air mendidih. Jika Celcius menunjuk 25°C, berapa suhu pada X?</p>
+                <p class="font-mono text-[11px] bg-white/70 rounded-lg p-2 border border-amber-200">(X − 20)/(140 − 20) = 25/100 ⇒ X − 20 = 30 ⇒ <strong>X = 50°X</strong></p>
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-2 text-sm text-slate-700">
+              <h3 class="font-bold text-lg text-slate-900">Mengapa Kelvin Dipakai sebagai Satuan SI?</h3>
+              <p>Skala Kelvin adalah skala <strong>suhu mutlak</strong> tanpa angka negatif; 0 K (−273,15°C) disebut nol mutlak saat energi kinetik translasi rata-rata partikel minimum.</p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <h3 class="font-bold text-lg text-slate-900">Simulasi 4 Skala Termometer</h3>
+            <svg viewBox="0 0 460 220" class="w-full h-auto rounded-xl border border-slate-200 bg-orange-50/40">
+              <!-- 4 Thermometers -->
+              <g id="therm-c">
+                <rect x="65" y="30" width="24" height="140" rx="12" fill="#e2e8f0" stroke="#334155" stroke-width="2" />
+                <rect id="bar-c" x="71" y="100" width="12" height="72" rx="6" fill="#ea580c" />
+                <circle cx="77" cy="172" r="14" fill="#ea580c" stroke="#334155" stroke-width="2" />
+                <text x="77" y="205" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Celcius</text>
+                <text id="lbl-c" x="77" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#c2410c">25°C</text>
+              </g>
+              <g id="therm-r">
+                <rect x="165" y="30" width="24" height="140" rx="12" fill="#e2e8f0" stroke="#334155" stroke-width="2" />
+                <rect id="bar-r" x="171" y="100" width="12" height="72" rx="6" fill="#d97706" />
+                <circle cx="177" cy="172" r="14" fill="#d97706" stroke="#334155" stroke-width="2" />
+                <text x="177" y="205" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Reamur</text>
+                <text id="lbl-r" x="177" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">20°R</text>
+              </g>
+              <g id="therm-f">
+                <rect x="265" y="30" width="24" height="140" rx="12" fill="#e2e8f0" stroke="#334155" stroke-width="2" />
+                <rect id="bar-f" x="271" y="100" width="12" height="72" rx="6" fill="#e11d48" />
+                <circle cx="277" cy="172" r="14" fill="#e11d48" stroke="#334155" stroke-width="2" />
+                <text x="277" y="205" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Fahrenheit</text>
+                <text id="lbl-f" x="277" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#be123c">77°F</text>
+              </g>
+              <g id="therm-k">
+                <rect x="365" y="30" width="24" height="140" rx="12" fill="#e2e8f0" stroke="#334155" stroke-width="2" />
+                <rect id="bar-k" x="371" y="100" width="12" height="72" rx="6" fill="#0284c7" />
+                <circle cx="377" cy="172" r="14" fill="#0284c7" stroke="#334155" stroke-width="2" />
+                <text x="377" y="205" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Kelvin</text>
+                <text id="lbl-k" x="377" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#0369a1">298 K</text>
+              </g>
+            </svg>
+
+            <div>
+              <label for="suhu-slider" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Geser Suhu Celcius (°C)</span><span id="suhu-val" class="text-orange-700">25 °C</span></label>
+              <input id="suhu-slider" type="range" min="-20" max="120" step="1" value="25" class="w-full accent-orange-600" />
+            </div>
+
+            <div class="grid grid-cols-4 gap-2 text-center text-xs">
+              <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200"><div class="text-slate-500">°C</div><div id="out-c" class="font-extrabold text-orange-700 text-sm">25</div></div>
+              <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200"><div class="text-slate-500">°R</div><div id="out-r" class="font-extrabold text-amber-700 text-sm">20</div></div>
+              <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200"><div class="text-slate-500">°F</div><div id="out-f" class="font-extrabold text-rose-700 text-sm">77</div></div>
+              <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200"><div class="text-slate-500">K</div><div id="out-k" class="font-extrabold text-sky-700 text-sm">298</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 2: PEMUAIAN ZAT -->
+      <section id="page-pemuaian" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-orange-700">Modul 2</div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Pemuaian Panjang, Luas &amp; Volume</h2>
+          </div>
+          <button type="button" data-complete="pemuaian" class="complete-btn px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+              <h3 class="font-bold text-lg text-slate-900">Rumus &amp; Hubungan Koefisien Muai</h3>
+              <ul class="space-y-2 text-sm text-slate-700 list-disc pl-5">
+                <li><strong>Muai panjang:</strong> <span class="formula-box font-bold text-orange-800">ΔL = L₀ · α · ΔT</span> dan <span class="formula-box">L = L₀(1 + αΔT)</span>.</li>
+                <li><strong>Muai luas:</strong> <span class="formula-box font-bold text-orange-800">ΔA = A₀ · β · ΔT</span> dengan <span class="formula-box font-bold">β = 2α</span>.</li>
+                <li><strong>Muai volume:</strong> <span class="formula-box font-bold text-orange-800">ΔV = V₀ · γ · ΔT</span> dengan <span class="formula-box font-bold">γ = 3α</span>.</li>
+              </ul>
+              <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 text-xs text-sky-900">
+                <strong>Anomali Air (0°C – 4°C):</strong> Saat dipanaskan dari 0°C menuju 4°C, volume air justru <em>menyusut</em> sehingga massa jenis air mencapai maksimum di 4°C. Ini menjaga air dasar danau tetap cair saat musim dingin.
+              </div>
+              <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950">
+                <strong>Contoh Bimetal:</strong> Dua keping logam (kuningan α = 19×10⁻⁶/°C &amp; baja α = 11×10⁻⁶/°C) dikeling bersama. Saat dipanaskan, bimetal melengkung ke arah logam berkoefisien <strong>kecil</strong> (baja).
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-lg text-slate-900">Simulasi Pemuaian Multi-Benda</h3>
+              <div class="flex gap-1 p-1 bg-slate-100 rounded-xl">
+                <button type="button" id="exp-tab-panjang" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-orange-700 shadow-sm">Panjang</button>
+                <button type="button" id="exp-tab-luas" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600">Luas</button>
+                <button type="button" id="exp-tab-volume" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600">Volume</button>
+              </div>
+            </div>
+
+            <svg viewBox="0 0 460 195" class="w-full h-auto rounded-xl border border-slate-200 bg-slate-50">
+              <!-- Panjang -->
+              <g id="exp-svg-panjang">
+                <line x1="40" y1="30" x2="40" y2="155" stroke="#334155" stroke-width="4" />
+                <rect x="42" y="60" width="240" height="32" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3" />
+                <rect id="exp-bar" x="42" y="60" width="240" height="32" rx="4" fill="#ea580c" stroke="#9a3412" stroke-width="2" />
+                <rect id="exp-delta" x="282" y="60" width="0" height="32" rx="2" fill="#facc15" />
+                <text x="160" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Panjang awal L₀</text>
+                <text id="exp-svg-dl" x="282" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="#c2410c">ΔL = 0,00 mm</text>
+                <text x="150" y="152" font-size="12" font-weight="700" fill="#dc2626" class="steam-anim">▲ Pemanasan</text>
+                <text x="240" y="152" font-size="12" font-weight="700" fill="#dc2626" class="steam-anim-2">▲ ΔT</text>
+              </g>
+              <!-- Luas -->
+              <g id="exp-svg-luas" class="hidden">
+                <rect id="exp-area-new" x="145" y="34" width="170" height="115" rx="6" fill="#facc15" fill-opacity="0.75" stroke="#ca8a04" stroke-width="2" />
+                <rect x="145" y="46" width="150" height="103" rx="4" fill="#ea580c" fill-opacity="0.88" stroke="#9a3412" stroke-width="2" />
+                <text x="220" y="102" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">Pelat Awal A₀</text>
+                <text id="exp-svg-da" x="230" y="176" text-anchor="middle" font-size="12" font-weight="700" fill="#c2410c">ΔA = 0,00 cm² (β = 2α)</text>
+              </g>
+              <!-- Volume -->
+              <g id="exp-svg-volume" class="hidden">
+                <g id="exp-vol-outer" transform="translate(230,96) scale(1)">
+                  <polygon points="-50,-32 10,-62 70,-32 10,-2" fill="#facc15" fill-opacity="0.65" stroke="#ca8a04" stroke-width="1.5" />
+                  <polygon points="-50,-32 10,-2 10,58 -50,28" fill="#eab308" fill-opacity="0.65" stroke="#ca8a04" stroke-width="1.5" />
+                  <polygon points="10,-2 70,-32 70,28 10,58" fill="#ca8a04" fill-opacity="0.65" stroke="#a16207" stroke-width="1.5" />
+                </g>
+                <g transform="translate(230,96) scale(0.84)">
+                  <polygon points="-50,-32 10,-62 70,-32 10,-2" fill="#fb923c" stroke="#9a3412" stroke-width="2" />
+                  <polygon points="-50,-32 10,-2 10,58 -50,28" fill="#ea580c" stroke="#9a3412" stroke-width="2" />
+                  <polygon points="10,-2 70,-32 70,28 10,58" fill="#c2410c" stroke="#9a3412" stroke-width="2" />
+                </g>
+                <text id="exp-svg-dv" x="230" y="178" text-anchor="middle" font-size="12" font-weight="700" fill="#c2410c">ΔV = 0,00 cm³ (γ = 3α)</text>
+              </g>
+            </svg>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="exp-mat" class="block text-xs font-bold text-slate-700 mb-1">Pilih Benda / Bahan</label>
+                <select id="exp-mat" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white">
+                  <option value="0.000003|Kaca Pyrex">Kaca Pyrex (α = 3×10⁻⁶/°C)</option>
+                  <option value="0.000009|Kaca Biasa">Kaca Biasa (α = 9×10⁻⁶/°C)</option>
+                  <option value="0.000011|Baja">Baja (α = 11×10⁻⁶/°C)</option>
+                  <option value="0.000017|Tembaga">Tembaga (α = 17×10⁻⁶/°C)</option>
+                  <option value="0.000019|Kuningan">Kuningan (α = 19×10⁻⁶/°C)</option>
+                  <option value="0.000024|Aluminium" selected>Aluminium (α = 24×10⁻⁶/°C)</option>
+                  <option value="0.000029|Timbal">Timbal (α = 29×10⁻⁶/°C)</option>
+                </select>
+              </div>
+              <div>
+                <label for="exp-l0" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span id="exp-dim-lbl">L₀ (m)</span><span id="exp-l0-val" class="text-orange-700">2,0 m</span></label>
+                <input id="exp-l0" type="range" min="1" max="10" step="0.5" value="2" class="w-full accent-orange-600" />
+              </div>
+              <div>
+                <label for="exp-dt" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>ΔT (°C)</span><span id="exp-dt-val" class="text-orange-700">100 °C</span></label>
+                <input id="exp-dt" type="range" min="0" max="300" step="10" value="100" class="w-full accent-rose-600" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 text-center">
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-200"><div id="exp-out-lbl1" class="text-xs text-slate-500">Pertambahan Panjang (ΔL)</div><div id="exp-out-dl" class="text-base font-extrabold text-orange-700">4,80 mm</div></div>
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-200"><div id="exp-out-lbl2" class="text-xs text-slate-500">Panjang Akhir (L)</div><div id="exp-out-l" class="text-base font-extrabold text-slate-900">2,0048 m</div></div>
+            </div>
+            <div class="text-[11px] bg-orange-50 border border-orange-200 rounded-xl p-2.5 text-orange-950" id="exp-compare-note">Bandingkan 7 benda berbeda di atas: kaca Pyrex paling kecil memuai sehingga tahan panas di laboratorium, sedangkan aluminium &amp; timbal jauh lebih mudah memuai.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 3: KALOR & PERUBAHAN WUJUD -->
+      <section id="page-kalor" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-orange-700">Modul 3</div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Kalor, Kalor Jenis &amp; Perubahan Wujud</h2>
+          </div>
+          <button type="button" data-complete="kalor" class="complete-btn px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+              <h3 class="font-bold text-lg text-slate-900">Persamaan Kalor &amp; Kalor Laten</h3>
+              <ul class="space-y-2 text-sm text-slate-700 list-disc pl-5">
+                <li><strong>Mengubah suhu:</strong> <span class="formula-box font-bold text-orange-800">Q = m · c · ΔT</span> (dengan <span class="font-semibold">c</span> kalor jenis, J/kg°C).</li>
+                <li><strong>Kapasitas kalor:</strong> <span class="formula-box font-bold">C = m · c = Q / ΔT</span> (J/°C).</li>
+                <li><strong>Mengubah wujud (suhu tetap):</strong> <span class="formula-box font-bold text-orange-800">Q = m · L</span> (<span class="font-semibold">L_lebur</span> es = 336.000 J/kg; <span class="font-semibold">L_uap</span> air = 2.260.000 J/kg).</li>
+              </ul>
+              <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950">
+                <strong>Catatan kurva:</strong> Selama proses melebur (0°C) dan mendidih (100°C), suhu zat <em>tidak naik</em> karena kalor digunakan seluruhnya untuk memutus ikatan antarpartikel.
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-lg text-slate-900">Kurva Pemanasan Multi-Zat (1 kg)</h3>
+              <select id="kalor-zat" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold bg-white text-orange-800">
+                <option value="air" selected>Air (Es → Uap)</option>
+                <option value="etanol">Etanol / Alkohol</option>
+                <option value="aluminium">Aluminium (Logam)</option>
+                <option value="timbal">Timbal (Logam)</option>
+              </select>
+            </div>
+            <svg viewBox="0 0 460 220" class="w-full h-auto rounded-xl border border-slate-200 bg-slate-50">
+              <line x1="55" y1="20" x2="55" y2="185" stroke="#334155" stroke-width="2" />
+              <line x1="55" y1="185" x2="435" y2="185" stroke="#334155" stroke-width="2" />
+              <polyline points="55,175 95,145 155,145 225,65 365,65 420,30" fill="none" stroke="#ea580c" stroke-width="3.5" stroke-linejoin="round" />
+              <circle id="curve-dot" cx="95" cy="145" r="7" fill="#0f172a" stroke="#facc15" stroke-width="2.5" />
+              <text id="curve-tm-lbl" x="10" y="148" font-size="11" font-weight="600" fill="#475569">0°C</text>
+              <text id="curve-tb-lbl" x="8" y="69" font-size="11" font-weight="600" fill="#475569">100°C</text>
+              <text x="235" y="206" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">Kalor Diberikan Q (kJ)</text>
+              <text id="curve-lbl" x="235" y="26" text-anchor="middle" font-size="12" font-weight="700" fill="#c2410c">Fase: Es melebur (0°C)</text>
+            </svg>
+            <div>
+              <label for="kalor-q" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Kalor yang diberikan (Q)</span><span id="kalor-q-val" class="text-orange-700">200 kJ</span></label>
+              <input id="kalor-q" type="range" min="0" max="3100" step="20" value="200" class="w-full accent-orange-600" />
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200"><div class="text-[11px] text-slate-500">Suhu</div><div id="kalor-out-t" class="text-base font-extrabold text-orange-700">0°C</div></div>
+              <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200"><div class="text-[11px] text-slate-500">Status Wujud</div><div id="kalor-out-state" class="text-xs font-extrabold text-slate-900 mt-1">Es + Air</div></div>
+              <div class="bg-orange-50 rounded-xl p-2.5 border border-orange-200"><div class="text-[11px] text-orange-700">Titik Lebur / Didih</div><div id="kalor-out-pts" class="text-xs font-extrabold text-orange-900 mt-1">0°C / 100°C</div></div>
+            </div>
+            <p id="kalor-info" class="text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-2.5">c_padat = 2.100 J/kg°C • L_lebur = 336 kJ/kg • c_cair = 4.200 J/kg°C • L_uap = 2.260 kJ/kg</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 4: ASAS BLACK -->
+      <section id="page-black" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-orange-700">Modul 4</div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Asas Black &amp; Kesetimbangan Termal</h2>
+          </div>
+          <button type="button" data-complete="black" class="complete-btn px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+              <h3 class="font-bold text-lg text-slate-900">Rumus &amp; Contoh Pencampuran</h3>
+              <p class="text-sm text-slate-700">Dalam sistem terisolasi, kalor yang dilepas zat bersuhu tinggi sama dengan kalor yang diterima zat bersuhu rendah:</p>
+              <div class="bg-orange-50 border border-orange-200 rounded-xl p-3.5 text-center formula-box text-lg font-bold text-orange-900">Q_lepas = Q_terima &nbsp;⇒&nbsp; m₁c₁(T₁ − T_c) = m₂c₂(T_c − T₂)</div>
+              <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950">
+                <strong>Tips cepat:</strong> Jika kedua zat sama jenisnya (<span class="formula-box">c₁ = c₂</span>), maka <span class="formula-box font-bold">T_c = (m₁T₁ + m₂T₂) / (m₁ + m₂)</span>.
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <h3 class="font-bold text-lg text-slate-900">Simulasi Pencampuran Air Panas &amp; Dingin</h3>
+            <div class="grid grid-cols-3 gap-3 items-center text-center">
+              <div class="rounded-2xl p-4 bg-rose-100 border border-rose-300">
+                <div class="text-xs font-bold text-rose-800">Air Panas</div>
+                <div id="blk-t1-lbl" class="text-xl font-extrabold text-rose-900">80°C</div>
+                <div id="blk-m1-lbl" class="text-xs text-rose-700">2,0 kg</div>
+              </div>
+              <div class="text-2xl font-extrabold text-slate-400">+</div>
+              <div class="rounded-2xl p-4 bg-sky-100 border border-sky-300">
+                <div class="text-xs font-bold text-sky-800">Air Dingin</div>
+                <div id="blk-t2-lbl" class="text-xl font-extrabold text-sky-900">20°C</div>
+                <div id="blk-m2-lbl" class="text-xs text-sky-700">3,0 kg</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div><label for="blk-m1" class="text-xs font-bold text-slate-700">Massa m₁ (kg)</label><input id="blk-m1" type="range" min="0.5" max="5" step="0.5" value="2" class="w-full accent-rose-600" /></div>
+              <div><label for="blk-t1" class="text-xs font-bold text-slate-700">Suhu T₁ (°C)</label><input id="blk-t1" type="range" min="50" max="100" step="5" value="80" class="w-full accent-rose-600" /></div>
+              <div><label for="blk-m2" class="text-xs font-bold text-slate-700">Massa m₂ (kg)</label><input id="blk-m2" type="range" min="0.5" max="5" step="0.5" value="3" class="w-full accent-sky-600" /></div>
+              <div><label for="blk-t2" class="text-xs font-bold text-slate-700">Suhu T₂ (°C)</label><input id="blk-t2" type="range" min="0" max="40" step="5" value="20" class="w-full accent-sky-600" /></div>
+            </div>
+
+            <div class="rounded-2xl p-4 bg-gradient-to-r from-orange-100 to-amber-100 border border-orange-300 flex items-center justify-between">
+              <span class="text-sm font-bold text-orange-950">Suhu Akhir Campuran (T_c):</span>
+              <span id="blk-out-tc" class="text-2xl font-extrabold text-orange-800">44,0 °C</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 5: PERPINDAHAN KALOR -->
+      <section id="page-perpindahan" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-orange-700">Modul 5</div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Konduksi, Konveksi &amp; Radiasi</h2>
+          </div>
+          <button type="button" data-complete="perpindahan" class="complete-btn px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 text-sm text-slate-700">
+              <h3 class="font-bold text-lg text-slate-900">Tiga Mekanisme Perpindahan Kalor</h3>
+              <ul class="space-y-2 list-disc pl-5">
+                <li><strong>Konduksi (tanpa perpindahan partikel):</strong> <span class="formula-box font-bold text-orange-800">H = Q/t = k · A · ΔT / L</span>.</li>
+                <li><strong>Konveksi (disertai aliran fluida):</strong> <span class="formula-box font-bold text-orange-800">H = h · A · ΔT</span> (contoh: angin darat/laut, pendinginan radiator).</li>
+                <li><strong>Radiasi (tanpa medium):</strong> <span class="formula-box font-bold text-orange-800">P = e · σ · A · T⁴</span> dengan <span class="formula-box">σ = 5,67 × 10⁻⁸ W/m²K⁴</span> dan <span class="font-semibold">T</span> dalam Kelvin.</li>
+              </ul>
+              <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950">
+                <strong>Sambungan dua batang logam:</strong> Pada kesetimbangan tunak berlaku <span class="formula-box font-bold">H₁ = H₂ ⇒ k₁A₁(T₁ − T_s)/L₁ = k₂A₂(T_s − T₂)/L₂</span>.
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-lg text-slate-900">Simulasi Perpindahan Kalor</h3>
+              <div class="flex gap-1 p-1 bg-slate-100 rounded-xl">
+                <button type="button" id="ht-tab-cond" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-orange-700 shadow-sm">Konduksi</button>
+                <button type="button" id="ht-tab-conv" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600">Konveksi</button>
+                <button type="button" id="ht-tab-rad" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600">Radiasi</button>
+              </div>
+            </div>
+
+            <!-- Panel Konduksi -->
+            <div id="ht-panel-cond" class="space-y-3">
+              <svg viewBox="0 0 460 150" class="w-full h-auto rounded-xl border border-slate-200 bg-slate-50">
+                <defs>
+                  <linearGradient id="heatGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" style="stop-color:#dc2626" />
+                    <stop offset="100%" style="stop-color:#0284c7" />
+                  </linearGradient>
+                </defs>
+                <rect x="65" y="55" width="330" height="40" rx="6" fill="url(#heatGrad)" stroke="#334155" stroke-width="2" />
+                <text x="120" y="80" font-size="18" font-weight="800" fill="#ffffff" class="heat-arrow">→ → →</text>
+                <text x="260" y="80" font-size="18" font-weight="800" fill="#ffffff" class="heat-arrow">→ →</text>
+                <text x="40" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626" id="cond-svg-t1">100°C</text>
+                <text x="422" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#0284c7">20°C</text>
+                <text x="230" y="128" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a" id="cond-svg-h">Laju Kalor H = 160 W</text>
+              </svg>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div><label for="cond-k" class="block text-xs font-bold text-slate-700 mb-1">Bahan (k)</label>
+                  <select id="cond-k" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white">
+                    <option value="400" selected>Tembaga (400)</option>
+                    <option value="200">Aluminium (200)</option>
+                    <option value="50">Baja (50)</option>
+                    <option value="0.8">Kaca (0,8)</option>
+                    <option value="0.15">Kayu (0,15)</option>
+                  </select>
+                </div>
+                <div><label for="cond-dt" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>ΔT (°C)</span><span id="cond-dt-val" class="text-orange-700">80°C</span></label><input id="cond-dt" type="range" min="10" max="200" step="10" value="80" class="w-full accent-orange-600" /></div>
+                <div><label for="cond-l" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Panjang L</span><span id="cond-l-val" class="text-orange-700">0,5 m</span></label><input id="cond-l" type="range" min="0.2" max="2" step="0.1" value="0.5" class="w-full accent-orange-600" /></div>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 flex items-center justify-between">
+                <span class="text-sm font-semibold text-slate-700">Laju Konduksi (A = 0,0025 m²):</span>
+                <span id="cond-out-h" class="text-lg font-extrabold text-orange-700">160,0 W</span>
+              </div>
+            </div>
+
+            <!-- Panel Konveksi -->
+            <div id="ht-panel-conv" class="hidden space-y-3">
+              <svg viewBox="0 0 460 150" class="w-full h-auto rounded-xl border border-slate-200 bg-sky-50">
+                <rect x="110" y="25" width="240" height="95" rx="8" fill="#bae6fd" stroke="#334155" stroke-width="2.5" />
+                <rect x="110" y="120" width="240" height="14" rx="4" fill="#dc2626" />
+                <text x="230" y="131" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">SUMBER PANAS</text>
+                <text x="190" y="88" font-size="16" font-weight="800" fill="#dc2626" class="steam-anim">↑</text>
+                <text x="230" y="78" font-size="16" font-weight="800" fill="#dc2626" class="steam-anim-2">↑</text>
+                <text x="270" y="88" font-size="16" font-weight="800" fill="#dc2626" class="steam-anim">↑</text>
+                <text x="132" y="65" font-size="16" font-weight="800" fill="#0369a1">↓</text>
+                <text x="316" y="65" font-size="16" font-weight="800" fill="#0369a1">↓</text>
+                <text x="230" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a" id="conv-svg-h">Arus Konveksi H = 200 W</text>
+              </svg>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label for="conv-h" class="block text-xs font-bold text-slate-700 mb-1">Fluida (koef. h, W/m²K)</label>
+                  <select id="conv-h" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white">
+                    <option value="20">Udara Bebas (h = 20)</option>
+                    <option value="120">Minyak (h = 120)</option>
+                    <option value="500" selected>Air Mengalir (h = 500)</option>
+                  </select>
+                </div>
+                <div><label for="conv-dt" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>ΔT (°C)</span><span id="conv-dt-val" class="text-orange-700">40°C</span></label><input id="conv-dt" type="range" min="10" max="100" step="5" value="40" class="w-full accent-orange-600" /></div>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 flex items-center justify-between">
+                <span class="text-sm font-semibold text-slate-700">Laju Konveksi (A = 0,01 m²):</span>
+                <span id="conv-out-h" class="text-lg font-extrabold text-sky-700">200,0 W</span>
+              </div>
+            </div>
+
+            <!-- Panel Radiasi -->
+            <div id="ht-panel-rad" class="hidden space-y-3">
+              <svg viewBox="0 0 460 150" class="w-full h-auto rounded-xl border border-slate-200 bg-slate-900">
+                <circle cx="230" cy="75" r="28" fill="#ea580c" stroke="#facc15" stroke-width="3" />
+                <text x="165" y="79" font-size="16" font-weight="800" fill="#fbbf24" class="heat-arrow">←</text>
+                <text x="280" y="79" font-size="16" font-weight="800" fill="#fbbf24" class="heat-arrow">→</text>
+                <text x="224" y="34" font-size="16" font-weight="800" fill="#fbbf24" class="steam-anim">↑</text>
+                <text x="230" y="132" text-anchor="middle" font-size="12" font-weight="700" fill="#fde047" id="rad-svg-p">Daya Radiasi P = 56,7 W</text>
+              </svg>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label for="rad-e" class="block text-xs font-bold text-slate-700 mb-1">Permukaan Benda (e)</label>
+                  <select id="rad-e" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white">
+                    <option value="1.0" selected>Benda Hitam (e = 1,00)</option>
+                    <option value="0.98">Kulit Manusia (e = 0,98)</option>
+                    <option value="0.8">Besi Oksida (e = 0,80)</option>
+                    <option value="0.05">Aluminium Mengkilap (e = 0,05)</option>
+                  </select>
+                </div>
+                <div><label for="rad-t" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Suhu (K)</span><span id="rad-t-val" class="text-orange-700">400 K</span></label><input id="rad-t" type="range" min="250" max="1000" step="25" value="400" class="w-full accent-rose-600" /></div>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 flex items-center justify-between">
+                <span class="text-sm font-semibold text-slate-700">Daya Radiasi (A = 0,1 m²):</span>
+                <span id="rad-out-p" class="text-lg font-extrabold text-rose-700">145,2 W</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 6: LATIHAN SOAL -->
+      <section id="page-latihan" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-orange-700">Modul 6</div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Latihan Soal Bertingkat</h2>
+          </div>
+          <button type="button" data-complete="latihan" class="complete-btn px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+        <div id="practice-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- MODUL 7: KUIS -->
+      <section id="page-kuis" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-orange-700">Modul 7</div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Kuis Pemahaman Suhu &amp; Kalor</h2>
+          </div>
+          <div id="quiz-score-pill" class="px-4 py-2 rounded-xl bg-orange-50 border border-orange-200 text-orange-800 text-sm font-bold">Skor: 0/8</div>
+        </div>
+        <div id="quiz-list" class="space-y-4"></div>
+      </section>
+
+      <!-- DASHBOARD GURU -->
+      <section id="page-guru" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-orange-700">Panel Pengajar</div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Dashboard Guru — Progres Kelas</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-export-csv" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-sm font-semibold text-slate-700 transition">Ekspor CSV</button>
+            <button type="button" id="btn-export-xls" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-sm font-semibold text-slate-700 transition">Ekspor XLS</button>
+            <button type="button" id="btn-download-xls" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">Download XLS</button>
+            <button type="button" id="btn-reset-demo" class="px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100 text-sm font-semibold text-rose-700 transition">Reset Data</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs font-semibold text-slate-500">Total Siswa</div><div id="kpi-total" class="text-2xl font-extrabold text-slate-900 mt-1">0</div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs font-semibold text-slate-500">Rata-rata Progres</div><div id="kpi-progress" class="text-2xl font-extrabold text-orange-700 mt-1">0%</div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs font-semibold text-slate-500">Selesai Semua Modul</div><div id="kpi-done" class="text-2xl font-extrabold text-emerald-700 mt-1">0</div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs font-semibold text-slate-500">Rata-rata Skor Kuis</div><div id="kpi-quiz" class="text-2xl font-extrabold text-amber-600 mt-1">0%</div></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center gap-3">
+          <input id="guru-search" type="text" placeholder="Cari nama atau NIS siswa..." class="flex-1 min-w-[200px] rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-orange-600" />
+          <select id="guru-filter-kelas" class="rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-white outline-none focus:border-orange-600"><option value="">Semua Kelas</option></select>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+                <tr><th class="px-4 py-3">Siswa</th><th class="px-4 py-3">Kelas</th><th class="px-4 py-3">NIS</th><th class="px-4 py-3">Progres</th><th class="px-4 py-3">Kuis</th><th class="px-4 py-3 text-right">Aksi</th></tr>
+              </thead>
+              <tbody id="guru-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Export Modal -->
+  <div id="export-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between"><h3 id="export-modal-title" class="font-bold text-slate-900">Ekspor Data</h3><button type="button" id="export-modal-close" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 font-bold">✕</button></div>
+      <div class="p-5 space-y-4 max-h-[70vh] overflow-y-auto"><textarea id="export-textarea" rows="8" readonly class="hidden w-full rounded-xl border border-slate-300 p-3 font-mono text-xs bg-slate-50"></textarea><div id="export-table-preview" class="hidden overflow-x-auto rounded-xl border border-slate-200"></div></div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-end gap-2"><button type="button" id="export-copy-btn" class="px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-sm font-semibold text-slate-700">Salin</button><button type="button" id="export-download-btn" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-sm font-bold text-white">Unduh File</button></div>
+    </div>
+  </div>
+
+  <!-- Detail Modal -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between"><h3 id="detail-modal-title" class="font-bold text-slate-900">Detail Siswa</h3><button type="button" id="detail-modal-close" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 font-bold">✕</button></div>
+      <div id="detail-modal-body" class="p-5 space-y-3 text-sm text-slate-700"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_STUDENTS = 'suhu_kalor_students_v1';
+      const STORAGE_SESSION = 'suhu_kalor_session_v1';
+      const STORAGE_SCALE = 'suhu_kalor_scale_v1';
+      const CLASSES = [];
+      ['X', 'XI', 'XII'].forEach(g => { for (let i = 1; i <= 10; i++) CLASSES.push(`${g} ${i}`); });
+
+      const MODULES = [
+        { id: 'suhu', num: 1, title: 'Suhu & Konversi Skala', desc: 'Simulasi 4 termometer (C, R, F, K) dan skala bebas X.' },
+        { id: 'pemuaian', num: 2, title: 'Pemuaian Zat', desc: 'Muai panjang, luas, volume, bimetal, dan anomali air.' },
+        { id: 'kalor', num: 3, title: 'Kalor & Perubahan Wujud', desc: 'Kurva pemanasan interaktif es menjadi air hingga uap.' },
+        { id: 'black', num: 4, title: 'Asas Black', desc: 'Simulasi pencampuran air panas dan dingin menuju setimbang.' },
+        { id: 'perpindahan', num: 5, title: 'Perpindahan Kalor', desc: 'Konduksi, konveksi, radiasi Stefan-Boltzmann & sambungan logam.' },
+        { id: 'latihan', num: 6, title: 'Latihan Soal Bertingkat', desc: '8 soal hitungan (Dasar–HOTS) lengkap dengan pembahasan.' },
+        { id: 'kuis', num: 7, title: 'Kuis Pemahaman', desc: '8 soal pilihan ganda cepat dengan penjelasan instan.' }
+      ];
+
+      const SEED_STUDENTS = [
+        { nis: '105301', name: 'Dina Kartika', kelas: 'XI 3', completed: MODULES.map(m => m.id), quizAnswers: { 0: 1, 1: 2, 2: 0, 3: 1, 4: 2, 5: 1, 6: 0, 7: 2 } },
+        { nis: '105302', name: 'Fajar Nugroho', kelas: 'XI 7', completed: ['suhu', 'pemuaian', 'kalor', 'black'], quizAnswers: { 0: 1, 1: 0, 2: 0 } },
+        { nis: '105303', name: 'Gilang Ramadhan', kelas: 'XII 2', completed: ['suhu', 'pemuaian'], quizAnswers: {} }
+      ];
+
+      const PRACTICE_PROBLEMS = [
+        { level: 'Dasar', q: 'Ubah suhu 25°C ke dalam skala Fahrenheit (°F).', answer: 77, tol: 0.5, unit: '°F', sol: 'F = (9/5 × 25) + 32 = 45 + 32 = 77°F.' },
+        { level: 'Dasar', q: 'Ubah suhu 40°C ke dalam skala Reamur (°R).', answer: 32, tol: 0.5, unit: '°R', sol: 'R = (4/5) × 40 = 32°R.' },
+        { level: 'Menengah', q: 'Batang aluminium (α = 24×10⁻⁶/°C) sepanjang 2 m dipanaskan dengan ΔT = 100°C. Berapa pertambahan panjangnya ΔL (dalam mm)?', answer: 4.8, tol: 0.1, unit: 'mm', sol: 'ΔL = 2 × 24×10⁻⁶ × 100 = 0,0048 m = 4,8 mm.' },
+        { level: 'Menengah', q: 'Berapakah kalor (dalam kJ) yang dibutuhkan untuk memanaskan 2 kg air (c = 4.200 J/kg°C) dari 25°C menjadi 75°C?', answer: 420, tol: 2, unit: 'kJ', sol: 'Q = 2 × 4.200 × 50 = 420.000 J = 420 kJ.' },
+        { level: 'Menengah', q: '2 kg air bersuhu 80°C dicampur dengan 3 kg air bersuhu 20°C. Berapakah suhu akhir campuran (dalam °C)?', answer: 44, tol: 0.5, unit: '°C', sol: 'T_c = (2×80 + 3×20)/(2+3) = (160+60)/5 = 44°C.' },
+        { level: 'HOTS', q: 'Termometer X memiliki titik beku 20°X dan titik didih 140°X. Jika Celcius menunjuk 25°C, berapa angka pada termometer X?', answer: 50, tol: 0.5, unit: '°X', sol: '(X − 20)/120 = 25/100 ⇒ X = 50°X.' },
+        { level: 'HOTS', q: 'Kalor untuk meleburkan seluruh 0,5 kg es pada suhu 0°C (L_es = 336.000 J/kg) adalah ... (dalam kJ).', answer: 168, tol: 1, unit: 'kJ', sol: 'Q = m·L = 0,5 × 336.000 = 168.000 J = 168 kJ.' },
+        { level: 'HOTS', q: 'Batang tembaga (k = 400 W/mK) panjang 0,5 m dan luas penampang 0,0025 m² memiliki beda suhu ujung ΔT = 80°C. Berapakah laju konduksi kalornya H (dalam Watt)?', answer: 160, tol: 1, unit: 'W', sol: 'H = k·A·ΔT/L = 400 × 0,0025 × 80 / 0,5 = 160 W.' }
+      ];
+
+      const QUIZ_ITEMS = [
+        { q: 'Skala suhu yang dipakai sebagai satuan Sistem Internasional (SI) dan tidak memiliki angka negatif adalah...', opts: ['Celcius', 'Kelvin', 'Fahrenheit', 'Reamur'], correct: 1, exp: 'Kelvin adalah skala suhu mutlak SI dengan titik nol mutlak 0 K.' },
+        { q: 'Hubungan yang benar antara koefisien muai panjang (α), luas (β), dan volume (γ) adalah...', opts: ['β = α dan γ = 2α', 'β = 3α dan γ = 2α', 'β = 2α dan γ = 3α', 'β = α² dan γ = α³'], correct: 2, exp: 'Pemuaian berlangsung pada 2 dimensi (β = 2α) dan 3 dimensi (γ = 3α).' },
+        { q: 'Saat es sedang melebur pada suhu 0°C, kalor yang diserap digunakan untuk...', opts: ['Memutus ikatan antarpartikel (ubah wujud)', 'Menaikkan suhu es menjadi panas', 'Memperbesar massa jenis es', 'Mengurangi volume zat'], correct: 0, exp: 'Kalor laten mengubah wujud zat tanpa menaikkan suhunya.' },
+        { q: 'Pada peristiwa anomali air (0°C hingga 4°C), saat suhu naik dari 0°C ke 4°C maka...', opts: ['Volume air membesar', 'Volume air menyusut sehingga ρ maksimum di 4°C', 'Massa air berkurang', 'Air langsung mendidih'], correct: 1, exp: 'Air memiliki massa jenis maksimum pada suhu 4°C.' },
+        { q: 'Jika dua keping bimetal dipanaskan, maka kepingan akan melengkung ke arah...', opts: ['Logam yang lebih tebal', 'Logam berkoefisien muai besar', 'Logam berkoefisien muai kecil', 'Tidak pernah melengkung'], correct: 2, exp: 'Logam berkoefisien besar memanjang lebih cepat sehingga mendorong bimetal melengkung ke sisi α kecil.' },
+        { q: 'Perpindahan kalor dari Matahari ke Bumi tanpa melalui zat perantara disebut...', opts: ['Konduksi', 'Radiasi', 'Konveksi', 'Adveksi'], correct: 1, exp: 'Radiasi merambat sebagai gelombang elektromagnetik tanpa butuh medium.' },
+        { q: 'Bunyi Asas Black dalam kalorimeter terisolasi adalah...', opts: ['Q_lepas = Q_terima', 'Q_lepas > Q_terima', 'Q_lepas = 0', 'ΔT₁ = ΔT₂'], correct: 0, exp: 'Energi kalor kekal sehingga kalor dilepas zat panas sama dengan kalor diterima zat dingin.' },
+        { q: 'Menurut hukum Stefan-Boltzmann, jika suhu mutlak benda (K) menjadi 2 kali semula, maka daya radiasinya menjadi...', opts: ['2 kali semula', '4 kali semula', '16 kali semula', '8 kali semula'], correct: 2, exp: 'P ∝ T⁴ sehingga (2)⁴ = 16 kali semula.' }
+      ];
+
+      function safeGet(k, fb) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; } }
+      function safeSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+      let students = safeGet(STORAGE_STUDENTS, null);
+      if (!Array.isArray(students) || !students.length) { students = JSON.parse(JSON.stringify(SEED_STUDENTS)); safeSet(STORAGE_STUDENTS, students); }
+      let session = safeGet(STORAGE_SESSION, null);
+      let currentExportMode = 'csv';
+
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      function showToast(m) { toastEl.textContent = m; toastEl.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2600); }
+      function applyScale(px) { const v = String(px); document.documentElement.style.fontSize = v + 'px'; document.querySelectorAll('.scale-btn').forEach(b => b.classList.toggle('active', b.dataset.scale === v)); safeSet(STORAGE_SCALE, v); }
+      function populateClassSelects() {
+        document.getElementById('input-siswa-kelas').innerHTML = CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
+        document.getElementById('guru-filter-kelas').innerHTML = '<option value="">Semua Kelas</option>' + CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
+      }
+      function getCurrentStudent() {
+        if (!session || session.role !== 'siswa') return null;
+        let s = students.find(x => x.nis === session.nis);
+        if (!s) { s = { nis: session.nis, name: session.name, kelas: session.kelas, completed: [], quizAnswers: {} }; students.push(s); safeSet(STORAGE_STUDENTS, students); }
+        return s;
+      }
+      function calcQuizScore(s) {
+        if (!s || !s.quizAnswers) return { correct: 0, answered: 0 };
+        let correct = 0, answered = 0;
+        QUIZ_ITEMS.forEach((it, i) => { if (s.quizAnswers[i] !== undefined) { answered++; if (Number(s.quizAnswers[i]) === it.correct) correct++; } });
+        return { correct, answered };
+      }
+
+      function renderHome() {
+        const s = getCurrentStudent();
+        const completed = s ? s.completed : [];
+        const pct = Math.round((completed.length / MODULES.length) * 100);
+        document.getElementById('home-progress-count').textContent = `${completed.length}/${MODULES.length}`;
+        document.getElementById('home-progress-bar').style.width = `${pct}%`;
+        const grid = document.getElementById('home-module-grid');
+        grid.innerHTML = MODULES.map(m => {
+          const done = completed.includes(m.id);
+          return `<button type="button" data-open="${m.id}" class="text-left bg-white rounded-2xl border ${done ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-200'} p-5 hover:shadow-md hover:border-orange-400 transition flex flex-col gap-2"><div class="flex items-center justify-between w-full"><span class="text-xs font-bold uppercase tracking-wider text-orange-700">Modul ${m.num}</span><span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${done ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">${done ? 'Selesai' : 'Belum'}</span></div><div class="font-bold text-slate-900">${m.title}</div><p class="text-sm text-slate-600">${m.desc}</p></button>`;
+        }).join('');
+        grid.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => switchPage(b.dataset.open)));
+        document.querySelectorAll('.complete-btn').forEach(b => {
+          const d = completed.includes(b.dataset.complete);
+          b.textContent = d ? '✓ Selesai' : 'Tandai Selesai';
+          b.classList.toggle('bg-emerald-600', d); b.classList.toggle('bg-orange-600', !d);
+        });
+      }
+      function toggleComplete(id) {
+        if (!session || session.role !== 'siswa') { showToast('Progres modul dicatat pada akun siswa.'); return; }
+        const s = getCurrentStudent();
+        if (!s.completed.includes(id)) { s.completed.push(id); showToast('Modul ditandai selesai!'); }
+        else { s.completed = s.completed.filter(x => x !== id); showToast('Status modul diperbarui.'); }
+        safeSet(STORAGE_STUDENTS, students); renderHome();
+      }
+      function switchPage(page) {
+        document.querySelectorAll('.page-section').forEach(sec => sec.classList.toggle('hidden', sec.id !== `page-${page}`));
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.page === page));
+        if (page === 'beranda') renderHome();
+        if (page === 'guru') renderGuru();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      function updateAuthUI() {
+        const lv = document.getElementById('login-view'), av = document.getElementById('app-view');
+        if (!session) { lv.classList.remove('hidden'); av.classList.add('hidden'); av.classList.remove('flex'); return; }
+        lv.classList.add('hidden'); av.classList.remove('hidden'); av.classList.add('flex');
+        const badge = document.getElementById('user-badge'), ng = document.getElementById('nav-guru-btn');
+        if (session.role === 'guru') { badge.textContent = `Guru • ${session.name}`; ng.classList.remove('hidden'); }
+        else { badge.textContent = `${session.name} • ${session.kelas} (${session.nis})`; ng.classList.add('hidden'); }
+        renderHome(); renderQuiz(); switchPage(session.role === 'guru' ? 'guru' : 'beranda');
+      }
+
+      // Simulations
+      function updateSuhu() {
+        const c = Number(document.getElementById('suhu-slider').value);
+        const r = c * 0.8;
+        const f = c * 1.8 + 32;
+        const k = c + 273;
+        document.getElementById('suhu-val').textContent = `${c} °C`;
+        document.getElementById('out-c').textContent = c.toFixed(0);
+        document.getElementById('out-r').textContent = r.toFixed(0);
+        document.getElementById('out-f').textContent = f.toFixed(0);
+        document.getElementById('out-k').textContent = k.toFixed(0);
+        document.getElementById('lbl-c').textContent = `${c}°C`;
+        document.getElementById('lbl-r').textContent = `${r.toFixed(0)}°R`;
+        document.getElementById('lbl-f').textContent = `${f.toFixed(0)}°F`;
+        document.getElementById('lbl-k').textContent = `${k} K`;
+        const h = Math.max(12, Math.min(126, 12 + ((c + 20) / 140) * 114));
+        const y = 166 - h;
+        ['bar-c', 'bar-r', 'bar-f', 'bar-k'].forEach(id => {
+          document.getElementById(id).setAttribute('y', String(y));
+          document.getElementById(id).setAttribute('height', String(h));
+        });
+      }
+
+      let expMode = 'panjang';
+      function setExpMode(m) {
+        expMode = m;
+        ['panjang', 'luas', 'volume'].forEach(k => {
+          document.getElementById(`exp-svg-${k}`).classList.toggle('hidden', k !== m);
+          const tab = document.getElementById(`exp-tab-${k}`);
+          tab.classList.toggle('bg-white', k === m);
+          tab.classList.toggle('text-orange-700', k === m);
+          tab.classList.toggle('shadow-sm', k === m);
+          tab.classList.toggle('text-slate-600', k !== m);
+        });
+        updatePemuaian();
+      }
+      function updatePemuaian() {
+        const [alphaStr] = document.getElementById('exp-mat').value.split('|');
+        const alpha = Number(alphaStr);
+        const d0 = Number(document.getElementById('exp-l0').value);
+        const dt = Number(document.getElementById('exp-dt').value);
+        document.getElementById('exp-dt-val').textContent = `${dt} °C`;
+        if (expMode === 'panjang') {
+          const dl = d0 * alpha * dt;
+          const dlMm = dl * 1000;
+          document.getElementById('exp-dim-lbl').textContent = 'L₀ (m)';
+          document.getElementById('exp-l0-val').textContent = `${d0.toFixed(1).replace('.', ',')} m`;
+          document.getElementById('exp-out-lbl1').textContent = 'Pertambahan Panjang (ΔL)';
+          document.getElementById('exp-out-lbl2').textContent = 'Panjang Akhir (L)';
+          document.getElementById('exp-out-dl').textContent = `${dlMm.toFixed(2).replace('.', ',')} mm`;
+          document.getElementById('exp-out-l').textContent = `${(d0 + dl).toFixed(4).replace('.', ',')} m`;
+          document.getElementById('exp-svg-dl').textContent = `ΔL = ${dlMm.toFixed(2).replace('.', ',')} mm`;
+          const px = Math.min(120, dlMm * 2.4);
+          document.getElementById('exp-delta').setAttribute('width', String(px));
+          document.getElementById('exp-svg-dl').setAttribute('x', String(282 + px / 2));
+        } else if (expMode === 'luas') {
+          const beta = 2 * alpha;
+          const da = d0 * beta * dt; // m²
+          const daCm2 = da * 10000;
+          document.getElementById('exp-dim-lbl').textContent = 'A₀ (m²)';
+          document.getElementById('exp-l0-val').textContent = `${d0.toFixed(1).replace('.', ',')} m²`;
+          document.getElementById('exp-out-lbl1').textContent = 'Pertambahan Luas (ΔA)';
+          document.getElementById('exp-out-lbl2').textContent = 'Luas Akhir (A)';
+          document.getElementById('exp-out-dl').textContent = `${daCm2.toFixed(1).replace('.', ',')} cm²`;
+          document.getElementById('exp-out-l').textContent = `${(d0 + da).toFixed(4).replace('.', ',')} m²`;
+          document.getElementById('exp-svg-da').textContent = `ΔA = ${daCm2.toFixed(1).replace('.', ',')} cm² (β = 2α)`;
+          const grow = Math.min(48, daCm2 * 0.14);
+          document.getElementById('exp-area-new').setAttribute('width', String(150 + grow));
+          document.getElementById('exp-area-new').setAttribute('height', String(103 + grow * 0.68));
+          document.getElementById('exp-area-new').setAttribute('y', String(46 - grow * 0.68));
+        } else {
+          const gamma = 3 * alpha;
+          const dv = d0 * gamma * dt; // L if d0 is L
+          const dvMl = dv * 1000;
+          document.getElementById('exp-dim-lbl').textContent = 'V₀ (L)';
+          document.getElementById('exp-l0-val').textContent = `${d0.toFixed(1).replace('.', ',')} L`;
+          document.getElementById('exp-out-lbl1').textContent = 'Pertambahan Volume (ΔV)';
+          document.getElementById('exp-out-lbl2').textContent = 'Volume Akhir (V)';
+          document.getElementById('exp-out-dl').textContent = `${dvMl.toFixed(1).replace('.', ',')} cm³`;
+          document.getElementById('exp-out-l').textContent = `${(d0 + dv).toFixed(4).replace('.', ',')} L`;
+          document.getElementById('exp-svg-dv').textContent = `ΔV = ${dvMl.toFixed(1).replace('.', ',')} cm³ (γ = 3α)`;
+          const sc = Math.min(1.22, 0.88 + (dvMl / 300) * 0.34);
+          document.getElementById('exp-vol-outer').setAttribute('transform', `translate(230,96) scale(${sc.toFixed(3)})`);
+        }
+      }
+
+      const ZAT_DATA = {
+        air: { name: 'Air', t0: -20, tm: 0, tb: 100, c1: 2.1, Lf: 336, c2: 4.2, Lu: 2260, c3: 2.0, qMax: 3150, solid: 'Es padat', melt: 'Es + Air', liq: 'Air cair', boil: 'Air + Uap', gas: 'Uap air' },
+        etanol: { name: 'Etanol', t0: -130, tm: -114, tb: 78, c1: 1.5, Lf: 109, c2: 2.44, Lu: 841, c3: 1.4, qMax: 1500, solid: 'Etanol padat', melt: 'Etanol melebur', liq: 'Etanol cair', boil: 'Etanol mendidih', gas: 'Uap etanol' },
+        aluminium: { name: 'Aluminium', t0: 20, tm: 660, tb: 2470, c1: 0.9, Lf: 397, c2: 1.18, Lu: 10500, c3: 0.9, qMax: 13800, solid: 'Aluminium padat', melt: 'Al melebur', liq: 'Al cair', boil: 'Al mendidih', gas: 'Uap Al' },
+        timbal: { name: 'Timbal', t0: 20, tm: 327, tb: 1749, c1: 0.13, Lf: 23, c2: 0.15, Lu: 858, c3: 0.12, qMax: 1200, solid: 'Timbal padat', melt: 'Pb melebur', liq: 'Pb cair', boil: 'Pb mendidih', gas: 'Uap Pb' }
+      };
+      function updateKalor() {
+        const key = document.getElementById('kalor-zat').value;
+        const z = ZAT_DATA[key];
+        const slider = document.getElementById('kalor-q');
+        if (Number(slider.max) !== z.qMax) {
+          slider.max = String(z.qMax);
+          slider.step = String(Math.max(10, Math.round(z.qMax / 150)));
+          slider.value = String(Math.round(z.qMax * 0.2));
+        }
+        const q = Number(slider.value);
+        document.getElementById('kalor-q-val').textContent = `${q.toLocaleString('id-ID')} kJ`;
+        const q1 = (z.tm - z.t0) * z.c1;
+        const q2 = q1 + z.Lf;
+        const q3 = q2 + (z.tb - z.tm) * z.c2;
+        const q4 = q3 + z.Lu;
+        let t = z.t0, state = z.solid, cx = 55, cy = 175;
+        if (q <= q1) { t = z.t0 + q / z.c1; state = z.solid; cx = 55 + (q / Math.max(1, q1)) * 40; cy = 175 - (q / Math.max(1, q1)) * 30; }
+        else if (q <= q2) { t = z.tm; state = z.melt; cx = 95 + ((q - q1) / Math.max(1, z.Lf)) * 60; cy = 145; }
+        else if (q <= q3) { t = z.tm + (q - q2) / z.c2; state = z.liq; cx = 155 + ((q - q2) / Math.max(1, q3 - q2)) * 70; cy = 145 - ((q - q2) / Math.max(1, q3 - q2)) * 80; }
+        else if (q <= q4) { t = z.tb; state = z.boil; cx = 225 + ((q - q3) / Math.max(1, z.Lu)) * 140; cy = 65; }
+        else { t = z.tb + (q - q4) / z.c3; state = z.gas; cx = 365 + Math.min(55, ((q - q4) / Math.max(1, z.qMax - q4)) * 55); cy = 65 - Math.min(35, ((q - q4) / Math.max(1, z.qMax - q4)) * 35); }
+        document.getElementById('kalor-out-t').textContent = `${t.toFixed(0)}°C`;
+        document.getElementById('kalor-out-state').textContent = state;
+        document.getElementById('kalor-out-pts').textContent = `${z.tm}°C / ${z.tb}°C`;
+        document.getElementById('curve-tm-lbl').textContent = `${z.tm}°C`;
+        document.getElementById('curve-tb-lbl').textContent = `${z.tb}°C`;
+        document.getElementById('kalor-info').textContent = `${z.name}: c_padat = ${z.c1} kJ/kg°C • L_lebur = ${z.Lf} kJ/kg • c_cair = ${z.c2} kJ/kg°C • L_uap = ${z.Lu} kJ/kg`;
+        document.getElementById('curve-dot').setAttribute('cx', String(cx));
+        document.getElementById('curve-dot').setAttribute('cy', String(cy));
+        document.getElementById('curve-lbl').textContent = `Fase: ${state} (${t.toFixed(0)}°C)`;
+      }
+
+      function updateBlack() {
+        const m1 = Number(document.getElementById('blk-m1').value);
+        const t1 = Number(document.getElementById('blk-t1').value);
+        const m2 = Number(document.getElementById('blk-m2').value);
+        const t2 = Number(document.getElementById('blk-t2').value);
+        const tc = (m1 * t1 + m2 * t2) / (m1 + m2);
+        document.getElementById('blk-m1-lbl').textContent = `${m1.toFixed(1).replace('.', ',')} kg`;
+        document.getElementById('blk-t1-lbl').textContent = `${t1}°C`;
+        document.getElementById('blk-m2-lbl').textContent = `${m2.toFixed(1).replace('.', ',')} kg`;
+        document.getElementById('blk-t2-lbl').textContent = `${t2}°C`;
+        document.getElementById('blk-out-tc').textContent = `${tc.toFixed(1).replace('.', ',')} °C`;
+      }
+
+      function updateKonduksi() {
+        const k = Number(document.getElementById('cond-k').value);
+        const dt = Number(document.getElementById('cond-dt').value);
+        const l = Number(document.getElementById('cond-l').value);
+        const h = (k * 0.0025 * dt) / l;
+        document.getElementById('cond-dt-val').textContent = `${dt}°C`;
+        document.getElementById('cond-l-val').textContent = `${l.toFixed(1).replace('.', ',')} m`;
+        document.getElementById('cond-out-h').textContent = `${h.toFixed(1).replace('.', ',')} W`;
+        document.getElementById('cond-svg-t1').textContent = `${20 + dt}°C`;
+        document.getElementById('cond-svg-h').textContent = `Laju Kalor H = ${h.toFixed(1).replace('.', ',')} W`;
+      }
+      function updateKonveksi() {
+        const h = Number(document.getElementById('conv-h').value);
+        const dt = Number(document.getElementById('conv-dt').value);
+        const H = h * 0.01 * dt;
+        document.getElementById('conv-dt-val').textContent = `${dt}°C`;
+        document.getElementById('conv-out-h').textContent = `${H.toFixed(1).replace('.', ',')} W`;
+        document.getElementById('conv-svg-h').textContent = `Arus Konveksi H = ${H.toFixed(1).replace('.', ',')} W`;
+      }
+      function updateRadiasi() {
+        const e = Number(document.getElementById('rad-e').value);
+        const T = Number(document.getElementById('rad-t').value);
+        const P = e * 5.67e-8 * 0.1 * Math.pow(T, 4);
+        document.getElementById('rad-t-val').textContent = `${T} K`;
+        document.getElementById('rad-out-p').textContent = `${P.toFixed(1).replace('.', ',')} W`;
+        document.getElementById('rad-svg-p').textContent = `Daya Radiasi P = ${P.toFixed(1).replace('.', ',')} W`;
+      }
+      function setHtMode(m) {
+        ['cond', 'conv', 'rad'].forEach(k => {
+          document.getElementById(`ht-panel-${k}`).classList.toggle('hidden', k !== m);
+          const tab = document.getElementById(`ht-tab-${k}`);
+          tab.classList.toggle('bg-white', k === m);
+          tab.classList.toggle('text-orange-700', k === m);
+          tab.classList.toggle('shadow-sm', k === m);
+          tab.classList.toggle('text-slate-600', k !== m);
+        });
+      }
+
+      function renderPractice() {
+        const c = document.getElementById('practice-list');
+        c.innerHTML = PRACTICE_PROBLEMS.map((p, i) => `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+            <div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-500">Soal ${i + 1}</span><span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${p.level === 'Dasar' ? 'bg-emerald-50 text-emerald-700' : p.level === 'Menengah' ? 'bg-orange-50 text-orange-700' : 'bg-amber-50 text-amber-700'}">${p.level}</span></div>
+            <p class="text-sm text-slate-800 leading-relaxed">${p.q}</p>
+            <div class="flex items-center gap-2"><input type="number" step="any" data-prac-input="${i}" placeholder="Jawaban (${p.unit})" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-orange-600" /><button type="button" data-prac-check="${i}" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold">Cek</button><button type="button" data-prac-toggle="${i}" class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700">Pembahasan</button></div>
+            <div id="prac-fb-${i}" class="hidden text-sm font-semibold"></div>
+            <div id="prac-sol-${i}" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-700">${p.sol}</div>
+          </div>
+        `).join('');
+        c.querySelectorAll('[data-prac-check]').forEach(btn => btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.pracCheck), val = parseFloat(c.querySelector(`[data-prac-input="${i}"]`).value), fb = document.getElementById(`prac-fb-${i}`), p = PRACTICE_PROBLEMS[i];
+          if (isNaN(val)) { fb.textContent = 'Masukkan angka terlebih dahulu.'; fb.className = 'text-sm font-semibold text-amber-700'; return; }
+          if (Math.abs(val - p.answer) <= p.tol) { fb.textContent = `✓ Benar! (${p.answer} ${p.unit})`; fb.className = 'text-sm font-semibold text-emerald-700'; }
+          else { fb.textContent = '✕ Belum tepat. Periksa kembali atau buka Pembahasan.'; fb.className = 'text-sm font-semibold text-rose-600'; }
+        }));
+        c.querySelectorAll('[data-prac-toggle]').forEach(btn => btn.addEventListener('click', () => document.getElementById(`prac-sol-${btn.dataset.pracToggle}`).classList.toggle('hidden')));
+      }
+
+      function renderQuiz() {
+        const s = getCurrentStudent(), ans = s ? (s.quizAnswers || {}) : {}, score = calcQuizScore(s);
+        document.getElementById('quiz-score-pill').textContent = `Skor: ${score.correct}/${QUIZ_ITEMS.length}`;
+        const list = document.getElementById('quiz-list');
+        list.innerHTML = QUIZ_ITEMS.map((item, qi) => {
+          const picked = ans[qi];
+          return `<div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3"><div class="font-bold text-slate-900">${qi + 1}. ${item.q}</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${item.opts.map((opt, oi) => {
+            let cls = 'border-slate-200 hover:border-orange-400 bg-white text-slate-700';
+            if (picked !== undefined) { if (oi === item.correct) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold'; else if (oi === Number(picked)) cls = 'border-rose-400 bg-rose-50 text-rose-900'; }
+            return `<button type="button" data-quiz-q="${qi}" data-quiz-o="${oi}" class="text-left px-4 py-2.5 rounded-xl border text-sm transition ${cls}">${opt}</button>`;
+          }).join('')}</div>${picked !== undefined ? `<div class="text-xs rounded-xl p-3 bg-orange-50 border border-orange-200 text-orange-950"><strong>Penjelasan:</strong> ${item.exp}</div>` : ''}</div>`;
+        }).join('');
+        list.querySelectorAll('[data-quiz-q]').forEach(btn => btn.addEventListener('click', () => {
+          if (!session || session.role !== 'siswa') { showToast('Masuk sebagai siswa untuk menyimpan skor.'); return; }
+          const st = getCurrentStudent(); st.quizAnswers[Number(btn.dataset.quizQ)] = Number(btn.dataset.quizO);
+          if (Object.keys(st.quizAnswers).length === QUIZ_ITEMS.length && !st.completed.includes('kuis')) st.completed.push('kuis');
+          safeSet(STORAGE_STUDENTS, students); renderQuiz(); renderHome();
+        }));
+      }
+
+      function getFilteredStudents() {
+        const q = (document.getElementById('guru-search').value || '').toLowerCase().trim(), k = document.getElementById('guru-filter-kelas').value;
+        return students.filter(s => (!q || s.name.toLowerCase().includes(q) || s.nis.toLowerCase().includes(q)) && (!k || s.kelas === k));
+      }
+      function renderGuru() {
+        const list = getFilteredStudents(), total = students.length;
+        const avgPct = total ? Math.round(students.reduce((a, s) => a + (s.completed.length / MODULES.length) * 100, 0) / total) : 0;
+        const allDone = students.filter(s => s.completed.length === MODULES.length).length;
+        const ql = students.filter(s => calcQuizScore(s).answered > 0);
+        const avgQ = ql.length ? Math.round(ql.reduce((a, s) => a + (calcQuizScore(s).correct / QUIZ_ITEMS.length) * 100, 0) / ql.length) : 0;
+        document.getElementById('kpi-total').textContent = String(total);
+        document.getElementById('kpi-progress').textContent = `${avgPct}%`;
+        document.getElementById('kpi-done').textContent = String(allDone);
+        document.getElementById('kpi-quiz').textContent = `${avgQ}%`;
+        const tbody = document.getElementById('guru-table-body');
+        if (!list.length) { tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-500">Tidak ada data siswa.</td></tr>'; return; }
+        tbody.innerHTML = list.map(s => {
+          const q = calcQuizScore(s), pct = Math.round((s.completed.length / MODULES.length) * 100);
+          return `<tr class="hover:bg-slate-50"><td class="px-4 py-3 font-semibold text-slate-900">${s.name}</td><td class="px-4 py-3 text-slate-600">${s.kelas}</td><td class="px-4 py-3 font-mono text-xs text-slate-600">${s.nis}</td><td class="px-4 py-3"><div class="flex items-center gap-2"><div class="w-24 h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-orange-600" style="width:${pct}%"></div></div><span class="text-xs font-semibold">${s.completed.length}/${MODULES.length}</span></div></td><td class="px-4 py-3 font-semibold text-slate-700">${q.answered ? `${q.correct}/${QUIZ_ITEMS.length}` : 'Belum'}</td><td class="px-4 py-3 text-right space-x-2"><button type="button" data-detail="${s.nis}" class="text-xs font-semibold text-orange-700 hover:underline">Detail</button><button type="button" data-del="${s.nis}" class="text-xs font-semibold text-rose-600 hover:underline">Hapus</button></td></tr>`;
+        }).join('');
+        tbody.querySelectorAll('[data-detail]').forEach(btn => btn.addEventListener('click', () => {
+          const st = students.find(x => x.nis === btn.dataset.detail); if (!st) return; const q = calcQuizScore(st);
+          document.getElementById('detail-modal-title').textContent = `${st.name} (${st.kelas})`;
+          document.getElementById('detail-modal-body').innerHTML = `<div><strong>NIS:</strong> ${st.nis}</div><div><strong>Progres:</strong> ${st.completed.length}/${MODULES.length}</div><div><strong>Kuis:</strong> ${q.answered ? `${q.correct}/${QUIZ_ITEMS.length}` : 'Belum mengerjakan'}</div><div class="pt-2 border-t border-slate-200 space-y-1">${MODULES.map(m => `<div class="flex justify-between"><span>${m.title}</span><span class="font-semibold ${st.completed.includes(m.id) ? 'text-emerald-700' : 'text-slate-400'}">${st.completed.includes(m.id) ? 'Selesai' : 'Belum'}</span></div>`).join('')}</div>`;
+          document.getElementById('detail-modal').classList.remove('hidden'); document.getElementById('detail-modal').classList.add('flex');
+        }));
+        tbody.querySelectorAll('[data-del]').forEach(btn => btn.addEventListener('click', () => {
+          students = students.filter(x => x.nis !== btn.dataset.del); safeSet(STORAGE_STUDENTS, students); renderGuru(); showToast('Data siswa dihapus.');
+        }));
+      }
+
+      function buildRows() {
+        const header = ['Nama', 'Kelas', 'NIS', 'Modul Selesai', 'Total Modul', 'Persentase', 'Skor Kuis'];
+        const rows = getFilteredStudents().map(s => { const q = calcQuizScore(s); return [s.name, s.kelas, s.nis, s.completed.length, MODULES.length, `${Math.round((s.completed.length / MODULES.length) * 100)}%`, q.answered ? `${q.correct}/${QUIZ_ITEMS.length}` : 'Belum']; });
+        return { header, rows };
+      }
+      function buildCSV() { const { header, rows } = buildRows(); const esc = v => `"${String(v).replace(/"/g, '""')}"`; return [header.map(esc).join(','), ...rows.map(r => r.map(esc).join(','))].join('\n'); }
+      function buildTSV() { const { header, rows } = buildRows(); return [header.join('\t'), ...rows.map(r => r.join('\t'))].join('\n'); }
+      function buildXLSHTML() { const { header, rows } = buildRows(); return `<table border="1" style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:12px;"><thead><tr style="background:#c2410c;color:#fff;">${header.map(h => `<th style="padding:6px 10px;">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td style="padding:6px 10px;">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }
+      function downloadBlob(c, m, f) { try { const b = new Blob([c], { type: m }), u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = f; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000); showToast(`Mengunduh ${f}`); } catch (e) { showToast('Unduhan otomatis diblokir — silakan gunakan Salin.'); } }
+      function copyText(t) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => showToast('Disalin!')).catch(() => fallbackCopy(t)); else fallbackCopy(t); }
+      function fallbackCopy(t) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); showToast('Disalin!'); } catch (e) { showToast('Gagal menyalin.'); } ta.remove(); }
+      function openExportModal(mode) {
+        currentExportMode = mode;
+        const ta = document.getElementById('export-textarea'), prev = document.getElementById('export-table-preview'), title = document.getElementById('export-modal-title'), cb = document.getElementById('export-copy-btn');
+        if (mode === 'csv') { title.textContent = 'Ekspor Laporan CSV'; ta.value = buildCSV(); ta.classList.remove('hidden'); prev.classList.add('hidden'); cb.textContent = 'Salin CSV'; }
+        else { title.textContent = 'Ekspor Laporan Excel (XLS)'; prev.innerHTML = buildXLSHTML(); prev.classList.remove('hidden'); ta.classList.add('hidden'); cb.textContent = 'Salin Tabel (Excel)'; }
+        document.getElementById('export-modal').classList.remove('hidden'); document.getElementById('export-modal').classList.add('flex');
+      }
+
+      // Events
+      populateClassSelects();
+      applyScale(safeGet(STORAGE_SCALE, '16'));
+      document.querySelectorAll('.scale-btn').forEach(b => b.addEventListener('click', () => applyScale(b.dataset.scale)));
+      document.getElementById('tab-login-siswa').addEventListener('click', () => { document.getElementById('form-login-siswa').classList.remove('hidden'); document.getElementById('form-login-guru').classList.add('hidden'); document.getElementById('tab-login-siswa').classList.add('bg-white', 'text-orange-700', 'shadow-sm'); document.getElementById('tab-login-guru').classList.remove('bg-white', 'text-orange-700', 'shadow-sm'); });
+      document.getElementById('tab-login-guru').addEventListener('click', () => { document.getElementById('form-login-guru').classList.remove('hidden'); document.getElementById('form-login-siswa').classList.add('hidden'); document.getElementById('tab-login-guru').classList.add('bg-white', 'text-orange-700', 'shadow-sm'); document.getElementById('tab-login-siswa').classList.remove('bg-white', 'text-orange-700', 'shadow-sm'); });
+      document.getElementById('form-login-siswa').addEventListener('submit', e => { e.preventDefault(); const n = document.getElementById('input-siswa-nama').value.trim(), k = document.getElementById('input-siswa-kelas').value, nis = document.getElementById('input-siswa-nis').value.trim(); if (!n || !nis) return; session = { role: 'siswa', name: n, kelas: k, nis }; safeSet(STORAGE_SESSION, session); getCurrentStudent(); updateAuthUI(); });
+      document.getElementById('form-login-guru').addEventListener('submit', e => { e.preventDefault(); const n = document.getElementById('input-guru-nama').value.trim() || 'Pak Khoir', c = document.getElementById('input-guru-kode').value.trim(), err = document.getElementById('login-guru-error'); if (c !== 'GURU123') { err.textContent = 'Kode akses salah. Gunakan GURU123.'; err.classList.remove('hidden'); return; } err.classList.add('hidden'); session = { role: 'guru', name: n }; safeSet(STORAGE_SESSION, session); updateAuthUI(); });
+      document.getElementById('btn-logout').addEventListener('click', () => { session = null; safeSet(STORAGE_SESSION, null); updateAuthUI(); });
+      document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchPage(b.dataset.page)));
+      document.querySelectorAll('.complete-btn').forEach(b => b.addEventListener('click', () => toggleComplete(b.dataset.complete)));
+      document.getElementById('btn-reset-progress').addEventListener('click', () => { if (!session || session.role !== 'siswa') return; const s = getCurrentStudent(); s.completed = []; s.quizAnswers = {}; safeSet(STORAGE_STUDENTS, students); renderHome(); renderQuiz(); showToast('Progres diatur ulang.'); });
+
+      document.getElementById('suhu-slider').addEventListener('input', updateSuhu);
+      ['exp-mat', 'exp-l0', 'exp-dt'].forEach(id => document.getElementById(id).addEventListener('input', updatePemuaian));
+      document.getElementById('exp-tab-panjang').addEventListener('click', () => setExpMode('panjang'));
+      document.getElementById('exp-tab-luas').addEventListener('click', () => setExpMode('luas'));
+      document.getElementById('exp-tab-volume').addEventListener('click', () => setExpMode('volume'));
+      document.getElementById('kalor-zat').addEventListener('change', updateKalor);
+      document.getElementById('kalor-q').addEventListener('input', updateKalor);
+      document.getElementById('ht-tab-cond').addEventListener('click', () => setHtMode('cond'));
+      document.getElementById('ht-tab-conv').addEventListener('click', () => setHtMode('conv'));
+      document.getElementById('ht-tab-rad').addEventListener('click', () => setHtMode('rad'));
+      ['conv-h', 'conv-dt'].forEach(id => document.getElementById(id).addEventListener('input', updateKonveksi));
+      ['rad-e', 'rad-t'].forEach(id => document.getElementById(id).addEventListener('input', updateRadiasi));
+      ['blk-m1', 'blk-t1', 'blk-m2', 'blk-t2'].forEach(id => document.getElementById(id).addEventListener('input', updateBlack));
+      ['cond-k', 'cond-dt', 'cond-l'].forEach(id => document.getElementById(id).addEventListener('input', updateKonduksi));
+
+      document.getElementById('guru-search').addEventListener('input', renderGuru);
+      document.getElementById('guru-filter-kelas').addEventListener('change', renderGuru);
+      document.getElementById('btn-export-csv').addEventListener('click', () => openExportModal('csv'));
+      document.getElementById('btn-export-xls').addEventListener('click', () => openExportModal('xls'));
+      document.getElementById('btn-download-xls').addEventListener('click', () => downloadBlob('\uFEFF' + buildXLSHTML(), 'application/vnd.ms-excel;charset=utf-8', 'Laporan_Suhu_Kalor.xls'));
+      document.getElementById('btn-reset-demo').addEventListener('click', () => { students = JSON.parse(JSON.stringify(SEED_STUDENTS)); safeSet(STORAGE_STUDENTS, students); renderGuru(); showToast('Data contoh dikembalikan.'); });
+      document.getElementById('export-modal-close').addEventListener('click', () => { document.getElementById('export-modal').classList.add('hidden'); document.getElementById('export-modal').classList.remove('flex'); });
+      document.getElementById('export-copy-btn').addEventListener('click', () => copyText(currentExportMode === 'csv' ? buildCSV() : buildTSV()));
+      document.getElementById('export-download-btn').addEventListener('click', () => { if (currentExportMode === 'csv') downloadBlob('\uFEFF' + buildCSV(), 'text/csv;charset=utf-8', 'Laporan_Suhu_Kalor.csv'); else downloadBlob('\uFEFF' + buildXLSHTML(), 'application/vnd.ms-excel;charset=utf-8', 'Laporan_Suhu_Kalor.xls'); });
+      document.getElementById('detail-modal-close').addEventListener('click', () => { document.getElementById('detail-modal').classList.add('hidden'); document.getElementById('detail-modal').classList.remove('flex'); });
+
+      updateSuhu(); updatePemuaian(); updateKalor(); updateBlack(); updateKonduksi(); updateKonveksi(); updateRadiasi(); renderPractice(); renderQuiz(); updateAuthUI();
+    })();
+  </script>
+</body>
+</html>

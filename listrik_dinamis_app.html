@@ -1,0 +1,1866 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Akademi Listrik Dinamis (DC) — Fisika SMA Interaktif</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .nav-btn.active { background-color: #4338ca; color: #ffffff; box-shadow: 0 4px 12px rgba(67, 56, 202, 0.25); }
+    .scale-btn.active { background-color: #4338ca; color: #ffffff; }
+    @keyframes currentFlow { 0% { stroke-dashoffset: 24; } 100% { stroke-dashoffset: 0; } }
+    .curr-anim { stroke-dasharray: 6 6; animation: currentFlow 1.2s linear infinite; }
+    @keyframes ionJiggle { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(1.2px, -1px); } 50% { transform: translate(-1.1px, 1.1px); } 75% { transform: translate(0.9px, 1px); } }
+    .ion-vib { animation: ionJiggle 0.55s ease-in-out infinite; }
+    .dir-btn.active { background-color: #4338ca; color: #ffffff; }
+    .formula-box { font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-xl"></div>
+
+  <!-- LOGIN VIEW -->
+  <div id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-indigo-50 via-white to-blue-50">
+    <div class="w-full max-w-lg bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+      <div class="bg-gradient-to-r from-indigo-700 to-blue-600 px-6 py-6 text-white">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center shrink-0">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          </div>
+          <div>
+            <h1 class="text-2xl font-extrabold tracking-tight">Akademi Listrik Dinamis</h1>
+            <p class="text-indigo-100 text-sm">Fisika SMA Interaktif • Hukum Ohm, Kirchhoff, GGL &amp; Daya</p>
+          </div>
+        </div>
+      </div>
+      <div class="p-6">
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl mb-5">
+          <button type="button" id="tab-login-siswa" class="py-2.5 px-3 rounded-lg text-sm font-semibold bg-white text-indigo-700 shadow-sm transition">Siswa</button>
+          <button type="button" id="tab-login-guru" class="py-2.5 px-3 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition">Guru</button>
+        </div>
+        <form id="form-login-siswa" class="space-y-4">
+          <div><label for="input-siswa-nama" class="block text-sm font-semibold text-slate-700 mb-1">Nama Lengkap</label><input id="input-siswa-nama" type="text" required placeholder="Contoh: Naufal Aziz" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none" /></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div><label for="input-siswa-kelas" class="block text-sm font-semibold text-slate-700 mb-1">Kelas</label><select id="input-siswa-kelas" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm bg-white focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none"></select></div>
+            <div><label for="input-siswa-nis" class="block text-sm font-semibold text-slate-700 mb-1">NIS / Kode Siswa</label><input id="input-siswa-nis" type="text" required placeholder="Contoh: 105604" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none" /></div>
+          </div>
+          <button type="submit" class="w-full rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-bold py-3 transition shadow-md">Masuk sebagai Siswa</button>
+        </form>
+        <form id="form-login-guru" class="space-y-4 hidden">
+          <div><label for="input-guru-nama" class="block text-sm font-semibold text-slate-700 mb-1">Nama Guru</label><input id="input-guru-nama" type="text" value="Pak Khoir" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none" /></div>
+          <div><label for="input-guru-kode" class="block text-sm font-semibold text-slate-700 mb-1">Kode Akses Guru</label><input id="input-guru-kode" type="password" required placeholder="Masukkan kode akses" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none" /><p class="text-xs text-slate-500 mt-1.5">Kode demo guru: <span class="font-mono font-semibold text-slate-700">GURU123</span></p></div>
+          <p id="login-guru-error" class="hidden text-sm text-rose-600 font-medium"></p>
+          <button type="submit" class="w-full rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 transition shadow-md">Masuk ke Dashboard Guru</button>
+        </form>
+        <p class="mt-5 text-xs text-center text-slate-500">Data progres tersimpan lokal. Contoh tarif kWh simulasi: <span class="font-semibold">Rp 1.500 / kWh</span>.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app-view" class="hidden flex-col min-h-screen">
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-indigo-700 text-white flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          </div>
+          <div class="truncate">
+            <div class="font-extrabold text-slate-900 leading-tight truncate">Akademi Listrik Dinamis (DC)</div>
+            <div id="user-badge" class="text-xs text-slate-500 truncate">Siswa</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="flex items-center gap-1 bg-slate-100 rounded-xl p-1 border border-slate-200" title="Ukuran tampilan (Mode Proyektor)">
+            <span class="hidden sm:inline text-[11px] font-semibold text-slate-500 px-1.5">Layar:</span>
+            <button type="button" data-scale="16" class="scale-btn px-2 py-1 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition">A</button>
+            <button type="button" data-scale="18" class="scale-btn px-2 py-1 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition">A+</button>
+            <button type="button" data-scale="20" class="scale-btn px-2 py-1 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition">A++</button>
+          </div>
+          <button type="button" id="btn-logout" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">Keluar</button>
+        </div>
+      </div>
+      <nav class="border-t border-slate-100 bg-slate-50/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-2 overflow-x-auto">
+          <button type="button" data-page="beranda" class="nav-btn active shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">Beranda</button>
+          <button type="button" data-page="ohm" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">1. Hukum Ohm</button>
+          <button type="button" data-page="rangkaian" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">2. Seri &amp; Paralel</button>
+          <button type="button" data-page="kirchhoff" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">3. Kirchhoff I</button>
+          <button type="button" data-page="kirchhoff2" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">4. Kirchhoff II (1 Loop)</button>
+          <button type="button" data-page="kirchhoff2m" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">5. Kirchhoff II (2 Loop)</button>
+          <button type="button" data-page="ggl" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">6. GGL &amp; V Jepit</button>
+          <button type="button" data-page="wheatstone" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">7. Wheatstone</button>
+          <button type="button" data-page="daya" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">8. Daya &amp; kWh</button>
+          <button type="button" data-page="latihan" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">9. Latihan Soal</button>
+          <button type="button" data-page="kuis" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">10. Kuis</button>
+          <button type="button" data-page="guru" id="nav-guru-btn" class="nav-btn hidden shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition">Dashboard Guru</button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+      <!-- BERANDA -->
+      <section id="page-beranda" class="page-section space-y-6">
+        <div class="bg-gradient-to-br from-indigo-800 via-indigo-700 to-blue-600 rounded-3xl p-6 sm:p-8 text-white shadow-lg">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="max-w-2xl space-y-3">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold">Peta Belajar • 7 Modul Lengkap</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Bagaimana arus mengalir di rangkaian rumah dan bagaimana biaya listrik kWh dihitung?</h2>
+              <p class="text-indigo-100 leading-relaxed">Pelajari Hukum Ohm, hambatan kawat, rangkaian seri &amp; paralel, Hukum Kirchhoff, GGL &amp; tegangan jepit, serta energi/daya listrik — lengkap dengan animasi SVG di setiap modul, keterangan simbol &amp; satuan, penerapan sehari-hari, 8 latihan soal, dan 8 soal kuis.</p>
+            </div>
+            <div class="bg-white/15 backdrop-blur rounded-2xl p-5 min-w-[240px] border border-white/20">
+              <div class="text-xs font-semibold text-indigo-100 uppercase tracking-wider">Progres Belajar</div>
+              <div class="flex items-end gap-2 mt-1"><span id="home-progress-count" class="text-3xl font-extrabold">0/7</span><span class="text-sm text-indigo-100 pb-1">modul selesai</span></div>
+              <div class="w-full h-2.5 bg-white/20 rounded-full overflow-hidden mt-3"><div id="home-progress-bar" class="h-full bg-sky-300 rounded-full transition-all duration-300" style="width: 0%"></div></div>
+              <button type="button" id="btn-reset-progress" class="mt-4 w-full py-2 px-3 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold transition">Atur Ulang Progres</button>
+            </div>
+          </div>
+        </div>
+        <div id="home-module-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- MODUL 1: HUKUM OHM -->
+      <section id="page-ohm" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-indigo-700">Modul 1</div><h2 class="text-2xl font-extrabold text-slate-900">Arus Listrik, Hambatan &amp; Hukum Ohm</h2></div>
+          <button type="button" data-complete="ohm" class="complete-btn px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-3 text-sm text-slate-700">
+            <h3 class="font-bold text-lg text-slate-900">Rumus &amp; Keterangan Simbol</h3>
+            <ul class="space-y-1.5 list-disc pl-5">
+              <li><strong>Kuat arus listrik:</strong> <span class="formula-box font-bold text-indigo-800">I = Q / t</span> (Ampere, A).</li>
+              <li><strong>Hukum Ohm:</strong> <span class="formula-box font-bold text-indigo-800">V = I · R</span> ⇒ <span class="formula-box">I = V / R</span>.</li>
+              <li><strong>Hambatan kawat:</strong> <span class="formula-box font-bold text-indigo-800">R = ρ · L / A</span> (Ohm, Ω).</li>
+            </ul>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div><strong>I</strong> = kuat arus listrik (A)</div>
+              <div><strong>V</strong> = beda potensial / tegangan (V)</div>
+              <div><strong>R</strong> = hambatan listrik (Ω)</div>
+              <div><strong>Q</strong> = muatan listrik (C)</div>
+              <div><strong>ρ</strong> = hambatan jenis kawat (Ω·m)</div>
+              <div><strong>L, A</strong> = panjang (m) &amp; luas penampang (m²)</div>
+            </div>
+            <div class="pt-1 space-y-1">
+              <div class="font-bold text-slate-900">Penerapan Sehari-hari</div>
+              <ul class="list-disc pl-5 text-xs sm:text-sm space-y-1">
+                <li><strong>Dimmer lampu &amp; pengatur volume:</strong> Mengubah nilai hambatan geser (potensiometer) untuk mengatur besar arus.</li>
+                <li><strong>Kabel listrik tembaga:</strong> Memilih luas penampang besar agar hambatan dan rugi panas di kabel minimal.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-lg text-slate-900">Simulasi Arus Hukum Ohm</h3>
+              <div class="flex gap-1 p-1 bg-slate-100 rounded-xl text-[11px] font-bold">
+                <button type="button" data-dir="conv" class="dir-btn active px-2.5 py-1 rounded-lg transition">Arus (+→−)</button>
+                <button type="button" data-dir="elec" class="dir-btn px-2.5 py-1 rounded-lg text-slate-600 transition">Elektron (−→+)</button>
+              </div>
+            </div>
+            <svg viewBox="0 0 460 175" class="w-full h-auto rounded-xl border border-slate-200 bg-slate-50">
+              <defs>
+                <filter id="ohm-glow" x="-30%" y="-60%" width="160%" height="220%">
+                  <feGaussianBlur stdDeviation="5" result="blur" />
+                  <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+                </filter>
+              </defs>
+              <!-- Main wire track -->
+              <rect x="65" y="42" width="330" height="90" rx="10" fill="none" stroke="#94a3b8" stroke-width="8" />
+              <rect x="65" y="42" width="330" height="90" rx="10" fill="none" stroke="#1e293b" stroke-width="5" />
+              <!-- Resistor thermal glow & body -->
+              <rect id="ohm-heat-glow" x="176" y="25" width="108" height="34" rx="10" fill="#f97316" opacity="0.25" filter="url(#ohm-glow)" />
+              <rect x="182" y="29" width="96" height="26" rx="5" fill="#fef3c7" stroke="#b45309" stroke-width="2" />
+              <polyline points="184,42 194,33 206,51 218,33 230,51 242,33 254,51 266,33 276,42" fill="none" stroke="#b45309" stroke-width="2.5" stroke-linejoin="round" />
+              <text id="ohm-svg-r" x="230" y="19" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">R = 6 Ω • P = 24,0 W</text>
+              <!-- Ammeter on right branch -->
+              <circle cx="395" cy="87" r="18" fill="#ffffff" stroke="#4338ca" stroke-width="2.5" />
+              <text x="395" y="84" text-anchor="middle" font-size="10" font-weight="800" fill="#4338ca">A</text>
+              <text id="ohm-svg-am" x="395" y="96" text-anchor="middle" font-size="8.5" font-weight="800" fill="#1e293b">2,00</text>
+              <!-- Battery symbol at bottom -->
+              <rect x="206" y="116" width="48" height="32" fill="#f8fafc" />
+              <line x1="219" y1="115" x2="219" y2="149" stroke="#0f172a" stroke-width="3" />
+              <line x1="239" y1="122" x2="239" y2="142" stroke="#0f172a" stroke-width="5.5" />
+              <text x="209" y="124" text-anchor="middle" font-size="12" font-weight="800" fill="#dc2626">+</text>
+              <text x="249" y="124" text-anchor="middle" font-size="12" font-weight="800" fill="#2563eb">−</text>
+              <text id="ohm-svg-v" x="230" y="164" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">V = 12 V</text>
+              <!-- Animated charge carriers layer -->
+              <g id="ohm-particles"></g>
+              <!-- Center live badge -->
+              <rect x="165" y="74" width="130" height="28" rx="14" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.5" />
+              <text id="ohm-svg-i" x="230" y="92" text-anchor="middle" font-size="13.5" font-weight="800" fill="#4338ca">I = 2,00 A</text>
+            </svg>
+            <div class="grid grid-cols-2 gap-4">
+              <div><label for="ohm-v" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Tegangan (V)</span><span id="ohm-v-val" class="text-indigo-700">12 V</span></label><input id="ohm-v" type="range" min="3" max="36" step="3" value="12" class="w-full accent-indigo-600" /></div>
+              <div><label for="ohm-r" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Hambatan (R)</span><span id="ohm-r-val" class="text-amber-700">6 Ω</span></label><input id="ohm-r" type="range" min="2" max="24" step="2" value="6" class="w-full accent-amber-600" /></div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3 flex items-center justify-between"><span class="text-xs font-semibold text-indigo-950">Arus (I = V/R):</span><span id="ohm-out-i" class="text-base font-extrabold text-indigo-800">2,00 A</span></div>
+              <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-center justify-between"><span class="text-xs font-semibold text-amber-950">Daya Panas (I²R):</span><span id="ohm-out-p" class="text-base font-extrabold text-amber-800">24,0 W</span></div>
+            </div>
+          </div>
+
+          <!-- NEW: SIMULASI HAMBATAN KAWAT -->
+          <div class="lg:col-span-12 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-lg text-slate-900">Simulasi Animasi Hambatan Kawat (R = ρ · L / A)</h3>
+                <p class="text-xs text-slate-500">Amati bagaimana hambatan jenis bahan (ρ), panjang (L), dan luas penampang (A) memengaruhi hambatan serta laju aliran elektron bebas.</p>
+              </div>
+              <div id="wire-badge" class="px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-800">Tembaga • Konduktor sangat baik</div>
+            </div>
+            <svg viewBox="0 0 760 190" class="w-full h-auto rounded-xl border border-slate-200 bg-slate-50">
+              <defs>
+                <linearGradient id="wire-body-grad" x1="0" y1="0" x2="0" y2="1">
+                  <stop id="wire-stop-1" offset="0%" stop-color="#f59e0b" stop-opacity="0.92" />
+                  <stop id="wire-stop-2" offset="42%" stop-color="#fde68a" stop-opacity="0.95" />
+                  <stop id="wire-stop-3" offset="100%" stop-color="#b45309" stop-opacity="0.92" />
+                </linearGradient>
+                <clipPath id="wire-clip">
+                  <rect id="wire-clip-rect" x="120" y="60" width="380" height="70" rx="8" />
+                </clipPath>
+              </defs>
+              <!-- Terminals -->
+              <rect x="40" y="88" width="80" height="14" rx="4" fill="#334155" />
+              <text x="64" y="79" text-anchor="middle" font-size="11" font-weight="800" fill="#2563eb">− (Sumber)</text>
+              <line id="wire-right-lead" x1="500" y1="95" x2="710" y2="95" stroke="#334155" stroke-width="14" stroke-linecap="round" />
+              <text id="wire-plus-label" x="676" y="79" text-anchor="middle" font-size="11" font-weight="800" fill="#dc2626">+ (Beban)</text>
+              <!-- Cylinder body -->
+              <rect id="wire-rect" x="120" y="60" width="380" height="70" fill="url(#wire-body-grad)" stroke="#78350f" stroke-width="2" />
+              <!-- Left ellipse cap -->
+              <ellipse id="wire-cap-left" cx="120" cy="95" rx="12" ry="35" fill="#d97706" stroke="#78350f" stroke-width="2" />
+              <!-- Right ellipse cap -->
+              <ellipse id="wire-cap-right" cx="500" cy="95" rx="12" ry="35" fill="#fbbf24" stroke="#78350f" stroke-width="2" />
+              <!-- Lattice ions & free electrons clipped inside cylinder -->
+              <g id="wire-internals" clip-path="url(#wire-clip)">
+                <g id="wire-ions"></g>
+                <g id="wire-electrons"></g>
+              </g>
+              <!-- Dimension arrows for L and A -->
+              <g id="wire-dim-l">
+                <line id="wire-dim-l-line" x1="120" y1="158" x2="500" y2="158" stroke="#4338ca" stroke-width="2" />
+                <line id="wire-dim-l-t1" x1="120" y1="149" x2="120" y2="167" stroke="#4338ca" stroke-width="2" />
+                <line id="wire-dim-l-t2" x1="500" y1="149" x2="500" y2="167" stroke="#4338ca" stroke-width="2" />
+                <rect id="wire-dim-l-bg" x="270" y="147" width="80" height="22" rx="6" fill="#eef2ff" stroke="#c7d2fe" />
+                <text id="wire-dim-l-txt" x="310" y="162" text-anchor="middle" font-size="11.5" font-weight="800" fill="#3730a3">L = 20 m</text>
+              </g>
+              <text id="wire-dim-a-txt" x="120" y="34" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f766e">A = 2,0 mm²</text>
+              <!-- Right side live summary in SVG -->
+              <rect x="570" y="20" width="172" height="52" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
+              <text x="656" y="40" text-anchor="middle" font-size="10.5" font-weight="700" fill="#64748b">HAMBATAN KAWAT</text>
+              <text id="wire-svg-r" x="656" y="61" text-anchor="middle" font-size="16" font-weight="800" fill="#4338ca">0,168 Ω</text>
+            </svg>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label for="wire-mat" class="block text-xs font-bold text-slate-700 mb-1">Bahan Kawat (Hambatan Jenis ρ)</label>
+                <select id="wire-mat" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 outline-none focus:border-indigo-600">
+                  <option value="silver">Perak (ρ = 1,59×10⁻⁸ Ω·m)</option>
+                  <option value="copper" selected>Tembaga (ρ = 1,68×10⁻⁸ Ω·m)</option>
+                  <option value="aluminum">Aluminium (ρ = 2,65×10⁻⁸ Ω·m)</option>
+                  <option value="iron">Besi (ρ = 9,71×10⁻⁸ Ω·m)</option>
+                  <option value="nichrome">Nikrom (ρ = 1,10×10⁻⁶ Ω·m)</option>
+                  <option value="graphite">Grafit (ρ = 3,50×10⁻⁵ Ω·m)</option>
+                </select>
+              </div>
+              <div>
+                <label for="wire-l" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Panjang Kawat (L)</span><span id="wire-l-val" class="text-indigo-700">20 m</span></label>
+                <input id="wire-l" type="range" min="5" max="100" step="5" value="20" class="w-full accent-indigo-600" />
+                <div class="flex justify-between text-[10px] text-slate-400"><span>5 m</span><span>50 m</span><span>100 m</span></div>
+              </div>
+              <div>
+                <label for="wire-a" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Luas Penampang (A)</span><span id="wire-a-val" class="text-teal-700">2,0 mm²</span></label>
+                <input id="wire-a" type="range" min="0.5" max="10" step="0.5" value="2" class="w-full accent-teal-600" />
+                <div class="flex justify-between text-[10px] text-slate-400"><span>0,5 mm²</span><span>5,0 mm²</span><span>10 mm²</span></div>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3"><div class="text-xs text-slate-500">Hambatan Jenis (ρ)</div><div id="wire-out-rho" class="text-sm font-extrabold text-slate-900">1,68 × 10⁻⁸ Ω·m</div></div>
+              <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3"><div class="text-xs text-indigo-700">Hambatan Kawat (R)</div><div id="wire-out-r" class="text-base font-extrabold text-indigo-900">0,168 Ω</div></div>
+              <div class="bg-teal-50 border border-teal-200 rounded-xl p-3"><div class="text-xs text-teal-700">Laju Aliran Elektron</div><div id="wire-out-speed" class="text-sm font-extrabold text-teal-900">Sangat Cepat</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 2: SERI & PARALEL -->
+      <section id="page-rangkaian" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-indigo-700">Modul 2</div><h2 class="text-2xl font-extrabold text-slate-900">Rangkaian Hambatan (Seri &amp; Paralel)</h2></div>
+          <button type="button" data-complete="rangkaian" class="complete-btn px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-3 text-sm text-slate-700">
+            <h3 class="font-bold text-lg text-slate-900">Rumus &amp; Keterangan Simbol</h3>
+            <ul class="space-y-1.5 list-disc pl-5">
+              <li><strong>Seri:</strong> <span class="formula-box font-bold text-indigo-800">R_s = R₁ + R₂</span>, arus sama (<span class="formula-box">I₁ = I₂ = I</span>), tegangan terbagi.</li>
+              <li><strong>Paralel:</strong> <span class="formula-box font-bold text-indigo-800">1/R_p = 1/R₁ + 1/R₂</span>, tegangan sama (<span class="formula-box">V₁ = V₂ = V</span>), arus terbagi.</li>
+            </ul>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div><strong>R_s, R_p</strong> = hambatan pengganti (Ω)</div>
+              <div><strong>R₁, R₂</strong> = hambatan resistor (Ω)</div>
+              <div><strong>I_tot</strong> = arus total dari sumber (A)</div>
+              <div><strong>V</strong> = tegangan sumber (V)</div>
+            </div>
+            <div class="pt-1 space-y-1">
+              <div class="font-bold text-slate-900">Penerapan Sehari-hari</div>
+              <ul class="list-disc pl-5 text-xs sm:text-sm space-y-1">
+                <li><strong>Instalasi listrik rumah (Paralel):</strong> Jika satu lampu padam, peralatan lain tetap menyala normal pada tegangan 220 V.</li>
+                <li><strong>Sekring (Fuse) &amp; saklar (Seri):</strong> Dipasang seri agar dapat memutus seluruh arus saat terjadi korsleting.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-lg text-slate-900">Simulasi Rangkaian Dinamis</h3>
+              <div class="flex flex-wrap gap-2 items-center">
+                <div class="flex gap-1 p-1 bg-slate-100 rounded-xl text-[11px] font-bold">
+                  <button type="button" data-dir="conv" class="dir-btn active px-2 py-1 rounded-lg transition">+→−</button>
+                  <button type="button" data-dir="elec" class="dir-btn px-2 py-1 rounded-lg text-slate-600 transition">−→+</button>
+                </div>
+                <div class="flex gap-1 p-1 bg-slate-100 rounded-xl">
+                  <button type="button" id="rr-tab-seri" class="px-3 py-1 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm">Seri</button>
+                  <button type="button" id="rr-tab-paralel" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600">Paralel</button>
+                </div>
+              </div>
+            </div>
+            <svg viewBox="0 0 460 185" class="w-full h-auto rounded-xl border border-slate-200 bg-slate-50">
+              <g id="rr-svg-seri">
+                <rect x="60" y="42" width="340" height="92" rx="10" fill="none" stroke="#94a3b8" stroke-width="8" />
+                <rect x="60" y="42" width="340" height="92" rx="10" fill="none" stroke="#1e293b" stroke-width="5" />
+                <!-- Resistors R1 & R2 -->
+                <rect id="rr-s-r1-glow" x="114" y="25" width="76" height="34" rx="8" fill="#f59e0b" opacity="0.2" />
+                <rect x="120" y="29" width="64" height="26" rx="5" fill="#fef3c7" stroke="#b45309" stroke-width="2" />
+                <text id="rr-s-r1-txt" x="152" y="46" text-anchor="middle" font-size="11" font-weight="800" fill="#92400e">R₁ = 6 Ω</text>
+                <text id="rr-s-v1-txt" x="152" y="20" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">V₁ = 8,00 V</text>
+                <rect id="rr-s-r2-glow" x="270" y="25" width="76" height="34" rx="8" fill="#ea580c" opacity="0.2" />
+                <rect x="276" y="29" width="64" height="26" rx="5" fill="#ffedd5" stroke="#c2410c" stroke-width="2" />
+                <text id="rr-s-r2-txt" x="308" y="46" text-anchor="middle" font-size="11" font-weight="800" fill="#9a3412">R₂ = 3 Ω</text>
+                <text id="rr-s-v2-txt" x="308" y="20" text-anchor="middle" font-size="10.5" font-weight="700" fill="#c2410c">V₂ = 4,00 V</text>
+                <!-- Battery -->
+                <rect x="206" y="118" width="48" height="32" fill="#f8fafc" />
+                <line x1="219" y1="117" x2="219" y2="151" stroke="#0f172a" stroke-width="3" />
+                <line x1="239" y1="124" x2="239" y2="144" stroke="#0f172a" stroke-width="5.5" />
+                <text x="209" y="126" text-anchor="middle" font-size="11" font-weight="800" fill="#dc2626">+</text>
+                <text x="249" y="126" text-anchor="middle" font-size="11" font-weight="800" fill="#2563eb">−</text>
+                <text id="rr-s-v-txt" x="230" y="166" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">V = 12 V</text>
+                <g id="rr-seri-particles"></g>
+                <text id="rr-s-i-txt" x="230" y="92" text-anchor="middle" font-size="12" font-weight="800" fill="#4338ca">Seri: I₁ = I₂ = 1,33 A</text>
+              </g>
+              <g id="rr-svg-paralel" class="hidden">
+                <!-- Main trunk wires -->
+                <polyline points="62,84 62,138 398,138 398,84" fill="none" stroke="#94a3b8" stroke-width="8" stroke-linejoin="round" />
+                <polyline points="62,84 62,138 398,138 398,84" fill="none" stroke="#1e293b" stroke-width="5" stroke-linejoin="round" />
+                <!-- Branch 1 (top) -->
+                <polyline points="62,84 62,32 398,32 398,84" fill="none" stroke="#94a3b8" stroke-width="6.5" stroke-linejoin="round" />
+                <polyline points="62,84 62,32 398,32 398,84" fill="none" stroke="#1e293b" stroke-width="4" stroke-linejoin="round" />
+                <!-- Branch 2 (middle) -->
+                <line x1="62" y1="84" x2="398" y2="84" stroke="#94a3b8" stroke-width="6.5" />
+                <line x1="62" y1="84" x2="398" y2="84" stroke="#1e293b" stroke-width="4" />
+                <!-- Junction nodes -->
+                <circle cx="62" cy="84" r="6" fill="#0f172a" />
+                <circle cx="398" cy="84" r="6" fill="#0f172a" />
+                <!-- Resistors R1 & R2 -->
+                <rect x="192" y="19" width="76" height="26" rx="5" fill="#fef3c7" stroke="#b45309" stroke-width="2" />
+                <text id="rr-p-r1-txt" x="230" y="36" text-anchor="middle" font-size="11" font-weight="800" fill="#92400e">R₁ = 6 Ω</text>
+                <text id="rr-p-i1-txt" x="330" y="23" text-anchor="middle" font-size="10.5" font-weight="800" fill="#b45309">I₁ = 2,00 A</text>
+                <rect x="192" y="71" width="76" height="26" rx="5" fill="#ffedd5" stroke="#c2410c" stroke-width="2" />
+                <text id="rr-p-r2-txt" x="230" y="88" text-anchor="middle" font-size="11" font-weight="800" fill="#9a3412">R₂ = 3 Ω</text>
+                <text id="rr-p-i2-txt" x="330" y="75" text-anchor="middle" font-size="10.5" font-weight="800" fill="#c2410c">I₂ = 4,00 A</text>
+                <!-- Battery -->
+                <rect x="206" y="122" width="48" height="32" fill="#f8fafc" />
+                <line x1="219" y1="121" x2="219" y2="155" stroke="#0f172a" stroke-width="3" />
+                <line x1="239" y1="128" x2="239" y2="148" stroke="#0f172a" stroke-width="5.5" />
+                <text x="209" y="130" text-anchor="middle" font-size="11" font-weight="800" fill="#dc2626">+</text>
+                <text x="249" y="130" text-anchor="middle" font-size="11" font-weight="800" fill="#2563eb">−</text>
+                <text id="rr-p-v-txt" x="230" y="170" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">V = 12 V • I_tot = 6,00 A</text>
+                <!-- Particles layers -->
+                <g id="rr-par-trunk"></g>
+                <g id="rr-par-b1"></g>
+                <g id="rr-par-b2"></g>
+              </g>
+            </svg>
+            <div class="grid grid-cols-3 gap-3">
+              <div><label for="rr-r1" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>R₁ (Ω)</span><span id="rr-r1-val" class="text-amber-700">6 Ω</span></label><input id="rr-r1" type="range" min="2" max="20" step="1" value="6" class="w-full accent-amber-600" /></div>
+              <div><label for="rr-r2" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>R₂ (Ω)</span><span id="rr-r2-val" class="text-orange-700">3 Ω</span></label><input id="rr-r2" type="range" min="2" max="20" step="1" value="3" class="w-full accent-orange-600" /></div>
+              <div><label for="rr-v" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>V (Volt)</span><span id="rr-v-val" class="text-indigo-700">12 V</span></label><input id="rr-v" type="range" min="6" max="36" step="6" value="12" class="w-full accent-indigo-600" /></div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+              <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-2.5"><div class="text-[11px] text-indigo-700">R_tot</div><div id="rr-out-rt" class="text-sm font-extrabold text-indigo-900">9,00 Ω</div></div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><div class="text-[11px] text-slate-500">I_tot</div><div id="rr-out-i" class="text-sm font-extrabold text-slate-900">1,33 A</div></div>
+              <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5"><div id="rr-out-l1-label" class="text-[11px] text-amber-700">V₁</div><div id="rr-out-l1" class="text-sm font-extrabold text-amber-900">8,00 V</div></div>
+              <div class="bg-orange-50 border border-orange-200 rounded-xl p-2.5"><div id="rr-out-l2-label" class="text-[11px] text-orange-700">V₂</div><div id="rr-out-l2" class="text-sm font-extrabold text-orange-900">4,00 V</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 3: HUKUM I KIRCHHOFF -->
+      <section id="page-kirchhoff" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-indigo-700">Modul 3</div><h2 class="text-2xl font-extrabold text-slate-900">Hukum I Kirchhoff (Titik Cabang / KCL)</h2></div>
+          <button type="button" data-complete="kirchhoff" class="complete-btn px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-3 text-sm text-slate-700">
+            <h3 class="font-bold text-lg text-slate-900">Konsep, Rumus &amp; Keterangan Simbol</h3>
+            <p class="text-xs sm:text-sm leading-relaxed">Hukum I Kirchhoff menyatakan <strong>kekekalan muatan listrik</strong>: muatan tidak dapat menumpuk atau hilang di suatu titik cabang, sehingga jumlah arus yang masuk selalu sama dengan jumlah arus yang keluar.</p>
+            <ul class="space-y-1.5 list-disc pl-5">
+              <li><strong>Persamaan KCL:</strong> <span class="formula-box font-bold text-indigo-800">ΣI_masuk = ΣI_keluar</span></li>
+              <li><strong>Contoh titik cabang:</strong> <span class="formula-box font-bold">I₁ + I₂ = I_keluar</span></li>
+            </ul>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div><strong>ΣI_masuk</strong> = jumlah arus masuk cabang (A)</div>
+              <div><strong>ΣI_keluar</strong> = jumlah arus keluar cabang (A)</div>
+              <div><strong>I₁, I₂</strong> = arus tiap cabang masuk (A)</div>
+              <div><strong>Titik simpul</strong> = pertemuan ≥ 3 kawat</div>
+            </div>
+            <div class="pt-1 space-y-1">
+              <div class="font-bold text-slate-900">Penerapan Sehari-hari</div>
+              <p class="text-xs sm:text-sm">Dipakai pada panel pembagi MCB rumah dan stopkontak paralel: arus total dari PLN terbagi ke setiap peralatan listrik sesuai hambatannya.</p>
+            </div>
+          </div>
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <h3 class="font-bold text-lg text-slate-900">Simulasi Titik Cabang (Hukum I)</h3>
+            <svg viewBox="0 0 460 155" class="w-full h-auto rounded-xl border border-slate-200 bg-slate-50">
+              <line x1="40" y1="40" x2="215" y2="78" stroke="#cbd5e1" stroke-width="11" stroke-linecap="round" />
+              <line x1="40" y1="40" x2="215" y2="78" stroke="#065f46" stroke-width="6" stroke-linecap="round" />
+              <line x1="40" y1="116" x2="215" y2="78" stroke="#cbd5e1" stroke-width="11" stroke-linecap="round" />
+              <line x1="40" y1="116" x2="215" y2="78" stroke="#0369a1" stroke-width="6" stroke-linecap="round" />
+              <line x1="215" y1="78" x2="420" y2="78" stroke="#cbd5e1" stroke-width="13" stroke-linecap="round" />
+              <line x1="215" y1="78" x2="420" y2="78" stroke="#991b1b" stroke-width="7.5" stroke-linecap="round" />
+              <g id="kir-particles"></g>
+              <circle cx="215" cy="78" r="14" fill="#0f172a" stroke="#fff" stroke-width="2" />
+              <text x="215" y="82" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">ΣI</text>
+              <text id="kir-svg-i1" x="115" y="34" text-anchor="middle" font-size="12" font-weight="800" fill="#065f46">I₁ = 3,0 A</text>
+              <text id="kir-svg-i2" x="115" y="136" text-anchor="middle" font-size="12" font-weight="800" fill="#0369a1">I₂ = 2,0 A</text>
+              <text id="kir-svg-io" x="325" y="58" text-anchor="middle" font-size="13" font-weight="800" fill="#991b1b">I_keluar = 5,0 A</text>
+              <text x="325" y="102" text-anchor="middle" font-size="10" font-weight="600" fill="#64748b">Laju &amp; kerapatan partikel = besar arus</text>
+            </svg>
+            <div class="grid grid-cols-2 gap-4">
+              <div><label for="kir-i1" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Arus Masuk I₁ (A)</span><span id="kir-i1-val" class="text-emerald-700">3,0 A</span></label><input id="kir-i1" type="range" min="0.5" max="10" step="0.5" value="3" class="w-full accent-emerald-600" /></div>
+              <div><label for="kir-i2" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Arus Masuk I₂ (A)</span><span id="kir-i2-val" class="text-sky-700">2,0 A</span></label><input id="kir-i2" type="range" min="0.5" max="10" step="0.5" value="2" class="w-full accent-sky-600" /></div>
+            </div>
+            <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 flex items-center justify-between"><span class="text-sm font-semibold text-rose-950">Total Arus Keluar (I₁ + I₂):</span><span id="kir-out-io" class="text-lg font-extrabold text-rose-700">5,0 A</span></div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- MODUL 4: HUKUM II KIRCHHOFF -->
+      <section id="page-kirchhoff2" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-indigo-700">Modul 4</div><h2 class="text-2xl font-extrabold text-slate-900">Hukum II Kirchhoff (Loop Tertutup / KVL)</h2></div>
+          <button type="button" data-complete="kirchhoff2" class="complete-btn px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 space-y-3 text-sm text-slate-700">
+            <h3 class="font-bold text-lg text-slate-900">Rumus &amp; Aturan Tanda Loop</h3>
+            <p class="text-xs sm:text-sm leading-relaxed">Hukum II Kirchhoff menyatakan <strong>kekekalan energi</strong>: dalam satu lintasan tertutup (loop), jumlah aljabar gaya gerak listrik (GGL) dan penurunan tegangan bernilai nol.</p>
+            <ul class="space-y-1.5 list-disc pl-5">
+              <li><strong>Persamaan KVL:</strong> <span class="formula-box font-bold text-indigo-800">ΣE + Σ(I · R) = 0</span></li>
+              <li><strong>Arus loop 1 lintasan:</strong> <span class="formula-box font-bold">I = ΣE / (R₁ + R₂)</span></li>
+              <li><strong>Aturan tanda GGL:</strong> bernilai <strong>−</strong> jika arah loop menemui kutub pendek (−) dulu, atau <strong>+</strong> jika menemui kutub panjang (+) dulu (sesuai konvensi buku ajar).</li>
+            </ul>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div><strong>ΣE</strong> = jumlah GGL total loop (V)</div>
+              <div><strong>E₁, E₂</strong> = GGL sumber tegangan (V)</div>
+              <div><strong>R₁, R₂</strong> = hambatan resistor (Ω)</div>
+              <div><strong>I·R</strong> = penurunan tegangan (V)</div>
+            </div>
+            <div class="pt-1 space-y-1">
+              <div class="font-bold text-slate-900">Penerapan Sehari-hari</div>
+              <p class="text-xs sm:text-sm">Pengisian daya aki/baterai (dua GGL berlawanan: <em>charger</em> &gt; aki), rangkaian seri baterai pada senter/remote, serta analisis rangkaian multi-loop pada PCB.</p>
+            </div>
+          </div>
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-lg text-slate-900">Simulasi Animasi Loop Tertutup (KVL)</h3>
+              <div class="flex gap-1 p-1 bg-slate-100 rounded-xl text-xs font-bold">
+                <button type="button" id="kvl-mode-opp" class="px-2.5 py-1 rounded-lg bg-white text-indigo-700 shadow-sm">E₂ Berlawanan</button>
+                <button type="button" id="kvl-mode-same" class="px-2.5 py-1 rounded-lg text-slate-600">E₂ Searah</button>
+              </div>
+            </div>
+            <svg viewBox="0 0 480 205" class="w-full h-auto rounded-xl border border-slate-200 bg-slate-50">
+              <!-- Outer rectangular loop -->
+              <rect x="78" y="38" width="324" height="128" rx="12" fill="none" stroke="#94a3b8" stroke-width="8" />
+              <rect x="78" y="38" width="324" height="128" rx="12" fill="none" stroke="#1e293b" stroke-width="5" />
+              <!-- Loop direction indicator arrow in center -->
+              <circle cx="240" cy="102" r="34" fill="#eef2ff" stroke="#a5b4fc" stroke-width="2" stroke-dasharray="6 4" />
+              <text id="kvl-svg-dir" x="240" y="99" text-anchor="middle" font-size="11" font-weight="800" fill="#4338ca">↻ Searah</text>
+              <text id="kvl-svg-i" x="240" y="114" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">I = 0,60 A</text>
+              <!-- Left battery E1 (always pushes clockwise: + on top) -->
+              <rect x="58" y="80" width="40" height="44" fill="#f8fafc" />
+              <line x1="60" y1="93" x2="96" y2="93" stroke="#0f172a" stroke-width="3" />
+              <line x1="68" y1="110" x2="88" y2="110" stroke="#0f172a" stroke-width="5.5" />
+              <text x="50" y="92" text-anchor="middle" font-size="11" font-weight="800" fill="#dc2626">+</text>
+              <text x="50" y="114" text-anchor="middle" font-size="11" font-weight="800" fill="#2563eb">−</text>
+              <text id="kvl-svg-e1" x="34" y="106" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">E₁</text>
+              <text id="kvl-svg-e1v" x="34" y="121" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4338ca">12 V</text>
+              <!-- Right battery E2 (toggle polarity) -->
+              <rect x="382" y="80" width="40" height="44" fill="#f8fafc" />
+              <line id="kvl-e2-bar-top" x1="384" y1="93" x2="420" y2="93" stroke="#0f172a" stroke-width="3" />
+              <line id="kvl-e2-bar-bot" x1="392" y1="110" x2="412" y2="110" stroke="#0f172a" stroke-width="5.5" />
+              <text id="kvl-e2-sign-top" x="430" y="92" text-anchor="middle" font-size="11" font-weight="800" fill="#dc2626">+</text>
+              <text id="kvl-e2-sign-bot" x="430" y="114" text-anchor="middle" font-size="11" font-weight="800" fill="#2563eb">−</text>
+              <text x="448" y="106" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">E₂</text>
+              <text id="kvl-svg-e2v" x="448" y="121" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0369a1">6 V</text>
+              <!-- Top resistor R1 -->
+              <rect x="196" y="25" width="88" height="26" rx="5" fill="#fef3c7" stroke="#b45309" stroke-width="2" />
+              <text id="kvl-svg-r1" x="240" y="42" text-anchor="middle" font-size="11" font-weight="800" fill="#92400e">R₁ = 6 Ω</text>
+              <text id="kvl-svg-v1" x="240" y="18" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">V₁ = 3,60 V</text>
+              <!-- Bottom resistor R2 -->
+              <rect x="196" y="153" width="88" height="26" rx="5" fill="#ffedd5" stroke="#c2410c" stroke-width="2" />
+              <text id="kvl-svg-r2" x="240" y="170" text-anchor="middle" font-size="11" font-weight="800" fill="#9a3412">R₂ = 4 Ω</text>
+              <text id="kvl-svg-v2" x="240" y="195" text-anchor="middle" font-size="10.5" font-weight="700" fill="#c2410c">V₂ = 2,40 V</text>
+              <!-- Charge particles layer -->
+              <g id="kvl-particles"></g>
+            </svg>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div><label for="kvl-e1" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>E₁</span><span id="kvl-e1-val" class="text-indigo-700">12 V</span></label><input id="kvl-e1" type="range" min="4" max="24" step="2" value="12" class="w-full accent-indigo-600" /></div>
+              <div><label for="kvl-e2" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>E₂</span><span id="kvl-e2-val" class="text-sky-700">6 V</span></label><input id="kvl-e2" type="range" min="0" max="24" step="2" value="6" class="w-full accent-sky-600" /></div>
+              <div><label for="kvl-r1" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>R₁</span><span id="kvl-r1-val" class="text-amber-700">6 Ω</span></label><input id="kvl-r1" type="range" min="2" max="20" step="2" value="6" class="w-full accent-amber-600" /></div>
+              <div><label for="kvl-r2" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>R₂</span><span id="kvl-r2-val" class="text-orange-700">4 Ω</span></label><input id="kvl-r2" type="range" min="2" max="20" step="2" value="4" class="w-full accent-orange-600" /></div>
+            </div>
+            <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-indigo-950" id="kvl-eq-text">ΣE − (V₁ + V₂) = 6,00 − (3,60 + 2,40) = 0,00 V ✓</span>
+              <span class="text-sm font-extrabold text-indigo-800" id="kvl-out-i">I = 0,60 A</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- MODUL 5: HUKUM II KIRCHHOFF (2 LOOP) -->
+      <section id="page-kirchhoff2m" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-indigo-700">Modul 5</div><h2 class="text-2xl font-extrabold text-slate-900">Hukum II Kirchhoff — Rangkaian Multi-Loop (2 Loop)</h2></div>
+          <button type="button" data-complete="kirchhoff2m" class="complete-btn px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 space-y-3 text-sm text-slate-700">
+            <h3 class="font-bold text-lg text-slate-900">Langkah &amp; Sistem Persamaan 2 Loop</h3>
+            <p class="text-xs sm:text-sm leading-relaxed">Untuk rangkaian dua loop dengan satu cabang tengah bersama (<strong>R₂</strong>), gabungkan <strong>Hukum I Kirchhoff</strong> (titik simpul B) dan <strong>Hukum II Kirchhoff</strong> (Loop I &amp; Loop II):</p>
+            <ul class="space-y-1.5 list-disc pl-5 text-xs sm:text-sm">
+              <li><strong>KCL (Titik B):</strong> <span class="formula-box font-bold text-indigo-800">I₃ = I₁ + I₂</span></li>
+              <li><strong>Loop I (kiri):</strong> <span class="formula-box font-bold text-indigo-800">E₁ − I₁·R₁ − I₃·R₂ = 0</span></li>
+              <li><strong>Loop II (kanan):</strong> <span class="formula-box font-bold text-indigo-800">E₂ − I₂·R₃ − I₃·R₂ = 0</span></li>
+            </ul>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1">
+              <div class="font-bold text-slate-900">Arti Tanda Negatif (−) pada Arus:</div>
+              <p>Jika hasil perhitungan menghasilkan <strong>I₁ &lt; 0</strong> atau <strong>I₂ &lt; 0</strong>, artinya arah arus sebenarnya berlawanan dengan arah panah permisalan awal (partikel simulasi otomatis berbalik arah).</p>
+            </div>
+            <div class="pt-1 space-y-1">
+              <div class="font-bold text-slate-900">Penerapan Sehari-hari</div>
+              <p class="text-xs sm:text-sm">Analisis sistem kelistrikan mobil (aki + alternator + beban lampu), catu daya cadangan (UPS), dan jaringan distribusi daya listrik bercabang.</p>
+            </div>
+          </div>
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-lg text-slate-900">Simulasi Animasi 2 Loop (3 Cabang)</h3>
+              <button type="button" id="kvl2-reset-btn" class="px-3 py-1 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700">Reset Nilai</button>
+            </div>
+            <svg viewBox="0 0 520 235" class="w-full h-auto rounded-xl border border-slate-200 bg-slate-50">
+              <!-- Outer wires -->
+              <rect x="64" y="42" width="392" height="150" rx="10" fill="none" stroke="#94a3b8" stroke-width="8" />
+              <rect x="64" y="42" width="392" height="150" rx="10" fill="none" stroke="#1e293b" stroke-width="5" />
+              <!-- Shared middle branch (R2) -->
+              <line x1="260" y1="42" x2="260" y2="192" stroke="#94a3b8" stroke-width="8" />
+              <line x1="260" y1="42" x2="260" y2="192" stroke="#1e293b" stroke-width="5" />
+              <!-- Animated particles layer -->
+              <g id="kvl2-particles"></g>
+              <!-- Loop badges -->
+              <circle cx="162" cy="117" r="30" fill="#eef2ff" stroke="#a5b4fc" stroke-width="1.8" stroke-dasharray="5 4" />
+              <text x="162" y="114" text-anchor="middle" font-size="10.5" font-weight="800" fill="#4338ca">Loop I ↻</text>
+              <text id="kvl2-svg-i1" x="162" y="129" text-anchor="middle" font-size="10.5" font-weight="800" fill="#065f46">I₁ = 1,29 A</text>
+              <circle cx="358" cy="117" r="30" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="1.8" stroke-dasharray="5 4" />
+              <text x="358" y="114" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0369a1">↺ Loop II</text>
+              <text id="kvl2-svg-i2" x="358" y="129" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0369a1">I₂ = 0,43 A</text>
+              <!-- Left battery E1 -->
+              <rect x="44" y="95" width="40" height="44" fill="#f8fafc" />
+              <line x1="46" y1="108" x2="82" y2="108" stroke="#0f172a" stroke-width="3" />
+              <line x1="54" y1="125" x2="74" y2="125" stroke="#0f172a" stroke-width="5.5" />
+              <text x="38" y="106" text-anchor="middle" font-size="11" font-weight="800" fill="#dc2626">+</text>
+              <text x="38" y="129" text-anchor="middle" font-size="11" font-weight="800" fill="#2563eb">−</text>
+              <text x="23" y="120" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f172a">E₁</text>
+              <text id="kvl2-svg-e1" x="23" y="134" text-anchor="middle" font-size="10" font-weight="700" fill="#4338ca">12V</text>
+              <!-- Right battery E2 -->
+              <rect x="436" y="95" width="40" height="44" fill="#f8fafc" />
+              <line x1="438" y1="108" x2="474" y2="108" stroke="#0f172a" stroke-width="3" />
+              <line x1="446" y1="125" x2="466" y2="125" stroke="#0f172a" stroke-width="5.5" />
+              <text x="482" y="106" text-anchor="middle" font-size="11" font-weight="800" fill="#dc2626">+</text>
+              <text x="482" y="129" text-anchor="middle" font-size="11" font-weight="800" fill="#2563eb">−</text>
+              <text x="498" y="120" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f172a">E₂</text>
+              <text id="kvl2-svg-e2" x="498" y="134" text-anchor="middle" font-size="10" font-weight="700" fill="#0369a1">8V</text>
+              <!-- Resistor R1 (top left) -->
+              <rect x="128" y="29" width="68" height="26" rx="5" fill="#fef3c7" stroke="#b45309" stroke-width="2" />
+              <text id="kvl2-svg-r1" x="162" y="46" text-anchor="middle" font-size="10.5" font-weight="800" fill="#92400e">R₁ = 4 Ω</text>
+              <!-- Resistor R3 (top right) -->
+              <rect x="324" y="29" width="68" height="26" rx="5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2" />
+              <text id="kvl2-svg-r3" x="358" y="46" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1e3a8a">R₃ = 4 Ω</text>
+              <!-- Resistor R2 (middle branch) -->
+              <rect x="226" y="100" width="68" height="34" rx="5" fill="#fee2e2" stroke="#b91c1c" stroke-width="2" />
+              <text id="kvl2-svg-r2" x="260" y="114" text-anchor="middle" font-size="10.5" font-weight="800" fill="#991b1b">R₂ = 4 Ω</text>
+              <text id="kvl2-svg-i3" x="260" y="128" text-anchor="middle" font-size="9.5" font-weight="800" fill="#7f1d1d">I₃ = 1,71 A</text>
+              <!-- Nodes B & D -->
+              <circle cx="260" cy="42" r="6" fill="#0f172a" stroke="#fff" stroke-width="1.5" /><text x="260" y="27" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">B (Simpul)</text>
+              <circle cx="260" cy="192" r="6" fill="#0f172a" stroke="#fff" stroke-width="1.5" /><text x="260" y="212" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">D (Simpul)</text>
+            </svg>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+              <div><label for="kvl2-e1" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>E₁</span><span id="kvl2-e1-val" class="text-indigo-700">12 V</span></label><input id="kvl2-e1" type="range" min="4" max="24" step="2" value="12" class="w-full accent-indigo-600" /></div>
+              <div><label for="kvl2-e2" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>E₂</span><span id="kvl2-e2-val" class="text-sky-700">8 V</span></label><input id="kvl2-e2" type="range" min="4" max="24" step="2" value="8" class="w-full accent-sky-600" /></div>
+              <div><label for="kvl2-r1" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>R₁</span><span id="kvl2-r1-val" class="text-amber-700">4 Ω</span></label><input id="kvl2-r1" type="range" min="2" max="20" step="2" value="4" class="w-full accent-amber-600" /></div>
+              <div><label for="kvl2-r2" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>R₂</span><span id="kvl2-r2-val" class="text-rose-700">4 Ω</span></label><input id="kvl2-r2" type="range" min="2" max="20" step="2" value="4" class="w-full accent-rose-600" /></div>
+              <div class="col-span-2 sm:col-span-1"><label for="kvl2-r3" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>R₃</span><span id="kvl2-r3-val" class="text-blue-700">4 Ω</span></label><input id="kvl2-r3" type="range" min="2" max="20" step="2" value="4" class="w-full accent-blue-600" /></div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5"><div class="text-[11px] text-emerald-700">Arus Cabang Kiri (I₁)</div><div id="kvl2-out-i1" class="text-sm font-extrabold text-emerald-900">1,29 A</div></div>
+              <div class="bg-sky-50 border border-sky-200 rounded-xl p-2.5"><div class="text-[11px] text-sky-700">Arus Cabang Kanan (I₂)</div><div id="kvl2-out-i2" class="text-sm font-extrabold text-sky-900">0,43 A</div></div>
+              <div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5"><div class="text-[11px] text-rose-700">Arus Tengah (I₃ = I₁+I₂)</div><div id="kvl2-out-i3" class="text-sm font-extrabold text-rose-900">1,71 A</div></div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs font-mono text-slate-700 space-y-1">
+              <div id="kvl2-eq-l1">Loop I: 12,00 − (1,29 × 4) − (1,71 × 4) = 0,00 V ✓</div>
+              <div id="kvl2-eq-l2">Loop II: 8,00 − (0,43 × 4) − (1,71 × 4) = 0,00 V ✓</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 6: GGL & V JEPIT -->
+      <section id="page-ggl" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-indigo-700">Modul 6</div><h2 class="text-2xl font-extrabold text-slate-900">GGL &amp; Tegangan Jepit Baterai Nyata</h2></div>
+          <button type="button" data-complete="ggl" class="complete-btn px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-3 text-sm text-slate-700">
+            <h3 class="font-bold text-lg text-slate-900">Rumus &amp; Keterangan Simbol</h3>
+            <ul class="space-y-1.5 list-disc pl-5">
+              <li><strong>Arus rangkaian baterai nyata:</strong> <span class="formula-box font-bold text-indigo-800">I = E / (R + r)</span>.</li>
+              <li><strong>Tegangan jepit:</strong> <span class="formula-box font-bold text-indigo-800">V_jepit = E − I · r = I · R</span>.</li>
+              <li><strong>Jembatan Wheatstone setimbang:</strong> <span class="formula-box font-bold text-indigo-800">R₁ · R₄ = R₂ · R₃</span>.</li>
+            </ul>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div><strong>E</strong> = GGL baterai tanpa beban (V)</div>
+              <div><strong>r</strong> = hambatan dalam baterai (Ω)</div>
+              <div><strong>V_jepit</strong> = tegangan saat berbeban (V)</div>
+              <div><strong>R</strong> = hambatan beban luar (Ω)</div>
+            </div>
+            <div class="pt-1 space-y-1">
+              <div class="font-bold text-slate-900">Penerapan Sehari-hari</div>
+              <p class="text-xs sm:text-sm">Lampu mobil meredup sesaat saat mesin distarter karena arus start besar menyebabkan jatuh tegangan (I·r) pada aki mobil. Jembatan Wheatstone dipakai pada sensor timbangan digital (load cell).</p>
+            </div>
+          </div>
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <h3 class="font-bold text-lg text-slate-900">Simulasi Baterai Nyata &amp; Tegangan Jepit</h3>
+            <svg viewBox="0 0 460 165" class="w-full h-auto rounded-xl border border-slate-200 bg-slate-50">
+              <!-- Battery box (dashed) -->
+              <rect x="52" y="24" width="152" height="106" rx="10" fill="#eef2ff" stroke="#4338ca" stroke-width="2" stroke-dasharray="6 4" />
+              <text x="128" y="17" text-anchor="middle" font-size="10.5" font-weight="700" fill="#3730a3">Baterai Nyata (E, r)</text>
+              <!-- Closed circuit loop -->
+              <rect x="92" y="42" width="290" height="72" rx="10" fill="none" stroke="#94a3b8" stroke-width="8" />
+              <rect x="92" y="42" width="290" height="72" rx="10" fill="none" stroke="#1e293b" stroke-width="5" />
+              <!-- Internal resistor r -->
+              <rect x="130" y="30" width="58" height="24" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="2" />
+              <text x="159" y="46" text-anchor="middle" font-size="10.5" font-weight="800" fill="#92400e" id="ggl-svg-r">r = 1 Ω</text>
+              <!-- EMF symbol E on left vertical -->
+              <rect x="76" y="60" width="32" height="36" fill="#eef2ff" />
+              <line x1="76" y1="70" x2="108" y2="70" stroke="#0f172a" stroke-width="3" />
+              <line x1="83" y1="84" x2="101" y2="84" stroke="#0f172a" stroke-width="5" />
+              <text x="69" y="68" text-anchor="middle" font-size="10" font-weight="800" fill="#dc2626">+</text>
+              <text x="69" y="90" text-anchor="middle" font-size="10" font-weight="800" fill="#2563eb">−</text>
+              <text x="128" y="82" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a" id="ggl-svg-e">E = 12 V</text>
+              <!-- External load resistor R -->
+              <rect x="356" y="54" width="52" height="48" rx="7" fill="#f59e0b" stroke="#92400e" stroke-width="2" />
+              <text x="382" y="82" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" id="ggl-svg-rl">R = 5 Ω</text>
+              <!-- Particles layer -->
+              <g id="ggl-particles"></g>
+              <text x="235" y="148" text-anchor="middle" font-size="12.5" font-weight="800" fill="#065f46" id="ggl-svg-vj">V_jepit = 10,00 V • I = 2,00 A</text>
+            </svg>
+            <div class="grid grid-cols-3 gap-3">
+              <div><label for="ggl-e" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>GGL (E)</span><span id="ggl-e-val" class="text-indigo-700">12 V</span></label><input id="ggl-e" type="range" min="6" max="24" step="2" value="12" class="w-full accent-indigo-600" /></div>
+              <div><label for="ggl-r" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Hambatan r</span><span id="ggl-r-val" class="text-amber-700">1 Ω</span></label><input id="ggl-r" type="range" min="0.5" max="4" step="0.5" value="1" class="w-full accent-amber-600" /></div>
+              <div><label for="ggl-rl" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Beban R</span><span id="ggl-rl-val" class="text-slate-700">5 Ω</span></label><input id="ggl-rl" type="range" min="1" max="20" step="1" value="5" class="w-full accent-slate-700" /></div>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-center">
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-200"><div class="text-xs text-slate-500">Arus Beban (I)</div><div id="ggl-out-i" class="text-base font-extrabold text-indigo-800">2,00 A</div></div>
+              <div class="bg-emerald-50 rounded-xl p-3 border border-emerald-200"><div class="text-xs text-emerald-700">Tegangan Jepit (V_jepit)</div><div id="ggl-out-vj" class="text-base font-extrabold text-emerald-800">10,00 V</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 5: JEMBATAN WHEATSTONE -->
+      <section id="page-wheatstone" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-indigo-700">Modul 7</div><h2 class="text-2xl font-extrabold text-slate-900">Jembatan Wheatstone</h2></div>
+          <button type="button" data-complete="wheatstone" class="complete-btn px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 space-y-3 text-sm text-slate-700">
+            <h3 class="font-bold text-lg text-slate-900">Rumus &amp; Keterangan Simbol</h3>
+            <ul class="space-y-1.5 list-disc pl-5">
+              <li><strong>Syarat setimbang (I_G = 0):</strong> <span class="formula-box font-bold text-indigo-800">R₁ · R₄ = R₂ · R₃</span> atau <span class="formula-box">R₁ / R₂ = R₃ / R₄</span>.</li>
+              <li><strong>Beda potensial B–D:</strong> <span class="formula-box font-bold text-indigo-800">V_BD = V · [R₂/(R₁+R₂) − R₄/(R₃+R₄)]</span>.</li>
+              <li><strong>Hambatan pengganti saat setimbang:</strong> <span class="formula-box font-bold">(R₁ + R₂) ∥ (R₃ + R₄)</span> (cabang tengah boleh diabaikan).</li>
+            </ul>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div><strong>R₁, R₂, R₃, R₄</strong> = hambatan lengan (Ω)</div>
+              <div><strong>V</strong> = tegangan sumber DC (V)</div>
+              <div><strong>V_BD</strong> = beda potensial titik B–D (V)</div>
+              <div><strong>I_G</strong> = arus galvanometer G (mA)</div>
+            </div>
+            <div class="pt-1 space-y-1">
+              <div class="font-bold text-slate-900">Penerapan Sehari-hari</div>
+              <ul class="list-disc pl-5 text-xs sm:text-sm space-y-1">
+                <li><strong>Timbangan digital (load cell):</strong> Perubahan berat mengubah resistansi strain gauge sehingga jembatan tak setimbang dan menghasilkan sinyal tegangan terukur.</li>
+                <li><strong>Pengukuran hambatan presisi:</strong> Menentukan nilai resistor tak diketahui secara sangat akurat menggunakan galvanometer nol (null method).</li>
+              </ul>
+            </div>
+          </div>
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-lg text-slate-900">Simulasi Animasi Jembatan Wheatstone</h3>
+              <div class="flex items-center gap-2">
+                <span id="ws-status-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">✓ Setimbang (I_G = 0)</span>
+                <button type="button" id="ws-auto-btn" class="px-3 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold transition">Setimbangkan</button>
+              </div>
+            </div>
+            <svg viewBox="0 0 500 265" class="w-full h-auto rounded-xl border border-slate-200 bg-slate-50">
+              <!-- Power supply wires from bottom to A and C -->
+              <polyline points="68,118 32,118 32,232 468,232 468,118 432,118" fill="none" stroke="#94a3b8" stroke-width="6.5" stroke-linejoin="round" />
+              <polyline points="68,118 32,118 32,232 468,232 468,118 432,118" fill="none" stroke="#1e293b" stroke-width="4" stroke-linejoin="round" />
+              <!-- Diamond arms -->
+              <line x1="68" y1="118" x2="250" y2="30" stroke="#94a3b8" stroke-width="7" />
+              <line x1="68" y1="118" x2="250" y2="30" stroke="#1e293b" stroke-width="4.5" />
+              <line x1="250" y1="30" x2="432" y2="118" stroke="#94a3b8" stroke-width="7" />
+              <line x1="250" y1="30" x2="432" y2="118" stroke="#1e293b" stroke-width="4.5" />
+              <line x1="68" y1="118" x2="250" y2="206" stroke="#94a3b8" stroke-width="7" />
+              <line x1="68" y1="118" x2="250" y2="206" stroke="#1e293b" stroke-width="4.5" />
+              <line x1="250" y1="206" x2="432" y2="118" stroke="#94a3b8" stroke-width="7" />
+              <line x1="250" y1="206" x2="432" y2="118" stroke="#1e293b" stroke-width="4.5" />
+              <!-- Center galvanometer bridge B-D -->
+              <line id="ws-bridge-line" x1="250" y1="30" x2="250" y2="206" stroke="#94a3b8" stroke-width="6" />
+              <line x1="250" y1="30" x2="250" y2="206" stroke="#475569" stroke-width="3" />
+              <!-- Animated particles layer -->
+              <g id="ws-particles"></g>
+              <!-- Resistor badges -->
+              <g transform="translate(154,72) rotate(-26)">
+                <rect x="-34" y="-13" width="68" height="26" rx="5" fill="#fef3c7" stroke="#b45309" stroke-width="2" />
+                <text id="ws-svg-r1" x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#92400e">R₁ = 6 Ω</text>
+              </g>
+              <g transform="translate(346,72) rotate(26)">
+                <rect x="-34" y="-13" width="68" height="26" rx="5" fill="#ffedd5" stroke="#c2410c" stroke-width="2" />
+                <text id="ws-svg-r2" x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#9a3412">R₂ = 4 Ω</text>
+              </g>
+              <g transform="translate(154,164) rotate(26)">
+                <rect x="-34" y="-13" width="68" height="26" rx="5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2" />
+                <text id="ws-svg-r3" x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#1e3a8a">R₃ = 9 Ω</text>
+              </g>
+              <g transform="translate(346,164) rotate(-26)">
+                <rect x="-34" y="-13" width="68" height="26" rx="5" fill="#e0e7ff" stroke="#4338ca" stroke-width="2" />
+                <text id="ws-svg-r4" x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#312e81">R₄ = 6 Ω</text>
+              </g>
+              <!-- Galvanometer G -->
+              <circle cx="250" cy="118" r="28" fill="#ffffff" stroke="#0f172a" stroke-width="2.5" />
+              <path d="M 230 118 A 20 20 0 0 1 270 118" fill="none" stroke="#cbd5e1" stroke-width="2" />
+              <line id="ws-needle" x1="250" y1="126" x2="250" y2="96" stroke="#dc2626" stroke-width="2.8" stroke-linecap="round" />
+              <circle cx="250" cy="126" r="3" fill="#0f172a" />
+              <text x="250" y="139" text-anchor="middle" font-size="10" font-weight="800" fill="#334155">G</text>
+              <!-- Nodes A, B, C, D -->
+              <circle cx="68" cy="118" r="7" fill="#dc2626" stroke="#fff" stroke-width="1.5" /><text x="53" y="106" text-anchor="middle" font-size="11" font-weight="800" fill="#991b1b">A (+)</text>
+              <circle cx="432" cy="118" r="7" fill="#2563eb" stroke="#fff" stroke-width="1.5" /><text x="448" y="106" text-anchor="middle" font-size="11" font-weight="800" fill="#1e40af">C (−)</text>
+              <circle cx="250" cy="30" r="6" fill="#0f172a" stroke="#fff" stroke-width="1.5" /><text x="250" y="18" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">B</text>
+              <circle cx="250" cy="206" r="6" fill="#0f172a" stroke="#fff" stroke-width="1.5" /><text x="266" y="213" text-anchor="start" font-size="11" font-weight="800" fill="#0f172a">D</text>
+              <!-- Battery symbol on bottom wire -->
+              <rect x="226" y="218" width="48" height="28" fill="#f8fafc" />
+              <line x1="239" y1="217" x2="239" y2="247" stroke="#0f172a" stroke-width="3" />
+              <line x1="259" y1="223" x2="259" y2="241" stroke="#0f172a" stroke-width="5.5" />
+              <text id="ws-svg-v" x="250" y="260" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">V = 12 V</text>
+            </svg>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              <div><label for="ws-r1" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>R₁</span><span id="ws-r1-val" class="text-amber-700">6 Ω</span></label><input id="ws-r1" type="range" min="2" max="20" step="1" value="6" class="w-full accent-amber-600" /></div>
+              <div><label for="ws-r2" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>R₂</span><span id="ws-r2-val" class="text-orange-700">4 Ω</span></label><input id="ws-r2" type="range" min="2" max="20" step="1" value="4" class="w-full accent-orange-600" /></div>
+              <div><label for="ws-r3" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>R₃</span><span id="ws-r3-val" class="text-blue-700">9 Ω</span></label><input id="ws-r3" type="range" min="2" max="20" step="1" value="9" class="w-full accent-blue-600" /></div>
+              <div><label for="ws-r4" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>R₄</span><span id="ws-r4-val" class="text-indigo-700">6 Ω</span></label><input id="ws-r4" type="range" min="2" max="20" step="1" value="6" class="w-full accent-indigo-600" /></div>
+              <div class="col-span-2 sm:col-span-1"><label for="ws-v" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>V</span><span id="ws-v-val" class="text-slate-700">12 V</span></label><input id="ws-v" type="range" min="6" max="24" step="2" value="12" class="w-full accent-slate-700" /></div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><div class="text-[11px] text-slate-500">R₁ × R₄</div><div id="ws-out-l" class="text-sm font-extrabold text-slate-900">36 Ω²</div></div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><div class="text-[11px] text-slate-500">R₂ × R₃</div><div id="ws-out-r" class="text-sm font-extrabold text-slate-900">36 Ω²</div></div>
+              <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-2.5"><div class="text-[11px] text-indigo-700">Beda V_BD</div><div id="ws-out-vbd" class="text-sm font-extrabold text-indigo-900">0,00 V</div></div>
+              <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5"><div class="text-[11px] text-emerald-700">Arus I_G</div><div id="ws-out-ig" class="text-sm font-extrabold text-emerald-900">0,00 mA</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 6: DAYA & kWh -->
+      <section id="page-daya" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-indigo-700">Modul 8</div><h2 class="text-2xl font-extrabold text-slate-900">Energi, Daya Listrik &amp; Biaya kWh</h2></div>
+          <button type="button" data-complete="daya" class="complete-btn px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 space-y-3 text-sm text-slate-700">
+            <h3 class="font-bold text-lg text-slate-900">Rumus &amp; Keterangan Simbol</h3>
+            <ul class="space-y-1.5 list-disc pl-5">
+              <li><strong>Daya listrik:</strong> <span class="formula-box font-bold text-indigo-800">P = V · I = I² · R = V² / R</span> (Watt, W).</li>
+              <li><strong>Energi listrik:</strong> <span class="formula-box font-bold text-indigo-800">W = P · t = V · I · t</span> (Joule atau kWh).</li>
+              <li><strong>Konversi PLN:</strong> <span class="formula-box font-bold">1 kWh = 1.000 W × 3.600 s = 3,6 × 10⁶ J</span>.</li>
+            </ul>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div><strong>P</strong> = daya listrik (W; 1 kW = 1.000 W)</div>
+              <div><strong>W</strong> = energi listrik (J atau kWh)</div>
+              <div><strong>t</strong> = lama pemakaian (s atau jam)</div>
+              <div><strong>Biaya</strong> = energi (kWh) × tarif per kWh</div>
+            </div>
+            <div class="pt-1 space-y-1">
+              <div class="font-bold text-slate-900">Penerapan Sehari-hari</div>
+              <p class="text-xs sm:text-sm">Mengganti lampu pijar 60 W dengan lampu LED 10 W menghasilkan terang serupa tetapi menghemat energi dan biaya tagihan listrik bulanan hingga lebih dari 80%.</p>
+            </div>
+          </div>
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-lg text-slate-900">Meteran Listrik Digital (30 Hari)</h3>
+              <select id="day-tariff" class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700">
+                <option value="1445">Tarif R-1 (Rp 1.445 / kWh)</option>
+                <option value="1500" selected>Tarif Simulasi (Rp 1.500 / kWh)</option>
+                <option value="1700">Tarif R-2/R-3 (Rp 1.700 / kWh)</option>
+              </select>
+            </div>
+            <svg viewBox="0 0 500 116" class="w-full h-auto rounded-xl border border-slate-200 bg-slate-900">
+              <rect x="20" y="18" width="460" height="80" rx="12" fill="#1e293b" stroke="#475569" stroke-width="2" />
+              <line id="day-pulse-line" x1="42" y1="58" x2="105" y2="58" stroke="#38bdf8" stroke-width="4" class="curr-anim" />
+              <text x="195" y="42" text-anchor="middle" font-size="10.5" font-weight="700" fill="#94a3b8">TOTAL DAYA</text>
+              <text id="day-svg-watt" x="195" y="72" text-anchor="middle" font-size="22" font-weight="800" fill="#38bdf8">640 W</text>
+              <line x1="275" y1="30" x2="275" y2="86" stroke="#334155" stroke-width="1.5" />
+              <text id="day-svg-kwh" x="378" y="54" text-anchor="middle" font-size="19" font-weight="800" fill="#34d399">228,0 kWh / bln</text>
+              <text id="day-svg-rp" x="378" y="78" text-anchor="middle" font-size="13.5" font-weight="700" fill="#fde047">Rp 342.000 / bulan</text>
+            </svg>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+              <div class="bg-sky-50 border border-sky-200 rounded-xl p-2.5"><div class="text-[11px] text-sky-700">Daya Aktif Total</div><div id="day-out-watt" class="text-base font-extrabold text-sky-900">640 W</div></div>
+              <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-2.5"><div class="text-[11px] text-indigo-700">Energi 30 Hari</div><div id="day-out-kwh" class="text-base font-extrabold text-indigo-900">228,0 kWh</div></div>
+              <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5"><div class="text-[11px] text-emerald-700">Estimasi Biaya</div><div id="day-out-rp" class="text-base font-extrabold text-emerald-900">Rp 342.000</div></div>
+            </div>
+          </div>
+
+          <!-- Interactive Appliance Manager -->
+          <div class="lg:col-span-12 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-lg text-slate-900">Simulasi Tambah &amp; Kurangi Perangkat Listrik</h3>
+                <p class="text-xs text-slate-500">Tambahkan perangkat rumah tangga dari daftar atau buat kustom, lalu atur jumlah unit serta lama pemakaian harian untuk melihat dampaknya pada tagihan.</p>
+              </div>
+              <button type="button" id="day-reset-btn" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700">Reset Default</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="md:col-span-4">
+                <label for="day-catalog" class="block text-xs font-bold text-slate-700 mb-1">Pilih Perangkat (Daya Satuan)</label>
+                <select id="day-catalog" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white"></select>
+              </div>
+              <div class="md:col-span-2">
+                <label for="day-add-watt" class="block text-xs font-bold text-slate-700 mb-1">Daya (W)</label>
+                <input id="day-add-watt" type="number" min="1" max="10000" value="60" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white" />
+              </div>
+              <div class="md:col-span-2">
+                <label for="day-add-qty" class="block text-xs font-bold text-slate-700 mb-1">Jumlah Unit</label>
+                <input id="day-add-qty" type="number" min="1" max="50" value="1" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white" />
+              </div>
+              <div class="md:col-span-2">
+                <label for="day-add-hrs" class="block text-xs font-bold text-slate-700 mb-1">Jam / Hari</label>
+                <input id="day-add-hrs" type="number" min="0.5" max="24" step="0.5" value="4" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white" />
+              </div>
+              <div class="md:col-span-2">
+                <button type="button" id="day-add-btn" class="w-full py-2 px-3 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold transition">+ Tambah</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="text-xs uppercase bg-slate-100 text-slate-600">
+                  <tr>
+                    <th class="px-3 py-2.5 rounded-l-lg">Perangkat</th>
+                    <th class="px-3 py-2.5 text-center">Daya Satuan</th>
+                    <th class="px-3 py-2.5 text-center">Jumlah</th>
+                    <th class="px-3 py-2.5 text-center">Jam/Hari</th>
+                    <th class="px-3 py-2.5 text-right">Daya Total</th>
+                    <th class="px-3 py-2.5 text-right">kWh / Bln</th>
+                    <th class="px-3 py-2.5 text-right">Biaya / Bln</th>
+                    <th class="px-3 py-2.5 rounded-r-lg text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="day-device-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+            <div id="day-empty-msg" class="hidden text-center text-xs text-slate-500 py-4">Belum ada perangkat. Silakan tambahkan perangkat listrik di atas.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 6: LATIHAN -->
+      <section id="page-latihan" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-indigo-700">Modul 9</div><h2 class="text-2xl font-extrabold text-slate-900">Latihan Soal Bertingkat</h2></div>
+          <button type="button" data-complete="latihan" class="complete-btn px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-bold transition">Tandai Selesai</button>
+        </div>
+        <div id="practice-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- MODUL 7: KUIS -->
+      <section id="page-kuis" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-indigo-700">Modul 10</div><h2 class="text-2xl font-extrabold text-slate-900">Kuis Pemahaman Listrik Dinamis</h2></div>
+          <div id="quiz-score-pill" class="px-4 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800 text-sm font-bold">Skor: 0/8</div>
+        </div>
+        <div id="quiz-list" class="space-y-4"></div>
+      </section>
+
+      <!-- DASHBOARD GURU -->
+      <section id="page-guru" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-indigo-700">Panel Pengajar</div><h2 class="text-2xl font-extrabold text-slate-900">Dashboard Guru — Progres Kelas</h2></div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-export-csv" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-sm font-semibold text-slate-700 transition">Ekspor CSV</button>
+            <button type="button" id="btn-export-xls" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-sm font-semibold text-slate-700 transition">Ekspor XLS</button>
+            <button type="button" id="btn-download-xls" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">Download XLS</button>
+            <button type="button" id="btn-reset-demo" class="px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100 text-sm font-semibold text-rose-700 transition">Reset Data</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs font-semibold text-slate-500">Total Siswa</div><div id="kpi-total" class="text-2xl font-extrabold text-slate-900 mt-1">0</div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs font-semibold text-slate-500">Rata-rata Progres</div><div id="kpi-progress" class="text-2xl font-extrabold text-indigo-700 mt-1">0%</div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs font-semibold text-slate-500">Selesai Semua Modul</div><div id="kpi-done" class="text-2xl font-extrabold text-emerald-700 mt-1">0</div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs font-semibold text-slate-500">Rata-rata Skor Kuis</div><div id="kpi-quiz" class="text-2xl font-extrabold text-amber-600 mt-1">0%</div></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center gap-3">
+          <input id="guru-search" type="text" placeholder="Cari nama atau NIS siswa..." class="flex-1 min-w-[200px] rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-indigo-600" />
+          <select id="guru-filter-kelas" class="rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-white outline-none focus:border-indigo-600"><option value="">Semua Kelas</option></select>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500"><tr><th class="px-4 py-3">Siswa</th><th class="px-4 py-3">Kelas</th><th class="px-4 py-3">NIS</th><th class="px-4 py-3">Progres</th><th class="px-4 py-3">Kuis</th><th class="px-4 py-3 text-right">Aksi</th></tr></thead><tbody id="guru-table-body" class="divide-y divide-slate-100"></tbody></table></div></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Export Modal -->
+  <div id="export-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between"><h3 id="export-modal-title" class="font-bold text-slate-900">Ekspor Data</h3><button type="button" id="export-modal-close" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 font-bold">✕</button></div>
+      <div class="p-5 space-y-4 max-h-[70vh] overflow-y-auto"><textarea id="export-textarea" rows="8" readonly class="hidden w-full rounded-xl border border-slate-300 p-3 font-mono text-xs bg-slate-50"></textarea><div id="export-table-preview" class="hidden overflow-x-auto rounded-xl border border-slate-200"></div></div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-end gap-2"><button type="button" id="export-copy-btn" class="px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-sm font-semibold text-slate-700">Salin</button><button type="button" id="export-download-btn" class="px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-sm font-bold text-white">Unduh File</button></div>
+    </div>
+  </div>
+
+  <!-- Detail Modal -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between"><h3 id="detail-modal-title" class="font-bold text-slate-900">Detail Siswa</h3><button type="button" id="detail-modal-close" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 font-bold">✕</button></div>
+      <div id="detail-modal-body" class="p-5 space-y-3 text-sm text-slate-700"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_STUDENTS = 'listrik_dinamis_students_v1';
+      const STORAGE_SESSION = 'listrik_dinamis_session_v1';
+      const STORAGE_SCALE = 'listrik_dinamis_scale_v1';
+      const CLASSES = [];
+      ['X', 'XI', 'XII'].forEach(g => { for (let i = 1; i <= 10; i++) CLASSES.push(`${g} ${i}`); });
+
+      const MODULES = [
+        { id: 'ohm', num: 1, title: 'Arus, Hambatan & Hukum Ohm', desc: 'Simulasi aliran arus V = IR dan hambatan kawat.' },
+        { id: 'rangkaian', num: 2, title: 'Rangkaian Seri & Paralel', desc: 'Diagram animasi rangkaian hambatan dinamis.' },
+        { id: 'kirchhoff', num: 3, title: 'Hukum I Kirchhoff (KCL)', desc: 'Simulasi titik cabang ΣI_masuk = ΣI_keluar.' },
+        { id: 'kirchhoff2', num: 4, title: 'Hukum II Kirchhoff (1 Loop)', desc: 'Simulasi 1 loop tertutup ΣE + Σ(IR) = 0.' },
+        { id: 'kirchhoff2m', num: 5, title: 'Hukum II Kirchhoff (2 Loop)', desc: 'Simulasi rangkaian 2 loop 3 cabang (KCL + KVL).' },
+        { id: 'ggl', num: 6, title: 'GGL & Tegangan Jepit', desc: 'Baterai nyata dengan hambatan dalam (E, r).' },
+        { id: 'wheatstone', num: 7, title: 'Jembatan Wheatstone', desc: 'Simulasi kesetimbangan R₁R₄ = R₂R₃ & galvanometer.' },
+        { id: 'daya', num: 8, title: 'Energi, Daya & kWh', desc: 'Simulasi tambah/kurang perangkat & tagihan listrik.' },
+        { id: 'latihan', num: 9, title: 'Latihan Soal Bertingkat', desc: '8 soal hitungan (Dasar–HOTS) lengkap dengan pembahasan.' },
+        { id: 'kuis', num: 10, title: 'Kuis Pemahaman', desc: '8 soal pilihan ganda cepat dengan penjelasan instan.' }
+      ];
+
+      const SEED_STUDENTS = [
+        { nis: '105601', name: 'Naufal Aziz', kelas: 'XII 2', completed: MODULES.map(m => m.id), quizAnswers: { 0: 1, 1: 0, 2: 2, 3: 1, 4: 0, 5: 2, 6: 1, 7: 0 } },
+        { nis: '105602', name: 'Olivia Putri', kelas: 'XII 6', completed: ['ohm', 'rangkaian', 'kirchhoff', 'ggl'], quizAnswers: { 0: 1, 1: 2, 2: 2 } },
+        { nis: '105603', name: 'Putra Pratama', kelas: 'XII 10', completed: ['ohm', 'rangkaian'], quizAnswers: {} }
+      ];
+
+      const PRACTICE_PROBLEMS = [
+        { level: 'Dasar', q: 'Resistor 6 Ω dihubungkan ke sumber tegangan 12 V. Berapakah kuat arus yang mengalir (dalam Ampere)?', answer: 2, tol: 0.1, unit: 'A', sol: 'I = V/R = 12/6 = 2 A.' },
+        { level: 'Dasar', q: 'Dua resistor R₁ = 6 Ω dan R₂ = 3 Ω dirangkai SERI. Berapakah hambatan totalnya (dalam Ω)?', answer: 9, tol: 0.1, unit: 'Ω', sol: 'R_s = 6 + 3 = 9 Ω.' },
+        { level: 'Menengah', q: 'Jika dua resistor 6 Ω dan 3 Ω tersebut dirangkai PARALEL, berapakah hambatan penggantinya (dalam Ω)?', answer: 2, tol: 0.1, unit: 'Ω', sol: '1/R_p = 1/6 + 1/3 = 3/6 ⇒ R_p = 2 Ω.' },
+        { level: 'Menengah', q: 'Pada satu titik cabang masuk dua arus I₁ = 3 A dan I₂ = 2 A. Berapakah arus keluar I_keluar (dalam A)?', answer: 5, tol: 0.1, unit: 'A', sol: 'ΣI_masuk = ΣI_keluar ⇒ 3 + 2 = 5 A.' },
+        { level: 'Menengah', q: 'Baterai memiliki GGL 12 V dan hambatan dalam 1 Ω dihubungkan ke beban 5 Ω. Berapakah tegangan jepitnya (dalam V)?', answer: 10, tol: 0.2, unit: 'V', sol: 'I = 12/(5+1) = 2 A ⇒ V_jepit = 12 − 2×1 = 10 V.' },
+        { level: 'HOTS', q: 'Sebuah lampu bertuliskan 220 V / 44 W dinyalakan pada tegangan normalnya. Berapakah arus yang mengalir (dalam A)?', answer: 0.2, tol: 0.02, unit: 'A', sol: 'I = P/V = 44/220 = 0,2 A.' },
+        { level: 'HOTS', q: 'Setrika 1.000 W dipakai selama 2 jam sehari selama 30 hari. Berapakah energi listrik yang terpakai (dalam kWh)?', answer: 60, tol: 1, unit: 'kWh', sol: 'W = 1 kW × 2 jam × 30 hari = 60 kWh.' },
+        { level: 'HOTS', q: 'Jembatan Wheatstone setimbang dengan R₁ = 4 Ω, R₂ = 6 Ω, dan R₃ = 8 Ω. Berapakah nilai R₄ (dalam Ω)?', answer: 12, tol: 0.2, unit: 'Ω', sol: 'R₁·R₄ = R₂·R₃ ⇒ 4·R₄ = 6×8 = 48 ⇒ R₄ = 12 Ω.' }
+      ];
+
+      const QUIZ_ITEMS = [
+        { q: 'Menurut Hukum Ohm, apabila tegangan diperbesar 2 kali pada hambatan tetap, maka kuat arus akan...', opts: ['Menjadi setengah', 'Menjadi 2 kali semula', 'Tetap', 'Menjadi 4 kali'], correct: 1, exp: 'I = V/R, sehingga I berbanding lurus dengan V.' },
+        { q: 'Alasan utama instalasi listrik di rumah dipasang secara paralel adalah...', opts: ['Agar tiap alat mendapat tegangan sama & bebas mati sendiri', 'Agar hambatan total menjadi sangat besar', 'Agar arus total menjadi nol', 'Menghemat panjang kabel'], correct: 0, exp: 'Pada rangkaian paralel, setiap peralatan bekerja pada tegangan 220 V secara independen.' },
+        { q: 'Hukum I Kirchhoff (ΣI_masuk = ΣI_keluar) merupakan penerapan dari hukum kekekalan...', opts: ['Energi', 'Momentum', 'Muatan listrik', 'Massa'], correct: 2, exp: 'Muatan tidak dapat diciptakan atau dimusnahkan di titik percabangan.' },
+        { q: 'Tegangan jepit sebuah baterai saat dihubungkan dengan beban listrik selalu...', opts: ['Lebih besar dari GGL', 'Lebih kecil dari GGL karena jatuh tegangan I·r', 'Sama dengan nol', 'Tidak bergantung pada arus'], correct: 1, exp: 'V_jepit = E − I·r, sehingga lebih kecil dari E saat ada arus.' },
+        { q: 'Satuan pemakaian energi listrik pada meteran PLN adalah...', opts: ['kWh (kilowatt-jam)', 'Watt', 'Ampere', 'Ohm'], correct: 0, exp: '1 kWh setara dengan 3,6 × 10⁶ Joule energi listrik.' },
+        { q: 'Pada rangkaian hambatan SERI, besaran yang nilainya sama pada setiap resistor adalah...', opts: ['Tegangan (V)', 'Daya (P)', 'Kuat arus (I)', 'Hambatan (R)'], correct: 2, exp: 'Hanya ada satu jalur arus pada rangkaian seri.' },
+        { q: 'Jika panjang kawat penghantar diperpanjang 2 kali lipat (luas & bahan tetap), hambatannya menjadi...', opts: ['Setengah kali', 'Dua kali semula', 'Empat kali semula', 'Tetap'], correct: 1, exp: 'Dari R = ρL/A, R berbanding lurus dengan panjang kawat L.' },
+        { q: 'Syarat setimbang jembatan Wheatstone sehingga arus di galvanometer nol adalah...', opts: ['R₁·R₄ = R₂·R₃', 'R₁ + R₂ = R₃ + R₄', 'R₁/R₄ = R₂·R₃', 'R₁ = 0'], correct: 0, exp: 'Hasil kali hambatan berseberangan sama besar: R₁·R₄ = R₂·R₃.' }
+      ];
+
+      function safeGet(k, fb) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; } }
+      function safeSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+      let students = safeGet(STORAGE_STUDENTS, null);
+      if (!Array.isArray(students) || !students.length) { students = JSON.parse(JSON.stringify(SEED_STUDENTS)); safeSet(STORAGE_STUDENTS, students); }
+      let session = safeGet(STORAGE_SESSION, null), currentExportMode = 'csv', rrMode = 'seri';
+
+      const toastEl = document.getElementById('toast'); let toastTimer = null;
+      function showToast(m) { toastEl.textContent = m; toastEl.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2600); }
+      function applyScale(px) { const v = String(px); document.documentElement.style.fontSize = v + 'px'; document.querySelectorAll('.scale-btn').forEach(b => b.classList.toggle('active', b.dataset.scale === v)); safeSet(STORAGE_SCALE, v); }
+      function populateClassSelects() {
+        document.getElementById('input-siswa-kelas').innerHTML = CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
+        document.getElementById('guru-filter-kelas').innerHTML = '<option value="">Semua Kelas</option>' + CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
+      }
+      function getCurrentStudent() {
+        if (!session || session.role !== 'siswa') return null;
+        let s = students.find(x => x.nis === session.nis);
+        if (!s) { s = { nis: session.nis, name: session.name, kelas: session.kelas, completed: [], quizAnswers: {} }; students.push(s); safeSet(STORAGE_STUDENTS, students); }
+        return s;
+      }
+      function calcQuizScore(s) {
+        if (!s || !s.quizAnswers) return { correct: 0, answered: 0 };
+        let correct = 0, answered = 0;
+        QUIZ_ITEMS.forEach((it, i) => { if (s.quizAnswers[i] !== undefined) { answered++; if (Number(s.quizAnswers[i]) === it.correct) correct++; } });
+        return { correct, answered };
+      }
+
+      function renderHome() {
+        const s = getCurrentStudent(), completed = s ? s.completed : [], pct = Math.round((completed.length / MODULES.length) * 100);
+        document.getElementById('home-progress-count').textContent = `${completed.length}/${MODULES.length}`;
+        document.getElementById('home-progress-bar').style.width = `${pct}%`;
+        const grid = document.getElementById('home-module-grid');
+        grid.innerHTML = MODULES.map(m => {
+          const done = completed.includes(m.id);
+          return `<button type="button" data-open="${m.id}" class="text-left bg-white rounded-2xl border ${done ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-200'} p-5 hover:shadow-md hover:border-indigo-400 transition flex flex-col gap-2"><div class="flex items-center justify-between w-full"><span class="text-xs font-bold uppercase tracking-wider text-indigo-700">Modul ${m.num}</span><span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${done ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">${done ? 'Selesai' : 'Belum'}</span></div><div class="font-bold text-slate-900">${m.title}</div><p class="text-sm text-slate-600">${m.desc}</p></button>`;
+        }).join('');
+        grid.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => switchPage(b.dataset.open)));
+        document.querySelectorAll('.complete-btn').forEach(b => {
+          const d = completed.includes(b.dataset.complete);
+          b.textContent = d ? '✓ Selesai' : 'Tandai Selesai';
+          b.classList.toggle('bg-emerald-600', d); b.classList.toggle('bg-indigo-700', !d);
+        });
+      }
+      function toggleComplete(id) {
+        if (!session || session.role !== 'siswa') { showToast('Progres modul dicatat pada akun siswa.'); return; }
+        const s = getCurrentStudent();
+        if (!s.completed.includes(id)) { s.completed.push(id); showToast('Modul ditandai selesai!'); }
+        else { s.completed = s.completed.filter(x => x !== id); showToast('Status modul diperbarui.'); }
+        safeSet(STORAGE_STUDENTS, students); renderHome();
+      }
+      function switchPage(page) {
+        document.querySelectorAll('.page-section').forEach(sec => sec.classList.toggle('hidden', sec.id !== `page-${page}`));
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.page === page));
+        if (page === 'beranda') renderHome(); if (page === 'guru') renderGuru(); window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      function updateAuthUI() {
+        const lv = document.getElementById('login-view'), av = document.getElementById('app-view');
+        if (!session) { lv.classList.remove('hidden'); av.classList.add('hidden'); av.classList.remove('flex'); return; }
+        lv.classList.add('hidden'); av.classList.remove('hidden'); av.classList.add('flex');
+        const badge = document.getElementById('user-badge'), ng = document.getElementById('nav-guru-btn');
+        if (session.role === 'guru') { badge.textContent = `Guru • ${session.name}`; ng.classList.remove('hidden'); }
+        else { badge.textContent = `${session.name} • ${session.kelas} (${session.nis})`; ng.classList.add('hidden'); }
+        renderHome(); renderQuiz(); switchPage(session.role === 'guru' ? 'guru' : 'beranda');
+      }
+
+      // Simulations & Realistic Current Particle Engine
+      let flowDir = 1; // 1 = conventional (+→−), -1 = electron (−→+)
+      const WIRE_MATERIALS = {
+        silver:   { name: 'Perak',     rho: 1.59e-8, s1: '#e2e8f0', s2: '#f8fafc', s3: '#94a3b8', cap: '#cbd5e1', stroke: '#475569', note: 'Konduktor terbaik', vib: 0.9 },
+        copper:   { name: 'Tembaga',   rho: 1.68e-8, s1: '#f59e0b', s2: '#fde68a', s3: '#b45309', cap: '#d97706', stroke: '#78350f', note: 'Konduktor sangat baik', vib: 0.75 },
+        aluminum: { name: 'Aluminium', rho: 2.65e-8, s1: '#cbd5e1', s2: '#f1f5f9', s3: '#64748b', cap: '#94a3b8', stroke: '#475569', note: 'Ringan & ekonomis', vib: 0.65 },
+        iron:     { name: 'Besi',      rho: 9.71e-8, s1: '#64748b', s2: '#cbd5e1', s3: '#334155', cap: '#475569', stroke: '#1e293b', note: 'Hambatan sedang', vib: 0.5 },
+        nichrome: { name: 'Nikrom',    rho: 1.10e-6, s1: '#7c2d12', s2: '#fdba74', s3: '#431407', cap: '#9a3412', stroke: '#431407', note: 'Elemen pemanas (R tinggi)', vib: 0.35 },
+        graphite: { name: 'Grafit',    rho: 3.50e-5, s1: '#334155', s2: '#64748b', s3: '#0f172a', cap: '#1e293b', stroke: '#0f172a', note: 'Semikonduktor / karbon', vib: 0.28 }
+      };
+      const simState = {
+        ohmI: 2.0,
+        rrSeriI: 1.33,
+        rrParI1: 2.0, rrParI2: 4.0, rrParIt: 6.0,
+        kirI1: 3.0, kirI2: 2.0, kirIo: 5.0,
+        kvlI: 0.6, kvlMode: 'opp',
+        kvl2I1: 1.29, kvl2I2: 0.43, kvl2I3: 1.71,
+        gglI: 2.0,
+        wsI12: 1.2, wsI34: 0.8, wsIg: 0.0,
+        wireR: 0.168, wireX0: 120, wireW: 380, wireY0: 60, wireH: 70, wireSpeed: 110
+      };
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      function mkCircle(parent, r, fill, stroke) {
+        const c = document.createElementNS(SVG_NS, 'circle');
+        c.setAttribute('r', r);
+        c.setAttribute('fill', fill);
+        if (stroke) { c.setAttribute('stroke', stroke); c.setAttribute('stroke-width', '1'); }
+        parent.appendChild(c);
+        return c;
+      }
+      function samplePolyline(pts, t) {
+        let total = 0; const segs = [];
+        for (let i = 0; i < pts.length - 1; i++) {
+          const dx = pts[i + 1][0] - pts[i][0], dy = pts[i + 1][1] - pts[i][1];
+          const len = Math.hypot(dx, dy);
+          segs.push({ x1: pts[i][0], y1: pts[i][1], dx, dy, len });
+          total += len;
+        }
+        let d = ((t % 1) + 1) % 1 * total;
+        for (const s of segs) {
+          if (d <= s.len || s === segs[segs.length - 1]) {
+            const u = s.len ? d / s.len : 0;
+            return [s.x1 + s.dx * u, s.y1 + s.dy * u];
+          }
+          d -= s.len;
+        }
+        return pts[0];
+      }
+      function fmtSci(v) {
+        const exp = Math.floor(Math.log10(v));
+        const mant = v / Math.pow(10, exp);
+        const sup = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+        const eStr = String(exp).split('').map(ch => sup[ch] || ch).join('');
+        return `${mant.toFixed(2).replace('.', ',')} × 10${eStr} Ω·m`;
+      }
+
+      // Build particle pools
+      const pOhm = { el: null, pts: [[219,132],[65,132],[65,42],[395,42],[395,132],[219,132]], dots: [], phase: 0 };
+      const pRrSeri = { pts: [[219,134],[60,134],[60,42],[400,42],[400,134],[219,134]], dots: [], phase: 0 };
+      const pRrTrunk = { pts: [[219,138],[62,138],[62,84]], ptsR: [[398,84],[398,138],[219,138]], dotsL: [], dotsR: [], phase: 0 };
+      const pRrB1 = { pts: [[62,84],[62,32],[398,32],[398,84]], dots: [], phase: 0 };
+      const pRrB2 = { pts: [[62,84],[398,84]], dots: [], phase: 0 };
+      const pKir1 = { pts: [[40,40],[215,78]], dots: [], phase: 0 };
+      const pKir2 = { pts: [[40,116],[215,78]], dots: [], phase: 0 };
+      const pKirO = { pts: [[215,78],[420,78]], dots: [], phase: 0 };
+      const pGgl = { pts: [[92,70],[92,42],[382,42],[382,114],[92,114],[92,70]], dots: [], phase: 0 };
+      const pWsTop = { pts: [[68,118],[250,30],[432,118]], dots: [], phase: 0 };
+      const pWsBot = { pts: [[68,118],[250,206],[432,118]], dots: [], phase: 0 };
+      const pWsMid = { pts: [[250,30],[250,206]], dots: [], phase: 0 };
+      const pKvl = { pts: [[78,93],[78,38],[402,38],[402,166],[78,166],[78,93]], dots: [], phase: 0 };
+      const pKvl2L = { pts: [[260,192],[64,192],[64,42],[260,42]], dots: [], phase: 0 };
+      const pKvl2R = { pts: [[260,192],[456,192],[456,42],[260,42]], dots: [], phase: 0 };
+      const pKvl2M = { pts: [[260,42],[260,192]], dots: [], phase: 0 };
+      let wireElectrons = [];
+
+      function initParticles() {
+        const ohmG = document.getElementById('ohm-particles');
+        for (let i = 0; i < 18; i++) pOhm.dots.push(mkCircle(ohmG, 4.2, '#facc15', '#854d0e'));
+        const rrSG = document.getElementById('rr-seri-particles');
+        for (let i = 0; i < 18; i++) pRrSeri.dots.push(mkCircle(rrSG, 4, '#facc15', '#854d0e'));
+        const rrTG = document.getElementById('rr-par-trunk');
+        for (let i = 0; i < 7; i++) { pRrTrunk.dotsL.push(mkCircle(rrTG, 4, '#facc15', '#854d0e')); pRrTrunk.dotsR.push(mkCircle(rrTG, 4, '#facc15', '#854d0e')); }
+        const rrB1G = document.getElementById('rr-par-b1');
+        for (let i = 0; i < 10; i++) pRrB1.dots.push(mkCircle(rrB1G, 3.6, '#fbbf24', '#92400e'));
+        const rrB2G = document.getElementById('rr-par-b2');
+        for (let i = 0; i < 8; i++) pRrB2.dots.push(mkCircle(rrB2G, 3.6, '#fb923c', '#9a3412'));
+        const kirG = document.getElementById('kir-particles');
+        for (let i = 0; i < 6; i++) pKir1.dots.push(mkCircle(kirG, 4, '#6ee7b7', '#065f46'));
+        for (let i = 0; i < 6; i++) pKir2.dots.push(mkCircle(kirG, 4, '#7dd3fc', '#0369a1'));
+        for (let i = 0; i < 10; i++) pKirO.dots.push(mkCircle(kirG, 4.2, '#fca5a5', '#991b1b'));
+        const gglG = document.getElementById('ggl-particles');
+        for (let i = 0; i < 16; i++) pGgl.dots.push(mkCircle(gglG, 3.8, '#facc15', '#854d0e'));
+        const wsG = document.getElementById('ws-particles');
+        for (let i = 0; i < 8; i++) pWsTop.dots.push(mkCircle(wsG, 3.5, '#facc15', '#854d0e'));
+        for (let i = 0; i < 8; i++) pWsBot.dots.push(mkCircle(wsG, 3.5, '#38bdf8', '#075985'));
+        for (let i = 0; i < 5; i++) pWsMid.dots.push(mkCircle(wsG, 3.6, '#f87171', '#991b1b'));
+        const kvlG = document.getElementById('kvl-particles');
+        for (let i = 0; i < 18; i++) pKvl.dots.push(mkCircle(kvlG, 3.8, '#facc15', '#854d0e'));
+        const kvl2G = document.getElementById('kvl2-particles');
+        for (let i = 0; i < 10; i++) pKvl2L.dots.push(mkCircle(kvl2G, 3.6, '#6ee7b7', '#065f46'));
+        for (let i = 0; i < 10; i++) pKvl2R.dots.push(mkCircle(kvl2G, 3.6, '#7dd3fc', '#0369a1'));
+        for (let i = 0; i < 6; i++) pKvl2M.dots.push(mkCircle(kvl2G, 3.8, '#fca5a5', '#991b1b'));
+        const wElG = document.getElementById('wire-electrons');
+        wireElectrons = [];
+        for (let i = 0; i < 20; i++) {
+          const el = mkCircle(wElG, 4.2, '#38bdf8', '#0c4a6e');
+          wireElectrons.push({ el, u: (i + Math.random() * 0.35) / 20, v: (i % 5 + 0.5) / 5, jitterPhase: Math.random() * Math.PI * 2 });
+        }
+      }
+
+      function setParticleColor(dots, isElec) {
+        dots.forEach(c => {
+          c.setAttribute('fill', isElec ? '#38bdf8' : '#facc15');
+          c.setAttribute('stroke', isElec ? '#075985' : '#854d0e');
+        });
+      }
+
+      function updateWire() {
+        const key = document.getElementById('wire-mat').value;
+        const m = WIRE_MATERIALS[key];
+        const L = Number(document.getElementById('wire-l').value);
+        const A_mm2 = Number(document.getElementById('wire-a').value);
+        const A_m2 = A_mm2 * 1e-6;
+        const R = m.rho * L / A_m2;
+        simState.wireR = R;
+
+        document.getElementById('wire-l-val').textContent = `${L} m`;
+        document.getElementById('wire-a-val').textContent = `${A_mm2.toFixed(1).replace('.', ',')} mm²`;
+        document.getElementById('wire-out-rho').textContent = fmtSci(m.rho);
+        const rStr = R >= 10 ? `${R.toFixed(1).replace('.', ',')} Ω` : R >= 1 ? `${R.toFixed(2).replace('.', ',')} Ω` : `${R.toFixed(3).replace('.', ',')} Ω`;
+        document.getElementById('wire-out-r').textContent = rStr;
+        document.getElementById('wire-svg-r').textContent = rStr;
+        document.getElementById('wire-badge').textContent = `${m.name} • ${m.note}`;
+
+        // Geometry
+        const w = Math.round(140 + (L / 100) * 320); // 156..460
+        const h = Math.round(28 + Math.sqrt(A_mm2 / 10) * 66); // ~42..94
+        const x0 = 110;
+        const y0 = Math.round(95 - h / 2);
+        const x1 = x0 + w;
+        const ry = Math.round(h / 2);
+        simState.wireX0 = x0; simState.wireW = w; simState.wireY0 = y0; simState.wireH = h;
+
+        document.getElementById('wire-stop-1').setAttribute('stop-color', m.s1);
+        document.getElementById('wire-stop-2').setAttribute('stop-color', m.s2);
+        document.getElementById('wire-stop-3').setAttribute('stop-color', m.s3);
+        const rect = document.getElementById('wire-rect');
+        rect.setAttribute('x', x0); rect.setAttribute('y', y0); rect.setAttribute('width', w); rect.setAttribute('height', h); rect.setAttribute('stroke', m.stroke);
+        const clip = document.getElementById('wire-clip-rect');
+        clip.setAttribute('x', x0); clip.setAttribute('y', y0 + 2); clip.setAttribute('width', w); clip.setAttribute('height', Math.max(10, h - 4));
+        const cl = document.getElementById('wire-cap-left');
+        cl.setAttribute('cx', x0); cl.setAttribute('ry', ry); cl.setAttribute('fill', m.cap); cl.setAttribute('stroke', m.stroke);
+        const cr = document.getElementById('wire-cap-right');
+        cr.setAttribute('cx', x1); cr.setAttribute('ry', ry); cr.setAttribute('fill', m.s2); cr.setAttribute('stroke', m.stroke);
+        document.getElementById('wire-right-lead').setAttribute('x1', x1);
+        document.getElementById('wire-right-lead').setAttribute('x2', 710);
+        document.getElementById('wire-dim-l-line').setAttribute('x2', x1);
+        document.getElementById('wire-dim-l-t2').setAttribute('x1', x1);
+        document.getElementById('wire-dim-l-t2').setAttribute('x2', x1);
+        const midX = x0 + w / 2;
+        document.getElementById('wire-dim-l-bg').setAttribute('x', midX - 42);
+        document.getElementById('wire-dim-l-txt').setAttribute('x', midX);
+        document.getElementById('wire-dim-l-txt').textContent = `L = ${L} m`;
+        document.getElementById('wire-dim-a-txt').textContent = `A = ${A_mm2.toFixed(1).replace('.', ',')} mm²`;
+        document.getElementById('wire-dim-a-txt').setAttribute('y', Math.max(20, y0 - 12));
+
+        // Rebuild lattice ions proportionally inside wire
+        const ionsG = document.getElementById('wire-ions');
+        ionsG.innerHTML = '';
+        const cols = Math.max(4, Math.round(w / 44));
+        const rows = Math.max(2, Math.round(h / 26));
+        const ionColor = key === 'nichrome' || key === 'graphite' ? '#fca5a5' : '#fef9c3';
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const cx = x0 + (c + 0.5) * (w / cols);
+            const cy = y0 + (r + 0.5) * (h / rows);
+            const ion = document.createElementNS(SVG_NS, 'circle');
+            ion.setAttribute('cx', cx); ion.setAttribute('cy', cy);
+            ion.setAttribute('r', rows >= 4 ? '3.4' : '4.0');
+            ion.setAttribute('fill', ionColor); ion.setAttribute('opacity', '0.55');
+            ion.classList.add('ion-vib');
+            ion.style.animationDuration = `${m.vib}s`;
+            ion.style.animationDelay = `${((c * 0.13 + r * 0.21) % 0.6).toFixed(2)}s`;
+            ionsG.appendChild(ion);
+          }
+        }
+
+        // Electron drift speed inversely mapped to resistance (log-scaled for clarity)
+        const logR = Math.log10(Math.max(0.005, R));
+        const norm = Math.max(0, Math.min(1, (logR - (-1.6)) / (2.7 - (-1.6)))); // 0=fast, 1=slow
+        simState.wireSpeed = 0.34 - norm * 0.30; // u per sec
+        const speedLabel = R < 0.2 ? 'Sangat Cepat' : R < 1 ? 'Cepat' : R < 15 ? 'Sedang' : R < 100 ? 'Lambat' : 'Sangat Lambat';
+        document.getElementById('wire-out-speed').textContent = speedLabel;
+      }
+
+      function updateOhm() {
+        const v = Number(document.getElementById('ohm-v').value), r = Number(document.getElementById('ohm-r').value), i = v / r, p = i * i * r;
+        simState.ohmI = i;
+        document.getElementById('ohm-v-val').textContent = `${v} V`; document.getElementById('ohm-r-val').textContent = `${r} Ω`;
+        document.getElementById('ohm-out-i').textContent = `${i.toFixed(2).replace('.', ',')} A`;
+        document.getElementById('ohm-out-p').textContent = `${p.toFixed(1).replace('.', ',')} W`;
+        document.getElementById('ohm-svg-v').textContent = `V = ${v} V`;
+        document.getElementById('ohm-svg-r').textContent = `R = ${r} Ω • P = ${p.toFixed(1).replace('.', ',')} W`;
+        document.getElementById('ohm-svg-i').textContent = `I = ${i.toFixed(2).replace('.', ',')} A`;
+        document.getElementById('ohm-svg-am').textContent = i.toFixed(2).replace('.', ',');
+        const glowOp = Math.min(0.85, Math.max(0.06, p / 160));
+        document.getElementById('ohm-heat-glow').setAttribute('opacity', glowOp.toFixed(2));
+      }
+
+      function updateRangkaianR() {
+        const r1 = Number(document.getElementById('rr-r1').value), r2 = Number(document.getElementById('rr-r2').value), v = Number(document.getElementById('rr-v').value);
+        document.getElementById('rr-r1-val').textContent = `${r1} Ω`; document.getElementById('rr-r2-val').textContent = `${r2} Ω`; document.getElementById('rr-v-val').textContent = `${v} V`;
+        if (rrMode === 'seri') {
+          const rt = r1 + r2, i = v / rt, v1 = i * r1, v2 = i * r2;
+          simState.rrSeriI = i;
+          document.getElementById('rr-out-rt').textContent = `${rt.toFixed(2).replace('.', ',')} Ω`;
+          document.getElementById('rr-out-i').textContent = `${i.toFixed(2).replace('.', ',')} A`;
+          document.getElementById('rr-out-l1-label').textContent = 'V₁'; document.getElementById('rr-out-l1').textContent = `${v1.toFixed(2).replace('.', ',')} V`;
+          document.getElementById('rr-out-l2-label').textContent = 'V₂'; document.getElementById('rr-out-l2').textContent = `${v2.toFixed(2).replace('.', ',')} V`;
+          document.getElementById('rr-s-r1-txt').textContent = `R₁ = ${r1} Ω`;
+          document.getElementById('rr-s-r2-txt').textContent = `R₂ = ${r2} Ω`;
+          document.getElementById('rr-s-v1-txt').textContent = `V₁ = ${v1.toFixed(2).replace('.', ',')} V`;
+          document.getElementById('rr-s-v2-txt').textContent = `V₂ = ${v2.toFixed(2).replace('.', ',')} V`;
+          document.getElementById('rr-s-v-txt').textContent = `V = ${v} V`;
+          document.getElementById('rr-s-i-txt').textContent = `Seri: I₁ = I₂ = ${i.toFixed(2).replace('.', ',')} A`;
+          document.getElementById('rr-s-r1-glow').setAttribute('opacity', Math.min(0.65, (i * v1) / 80).toFixed(2));
+          document.getElementById('rr-s-r2-glow').setAttribute('opacity', Math.min(0.65, (i * v2) / 80).toFixed(2));
+        } else {
+          const rt = (r1 * r2) / (r1 + r2), i1 = v / r1, i2 = v / r2, it = i1 + i2;
+          simState.rrParI1 = i1; simState.rrParI2 = i2; simState.rrParIt = it;
+          document.getElementById('rr-out-rt').textContent = `${rt.toFixed(2).replace('.', ',')} Ω`;
+          document.getElementById('rr-out-i').textContent = `${it.toFixed(2).replace('.', ',')} A`;
+          document.getElementById('rr-out-l1-label').textContent = 'I₁'; document.getElementById('rr-out-l1').textContent = `${i1.toFixed(2).replace('.', ',')} A`;
+          document.getElementById('rr-out-l2-label').textContent = 'I₂'; document.getElementById('rr-out-l2').textContent = `${i2.toFixed(2).replace('.', ',')} A`;
+          document.getElementById('rr-p-r1-txt').textContent = `R₁ = ${r1} Ω`;
+          document.getElementById('rr-p-r2-txt').textContent = `R₂ = ${r2} Ω`;
+          document.getElementById('rr-p-i1-txt').textContent = `I₁ = ${i1.toFixed(2).replace('.', ',')} A`;
+          document.getElementById('rr-p-i2-txt').textContent = `I₂ = ${i2.toFixed(2).replace('.', ',')} A`;
+          document.getElementById('rr-p-v-txt').textContent = `V = ${v} V • I_tot = ${it.toFixed(2).replace('.', ',')} A`;
+        }
+      }
+
+      function updateKirchhoff() {
+        const i1 = Number(document.getElementById('kir-i1').value), i2 = Number(document.getElementById('kir-i2').value), io = i1 + i2;
+        simState.kirI1 = i1; simState.kirI2 = i2; simState.kirIo = io;
+        document.getElementById('kir-i1-val').textContent = `${i1.toFixed(1).replace('.', ',')} A`;
+        document.getElementById('kir-i2-val').textContent = `${i2.toFixed(1).replace('.', ',')} A`;
+        document.getElementById('kir-out-io').textContent = `${io.toFixed(1).replace('.', ',')} A`;
+        document.getElementById('kir-svg-i1').textContent = `I₁ = ${i1.toFixed(1).replace('.', ',')} A`;
+        document.getElementById('kir-svg-i2').textContent = `I₂ = ${i2.toFixed(1).replace('.', ',')} A`;
+        document.getElementById('kir-svg-io').textContent = `I_keluar = ${io.toFixed(1).replace('.', ',')} A`;
+      }
+
+      function updateKirchhoff2() {
+        const e1 = Number(document.getElementById('kvl-e1').value);
+        const e2 = Number(document.getElementById('kvl-e2').value);
+        const r1 = Number(document.getElementById('kvl-r1').value);
+        const r2 = Number(document.getElementById('kvl-r2').value);
+        const isOpp = simState.kvlMode === 'opp';
+        const netE = isOpp ? (e1 - e2) : (e1 + e2); // + means clockwise
+        const rt = r1 + r2;
+        const i = netE / rt; // signed
+        const absI = Math.abs(i);
+        const v1 = absI * r1, v2 = absI * r2;
+        simState.kvlI = i;
+
+        document.getElementById('kvl-e1-val').textContent = `${e1} V`;
+        document.getElementById('kvl-e2-val').textContent = `${e2} V`;
+        document.getElementById('kvl-r1-val').textContent = `${r1} Ω`;
+        document.getElementById('kvl-r2-val').textContent = `${r2} Ω`;
+        document.getElementById('kvl-svg-e1v').textContent = `${e1} V`;
+        document.getElementById('kvl-svg-e2v').textContent = `${e2} V`;
+        document.getElementById('kvl-svg-r1').textContent = `R₁ = ${r1} Ω`;
+        document.getElementById('kvl-svg-r2').textContent = `R₂ = ${r2} Ω`;
+        document.getElementById('kvl-svg-v1').textContent = `V₁ = ${v1.toFixed(2).replace('.', ',')} V`;
+        document.getElementById('kvl-svg-v2').textContent = `V₂ = ${v2.toFixed(2).replace('.', ',')} V`;
+        document.getElementById('kvl-svg-i').textContent = `I = ${absI.toFixed(2).replace('.', ',')} A`;
+        document.getElementById('kvl-out-i').textContent = `I = ${absI.toFixed(2).replace('.', ',')} A`;
+        document.getElementById('kvl-svg-dir').textContent = Math.abs(netE) < 0.01 ? '● Berhenti' : (netE > 0 ? '↻ Searah' : '↺ Berlawanan');
+        document.getElementById('kvl-eq-text').textContent = `ΣE − (V₁ + V₂) = ${Math.abs(netE).toFixed(2).replace('.', ',')} − (${v1.toFixed(2).replace('.', ',')} + ${v2.toFixed(2).replace('.', ',')}) = 0,00 V ✓`;
+
+        // Update E2 battery symbol orientation
+        const bt = document.getElementById('kvl-e2-bar-top'), bb = document.getElementById('kvl-e2-bar-bot');
+        const st = document.getElementById('kvl-e2-sign-top'), sb = document.getElementById('kvl-e2-sign-bot');
+        if (isOpp) {
+          bt.setAttribute('x1', '384'); bt.setAttribute('x2', '420'); bt.setAttribute('stroke-width', '3');
+          bb.setAttribute('x1', '392'); bb.setAttribute('x2', '412'); bb.setAttribute('stroke-width', '5.5');
+          st.textContent = '+'; st.setAttribute('fill', '#dc2626');
+          sb.textContent = '−'; sb.setAttribute('fill', '#2563eb');
+        } else {
+          bt.setAttribute('x1', '392'); bt.setAttribute('x2', '412'); bt.setAttribute('stroke-width', '5.5');
+          bb.setAttribute('x1', '384'); bb.setAttribute('x2', '420'); bb.setAttribute('stroke-width', '3');
+          st.textContent = '−'; st.setAttribute('fill', '#2563eb');
+          sb.textContent = '+'; sb.setAttribute('fill', '#dc2626');
+        }
+      }
+
+      function updateKirchhoff2M() {
+        const e1 = Number(document.getElementById('kvl2-e1').value);
+        const e2 = Number(document.getElementById('kvl2-e2').value);
+        const r1 = Number(document.getElementById('kvl2-r1').value);
+        const r2 = Number(document.getElementById('kvl2-r2').value);
+        const r3 = Number(document.getElementById('kvl2-r3').value);
+
+        // Solve: (r1+r2) I1 + r2 I2 = e1 ; r2 I1 + (r2+r3) I2 = e2
+        const det = (r1 + r2) * (r2 + r3) - r2 * r2;
+        const i1 = (e1 * (r2 + r3) - e2 * r2) / det;
+        const i2 = (e2 * (r1 + r2) - e1 * r2) / det;
+        const i3 = i1 + i2;
+        simState.kvl2I1 = i1; simState.kvl2I2 = i2; simState.kvl2I3 = i3;
+
+        document.getElementById('kvl2-e1-val').textContent = `${e1} V`;
+        document.getElementById('kvl2-e2-val').textContent = `${e2} V`;
+        document.getElementById('kvl2-r1-val').textContent = `${r1} Ω`;
+        document.getElementById('kvl2-r2-val').textContent = `${r2} Ω`;
+        document.getElementById('kvl2-r3-val').textContent = `${r3} Ω`;
+        document.getElementById('kvl2-svg-e1').textContent = `${e1}V`;
+        document.getElementById('kvl2-svg-e2').textContent = `${e2}V`;
+        document.getElementById('kvl2-svg-r1').textContent = `R₁ = ${r1} Ω`;
+        document.getElementById('kvl2-svg-r2').textContent = `R₂ = ${r2} Ω`;
+        document.getElementById('kvl2-svg-r3').textContent = `R₃ = ${r3} Ω`;
+
+        const fmt = (v) => v.toFixed(2).replace('.', ',');
+        document.getElementById('kvl2-svg-i1').textContent = `I₁ = ${fmt(i1)} A`;
+        document.getElementById('kvl2-svg-i2').textContent = `I₂ = ${fmt(i2)} A`;
+        document.getElementById('kvl2-svg-i3').textContent = `I₃ = ${fmt(i3)} A`;
+        document.getElementById('kvl2-out-i1').textContent = `${fmt(i1)} A`;
+        document.getElementById('kvl2-out-i2').textContent = `${fmt(i2)} A`;
+        document.getElementById('kvl2-out-i3').textContent = `${fmt(i3)} A`;
+        const res1 = e1 - i1 * r1 - i3 * r2;
+        const res2 = e2 - i2 * r3 - i3 * r2;
+        document.getElementById('kvl2-eq-l1').textContent = `Loop I:  ${fmt(e1)} − (${fmt(i1)}×${r1}) − (${fmt(i3)}×${r2}) = ${fmt(Math.abs(res1))} V ✓`;
+        document.getElementById('kvl2-eq-l2').textContent = `Loop II: ${fmt(e2)} − (${fmt(i2)}×${r3}) − (${fmt(i3)}×${r2}) = ${fmt(Math.abs(res2))} V ✓`;
+      }
+
+      function updateGgl() {
+        const e = Number(document.getElementById('ggl-e').value), r = Number(document.getElementById('ggl-r').value), rl = Number(document.getElementById('ggl-rl').value);
+        const i = e / (rl + r), vj = e - i * r;
+        simState.gglI = i;
+        document.getElementById('ggl-e-val').textContent = `${e} V`; document.getElementById('ggl-r-val').textContent = `${r} Ω`; document.getElementById('ggl-rl-val').textContent = `${rl} Ω`;
+        document.getElementById('ggl-out-i').textContent = `${i.toFixed(2).replace('.', ',')} A`;
+        document.getElementById('ggl-out-vj').textContent = `${vj.toFixed(2).replace('.', ',')} V`;
+        document.getElementById('ggl-svg-e').textContent = `E = ${e} V`; document.getElementById('ggl-svg-r').textContent = `r = ${r} Ω`;
+        document.getElementById('ggl-svg-rl').textContent = `R = ${rl} Ω`;
+        document.getElementById('ggl-svg-vj').textContent = `V_jepit = ${vj.toFixed(2).replace('.', ',')} V • I = ${i.toFixed(2).replace('.', ',')} A`;
+      }
+
+      let lastTs = 0;
+      function animateCurrents(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        const sp = (iVal) => Math.min(0.55, Math.max(0.03, iVal * 0.048));
+
+        // Ohm loop
+        pOhm.phase += dt * sp(simState.ohmI) * flowDir;
+        pOhm.dots.forEach((c, idx) => {
+          const [x, y] = samplePolyline(pOhm.pts, pOhm.phase + idx / pOhm.dots.length);
+          c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1));
+        });
+
+        // Wire electrons (always left→right drift from − to +)
+        wireElectrons.forEach((wObj) => {
+          wObj.u = (wObj.u + dt * simState.wireSpeed) % 1;
+          const x = simState.wireX0 + wObj.u * simState.wireW;
+          const jit = Math.sin(ts * 0.012 + wObj.jitterPhase) * 2.2;
+          const y = simState.wireY0 + 8 + wObj.v * Math.max(12, simState.wireH - 16) + jit;
+          wObj.el.setAttribute('cx', x.toFixed(1));
+          wObj.el.setAttribute('cy', y.toFixed(1));
+        });
+
+        // Seri & Paralel
+        if (rrMode === 'seri') {
+          pRrSeri.phase += dt * sp(simState.rrSeriI) * flowDir;
+          pRrSeri.dots.forEach((c, idx) => {
+            const [x, y] = samplePolyline(pRrSeri.pts, pRrSeri.phase + idx / pRrSeri.dots.length);
+            c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1));
+          });
+        } else {
+          pRrTrunk.phase += dt * sp(simState.rrParIt) * 0.9 * flowDir;
+          pRrTrunk.dotsL.forEach((c, idx) => {
+            const [x, y] = samplePolyline(pRrTrunk.pts, pRrTrunk.phase + idx / pRrTrunk.dotsL.length);
+            c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1));
+          });
+          pRrTrunk.dotsR.forEach((c, idx) => {
+            const [x, y] = samplePolyline(pRrTrunk.ptsR, pRrTrunk.phase + idx / pRrTrunk.dotsR.length);
+            c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1));
+          });
+          pRrB1.phase += dt * sp(simState.rrParI1) * 0.72 * flowDir;
+          pRrB1.dots.forEach((c, idx) => {
+            const [x, y] = samplePolyline(pRrB1.pts, pRrB1.phase + idx / pRrB1.dots.length);
+            c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1));
+          });
+          pRrB2.phase += dt * sp(simState.rrParI2) * 0.95 * flowDir;
+          pRrB2.dots.forEach((c, idx) => {
+            const [x, y] = samplePolyline(pRrB2.pts, pRrB2.phase + idx / pRrB2.dots.length);
+            c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1));
+          });
+        }
+
+        // Kirchhoff junction
+        pKir1.phase += dt * simState.kirI1 * 0.10;
+        pKir1.dots.forEach((c, idx) => {
+          const [x, y] = samplePolyline(pKir1.pts, pKir1.phase + idx / pKir1.dots.length);
+          c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1));
+        });
+        pKir2.phase += dt * simState.kirI2 * 0.10;
+        pKir2.dots.forEach((c, idx) => {
+          const [x, y] = samplePolyline(pKir2.pts, pKir2.phase + idx / pKir2.dots.length);
+          c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1));
+        });
+        pKirO.phase += dt * simState.kirIo * 0.10;
+        pKirO.dots.forEach((c, idx) => {
+          const [x, y] = samplePolyline(pKirO.pts, pKirO.phase + idx / pKirO.dots.length);
+          c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1));
+        });
+
+        // GGL closed loop
+        pGgl.phase += dt * sp(simState.gglI) * flowDir;
+        pGgl.dots.forEach((c, idx) => {
+          const [x, y] = samplePolyline(pGgl.pts, pGgl.phase + idx / pGgl.dots.length);
+          c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1));
+        });
+
+        // Wheatstone bridge
+        pWsTop.phase += dt * sp(simState.wsI12) * 1.1;
+        pWsTop.dots.forEach((c, idx) => {
+          const [x, y] = samplePolyline(pWsTop.pts, pWsTop.phase + idx / pWsTop.dots.length);
+          c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1));
+        });
+        pWsBot.phase += dt * sp(simState.wsI34) * 1.1;
+        pWsBot.dots.forEach((c, idx) => {
+          const [x, y] = samplePolyline(pWsBot.pts, pWsBot.phase + idx / pWsBot.dots.length);
+          c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1));
+        });
+        if (simState.wsIg !== 0) {
+          const gDir = simState.wsIg > 0 ? 1 : -1;
+          const gSp = Math.min(0.8, Math.max(0.08, Math.abs(simState.wsIg) * 0.008));
+          pWsMid.phase += dt * gSp * gDir;
+          pWsMid.dots.forEach((c, idx) => {
+            const [x, y] = samplePolyline(pWsMid.pts, pWsMid.phase + idx / pWsMid.dots.length);
+            c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1));
+          });
+        }
+
+        // Kirchhoff II loop
+        if (Math.abs(simState.kvlI) > 0.005) {
+          pKvl.phase += dt * sp(Math.abs(simState.kvlI)) * (simState.kvlI >= 0 ? 1 : -1) * flowDir;
+        }
+        pKvl.dots.forEach((c, idx) => {
+          const [x, y] = samplePolyline(pKvl.pts, pKvl.phase + idx / pKvl.dots.length);
+          c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1));
+        });
+
+        // Kirchhoff II 2-Loop
+        if (Math.abs(simState.kvl2I1) > 0.005) pKvl2L.phase += dt * sp(Math.abs(simState.kvl2I1)) * 1.1 * (simState.kvl2I1 >= 0 ? 1 : -1) * flowDir;
+        pKvl2L.dots.forEach((c, idx) => { const [x, y] = samplePolyline(pKvl2L.pts, pKvl2L.phase + idx / pKvl2L.dots.length); c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1)); });
+        if (Math.abs(simState.kvl2I2) > 0.005) pKvl2R.phase += dt * sp(Math.abs(simState.kvl2I2)) * 1.1 * (simState.kvl2I2 >= 0 ? 1 : -1) * flowDir;
+        pKvl2R.dots.forEach((c, idx) => { const [x, y] = samplePolyline(pKvl2R.pts, pKvl2R.phase + idx / pKvl2R.dots.length); c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1)); });
+        if (Math.abs(simState.kvl2I3) > 0.005) pKvl2M.phase += dt * sp(Math.abs(simState.kvl2I3)) * 1.8 * (simState.kvl2I3 >= 0 ? 1 : -1) * flowDir;
+        pKvl2M.dots.forEach((c, idx) => { const [x, y] = samplePolyline(pKvl2M.pts, pKvl2M.phase + idx / pKvl2M.dots.length); c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1)); });
+
+        requestAnimationFrame(animateCurrents);
+      }
+      function updateWheatstone() {
+        const r1 = Number(document.getElementById('ws-r1').value);
+        const r2 = Number(document.getElementById('ws-r2').value);
+        const r3 = Number(document.getElementById('ws-r3').value);
+        const r4 = Number(document.getElementById('ws-r4').value);
+        const v  = Number(document.getElementById('ws-v').value);
+        document.getElementById('ws-r1-val').textContent = `${r1} Ω`;
+        document.getElementById('ws-r2-val').textContent = `${r2} Ω`;
+        document.getElementById('ws-r3-val').textContent = `${r3} Ω`;
+        document.getElementById('ws-r4-val').textContent = `${r4} Ω`;
+        document.getElementById('ws-v-val').textContent  = `${v} V`;
+        document.getElementById('ws-svg-r1').textContent = `R₁ = ${r1} Ω`;
+        document.getElementById('ws-svg-r2').textContent = `R₂ = ${r2} Ω`;
+        document.getElementById('ws-svg-r3').textContent = `R₃ = ${r3} Ω`;
+        document.getElementById('ws-svg-r4').textContent = `R₄ = ${r4} Ω`;
+        document.getElementById('ws-svg-v').textContent  = `V = ${v} V`;
+
+        const lhs = r1 * r4, rhs = r2 * r3;
+        const vB = v * (r2 / (r1 + r2));
+        const vD = v * (r4 / (r3 + r4));
+        const vBD = vB - vD; // + means B > D, current flows B -> D
+        const rg = 50; // assumed galvanometer resistance 50 Ohm
+        const ig_mA = (vBD / rg) * 1000;
+        const balanced = Math.abs(vBD) < 0.01;
+
+        simState.wsI12 = v / (r1 + r2);
+        simState.wsI34 = v / (r3 + r4);
+        simState.wsIg = balanced ? 0 : ig_mA;
+
+        document.getElementById('ws-out-l').textContent = `${lhs} Ω²`;
+        document.getElementById('ws-out-r').textContent = `${rhs} Ω²`;
+        document.getElementById('ws-out-vbd').textContent = `${vBD.toFixed(2).replace('.', ',')} V`;
+        document.getElementById('ws-out-ig').textContent = `${ig_mA.toFixed(1).replace('.', ',')} mA`;
+
+        const badge = document.getElementById('ws-status-badge');
+        if (balanced) {
+          badge.textContent = '✓ Setimbang (I_G = 0)';
+          badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200';
+        } else {
+          const dirTxt = vBD > 0 ? 'B → D' : 'D → B';
+          badge.textContent = `Tak Setimbang (${dirTxt})`;
+          badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200';
+        }
+
+        // Rotate galvanometer needle (-55..+55 deg)
+        const angle = Math.max(-55, Math.min(55, ig_mA * 0.45));
+        document.getElementById('ws-needle').setAttribute('transform', `rotate(${angle.toFixed(1)} 250 126)`);
+        // Show/hide middle bridge particles
+        pWsMid.dots.forEach(c => c.setAttribute('opacity', balanced ? '0' : '1'));
+      }
+
+      const APPLIANCE_CATALOG = [
+        { name: 'Lampu LED', watt: 10, defHrs: 10 },
+        { name: 'Lampu Pijar', watt: 60, defHrs: 8 },
+        { name: 'Kipas Angin', watt: 60, defHrs: 8 },
+        { name: 'Laptop / PC', watt: 65, defHrs: 6 },
+        { name: 'TV LED 43"', watt: 80, defHrs: 5 },
+        { name: 'Kulkas 2 Pintu', watt: 150, defHrs: 24 },
+        { name: 'Pompa Air', watt: 250, defHrs: 2 },
+        { name: 'Mesin Cuci', watt: 350, defHrs: 1.5 },
+        { name: 'Rice Cooker', watt: 400, defHrs: 2 },
+        { name: 'AC ½ PK', watt: 450, defHrs: 8 },
+        { name: 'AC 1 PK', watt: 750, defHrs: 8 },
+        { name: 'Setrika Listrik', watt: 1000, defHrs: 1 },
+        { name: 'Water Heater', watt: 1200, defHrs: 1 }
+      ];
+      const DEFAULT_DEVICES = [
+        { name: 'Lampu LED', watt: 10, qty: 4, hrs: 10 },
+        { name: 'Kulkas 2 Pintu', watt: 150, qty: 1, hrs: 24 },
+        { name: 'AC ½ PK', watt: 450, qty: 1, hrs: 8 }
+      ];
+      let activeDevices = JSON.parse(JSON.stringify(DEFAULT_DEVICES));
+
+      function populateApplianceCatalog() {
+        const sel = document.getElementById('day-catalog');
+        sel.innerHTML = APPLIANCE_CATALOG.map((a, i) => `<option value="${i}">${a.name} (${a.watt.toLocaleString('id-ID')} W)</option>`).join('');
+        sel.addEventListener('change', () => {
+          const a = APPLIANCE_CATALOG[Number(sel.value)];
+          document.getElementById('day-add-watt').value = a.watt;
+          document.getElementById('day-add-hrs').value = a.defHrs;
+        });
+        document.getElementById('day-add-watt').value = APPLIANCE_CATALOG[0].watt;
+        document.getElementById('day-add-hrs').value = APPLIANCE_CATALOG[0].defHrs;
+      }
+
+      function updateDaya() {
+        const tariff = Number(document.getElementById('day-tariff').value) || 1500;
+        const tbody = document.getElementById('day-device-tbody');
+        const emptyMsg = document.getElementById('day-empty-msg');
+        let totWatt = 0, totKwh = 0, totRp = 0;
+
+        if (!activeDevices.length) {
+          tbody.innerHTML = '';
+          emptyMsg.classList.remove('hidden');
+        } else {
+          emptyMsg.classList.add('hidden');
+          tbody.innerHTML = activeDevices.map((d, idx) => {
+            const devWatt = d.watt * d.qty;
+            const devKwh = (devWatt / 1000) * d.hrs * 30;
+            const devRp = Math.round(devKwh * tariff);
+            totWatt += devWatt; totKwh += devKwh; totRp += devRp;
+            return `<tr class="hover:bg-slate-50">
+              <td class="px-3 py-2.5 font-semibold text-slate-900">${d.name}</td>
+              <td class="px-3 py-2.5 text-center text-xs font-bold text-indigo-700">${d.watt.toLocaleString('id-ID')} W</td>
+              <td class="px-3 py-2.5 text-center">
+                <div class="inline-flex items-center gap-1.5">
+                  <button type="button" data-dev-dec="${idx}" class="w-6 h-6 rounded-md bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs">−</button>
+                  <span class="min-w-[1.5rem] text-center font-bold text-slate-800">${d.qty}</span>
+                  <button type="button" data-dev-inc="${idx}" class="w-6 h-6 rounded-md bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold text-xs">+</button>
+                </div>
+              </td>
+              <td class="px-3 py-2.5 text-center">
+                <input type="number" min="0.5" max="24" step="0.5" value="${d.hrs}" data-dev-hrs="${idx}" class="w-16 text-center rounded-lg border border-slate-300 px-1.5 py-1 text-xs font-semibold" />
+              </td>
+              <td class="px-3 py-2.5 text-right font-semibold text-sky-800">${devWatt.toLocaleString('id-ID')} W</td>
+              <td class="px-3 py-2.5 text-right font-semibold text-indigo-800">${devKwh.toFixed(1).replace('.', ',')}</td>
+              <td class="px-3 py-2.5 text-right font-bold text-emerald-800">Rp ${devRp.toLocaleString('id-ID')}</td>
+              <td class="px-3 py-2.5 text-center"><button type="button" data-dev-del="${idx}" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold" title="Hapus">✕</button></td>
+            </tr>`;
+          }).join('');
+
+          tbody.querySelectorAll('[data-dev-inc]').forEach(b => b.addEventListener('click', () => { activeDevices[Number(b.dataset.devInc)].qty++; updateDaya(); }));
+          tbody.querySelectorAll('[data-dev-dec]').forEach(b => b.addEventListener('click', () => {
+            const i = Number(b.dataset.devDec);
+            if (activeDevices[i].qty > 1) activeDevices[i].qty--;
+            else activeDevices.splice(i, 1);
+            updateDaya();
+          }));
+          tbody.querySelectorAll('[data-dev-del]').forEach(b => b.addEventListener('click', () => { activeDevices.splice(Number(b.dataset.devDel), 1); updateDaya(); }));
+          tbody.querySelectorAll('[data-dev-hrs]').forEach(inp => inp.addEventListener('input', () => {
+            const v = Math.max(0, Math.min(24, parseFloat(inp.value) || 0));
+            activeDevices[Number(inp.dataset.devHrs)].hrs = v;
+            updateDaya();
+          }));
+        }
+
+        document.getElementById('day-out-watt').textContent = `${totWatt.toLocaleString('id-ID')} W`;
+        document.getElementById('day-out-kwh').textContent = `${totKwh.toFixed(1).replace('.', ',')} kWh`;
+        document.getElementById('day-out-rp').textContent = `Rp ${totRp.toLocaleString('id-ID')}`;
+        document.getElementById('day-svg-watt').textContent = `${totWatt.toLocaleString('id-ID')} W`;
+        document.getElementById('day-svg-kwh').textContent = `${totKwh.toFixed(1).replace('.', ',')} kWh / bln`;
+        document.getElementById('day-svg-rp').textContent = `Rp ${totRp.toLocaleString('id-ID')} / bulan`;
+        const pulseDur = totWatt > 0 ? Math.max(0.28, Math.min(2.2, 600 / Math.max(120, totWatt))) : 99;
+        document.getElementById('day-pulse-line').style.animationDuration = `${pulseDur.toFixed(2)}s`;
+      }
+
+      function renderPractice() {
+        const c = document.getElementById('practice-list');
+        c.innerHTML = PRACTICE_PROBLEMS.map((p, i) => `<div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3"><div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-500">Soal ${i + 1}</span><span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${p.level === 'Dasar' ? 'bg-emerald-50 text-emerald-700' : p.level === 'Menengah' ? 'bg-indigo-50 text-indigo-700' : 'bg-amber-50 text-amber-700'}">${p.level}</span></div><p class="text-sm text-slate-800 leading-relaxed">${p.q}</p><div class="flex items-center gap-2"><input type="number" step="any" data-prac-input="${i}" placeholder="Jawaban (${p.unit})" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-600" /><button type="button" data-prac-check="${i}" class="px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-bold">Cek</button><button type="button" data-prac-toggle="${i}" class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700">Pembahasan</button></div><div id="prac-fb-${i}" class="hidden text-sm font-semibold"></div><div id="prac-sol-${i}" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-700">${p.sol}</div></div>`).join('');
+        c.querySelectorAll('[data-prac-check]').forEach(btn => btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.pracCheck), val = parseFloat(c.querySelector(`[data-prac-input="${i}"]`).value), fb = document.getElementById(`prac-fb-${i}`), p = PRACTICE_PROBLEMS[i];
+          if (isNaN(val)) { fb.textContent = 'Masukkan angka terlebih dahulu.'; fb.className = 'text-sm font-semibold text-amber-700'; return; }
+          if (Math.abs(val - p.answer) <= p.tol) { fb.textContent = `✓ Benar! (${p.answer} ${p.unit})`; fb.className = 'text-sm font-semibold text-emerald-700'; }
+          else { fb.textContent = '✕ Belum tepat. Periksa kembali atau buka Pembahasan.'; fb.className = 'text-sm font-semibold text-rose-600'; }
+        }));
+        c.querySelectorAll('[data-prac-toggle]').forEach(btn => btn.addEventListener('click', () => document.getElementById(`prac-sol-${btn.dataset.pracToggle}`).classList.toggle('hidden')));
+      }
+
+      function renderQuiz() {
+        const s = getCurrentStudent(), ans = s ? (s.quizAnswers || {}) : {}, score = calcQuizScore(s);
+        document.getElementById('quiz-score-pill').textContent = `Skor: ${score.correct}/${QUIZ_ITEMS.length}`;
+        const list = document.getElementById('quiz-list');
+        list.innerHTML = QUIZ_ITEMS.map((item, qi) => {
+          const picked = ans[qi];
+          return `<div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3"><div class="font-bold text-slate-900">${qi + 1}. ${item.q}</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${item.opts.map((opt, oi) => {
+            let cls = 'border-slate-200 hover:border-indigo-400 bg-white text-slate-700';
+            if (picked !== undefined) { if (oi === item.correct) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold'; else if (oi === Number(picked)) cls = 'border-rose-400 bg-rose-50 text-rose-900'; }
+            return `<button type="button" data-quiz-q="${qi}" data-quiz-o="${oi}" class="text-left px-4 py-2.5 rounded-xl border text-sm transition ${cls}">${opt}</button>`;
+          }).join('')}</div>${picked !== undefined ? `<div class="text-xs rounded-xl p-3 bg-indigo-50 border border-indigo-200 text-indigo-950"><strong>Penjelasan:</strong> ${item.exp}</div>` : ''}</div>`;
+        }).join('');
+        list.querySelectorAll('[data-quiz-q]').forEach(btn => btn.addEventListener('click', () => {
+          if (!session || session.role !== 'siswa') { showToast('Masuk sebagai siswa untuk menyimpan skor.'); return; }
+          const st = getCurrentStudent(); st.quizAnswers[Number(btn.dataset.quizQ)] = Number(btn.dataset.quizO);
+          if (Object.keys(st.quizAnswers).length === QUIZ_ITEMS.length && !st.completed.includes('kuis')) st.completed.push('kuis');
+          safeSet(STORAGE_STUDENTS, students); renderQuiz(); renderHome();
+        }));
+      }
+
+      function getFilteredStudents() {
+        const q = (document.getElementById('guru-search').value || '').toLowerCase().trim(), k = document.getElementById('guru-filter-kelas').value;
+        return students.filter(s => (!q || s.name.toLowerCase().includes(q) || s.nis.toLowerCase().includes(q)) && (!k || s.kelas === k));
+      }
+      function renderGuru() {
+        const list = getFilteredStudents(), total = students.length;
+        const avgPct = total ? Math.round(students.reduce((a, s) => a + (s.completed.length / MODULES.length) * 100, 0) / total) : 0;
+        const allDone = students.filter(s => s.completed.length === MODULES.length).length;
+        const ql = students.filter(s => calcQuizScore(s).answered > 0);
+        const avgQ = ql.length ? Math.round(ql.reduce((a, s) => a + (calcQuizScore(s).correct / QUIZ_ITEMS.length) * 100, 0) / ql.length) : 0;
+        document.getElementById('kpi-total').textContent = String(total); document.getElementById('kpi-progress').textContent = `${avgPct}%`;
+        document.getElementById('kpi-done').textContent = String(allDone); document.getElementById('kpi-quiz').textContent = `${avgQ}%`;
+        const tbody = document.getElementById('guru-table-body');
+        if (!list.length) { tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-500">Tidak ada data siswa.</td></tr>'; return; }
+        tbody.innerHTML = list.map(s => {
+          const q = calcQuizScore(s), pct = Math.round((s.completed.length / MODULES.length) * 100);
+          return `<tr class="hover:bg-slate-50"><td class="px-4 py-3 font-semibold text-slate-900">${s.name}</td><td class="px-4 py-3 text-slate-600">${s.kelas}</td><td class="px-4 py-3 font-mono text-xs text-slate-600">${s.nis}</td><td class="px-4 py-3"><div class="flex items-center gap-2"><div class="w-24 h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-indigo-600" style="width:${pct}%"></div></div><span class="text-xs font-semibold">${s.completed.length}/${MODULES.length}</span></div></td><td class="px-4 py-3 font-semibold text-slate-700">${q.answered ? `${q.correct}/${QUIZ_ITEMS.length}` : 'Belum'}</td><td class="px-4 py-3 text-right space-x-2"><button type="button" data-detail="${s.nis}" class="text-xs font-semibold text-indigo-700 hover:underline">Detail</button><button type="button" data-del="${s.nis}" class="text-xs font-semibold text-rose-600 hover:underline">Hapus</button></td></tr>`;
+        }).join('');
+        tbody.querySelectorAll('[data-detail]').forEach(btn => btn.addEventListener('click', () => {
+          const st = students.find(x => x.nis === btn.dataset.detail); if (!st) return; const q = calcQuizScore(st);
+          document.getElementById('detail-modal-title').textContent = `${st.name} (${st.kelas})`;
+          document.getElementById('detail-modal-body').innerHTML = `<div><strong>NIS:</strong> ${st.nis}</div><div><strong>Progres:</strong> ${st.completed.length}/${MODULES.length}</div><div><strong>Kuis:</strong> ${q.answered ? `${q.correct}/${QUIZ_ITEMS.length}` : 'Belum mengerjakan'}</div><div class="pt-2 border-t border-slate-200 space-y-1">${MODULES.map(m => `<div class="flex justify-between"><span>${m.title}</span><span class="font-semibold ${st.completed.includes(m.id) ? 'text-emerald-700' : 'text-slate-400'}">${st.completed.includes(m.id) ? 'Selesai' : 'Belum'}</span></div>`).join('')}</div>`;
+          document.getElementById('detail-modal').classList.remove('hidden'); document.getElementById('detail-modal').classList.add('flex');
+        }));
+        tbody.querySelectorAll('[data-del]').forEach(btn => btn.addEventListener('click', () => {
+          students = students.filter(x => x.nis !== btn.dataset.del); safeSet(STORAGE_STUDENTS, students); renderGuru(); showToast('Data siswa dihapus.');
+        }));
+      }
+
+      function buildRows() {
+        const header = ['Nama', 'Kelas', 'NIS', 'Modul Selesai', 'Total Modul', 'Persentase', 'Skor Kuis'];
+        const rows = getFilteredStudents().map(s => { const q = calcQuizScore(s); return [s.name, s.kelas, s.nis, s.completed.length, MODULES.length, `${Math.round((s.completed.length / MODULES.length) * 100)}%`, q.answered ? `${q.correct}/${QUIZ_ITEMS.length}` : 'Belum']; });
+        return { header, rows };
+      }
+      function buildCSV() { const { header, rows } = buildRows(); const esc = v => `"${String(v).replace(/"/g, '""')}"`; return [header.map(esc).join(','), ...rows.map(r => r.map(esc).join(','))].join('\n'); }
+      function buildTSV() { const { header, rows } = buildRows(); return [header.join('\t'), ...rows.map(r => r.join('\t'))].join('\n'); }
+      function buildXLSHTML() { const { header, rows } = buildRows(); return `<table border="1" style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:12px;"><thead><tr style="background:#4338ca;color:#fff;">${header.map(h => `<th style="padding:6px 10px;">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td style="padding:6px 10px;">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }
+      function downloadBlob(c, m, f) { try { const b = new Blob([c], { type: m }), u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = f; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000); showToast(`Mengunduh ${f}`); } catch (e) { showToast('Unduhan otomatis diblokir — silakan gunakan Salin.'); } }
+      function copyText(t) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => showToast('Disalin!')).catch(() => fallbackCopy(t)); else fallbackCopy(t); }
+      function fallbackCopy(t) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); showToast('Disalin!'); } catch (e) { showToast('Gagal menyalin.'); } ta.remove(); }
+      function openExportModal(mode) {
+        currentExportMode = mode;
+        const ta = document.getElementById('export-textarea'), prev = document.getElementById('export-table-preview'), title = document.getElementById('export-modal-title'), cb = document.getElementById('export-copy-btn');
+        if (mode === 'csv') { title.textContent = 'Ekspor Laporan CSV'; ta.value = buildCSV(); ta.classList.remove('hidden'); prev.classList.add('hidden'); cb.textContent = 'Salin CSV'; }
+        else { title.textContent = 'Ekspor Laporan Excel (XLS)'; prev.innerHTML = buildXLSHTML(); prev.classList.remove('hidden'); ta.classList.add('hidden'); cb.textContent = 'Salin Tabel (Excel)'; }
+        document.getElementById('export-modal').classList.remove('hidden'); document.getElementById('export-modal').classList.add('flex');
+      }
+
+      // Bindings
+      populateClassSelects(); applyScale(safeGet(STORAGE_SCALE, '16'));
+      document.querySelectorAll('.scale-btn').forEach(b => b.addEventListener('click', () => applyScale(b.dataset.scale)));
+      document.getElementById('tab-login-siswa').addEventListener('click', () => { document.getElementById('form-login-siswa').classList.remove('hidden'); document.getElementById('form-login-guru').classList.add('hidden'); document.getElementById('tab-login-siswa').classList.add('bg-white', 'text-indigo-700', 'shadow-sm'); document.getElementById('tab-login-guru').classList.remove('bg-white', 'text-indigo-700', 'shadow-sm'); });
+      document.getElementById('tab-login-guru').addEventListener('click', () => { document.getElementById('form-login-guru').classList.remove('hidden'); document.getElementById('form-login-siswa').classList.add('hidden'); document.getElementById('tab-login-guru').classList.add('bg-white', 'text-indigo-700', 'shadow-sm'); document.getElementById('tab-login-siswa').classList.remove('bg-white', 'text-indigo-700', 'shadow-sm'); });
+      document.getElementById('form-login-siswa').addEventListener('submit', e => { e.preventDefault(); const n = document.getElementById('input-siswa-nama').value.trim(), k = document.getElementById('input-siswa-kelas').value, nis = document.getElementById('input-siswa-nis').value.trim(); if (!n || !nis) return; session = { role: 'siswa', name: n, kelas: k, nis }; safeSet(STORAGE_SESSION, session); getCurrentStudent(); updateAuthUI(); });
+      document.getElementById('form-login-guru').addEventListener('submit', e => { e.preventDefault(); const n = document.getElementById('input-guru-nama').value.trim() || 'Pak Khoir', c = document.getElementById('input-guru-kode').value.trim(), err = document.getElementById('login-guru-error'); if (c !== 'GURU123') { err.textContent = 'Kode akses salah. Gunakan GURU123.'; err.classList.remove('hidden'); return; } err.classList.add('hidden'); session = { role: 'guru', name: n }; safeSet(STORAGE_SESSION, session); updateAuthUI(); });
+      document.getElementById('btn-logout').addEventListener('click', () => { session = null; safeSet(STORAGE_SESSION, null); updateAuthUI(); });
+      document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchPage(b.dataset.page)));
+      document.querySelectorAll('.complete-btn').forEach(b => b.addEventListener('click', () => toggleComplete(b.dataset.complete)));
+      document.getElementById('btn-reset-progress').addEventListener('click', () => { if (!session || session.role !== 'siswa') return; const s = getCurrentStudent(); s.completed = []; s.quizAnswers = {}; safeSet(STORAGE_STUDENTS, students); renderHome(); renderQuiz(); showToast('Progres diatur ulang.'); });
+      ['ohm-v', 'ohm-r'].forEach(id => document.getElementById(id).addEventListener('input', updateOhm));
+      ['wire-mat', 'wire-l', 'wire-a'].forEach(id => document.getElementById(id).addEventListener(id === 'wire-mat' ? 'change' : 'input', updateWire));
+      document.querySelectorAll('.dir-btn').forEach(btn => btn.addEventListener('click', () => {
+        const isElec = btn.dataset.dir === 'elec';
+        flowDir = isElec ? -1 : 1;
+        document.querySelectorAll('.dir-btn').forEach(b => {
+          const active = b.dataset.dir === btn.dataset.dir;
+          b.classList.toggle('active', active);
+          b.classList.toggle('text-slate-600', !active);
+        });
+        setParticleColor(pOhm.dots, isElec);
+        setParticleColor(pRrSeri.dots, isElec);
+        setParticleColor(pRrTrunk.dotsL, isElec);
+        setParticleColor(pRrTrunk.dotsR, isElec);
+        setParticleColor(pRrB1.dots, isElec);
+        setParticleColor(pRrB2.dots, isElec);
+        setParticleColor(pGgl.dots, isElec);
+        setParticleColor(pKvl.dots, isElec);
+      }));
+      ['rr-r1', 'rr-r2', 'rr-v'].forEach(id => document.getElementById(id).addEventListener('input', updateRangkaianR));
+      document.getElementById('rr-tab-seri').addEventListener('click', () => { rrMode = 'seri'; document.getElementById('rr-svg-seri').classList.remove('hidden'); document.getElementById('rr-svg-paralel').classList.add('hidden'); document.getElementById('rr-tab-seri').classList.add('bg-white', 'text-indigo-700', 'shadow-sm'); document.getElementById('rr-tab-paralel').classList.remove('bg-white', 'text-indigo-700', 'shadow-sm'); updateRangkaianR(); });
+      document.getElementById('rr-tab-paralel').addEventListener('click', () => { rrMode = 'paralel'; document.getElementById('rr-svg-paralel').classList.remove('hidden'); document.getElementById('rr-svg-seri').classList.add('hidden'); document.getElementById('rr-tab-paralel').classList.add('bg-white', 'text-indigo-700', 'shadow-sm'); document.getElementById('rr-tab-seri').classList.remove('bg-white', 'text-indigo-700', 'shadow-sm'); updateRangkaianR(); });
+      ['kir-i1', 'kir-i2'].forEach(id => document.getElementById(id).addEventListener('input', updateKirchhoff));
+      ['kvl-e1', 'kvl-e2', 'kvl-r1', 'kvl-r2'].forEach(id => document.getElementById(id).addEventListener('input', updateKirchhoff2));
+      ['kvl2-e1', 'kvl2-e2', 'kvl2-r1', 'kvl2-r2', 'kvl2-r3'].forEach(id => document.getElementById(id).addEventListener('input', updateKirchhoff2M));
+      document.getElementById('kvl2-reset-btn').addEventListener('click', () => {
+        document.getElementById('kvl2-e1').value = 12;
+        document.getElementById('kvl2-e2').value = 8;
+        document.getElementById('kvl2-r1').value = 4;
+        document.getElementById('kvl2-r2').value = 4;
+        document.getElementById('kvl2-r3').value = 4;
+        updateKirchhoff2M();
+      });
+      document.getElementById('kvl-mode-opp').addEventListener('click', () => {
+        simState.kvlMode = 'opp';
+        document.getElementById('kvl-mode-opp').className = 'px-2.5 py-1 rounded-lg bg-white text-indigo-700 shadow-sm';
+        document.getElementById('kvl-mode-same').className = 'px-2.5 py-1 rounded-lg text-slate-600';
+        updateKirchhoff2();
+      });
+      document.getElementById('kvl-mode-same').addEventListener('click', () => {
+        simState.kvlMode = 'same';
+        document.getElementById('kvl-mode-same').className = 'px-2.5 py-1 rounded-lg bg-white text-indigo-700 shadow-sm';
+        document.getElementById('kvl-mode-opp').className = 'px-2.5 py-1 rounded-lg text-slate-600';
+        updateKirchhoff2();
+      });
+      ['ggl-e', 'ggl-r', 'ggl-rl'].forEach(id => document.getElementById(id).addEventListener('input', updateGgl));
+      ['ws-r1', 'ws-r2', 'ws-r3', 'ws-r4', 'ws-v'].forEach(id => document.getElementById(id).addEventListener('input', updateWheatstone));
+      document.getElementById('ws-auto-btn').addEventListener('click', () => {
+        const r1 = Number(document.getElementById('ws-r1').value), r2 = Number(document.getElementById('ws-r2').value), r3 = Number(document.getElementById('ws-r3').value);
+        const r4Ideal = Math.max(2, Math.min(20, Math.round((r2 * r3) / r1)));
+        document.getElementById('ws-r4').value = r4Ideal;
+        updateWheatstone();
+      });
+      document.getElementById('day-tariff').addEventListener('change', updateDaya);
+      document.getElementById('day-add-btn').addEventListener('click', () => {
+        const sel = document.getElementById('day-catalog');
+        const item = APPLIANCE_CATALOG[Number(sel.value)];
+        const watt = Math.max(1, Number(document.getElementById('day-add-watt').value) || item.watt);
+        const qty = Math.max(1, Math.round(Number(document.getElementById('day-add-qty').value) || 1));
+        const hrs = Math.max(0.5, Math.min(24, parseFloat(document.getElementById('day-add-hrs').value) || item.defHrs));
+        const exist = activeDevices.find(d => d.name === item.name && d.watt === watt && d.hrs === hrs);
+        if (exist) exist.qty += qty;
+        else activeDevices.push({ name: item.name, watt, qty, hrs });
+        updateDaya();
+        showToast(`${item.name} (${watt} W) ditambahkan.`);
+      });
+      document.getElementById('day-reset-btn').addEventListener('click', () => {
+        activeDevices = JSON.parse(JSON.stringify(DEFAULT_DEVICES));
+        updateDaya();
+        showToast('Daftar perangkat dikembalikan ke default.');
+      });
+      document.getElementById('guru-search').addEventListener('input', renderGuru);
+      document.getElementById('guru-filter-kelas').addEventListener('change', renderGuru);
+      document.getElementById('btn-export-csv').addEventListener('click', () => openExportModal('csv'));
+      document.getElementById('btn-export-xls').addEventListener('click', () => openExportModal('xls'));
+      document.getElementById('btn-download-xls').addEventListener('click', () => downloadBlob('\uFEFF' + buildXLSHTML(), 'application/vnd.ms-excel;charset=utf-8', 'Laporan_Listrik_Dinamis.xls'));
+      document.getElementById('btn-reset-demo').addEventListener('click', () => { students = JSON.parse(JSON.stringify(SEED_STUDENTS)); safeSet(STORAGE_STUDENTS, students); renderGuru(); showToast('Data contoh dikembalikan.'); });
+      document.getElementById('export-modal-close').addEventListener('click', () => { document.getElementById('export-modal').classList.add('hidden'); document.getElementById('export-modal').classList.remove('flex'); });
+      document.getElementById('export-copy-btn').addEventListener('click', () => copyText(currentExportMode === 'csv' ? buildCSV() : buildTSV()));
+      document.getElementById('export-download-btn').addEventListener('click', () => { if (currentExportMode === 'csv') downloadBlob('\uFEFF' + buildCSV(), 'text/csv;charset=utf-8', 'Laporan_Listrik_Dinamis.csv'); else downloadBlob('\uFEFF' + buildXLSHTML(), 'application/vnd.ms-excel;charset=utf-8', 'Laporan_Listrik_Dinamis.xls'); });
+      document.getElementById('detail-modal-close').addEventListener('click', () => { document.getElementById('detail-modal').classList.add('hidden'); document.getElementById('detail-modal').classList.remove('flex'); });
+
+      initParticles(); populateApplianceCatalog(); updateWire(); updateOhm(); updateRangkaianR(); updateKirchhoff(); updateKirchhoff2(); updateKirchhoff2M(); updateGgl(); updateWheatstone(); updateDaya(); requestAnimationFrame(animateCurrents); renderPractice(); renderQuiz(); updateAuthUI();
+    })();
+  </script>
+</body>
+</html>

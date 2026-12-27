@@ -1,0 +1,2061 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorium Fisika 3D — Elastisitas &amp; Hukum Hooke (Lengkap 11 Modul)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root { --accent: #047857; --accent2: #0d9488; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .formula-box { font-family: 'Inter', Georgia, Cambria, "Times New Roman", serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .sim-fs-panel.is-fs,
+    .sim-fs-panel:fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 60 !important;
+      border-radius: 0 !important;
+      border: none !important;
+      margin: 0 !important;
+      padding: 1rem 1.25rem !important;
+      display: grid !important;
+      grid-template-columns: minmax(270px, 330px) minmax(0, 1fr) !important;
+      grid-template-rows: 1fr !important;
+      align-items: stretch !important;
+      gap: 1rem !important;
+      overflow: hidden !important;
+      background: #f1f5f9 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+    }
+    .sim-fs-panel.is-fs > .sim-controls-col,
+    .sim-fs-panel:fullscreen > .sim-controls-col {
+      grid-column: 1 / 2 !important;
+      grid-row: 1 / 2 !important;
+      width: auto !important;
+      min-width: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 0.85rem !important;
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 1rem !important;
+      padding: 1.1rem !important;
+      overflow-y: auto !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
+    }
+    .sim-fs-panel.is-fs > .sim-controls-col .grid,
+    .sim-fs-panel:fullscreen > .sim-controls-col .grid {
+      grid-template-columns: 1fr !important;
+      gap: 0.8rem !important;
+    }
+    .sim-fs-panel.is-fs > .sim-stage-col,
+    .sim-fs-panel:fullscreen > .sim-stage-col {
+      grid-column: 2 / 3 !important;
+      grid-row: 1 / 2 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      min-width: 0 !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+    }
+    .sim-fs-panel.is-fs .sim3d-wrap,
+    .sim-fs-panel:fullscreen .sim3d-wrap {
+      flex: 1 1 auto !important;
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    .sim-fs-panel.is-fs canvas,
+    .sim-fs-panel:fullscreen canvas {
+      width: 100% !important;
+      height: 100% !important;
+      max-height: calc(100vh - 5rem) !important;
+      object-fit: contain !important;
+    }
+    @media (max-width: 860px) {
+      .sim-fs-panel.is-fs,
+      .sim-fs-panel:fullscreen {
+        grid-template-columns: 1fr !important;
+        grid-template-rows: auto minmax(280px, 1fr) !important;
+        overflow-y: auto !important;
+      }
+      .sim-fs-panel.is-fs > .sim-controls-col,
+      .sim-fs-panel:fullscreen > .sim-controls-col {
+        grid-column: 1 / -1 !important;
+        grid-row: 1 / 2 !important;
+      }
+      .sim-fs-panel.is-fs > .sim-stage-col,
+      .sim-fs-panel:fullscreen > .sim-stage-col {
+        grid-column: 1 / -1 !important;
+        grid-row: 2 / 3 !important;
+      }
+      .sim-fs-panel.is-fs canvas,
+      .sim-fs-panel:fullscreen canvas {
+        max-height: 58vh !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- LOGIN VIEW -->
+  <div id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-emerald-950 via-teal-950 to-slate-950">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-emerald-100 overflow-hidden">
+      <div class="bg-gradient-to-r from-emerald-700 to-teal-600 p-6 text-white text-center">
+        <div class="inline-flex items-center justify-center w-16 h-12 rounded-2xl bg-white/15 backdrop-blur mb-3 font-extrabold text-sm">F=k·Δx</div>
+        <h1 class="text-2xl font-extrabold tracking-tight">Elastisitas &amp; Hooke</h1>
+        <p class="text-emerald-100 text-sm mt-1">11 Modul Mendalam • Simulasi 3D Interaktif Lengkap</p>
+      </div>
+      <div class="p-6 space-y-5">
+        <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl text-sm font-bold">
+          <button type="button" id="tab-siswa" class="py-2 rounded-lg bg-white text-emerald-700 shadow-sm transition">Login Siswa</button>
+          <button type="button" id="tab-guru" class="py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">Login Guru</button>
+        </div>
+
+        <form id="form-siswa" class="space-y-3.5">
+          <div>
+            <label for="s-nama" class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap</label>
+            <input id="s-nama" type="text" required placeholder="Contoh: Dimas Saputra" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="s-kelas" class="block text-xs font-bold text-slate-700 mb-1">Kelas</label>
+              <select id="s-kelas" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none"></select>
+            </div>
+            <div>
+              <label for="s-nis" class="block text-xs font-bold text-slate-700 mb-1">NIS / Kode Siswa</label>
+              <input id="s-nis" type="text" required placeholder="131301" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow transition">Masuk sebagai Siswa</button>
+        </form>
+
+        <form id="form-guru" class="space-y-3.5 hidden">
+          <div>
+            <label for="g-nama" class="block text-xs font-bold text-slate-700 mb-1">Nama Guru</label>
+            <input id="g-nama" type="text" value="Pak Khoir" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+          </div>
+          <div>
+            <label for="g-kode" class="block text-xs font-bold text-slate-700 mb-1">Kode Akses Guru</label>
+            <input id="g-kode" type="password" required placeholder="Demo: GURU123" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+            <p class="text-[11px] text-slate-500 mt-1">Kode akses demo: <span class="font-mono font-bold text-slate-700">GURU123</span></p>
+          </div>
+          <p id="guru-err" class="text-xs font-semibold text-rose-600 hidden"></p>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow transition">Masuk Dashboard Guru</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app-view" class="hidden min-h-screen flex flex-col">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-700 to-teal-600 text-white font-extrabold flex items-center justify-center shadow-sm text-sm">k</div>
+          <div>
+            <div class="font-extrabold text-slate-900 leading-tight">Elastisitas &amp; Hukum Hooke</div>
+            <div id="user-badge" class="text-xs text-slate-500 font-medium"></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="inline-flex items-center bg-slate-100 rounded-lg p-0.5 border border-slate-200" title="Mode Proyektor (Ukuran Teks)">
+            <button type="button" data-scale="16" class="scale-btn px-2 py-1 rounded text-xs font-bold">A</button>
+            <button type="button" data-scale="18" class="scale-btn px-2 py-1 rounded text-xs font-bold">A+</button>
+            <button type="button" data-scale="20" class="scale-btn px-2 py-1 rounded text-xs font-bold">A++</button>
+          </div>
+          <span id="progress-pill" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200 tabular-nums"></span>
+          <button type="button" id="btn-logout" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Keluar</button>
+        </div>
+      </div>
+      <nav id="module-nav" class="bg-slate-50 border-t border-slate-200 overflow-x-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex gap-1.5 py-2 min-w-max"></div>
+      </nav>
+    </header>
+
+    <main id="main-content" class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6"></main>
+
+    <footer class="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
+      Laboratorium Fisika SMA 3D • Asumsi gravitasi <span class="font-semibold text-slate-700">g = 10 m/s²</span> • Data tersimpan lokal di peramban
+    </footer>
+  </div>
+
+  <!-- MODAL UMUM -->
+  <div id="modal-overlay" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200">
+        <h3 id="modal-title" class="font-extrabold text-slate-900"></h3>
+        <button type="button" id="modal-close" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto text-sm"></div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    const G = 10;
+    const LS_STUDENTS = 'elastisitas_hooke_students_v1';
+    const LS_SESSION  = 'elastisitas_hooke_session_v1';
+    const LS_SCALE    = 'elastisitas_hooke_scale_v1';
+    const TEACHER_CODE = 'GURU123';
+
+    const CLASSES = [];
+    for (const lvl of ['X', 'XI', 'XII']) {
+      for (let i = 1; i <= 10; i++) CLASSES.push(`${lvl} ${i}`);
+    }
+
+    const MODULES = [
+      { id: 'tegangan',      label: '1. Tegangan & Young' },
+      { id: 'kurva',         label: '2. Kurva σ–ε' },
+      { id: 'hooke',         label: '3. Hukum Hooke 3D' },
+      { id: 'seri_paralel',  label: '4. Seri & Paralel' },
+      { id: 'campuran',      label: '5. Campuran & Potong' },
+      { id: 'energi',        label: '6. Energi Potensial' },
+      { id: 'osilasi',       label: '7. Osilasi Pegas' },
+      { id: 'modulus_geser', label: '8. Geser, Bulk & Aplikasi' },
+      { id: 'sandbox',       label: '9. Rancang Bebas Pegas' },
+      { id: 'latihan',       label: '10. Latihan (12 Soal)' },
+      { id: 'kuis',          label: '11. Kuis (10 Soal)' }
+    ];
+
+    const DEMO_STUDENTS = [
+      {
+        nis: '131301', nama: 'Dimas Saputra', kelas: 'XI 2',
+        completed: MODULES.map(m => m.id),
+        practice: { 0:true,1:true,2:true,3:true,4:true,5:true,6:true,7:true,8:true,9:true,10:true,11:true },
+        quiz: { answers: [0,2,1,3,0,2,1,3,2,1], score: 10, total: 10 },
+        lastActive: '2026-12-27 20:55'
+      },
+      {
+        nis: '131302', nama: 'Siti Aisyah', kelas: 'XI 5',
+        completed: ['tegangan','kurva','hooke','seri_paralel','campuran'],
+        practice: { 0:true,1:true,2:true,3:false,4:true },
+        quiz: { answers: [0,2,1,0,0], score: 4, total: 5 },
+        lastActive: '2026-12-27 20:15'
+      },
+      {
+        nis: '131303', nama: 'Farhan Hakim', kelas: 'XI 9',
+        completed: ['tegangan','kurva'],
+        practice: { 0:true },
+        quiz: null,
+        lastActive: '2026-12-27 19:20'
+      }
+    ];
+
+    const PRACTICE_QS = [
+      {
+        level: 'Dasar',
+        q: 'Sebuah kawat logam berpenampang A = 2 × 10⁻⁶ m² ditarik gaya F = 100 N. Hitung tegangan (stress) kawat dalam MPa (1 MPa = 10⁶ Pa)!',
+        ans: 50, tol: 0.5, unit: 'MPa',
+        sol: 'σ = F / A = 100 / (2 × 10⁻⁶) = 50 × 10⁶ Pa = 50 MPa.'
+      },
+      {
+        level: 'Dasar',
+        q: 'Pegas dengan konstanta k = 200 N/m diberi beban sehingga memanjang Δx = 0,05 m. Hitung besar gaya tarik pada pegas (N)!',
+        ans: 10, tol: 0.1, unit: 'N',
+        sol: 'F = k · Δx = 200 × 0,05 = 10 N.'
+      },
+      {
+        level: 'Dasar',
+        q: 'Kawat sepanjang L₀ = 2 m memanjang ΔL = 4 mm (0,004 m). Berapakah regangan (strain) dalam persen (%)?',
+        ans: 0.2, tol: 0.01, unit: '%',
+        sol: 'ε = ΔL / L₀ = 0,004 / 2 = 0,002 = 0,2%.'
+      },
+      {
+        level: 'Menengah',
+        q: 'Dua pegas k₁ = 120 N/m dan k₂ = 240 N/m disusun SERI. Hitung konstanta pegas pengganti k_s (N/m)!',
+        ans: 80, tol: 0.5, unit: 'N/m',
+        sol: 'k_s = (k₁·k₂)/(k₁+k₂) = (120×240)/360 = 28.800/360 = 80 N/m.'
+      },
+      {
+        level: 'Menengah',
+        q: 'Dua pegas k₁ = 150 N/m dan k₂ = 250 N/m disusun PARALEL dan ditarik gaya 80 N. Hitung pertambahan panjang susunan (meter)!',
+        ans: 0.2, tol: 0.01, unit: 'm',
+        sol: 'k_p = 150 + 250 = 400 N/m ⇒ Δx = F / k_p = 80 / 400 = 0,2 m.'
+      },
+      {
+        level: 'Menengah',
+        q: 'Sebuah pegas homogen berkonstanta k = 100 N/m dipotong menjadi 4 bagian sama panjang. Berapakah konstanta tiap potongan pegas (N/m)?',
+        ans: 400, tol: 1, unit: 'N/m',
+        sol: 'Sesuai k · L = konstan, jika dipotong menjadi n = 4 bagian sama panjang maka k′ = n · k = 4 × 100 = 400 N/m.'
+      },
+      {
+        level: 'Menengah',
+        q: 'Pegas dengan k = 400 N/m teregang Δx = 0,1 m. Hitung energi potensial elastis yang tersimpan (Joule)!',
+        ans: 2, tol: 0.05, unit: 'J',
+        sol: 'Ep = ½ k Δx² = 0,5 × 400 × (0,1)² = 2 J.'
+      },
+      {
+        level: 'HOTS',
+        q: 'Usaha yang diperlukan untuk meregangkan pegas (k = 200 N/m) dari pertambahan panjang x₁ = 0,1 m menjadi x₂ = 0,3 m adalah ... (Joule)!',
+        ans: 8, tol: 0.1, unit: 'J',
+        sol: 'W = ΔEp = ½ k (x₂² − x₁²) = ½(200)(0,09 − 0,01) = 100 × 0,08 = 8 J.'
+      },
+      {
+        level: 'HOTS',
+        q: 'Dua pegas masing-masing k = 300 N/m disusun paralel, lalu diserikan dengan satu pegas k₃ = 300 N/m. Hitung konstanta pengganti total (N/m)!',
+        ans: 200, tol: 1, unit: 'N/m',
+        sol: 'k_p = 300 + 300 = 600 N/m. Seri dengan k₃: 1/k_tot = 1/600 + 1/300 = 3/600 ⇒ k_tot = 200 N/m.'
+      },
+      {
+        level: 'HOTS',
+        q: 'Batang baja (E = 2 × 10¹¹ Pa) panjang L₀ = 2 m, luas A = 10⁻⁴ m², ditarik gaya F = 10⁴ N. Berapa pertambahan panjangnya dalam milimeter (mm)?',
+        ans: 1, tol: 0.05, unit: 'mm',
+        sol: 'ΔL = (F · L₀)/(A · E) = (10⁴ × 2)/(10⁻⁴ × 2×10¹¹) = 10⁻³ m = 1 mm.'
+      },
+      {
+        level: 'UTBK',
+        q: 'Balok bermassa m = 2 kg digantung pada pegas dengan k = 50 N/m. Gunakan π = 3,14. Hitung periode osilasi harmonisnya (sekon)!',
+        ans: 1.26, tol: 0.03, unit: 's',
+        sol: 'T = 2π √(m/k) = 2(3,14) √(2/50) = 6,28 × √0,04 = 6,28 × 0,2 = 1,256 ≈ 1,26 s.'
+      },
+      {
+        level: 'UTBK',
+        q: 'Sebuah kawat memiliki tegangan luluh σ_y = 240 MPa. Jika insinyur menerapkan faktor keamanan (SF) = 3, berapakah tegangan kerja maksimum yang diizinkan (MPa)?',
+        ans: 80, tol: 0.5, unit: 'MPa',
+        sol: 'σ_izin = σ_y / SF = 240 / 3 = 80 MPa.'
+      }
+    ];
+
+    const QUIZ_QS = [
+      {
+        q: 'Perbandingan antara tegangan (σ) dan regangan (ε) pada daerah elastis linear disebut ...',
+        opts: ['Modulus Young', 'Konstanta pegas', 'Batas luluh', 'Faktor keamanan'],
+        ans: 0,
+        exp: 'Modulus Young didefinisikan sebagai E = σ / ε dan menunjukkan kekakuan intrinsik bahan.'
+      },
+      {
+        q: 'Satuan SI untuk konstanta pegas (k) adalah ...',
+        opts: ['N·m', 'J/m', 'N/m', 'Pa'],
+        ans: 2,
+        exp: 'Dari F = k · Δx diperoleh k = F / Δx sehingga satuannya N/m.'
+      },
+      {
+        q: 'Pada susunan pegas PARALEL, besaran yang selalu sama pada setiap pegas adalah ...',
+        opts: ['Gaya tarik tiap pegas', 'Pertambahan panjang (Δx)', 'Konstanta pegas', 'Energi potensial'],
+        ans: 1,
+        exp: 'Susunan paralel memiliki Δx yang sama besar, sedangkan gaya total terbagi sesuai kekakuan masing-masing pegas.'
+      },
+      {
+        q: 'Dua pegas identik disusun seri lalu dibandingkan dengan susunan paralel untuk beban sama. Perbandingan Δx_seri : Δx_paralel adalah ...',
+        opts: ['1 : 2', '2 : 1', '1 : 4', '4 : 1'],
+        ans: 3,
+        exp: 'k_s = k/2 dan k_p = 2k, sehingga Δx_s / Δx_p = k_p / k_s = 4 : 1.'
+      },
+      {
+        q: 'Jika beban pada kurva σ–ε ditarik melampaui batas elastis (daerah plastis) lalu dilepaskan, yang terjadi adalah ...',
+        opts: ['Benda tetap mengalami regangan permanen (tidak kembali ke L₀)', 'Benda kembali sempurna ke panjang awal L₀', 'Modulus Young menjadi nol selamanya', 'Tegangan langsung menjadi negatif'],
+        ans: 0,
+        exp: 'Di daerah plastis terjadi pergeseran ikatan permanen sehingga saat gaya dilepas muncul permanent set.'
+      },
+      {
+        q: 'Bahan yang patah tepat setelah melewati batas elastis tanpa daerah plastis yang berarti (contoh: kaca, keramik) disebut ...',
+        opts: ['Ulet (ductile)', 'Elastomer', 'Getas (brittle)', 'Plastik'],
+        ans: 2,
+        exp: 'Bahan getas (brittle) hampir tidak mengalami deformasi plastis sebelum putus.'
+      },
+      {
+        q: 'Pada osilasi pegas vertikal tanpa gesekan, saat beban melewati titik setimbang, besar energi kinetik (Ek) adalah ...',
+        opts: ['Nol', 'Maksimum', 'Setengah energi potensial', 'Negatif'],
+        ans: 1,
+        exp: 'Di titik setimbang simpangan y = 0 sehingga Ep minimum dan kecepatan v (serta Ek) mencapai maksimum.'
+      },
+      {
+        q: 'Sebuah pegas berkonstanta k dipotong menjadi 3 bagian sama panjang. Konstanta tiap potongan pegas menjadi ...',
+        opts: ['k/9', 'k/3', 'k', '3k'],
+        ans: 3,
+        exp: 'Karena k·L = konstan, memperpendek panjang menjadi 1/3 semula membuat konstanta kekakuan naik 3 kali (3k).'
+      },
+      {
+        q: 'Sebuah kawat ditarik dengan gaya F hingga memanjang Δx. Energi potensial pegas yang tersimpan dapat ditulis juga sebagai ...',
+        opts: ['F² / k', '2k · Δx²', 'F² / (2k)', 'k / (2F²)'],
+        ans: 2,
+        exp: 'Substitusi Δx = F/k ke Ep = ½kΔx² menghasilkan Ep = ½k(F/k)² = F²/(2k).'
+      },
+      {
+        q: 'Modulus yang menggambarkan ketahanan suatu zat terhadap perubahan VOLUME akibat tekanan merata dari segala arah adalah ...',
+        opts: ['Modulus Young', 'Modulus Bulk', 'Modulus Geser', 'Modulus Puntir'],
+        ans: 1,
+        exp: 'Modulus Bulk B = −ΔP / (ΔV/V₀) mengukur ketahanan zat terhadap pemampatan volume.'
+      }
+    ];
+
+    function loadJSON(key, fallback) {
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+      catch (e) { return fallback; }
+    }
+    function saveJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    let students = loadJSON(LS_STUDENTS, null);
+    if (!Array.isArray(students) || !students.length) {
+      students = JSON.parse(JSON.stringify(DEMO_STUDENTS));
+      saveJSON(LS_STUDENTS, students);
+    }
+    let session = loadJSON(LS_SESSION, null);
+    let currentModule = 'tegangan';
+    let cleanupSim = null;
+
+    function nowStr() {
+      const d = new Date(), p = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+    function getCurrentStudent() {
+      if (!session || session.role !== 'siswa') return null;
+      return students.find(s => s.nis === session.nis) || null;
+    }
+    function markCompleted(modId) {
+      const st = getCurrentStudent();
+      if (!st) return;
+      if (!st.completed.includes(modId)) st.completed.push(modId);
+      st.lastActive = nowStr();
+      saveJSON(LS_STUDENTS, students);
+      updateHeaderStats();
+    }
+
+    const sKelasEl = document.getElementById('s-kelas');
+    sKelasEl.innerHTML = CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
+    sKelasEl.value = 'XI 2';
+
+    function applyScale(px) {
+      const v = [16, 18, 20].includes(Number(px)) ? Number(px) : 16;
+      document.documentElement.style.fontSize = v + 'px';
+      saveJSON(LS_SCALE, v);
+      document.querySelectorAll('.scale-btn').forEach(b => {
+        const active = Number(b.dataset.scale) === v;
+        b.className = 'scale-btn px-2 py-1 rounded text-xs font-bold transition ' +
+          (active ? 'bg-emerald-700 text-white shadow-sm' : 'text-slate-600 hover:bg-white');
+      });
+    }
+    applyScale(loadJSON(LS_SCALE, 16));
+    document.querySelectorAll('.scale-btn').forEach(b => b.addEventListener('click', () => applyScale(b.dataset.scale)));
+
+    const modalOverlay = document.getElementById('modal-overlay');
+    const modalTitle = document.getElementById('modal-title');
+    const modalBody = document.getElementById('modal-body');
+    function openModal(title, html) {
+      modalTitle.textContent = title; modalBody.innerHTML = html;
+      modalOverlay.classList.remove('hidden'); modalOverlay.classList.add('flex');
+    }
+    function closeModal() {
+      modalOverlay.classList.add('hidden'); modalOverlay.classList.remove('flex');
+    }
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    modalOverlay.addEventListener('click', e => { if (e.target === modalOverlay) closeModal(); });
+
+    const tabSiswa = document.getElementById('tab-siswa'), tabGuru = document.getElementById('tab-guru');
+    const formSiswa = document.getElementById('form-siswa'), formGuru = document.getElementById('form-guru');
+    tabSiswa.addEventListener('click', () => {
+      tabSiswa.className = 'py-2 rounded-lg bg-white text-emerald-700 shadow-sm transition';
+      tabGuru.className = 'py-2 rounded-lg text-slate-600 hover:text-slate-900 transition';
+      formSiswa.classList.remove('hidden'); formGuru.classList.add('hidden');
+    });
+    tabGuru.addEventListener('click', () => {
+      tabGuru.className = 'py-2 rounded-lg bg-white text-emerald-700 shadow-sm transition';
+      tabSiswa.className = 'py-2 rounded-lg text-slate-600 hover:text-slate-900 transition';
+      formGuru.classList.remove('hidden'); formSiswa.classList.add('hidden');
+    });
+
+    formSiswa.addEventListener('submit', e => {
+      e.preventDefault();
+      const nama = document.getElementById('s-nama').value.trim();
+      const kelas = document.getElementById('s-kelas').value;
+      const nis = document.getElementById('s-nis').value.trim();
+      if (!nama || !nis) return;
+      let st = students.find(s => s.nis === nis);
+      if (!st) {
+        st = { nis, nama, kelas, completed: ['tegangan'], practice: {}, quiz: null, lastActive: nowStr() };
+        students.push(st);
+      } else { st.nama = nama; st.kelas = kelas; st.lastActive = nowStr(); }
+      saveJSON(LS_STUDENTS, students);
+      session = { role: 'siswa', nis, nama, kelas };
+      saveJSON(LS_SESSION, session);
+      bootApp();
+    });
+
+    formGuru.addEventListener('submit', e => {
+      e.preventDefault();
+      const nama = document.getElementById('g-nama').value.trim() || 'Pak Khoir';
+      const kode = document.getElementById('g-kode').value.trim();
+      const err = document.getElementById('guru-err');
+      if (kode !== TEACHER_CODE) {
+        err.textContent = 'Kode akses guru salah. Gunakan GURU123 untuk demo.';
+        err.classList.remove('hidden'); return;
+      }
+      err.classList.add('hidden');
+      session = { role: 'guru', nama };
+      saveJSON(LS_SESSION, session);
+      bootApp();
+    });
+
+    document.getElementById('btn-logout').addEventListener('click', () => {
+      if (cleanupSim) { cleanupSim(); cleanupSim = null; }
+      session = null; saveJSON(LS_SESSION, null);
+      document.getElementById('app-view').classList.add('hidden');
+      document.getElementById('login-view').classList.remove('hidden');
+    });
+
+    function updateHeaderStats() {
+      const badge = document.getElementById('user-badge');
+      const pill = document.getElementById('progress-pill');
+      if (!session) return;
+      if (session.role === 'guru') {
+        badge.textContent = `Guru: ${session.nama} • Mode Pemantauan Kelas`;
+        pill.textContent = `${students.length} Siswa`;
+        pill.classList.remove('hidden');
+      } else {
+        const st = getCurrentStudent();
+        badge.textContent = `Siswa: ${session.nama} • ${session.kelas} (NIS ${session.nis})`;
+        pill.textContent = `Progres ${st ? st.completed.length : 0}/${MODULES.length}`;
+        pill.classList.remove('hidden');
+      }
+    }
+
+    function renderNav() {
+      const nav = document.querySelector('#module-nav > div');
+      if (session.role === 'guru') {
+        nav.innerHTML = `<button type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white shadow-sm">Dashboard Guru</button>`;
+        return;
+      }
+      const st = getCurrentStudent();
+      nav.innerHTML = MODULES.map(m => {
+        const active = m.id === currentModule;
+        const done = st && st.completed.includes(m.id);
+        return `<button type="button" data-mod="${m.id}" class="nav-mod-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 ${
+          active ? 'bg-emerald-700 text-white shadow-sm' : 'bg-white text-slate-700 border border-slate-200 hover:border-emerald-300 hover:text-emerald-700'
+        }">
+          ${done ? `<span class="${active ? 'text-emerald-200' : 'text-emerald-600'}">✓</span>` : ''}
+          <span>${m.label}</span>
+        </button>`;
+      }).join('');
+      nav.querySelectorAll('.nav-mod-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentModule = btn.dataset.mod;
+          markCompleted(currentModule);
+          renderNav();
+          renderModule(currentModule);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    }
+
+    // ---------------------------------------------------------
+    // RIGHT-HANDED 3D CANVAS ENGINE
+    // ---------------------------------------------------------
+    function create3DStage(containerId, controlsPanelId, opts = {}) {
+      const wrap = document.getElementById(containerId);
+      const fsPanel = document.getElementById(controlsPanelId);
+      const canvas = document.createElement('canvas');
+      const W = opts.width || 720;
+      const H = opts.height || 440;
+      canvas.width = W; canvas.height = H;
+      canvas.className = 'w-full h-auto rounded-2xl bg-slate-950 border border-slate-800 cursor-grab active:cursor-grabbing select-none touch-none shadow-inner';
+      wrap.innerHTML = ''; wrap.appendChild(canvas);
+      const ctx = canvas.getContext('2d');
+
+      let toolbar = fsPanel.querySelector('.sim-toolbar');
+      if (!toolbar) {
+        toolbar = document.createElement('div');
+        toolbar.className = 'sim-toolbar flex items-center justify-between gap-2 mb-2 flex-wrap';
+        toolbar.innerHTML = `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900 text-emerald-300 text-[11px] font-semibold border border-slate-700">
+            <span>${opts.badge || '3D • Seret untuk memutar sudut pandang'}</span>
+          </span>
+          <div class="inline-flex items-center gap-1 bg-white border border-slate-200 rounded-lg p-0.5 shadow-sm">
+            <button type="button" data-act="zout" class="w-7 h-7 rounded hover:bg-slate-100 text-slate-700 font-bold text-sm" title="Perkecil">−</button>
+            <span data-role="zpct" class="px-1.5 text-xs font-bold text-slate-700 tabular-nums min-w-[3.2rem] text-center">100%</span>
+            <button type="button" data-act="zin" class="w-7 h-7 rounded hover:bg-slate-100 text-slate-700 font-bold text-sm" title="Perbesar">+</button>
+            <button type="button" data-act="reset" class="px-2 h-7 rounded hover:bg-slate-100 text-slate-600 text-[11px] font-bold" title="Reset sudut">Reset</button>
+            <button type="button" data-act="fs" class="w-7 h-7 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-sm" title="Layar penuh (Esc keluar)">⛶</button>
+          </div>`;
+        wrap.parentElement.insertBefore(toolbar, wrap);
+      }
+
+      const state = {
+        rx: opts.rx !== undefined ? opts.rx : 0.22,
+        ry: opts.ry !== undefined ? opts.ry : -0.35,
+        zoom: opts.zoom || 1,
+        camDist: opts.camDist || 8.0,
+        scale: opts.scale || 370,
+        dragging: false, lx: 0, ly: 0
+      };
+
+      const zPctEl = toolbar.querySelector('[data-role="zpct"]');
+      const fsBtn = toolbar.querySelector('[data-act="fs"]');
+      function updateZoomLabel() { zPctEl.textContent = Math.round(state.zoom * 100) + '%'; }
+      function clampZoom(z) { return Math.max(0.5, Math.min(2.8, z)); }
+      function setFullscreen(on) {
+        fsPanel.classList.toggle('is-fs', on);
+        fsBtn.textContent = on ? '✕' : '⛶';
+        fsBtn.title = on ? 'Keluar layar penuh (Esc)' : 'Layar penuh (Esc keluar)';
+        document.body.style.overflow = on ? 'hidden' : '';
+      }
+
+      toolbar.querySelector('[data-act="zin"]').addEventListener('click', () => { state.zoom = clampZoom(state.zoom + 0.2); updateZoomLabel(); });
+      toolbar.querySelector('[data-act="zout"]').addEventListener('click', () => { state.zoom = clampZoom(state.zoom - 0.2); updateZoomLabel(); });
+      toolbar.querySelector('[data-act="reset"]').addEventListener('click', () => {
+        state.rx = opts.rx !== undefined ? opts.rx : 0.22;
+        state.ry = opts.ry !== undefined ? opts.ry : -0.35;
+        state.zoom = opts.zoom || 1; updateZoomLabel();
+      });
+      fsBtn.addEventListener('click', () => setFullscreen(!fsPanel.classList.contains('is-fs')));
+
+      const onKey = e => { if (e.key === 'Escape' && fsPanel.classList.contains('is-fs')) setFullscreen(false); };
+      window.addEventListener('keydown', onKey);
+
+      canvas.addEventListener('pointerdown', e => {
+        state.dragging = true; state.lx = e.clientX; state.ly = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', e => {
+        if (!state.dragging) return;
+        state.ry += (e.clientX - state.lx) * 0.008;
+        state.rx = Math.max(-1.4, Math.min(1.4, state.rx + (e.clientY - state.ly) * 0.008));
+        state.lx = e.clientX; state.ly = e.clientY;
+      });
+      canvas.addEventListener('pointerup', () => { state.dragging = false; });
+      canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        state.zoom = clampZoom(state.zoom + (e.deltaY < 0 ? 0.12 : -0.12));
+        updateZoomLabel();
+      }, { passive: false });
+
+      function proj(x, y, z) {
+        const cy = Math.cos(state.ry), sy = Math.sin(state.ry);
+        const cx = Math.cos(state.rx), sx = Math.sin(state.rx);
+        const x1 =  x * cy + z * sy;
+        const z1 = -x * sy + z * cy;
+        const y2 =  y * cx - z1 * sx;
+        const z2 =  y * sx + z1 * cx;
+        const d = state.camDist - z2;
+        if (d < 0.5) return { x: W/2, y: H/2, d, s: 0, ok: false };
+        const s = (state.scale * state.zoom) / d;
+        return { x: W/2 + x1 * s, y: H/2 - y2 * s, d, s, ok: true };
+      }
+
+      function clear() {
+        const g = ctx.createRadialGradient(W/2, H*0.4, 30, W/2, H/2, W*0.75);
+        g.addColorStop(0, '#0f172a'); g.addColorStop(1, '#020617');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      }
+
+      function drawGrid(y = -1.9, size = 3.8, step = 0.95) {
+        ctx.save(); ctx.strokeStyle = 'rgba(52, 211, 153, 0.13)'; ctx.lineWidth = 1;
+        for (let i = -size; i <= size + 0.001; i += step) {
+          let a = proj(-size, y, i), b = proj(size, y, i);
+          if (a.ok && b.ok) { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+          a = proj(i, y, -size); b = proj(i, y, size);
+          if (a.ok && b.ok) { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+        }
+        ctx.restore();
+      }
+
+      function line3D(a, b, color = '#fff', width = 2, dash = []) {
+        const p1 = proj(a[0], a[1], a[2]), p2 = proj(b[0], b[1], b[2]);
+        if (!p1.ok || !p2.ok) return;
+        ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round';
+        if (dash.length) ctx.setLineDash(dash);
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+        ctx.restore();
+      }
+
+      function arrow3D(a, b, color = '#34d399', width = 3, label = '') {
+        const p1 = proj(a[0], a[1], a[2]), p2 = proj(b[0], b[1], b[2]);
+        if (!p1.ok || !p2.ok) return;
+        const dx = p2.x - p1.x, dy = p2.y - p1.y, len = Math.hypot(dx, dy);
+        ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+        if (len > 4) {
+          const ux = dx / len, uy = dy / len, hs = Math.min(13, Math.max(7, width * 3.1));
+          ctx.beginPath(); ctx.moveTo(p2.x, p2.y);
+          ctx.lineTo(p2.x - ux*hs - uy*hs*0.42, p2.y - uy*hs + ux*hs*0.42);
+          ctx.lineTo(p2.x - ux*hs + uy*hs*0.42, p2.y - uy*hs - ux*hs*0.42);
+          ctx.closePath(); ctx.fill();
+        }
+        if (label) {
+          ctx.font = 'bold 12px Inter, sans-serif';
+          ctx.shadowColor = '#020617'; ctx.shadowBlur = 4;
+          ctx.fillText(label, p2.x + 8, p2.y - 4);
+        }
+        ctx.restore();
+      }
+
+      function poly3D(pts, fill, stroke, lw = 1.2) {
+        const pr = pts.map(pt => proj(pt[0], pt[1], pt[2]));
+        if (pr.some(p => !p.ok)) return;
+        ctx.save(); ctx.beginPath(); ctx.moveTo(pr[0].x, pr[0].y);
+        for (let i = 1; i < pr.length; i++) ctx.lineTo(pr[i].x, pr[i].y);
+        ctx.closePath();
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+        ctx.restore();
+      }
+
+      function cuboid3D(cx, cy, cz, wx, hy, dz, colors) {
+        const x0 = cx - wx/2, x1 = cx + wx/2, y0 = cy - hy/2, y1 = cy + hy/2, z0 = cz - dz/2, z1 = cz + dz/2;
+        const faces = [
+          { pts: [[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], fill: colors.front },
+          { pts: [[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[x1,y0,z0]], fill: colors.back || colors.side },
+          { pts: [[x0,y1,z0],[x0,y1,z1],[x1,y1,z1],[x1,y1,z0]], fill: colors.top },
+          { pts: [[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]], fill: colors.bottom || colors.side },
+          { pts: [[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]], fill: colors.side },
+          { pts: [[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]], fill: colors.side }
+        ];
+        faces.forEach(f => f.d = f.pts.reduce((a,p)=>a+proj(p[0],p[1],p[2]).d,0)/4);
+        faces.sort((a,b) => b.d - a.d);
+        faces.forEach(f => poly3D(f.pts, f.fill, colors.stroke || 'rgba(255,255,255,0.2)', 1));
+      }
+
+      function spring3D(x, yTop, yBot, z, radius = 0.28, turns = 9, color = '#34d399', lw = 3.5) {
+        const segs = turns * 18, len = yTop - yBot;
+        const lead = Math.min(0.16, Math.max(0.04, len * 0.1));
+        const sTop = yTop - lead, sBot = yBot + lead;
+        line3D([x, yTop, z], [x, sTop, z], '#cbd5e1', lw * 0.85);
+        const chunks = []; let prev = null;
+        for (let i = 0; i <= segs; i++) {
+          const t = i / segs, ang = t * turns * Math.PI * 2;
+          const cur = [x + radius*Math.cos(ang), sTop - t*(sTop - sBot), z + radius*Math.sin(ang)];
+          if (prev) {
+            const p1 = proj(prev[0],prev[1],prev[2]), p2 = proj(cur[0],cur[1],cur[2]);
+            if (p1.ok && p2.ok) chunks.push({ p1, p2, d: (p1.d+p2.d)/2, front: Math.sin(ang) >= 0 });
+          }
+          prev = cur;
+        }
+        chunks.sort((a,b) => b.d - a.d);
+        ctx.save(); ctx.lineCap = 'round'; ctx.lineWidth = lw;
+        for (const c of chunks) {
+          ctx.strokeStyle = c.front ? color : '#0f766e';
+          ctx.beginPath(); ctx.moveTo(c.p1.x, c.p1.y); ctx.lineTo(c.p2.x, c.p2.y); ctx.stroke();
+        }
+        ctx.restore();
+        line3D([x, sBot, z], [x, yBot, z], '#cbd5e1', lw * 0.85);
+      }
+
+      function label3D(c, text, color = '#f8fafc', font = 'bold 12px Inter, sans-serif') {
+        const p = proj(c[0], c[1], c[2]); if (!p.ok) return;
+        ctx.save(); ctx.font = font; ctx.fillStyle = color; ctx.textAlign = 'center';
+        ctx.shadowColor = '#020617'; ctx.shadowBlur = 4;
+        ctx.fillText(text, p.x, p.y); ctx.restore();
+      }
+
+      let raf = null, alive = true;
+      function start(loopFn) {
+        let last = performance.now();
+        function tick(now) {
+          if (!alive) return;
+          const dt = Math.min(0.05, (now - last) / 1000);
+          last = now; clear(); loopFn(dt, now / 1000);
+          raf = requestAnimationFrame(tick);
+        }
+        raf = requestAnimationFrame(tick);
+      }
+      function destroy() {
+        alive = false; if (raf) cancelAnimationFrame(raf);
+        window.removeEventListener('keydown', onKey);
+        if (fsPanel.classList.contains('is-fs')) setFullscreen(false);
+      }
+
+      return { ctx, W, H, state, proj, clear, drawGrid, line3D, arrow3D, poly3D, cuboid3D, spring3D, label3D, start, destroy };
+    }
+
+    function conceptShell({ title, subtitle, formulaHtml, derivation, symbols, daily, extraHtml = '', controlsHtml }) {
+      return `
+        <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">${title}</h2>
+              <p class="text-sm text-slate-600 mt-1">${subtitle}</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">Simulasi Interaktif</span>
+          </div>
+          <div class="mt-5 grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200 p-4">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-2">Rumus &amp; Penurunan</div>
+              <div class="formula-box text-lg font-extrabold text-slate-900 leading-relaxed">${formulaHtml}</div>
+              ${derivation ? `<p class="text-xs text-slate-700 mt-2.5 leading-relaxed">${derivation}</p>` : ''}
+            </div>
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-2">Keterangan Simbol &amp; Satuan</div>
+              <ul class="space-y-1 text-xs text-slate-700">${symbols.map(s => `<li><span class="font-bold text-slate-900">${s[0]}</span> = ${s[1]}</li>`).join('')}</ul>
+            </div>
+            <div class="rounded-2xl bg-teal-50/60 border border-teal-200 p-4">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-teal-700 mb-2">Penerapan Sehari-hari</div>
+              <ul class="space-y-1.5 text-xs text-slate-700">${daily.map(d => `<li>• ${d}</li>`).join('')}</ul>
+            </div>
+          </div>
+          ${extraHtml ? `<div class="mt-4">${extraHtml}</div>` : ''}
+        </section>
+
+        <section id="sim-panel" class="sim-fs-panel bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="sim-controls-col lg:col-span-4 space-y-4">
+            ${controlsHtml}
+            <div id="sim-hud" class="rounded-2xl bg-slate-900 text-slate-100 p-3.5 text-xs space-y-1.5 tabular-nums"></div>
+          </div>
+          <div class="sim-stage-col lg:col-span-8 flex flex-col">
+            <div id="sim3d-wrap" class="sim3d-wrap w-full"></div>
+          </div>
+        </section>`;
+    }
+
+    // ---------------------------------------------------------
+    // 10 MODULES
+    // ---------------------------------------------------------
+    function renderModule(id) {
+      if (cleanupSim) { cleanupSim(); cleanupSim = null; }
+      const main = document.getElementById('main-content');
+
+      // 1. TEGANGAN, REGANGAN & MODULUS YOUNG
+      if (id === 'tegangan') {
+        main.innerHTML = conceptShell({
+          title: '1. Tegangan, Regangan & Modulus Young',
+          subtitle: 'Ukuran kekakuan intrinsik bahan padat saat ditarik atau ditekan di daerah elastis.',
+          formulaHtml: 'σ = F/A &nbsp;|&nbsp; ε = ΔL/L<sub>0</sub> &nbsp;|&nbsp; E = σ/ε',
+          derivation: 'Substitusi σ dan ε menghasilkan <strong>ΔL = (F · L₀)/(A · E)</strong>. Jika ditulis dalam bentuk Hukum Hooke, sebuah batang padat berperilaku seperti pegas dengan <strong>k = (E · A)/L₀</strong>.',
+          symbols: [
+            ['σ', 'tegangan / stress (Pa = N/m²; 1 MPa = 10⁶ Pa)'],
+            ['ε', 'regangan / strain (tanpa satuan atau %)'],
+            ['E', 'modulus Young (Pa; 1 GPa = 10⁹ Pa)'],
+            ['F, A', 'gaya normal (N) & luas penampang (m²)'],
+            ['L₀, ΔL', 'panjang mula-mula & pertambahan panjang (m)']
+          ],
+          daily: [
+            'Kabel baja jembatan gantung dirancang berpenampang besar agar tegangan aman.',
+            'Senar gitar dan raket tenis dipilih sesuai modulus Young untuk mengatur nada/kelenturan.',
+            'Tulang paha manusia memiliki E ≈ 18 GPa agar kuat menahan beban tubuh.'
+          ],
+          extraHtml: `
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+              <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                <table class="w-full text-left">
+                  <thead class="bg-slate-100 text-slate-700 font-bold"><tr><th class="p-2.5">Bahan</th><th class="p-2.5">Modulus Young E</th><th class="p-2.5">Sifat Khas</th></tr></thead>
+                  <tbody class="divide-y divide-slate-100">
+                    <tr><td class="p-2 font-semibold">Baja</td><td class="p-2 tabular-nums">200 GPa</td><td class="p-2">Sangat kaku, ulet</td></tr>
+                    <tr><td class="p-2 font-semibold">Tembaga</td><td class="p-2 tabular-nums">110 GPa</td><td class="p-2">Ulet, konduktor kabel</td></tr>
+                    <tr><td class="p-2 font-semibold">Kuningan</td><td class="p-2 tabular-nums">100 GPa</td><td class="p-2">Tahan korosi</td></tr>
+                    <tr><td class="p-2 font-semibold">Aluminium</td><td class="p-2 tabular-nums">70 GPa</td><td class="p-2">Ringan, struktur pesawat</td></tr>
+                    <tr><td class="p-2 font-semibold">Beton (tekan)</td><td class="p-2 tabular-nums">30 GPa</td><td class="p-2">Kuat tekan, lemah tarik</td></tr>
+                    <tr><td class="p-2 font-semibold">Karet Keras</td><td class="p-2 tabular-nums">~1 GPa</td><td class="p-2">Sangat lentur (elastomer)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="rounded-2xl bg-amber-50/70 border border-amber-200 p-4 space-y-1.5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Contoh Soal Terpecahkan</div>
+                <p>Kawat tembaga (<em>E</em> = 1,1×10¹¹ Pa) panjang 2 m dan luas 1 mm² (10⁻⁶ m²) ditarik gaya 220 N. Hitung ΔL!</p>
+                <p class="font-mono text-[11px] bg-white border border-amber-200 rounded-lg p-2">σ = 220 / 10⁻⁶ = 2,2×10⁸ Pa<br/>ε = σ / E = 2,2×10⁸ / 1,1×10¹¹ = 2×10⁻³<br/>ΔL = ε · L₀ = 2×10⁻³ × 2 m = <strong>4 mm</strong></p>
+              </div>
+            </div>`,
+          controlsHtml: `
+            <h3 class="font-extrabold text-slate-900">Uji Tarik Batang 3D</h3>
+            <div class="space-y-3 text-xs">
+              <div><label class="block font-bold mb-1">Bahan</label>
+                <select id="sel-mat" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                  <option value="200">Baja (E = 200 GPa)</option>
+                  <option value="110">Tembaga (E = 110 GPa)</option>
+                  <option value="70">Aluminium (E = 70 GPa)</option>
+                  <option value="30">Beton (E = 30 GPa)</option>
+                  <option value="1">Karet Keras (E = 1 GPa)</option>
+                </select>
+              </div>
+              <div><div class="flex justify-between font-bold mb-1"><span>Gaya Tarik (F)</span><span id="v-f" class="text-emerald-700">20 kN</span></div><input id="sl-f" type="range" min="0" max="60" step="2" value="20" class="w-full accent-emerald-700"/></div>
+              <div><div class="flex justify-between font-bold mb-1"><span>Luas Penampang (A)</span><span id="v-a" class="text-emerald-700">100 mm²</span></div><input id="sl-a" type="range" min="40" max="200" step="10" value="100" class="w-full accent-emerald-700"/></div>
+              <div><div class="flex justify-between font-bold mb-1"><span>Panjang Awal (L₀)</span><span id="v-l" class="text-emerald-700">2.0 m</span></div><input id="sl-l" type="range" min="1.0" max="4.0" step="0.5" value="2.0" class="w-full accent-emerald-700"/></div>
+            </div>`
+        });
+
+        const st = create3DStage('sim3d-wrap', 'sim-panel', { rx: 0.22, ry: -0.35, camDist: 8.2, scale: 370 });
+        cleanupSim = st.destroy;
+        const selMat = document.getElementById('sel-mat'), slF = document.getElementById('sl-f'), slA = document.getElementById('sl-a'), slL = document.getElementById('sl-l');
+        let visDL = 0;
+
+        st.start((dt) => {
+          const E = parseFloat(selMat.value), FkN = parseFloat(slF.value), Amm2 = parseFloat(slA.value), L0 = parseFloat(slL.value);
+          const sigmaMPa = (FkN * 1e3) / (Amm2 * 1e-6) / 1e6;
+          const eps = sigmaMPa / (E * 1e3);
+          const dLmm = eps * L0 * 1000;
+          const kEq = ((E * 1e9) * (Amm2 * 1e-6)) / L0 / 1e6; // MN/m
+          const targetVis = Math.min(1.4, eps * 95);
+          visDL += (targetVis - visDL) * Math.min(1, dt * 8);
+
+          document.getElementById('v-f').textContent = FkN + ' kN';
+          document.getElementById('v-a').textContent = Amm2 + ' mm²';
+          document.getElementById('v-l').textContent = L0.toFixed(1) + ' m';
+          document.getElementById('sim-hud').innerHTML = `
+            <div class="flex justify-between"><span class="text-slate-400">Tegangan (σ = F/A)</span><span class="font-bold text-emerald-400">${sigmaMPa.toFixed(1)} MPa</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Regangan (ε = ΔL/L₀)</span><span class="font-bold text-sky-300">${(eps*100).toFixed(3)} %</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">ΔL Aktual</span><span class="font-bold text-amber-300">${dLmm.toFixed(2)} mm</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Kekakuan (k = EA/L₀)</span><span class="font-bold text-violet-300">${kEq.toFixed(2)} MN/m</span></div>`;
+
+          st.drawGrid(-1.6, 3.8, 0.95);
+          st.cuboid3D(-2.5, 0, 0, 0.4, 2.2, 1.8, { front:'#475569', top:'#64748b', side:'#334155' });
+          const baseL = 1.6 + (L0 / 4.0) * 1.6;
+          const curL = baseL + visDL;
+          const thick = 0.24 + (Amm2 / 200) * 0.44;
+          const col = E === 200 ? '#94a3b8' : E === 110 ? '#f59e0b' : E === 70 ? '#38bdf8' : E === 30 ? '#cbd5e1' : '#34d399';
+          st.cuboid3D(-2.3 + curL/2, 0, 0, curL, thick, thick, { front:col, top:'#e2e8f0', side:'#334155' });
+          st.line3D([-2.3 + baseL, -0.95, 0], [-2.3 + baseL, 0.95, 0], 'rgba(250,204,21,0.55)', 2, [4,3]);
+          st.label3D([-2.3 + baseL, -1.18, 0], `L₀=${L0}m`, '#fde047', 'bold 11px Inter');
+          if (FkN > 0) {
+            const xEnd = -2.3 + curL;
+            st.arrow3D([xEnd, 0, 0], [xEnd + 0.4 + (FkN/60)*1.1, 0, 0], '#f97316', 4, `F=${FkN}kN`);
+          }
+        });
+      }
+
+      // 2. KURVA TEGANGAN-REGANGAN (6 BAHAN UMUM + OVERLAY)
+      else if (id === 'kurva') {
+        main.innerHTML = conceptShell({
+          title: '2. Kurva Tegangan–Regangan (σ–ε)',
+          subtitle: 'Bandingkan karakteristik 6 bahan paling sering digunakan: ulet (ductile), getas (brittle), dan elastomer.',
+          formulaHtml: 'σ<sub>izin</sub> = σ<sub>y</sub> / SF &nbsp;|&nbsp; Daerah Elastis: σ = E · ε',
+          derivation: 'Di daerah <strong>elastis</strong> (O–B) benda kembali ke panjang awal saat beban dilepas. Di daerah <strong>plastis</strong> (B–E) timbul <em>regangan permanen</em>. Khusus <strong>karet (elastomer)</strong>, kurvanya non-linear namun tetap elastis jauh lebih panjang.',
+          symbols: [
+            ['A', 'batas proporsional (akhir garis lurus Hukum Hooke)'],
+            ['B', 'batas elastis (akhir kemampuan kembali sempurna)'],
+            ['C', 'titik luluh (yield) — deformasi plastis mulai pesat'],
+            ['D', 'UTS (Ultimate Tensile Strength) — tegangan maksimum'],
+            ['E', 'titik patah (fracture) — bahan terputus']
+          ],
+          daily: [
+            'Baja struktur dipilih ulet (ductile) agar melengkung memberi peringatan sebelum patah.',
+            'Tembaga (kabel) & aluminium (rangka pesawat) mudah dibentuk karena sangat ulet.',
+            'Kaca, keramik & beton bersifat getas (brittle): hampir tanpa daerah plastis.',
+            'Karet (ban, peredam, gelang) mampu meregang sangat panjang lalu kembali utuh.'
+          ],
+          controlsHtml: `
+            <h3 class="font-extrabold text-slate-900">Pilih Bahan Uji Kurva σ–ε</h3>
+            <div class="space-y-3 text-xs">
+              <div id="mat-btns" class="grid grid-cols-2 gap-1.5">
+                <button type="button" data-mat="baja" class="kur-mat py-2 px-2 rounded-xl bg-emerald-700 text-white font-bold">Baja Struktur</button>
+                <button type="button" data-mat="aluminium" class="kur-mat py-2 px-2 rounded-xl bg-slate-100 text-slate-700 font-bold">Aluminium</button>
+                <button type="button" data-mat="tembaga" class="kur-mat py-2 px-2 rounded-xl bg-slate-100 text-slate-700 font-bold">Tembaga</button>
+                <button type="button" data-mat="kaca" class="kur-mat py-2 px-2 rounded-xl bg-slate-100 text-slate-700 font-bold">Kaca / Keramik</button>
+                <button type="button" data-mat="beton" class="kur-mat py-2 px-2 rounded-xl bg-slate-100 text-slate-700 font-bold">Beton (Tekan)</button>
+                <button type="button" data-mat="karet" class="kur-mat py-2 px-2 rounded-xl bg-slate-100 text-slate-700 font-bold">Karet (Elastomer)</button>
+              </div>
+              <label class="flex items-center gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer font-semibold text-slate-700">
+                <input id="chk-all" type="checkbox" class="accent-emerald-700" />
+                <span>Tampilkan overlay perbandingan semua bahan</span>
+              </label>
+              <div><div class="flex justify-between font-bold mb-1"><span>Progres Regangan</span><span id="v-pct" class="text-emerald-700">25%</span></div><input id="sl-pct" type="range" min="0" max="100" step="1" value="25" class="w-full accent-emerald-700"/></div>
+              <div id="kurva-desc" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 leading-relaxed"></div>
+            </div>`
+        });
+
+        const st = create3DStage('sim3d-wrap', 'sim-panel', { rx: 0, ry: 0, camDist: 7.5, scale: 360, badge: 'Grafik Interaktif σ–ε (6 Bahan)' });
+        cleanupSim = st.destroy;
+        const slPct = document.getElementById('sl-pct');
+        const chkAll = document.getElementById('chk-all');
+
+        const MATS = {
+          baja: {
+            label: 'Baja Struktur', type: 'Ulet (Ductile)', color: '#34d399',
+            E: '200 GPa', sy: '250 MPa', uts: '400 MPa', epsMax: '20%',
+            elasticEnd: 0.22, hasPlastic: true,
+            fn: t => {
+              if (t <= 0.22) return { x: t * 0.90, y: (t/0.22)*0.58, reg: 'O–A: Elastis Linear (Hukum Hooke berlaku)' };
+              if (t <= 0.30) return { x: t * 0.90, y: 0.58 + ((t-0.22)/0.08)*0.07, reg: 'A–B: Elastis Non-Linear (masih kembali)' };
+              if (t <= 0.42) return { x: t * 0.90, y: 0.65 - 0.03*Math.sin((t-0.30)*26), reg: 'B–C: Titik Luluh (Yield) — mulai plastis permanen!' };
+              if (t <= 0.78) { const u=(t-0.42)/0.36; return { x: t * 0.90, y: 0.65 + Math.sin(u*Math.PI/2)*0.30, reg: 'C–D: Pengerasan Regangan menuju UTS' }; }
+              const u=(t-0.78)/0.22; return { x: t * 0.90, y: 0.95 - u*u*0.22, reg: t<0.98?'D–E: Necking (pengecilan penampang)':'E: TITIK PATAH (Fracture)!' };
+            }
+          },
+          aluminium: {
+            label: 'Aluminium', type: 'Ulet Ringan', color: '#38bdf8',
+            E: '70 GPa', sy: '95 MPa', uts: '150 MPa', epsMax: '18%',
+            elasticEnd: 0.20, hasPlastic: true,
+            fn: t => {
+              if (t <= 0.20) return { x: t * 0.85, y: (t/0.20)*0.32, reg: 'O–B: Elastis Linear (Aluminium)' };
+              if (t <= 0.75) { const u=(t-0.20)/0.55; return { x: t * 0.85, y: 0.32 + Math.sin(u*Math.PI/2)*0.18, reg: 'Transisi luluh halus & pengerasan regangan' }; }
+              const u=(t-0.75)/0.25; return { x: t * 0.85, y: 0.50 - u*u*0.10, reg: t<0.98?'Necking menuju patah':'PATAH (Fracture)!' };
+            }
+          },
+          tembaga: {
+            label: 'Tembaga', type: 'Sangat Ulet', color: '#f59e0b',
+            E: '110 GPa', sy: '70 MPa', uts: '220 MPa', epsMax: '30%',
+            elasticEnd: 0.16, hasPlastic: true,
+            fn: t => {
+              if (t <= 0.16) return { x: t * 0.98, y: (t/0.16)*0.24, reg: 'O–B: Elastis Linear (Tembaga)' };
+              if (t <= 0.80) { const u=(t-0.16)/0.64; return { x: t * 0.98, y: 0.24 + Math.sin(u*Math.PI/2)*0.38, reg: 'Daerah plastis sangat panjang (mudah ditarik jadi kawat)' }; }
+              const u=(t-0.80)/0.20; return { x: t * 0.98, y: 0.62 - u*u*0.16, reg: t<0.98?'Necking sebelum putus':'PATAH (Fracture)!' };
+            }
+          },
+          kaca: {
+            label: 'Kaca / Keramik', type: 'Getas (Brittle)', color: '#fb7185',
+            E: '70 GPa', sy: '— (tak luluh)', uts: '70–100 MPa', epsMax: '~0,1%',
+            elasticEnd: 1.0, hasPlastic: false,
+            fn: t => {
+              const x = t * 0.22, y = t * 0.80;
+              return { x, y, reg: t < 0.96 ? 'Elastis Linear Tajam (hampir tanpa regangan plastis)' : 'PATAH SEKETIKA (Getas)!' };
+            }
+          },
+          beton: {
+            label: 'Beton (Tekan)', type: 'Getas Kuat Tekan', color: '#cbd5e1',
+            E: '30 GPa', sy: '— (getas)', uts: '30 MPa', epsMax: '~0,3%',
+            elasticEnd: 0.45, hasPlastic: false,
+            fn: t => {
+              const x = t * 0.36;
+              const y = Math.sin(Math.min(1, t/0.75)*Math.PI/2) * 0.46 - (t > 0.75 ? ((t-0.75)/0.25)*0.12 : 0);
+              return { x, y: Math.max(0.05, y), reg: t < 0.75 ? 'Retak mikro meningkat saat beban tekan mendekati puncak' : (t<0.98?'Penurunan kuat tekan (crushing)':'RUNTUH (Getas)!') };
+            }
+          },
+          karet: {
+            label: 'Karet (Elastomer)', type: 'Sangat Elastis', color: '#c084fc',
+            E: '0,01–0,05 GPa', sy: '— (non-linear)', uts: '15–25 MPa', epsMax: '300%+',
+            elasticEnd: 1.0, hasPlastic: false,
+            fn: t => {
+              const x = t * 1.0;
+              // Classic S-shaped hyperelastic curve
+              const y = 0.08 * t + 0.10 * Math.pow(t, 0.6) + 0.24 * Math.pow(t, 4.2);
+              return { x, y: Math.min(0.45, y), reg: t < 0.97 ? 'Elastis Non-Linear: rantai polimer melurus lalu kembali utuh!' : 'PUTUS setelah regangan ekstrem!' };
+            }
+          }
+        };
+
+        let activeKey = 'baja';
+        main.querySelectorAll('.kur-mat').forEach(btn => btn.addEventListener('click', () => {
+          activeKey = btn.dataset.mat;
+          main.querySelectorAll('.kur-mat').forEach(b => {
+            const on = b.dataset.mat === activeKey;
+            b.className = on
+              ? 'kur-mat py-2 px-2 rounded-xl bg-emerald-700 text-white font-bold'
+              : 'kur-mat py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold';
+          });
+        }));
+
+        st.start(() => {
+          const pct = parseFloat(slPct.value), t = pct / 100;
+          const m = MATS[activeKey];
+          const pt = m.fn(t);
+          const permSet = (m.hasPlastic && t > m.elasticEnd) ? Math.max(0, pt.x - pt.y * 0.34) : 0;
+
+          document.getElementById('v-pct').textContent = pct + '%';
+          document.getElementById('kurva-desc').innerHTML = `<strong>${m.label} (${m.type}):</strong> ${pt.reg}`;
+          document.getElementById('sim-hud').innerHTML = `
+            <div class="flex justify-between"><span class="text-slate-400">Modulus Young (E)</span><span class="font-bold text-emerald-400">${m.E}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Titik Luluh / UTS</span><span class="font-bold text-sky-300">${m.sy} / ${m.uts}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Regangan Maks.</span><span class="font-bold text-amber-300">${m.epsMax}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Regangan Permanen</span><span class="font-bold ${permSet>0?'text-rose-400':'text-emerald-400'}">${permSet>0?(permSet*100).toFixed(1)+'% (plastis)':'0% (kembali penuh)'}</span></div>`;
+
+          const ctx = st.ctx, ox = 95, oy = 370, gx = 550, gy = 300;
+          ctx.save();
+          // Grid
+          ctx.strokeStyle = 'rgba(148,163,184,0.14)'; ctx.lineWidth = 1;
+          for (let i = 1; i <= 5; i++) {
+            ctx.beginPath(); ctx.moveTo(ox+(gx/5)*i, oy); ctx.lineTo(ox+(gx/5)*i, oy-gy); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(ox, oy-(gy/5)*i); ctx.lineTo(ox+gx, oy-(gy/5)*i); ctx.stroke();
+          }
+          // Axes
+          ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(ox, oy-gy-12); ctx.lineTo(ox, oy); ctx.lineTo(ox+gx+12, oy); ctx.stroke();
+          ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px Inter';
+          ctx.fillText('Tegangan (σ) [skala ilustratif]', ox-45, oy-gy-18);
+          ctx.fillText('Regangan (ε) [skala ilustratif]', ox+gx-150, oy+28);
+
+          // Optional overlay curves for comparison
+          if (chkAll.checked) {
+            Object.entries(MATS).forEach(([k, info]) => {
+              if (k === activeKey) return;
+              ctx.strokeStyle = info.color;
+              ctx.globalAlpha = 0.35;
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              for (let i = 0; i <= 80; i++) {
+                const c = info.fn(i/80);
+                const px = ox + c.x*gx, py = oy - c.y*gy;
+                if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+              }
+              ctx.stroke();
+              const end = info.fn(1);
+              ctx.fillStyle = info.color; ctx.font = 'bold 10px Inter';
+              ctx.fillText(info.label, ox + end.x*gx - 38, oy - end.y*gy - 8);
+              ctx.globalAlpha = 1;
+            });
+          }
+
+          // Active curve
+          ctx.strokeStyle = m.color; ctx.lineWidth = 3.8;
+          ctx.beginPath();
+          for (let i = 0; i <= 100; i++) {
+            const c = m.fn(i/100);
+            const px = ox + c.x*gx, py = oy - c.y*gy;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+
+          // Key markers A..E for baja
+          if (activeKey === 'baja') {
+            [['A',0.22],['B',0.30],['C',0.42],['D',0.78],['E',1.0]].forEach(([lbl, mt]) => {
+              const mc = m.fn(mt);
+              const px = ox + mc.x*gx, py = oy - mc.y*gy;
+              ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI*2); ctx.fill();
+              ctx.font = 'bold 12px Inter'; ctx.fillText(lbl, px-4, py-10);
+            });
+          }
+
+          // Unloading permanent set dashed line
+          const cx = ox + pt.x*gx, cy = oy - pt.y*gy;
+          if (permSet > 0) {
+            ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2; ctx.setLineDash([5,4]);
+            ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ox + permSet*gx, oy); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#fda4af'; ctx.font = 'bold 10px Inter';
+            ctx.fillText('sisa plastis', ox + permSet*gx - 18, oy + 14);
+          }
+          ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 11px Inter';
+          ctx.fillText(m.label, cx + 10, cy - 8);
+          ctx.restore();
+        });
+      }
+
+      // 3. HUKUM HOOKE (PEGAS HELIKS 3D)
+      else if (id === 'hooke') {
+        main.innerHTML = conceptShell({
+          title: '3. Hukum Hooke & Pegas Heliks 3D',
+          subtitle: 'Gaya pemulih pegas berbanding lurus dengan pertambahan panjang dan berlawanan arah simpangan.',
+          formulaHtml: 'F<sub>p</sub> = −k · Δx &nbsp;|&nbsp; Setimbang: k · Δx = m · g',
+          derivation: 'Tanda minus (−) menunjukkan arah gaya pemulih pegas selalu <strong>menuju titik setimbang</strong>. Pada keadaan diam menggantung, besar gaya pegas ke atas tepat sama dengan gaya berat <em>W = m·g</em> ke bawah.',
+          symbols: [
+            ['F_p', 'gaya pemulih pegas (N)'],
+            ['k', 'konstanta kekakuan pegas (N/m)'],
+            ['Δx', 'pertambahan panjang dari posisi alami (m)'],
+            ['W = m·g', 'gaya berat beban (N), g = 10 m/s²']
+          ],
+          daily: [
+            'Neraca pegas (dinamometer) untuk mengukur berat benda di pasar dan lab.',
+            'Suspensi (shockbreaker) sepeda motor dan mobil.',
+            'Kasur pegas (springbed) dan engsel pintu otomatis.'
+          ],
+          controlsHtml: `
+            <h3 class="font-extrabold text-slate-900">Kontrol Pegas &amp; Beban</h3>
+            <div class="space-y-3 text-xs">
+              <div><div class="flex justify-between font-bold mb-1"><span>Konstanta Pegas (k)</span><span id="v-k" class="text-emerald-700">100 N/m</span></div><input id="sl-k" type="range" min="40" max="250" step="10" value="100" class="w-full accent-emerald-700"/></div>
+              <div><div class="flex justify-between font-bold mb-1"><span>Massa Beban (m)</span><span id="v-m" class="text-emerald-700">3.0 kg</span></div><input id="sl-m" type="range" min="0" max="8" step="0.5" value="3" class="w-full accent-emerald-700"/></div>
+              <p class="text-[11px] text-slate-500">Saat berhenti berosilasi, panjang panah hijau <strong>F_p</strong> dan panah merah <strong>W</strong> tepat sama panjang.</p>
+            </div>`
+        });
+
+        const st = create3DStage('sim3d-wrap', 'sim-panel', { rx: 0.16, ry: -0.25, camDist: 8.2, scale: 380 });
+        cleanupSim = st.destroy;
+        const slK = document.getElementById('sl-k'), slM = document.getElementById('sl-m');
+        let yCur = 0, vy = 0;
+
+        st.start((dt) => {
+          const k = parseFloat(slK.value), m = parseFloat(slM.value), W = m * G;
+          const dxEq = W / k;
+          const yTarget = Math.min(2.1, dxEq * 1.45);
+          vy += ((yTarget - yCur) * 28 - vy * 5.2) * dt;
+          yCur += vy * dt;
+
+          document.getElementById('v-k').textContent = k + ' N/m';
+          document.getElementById('v-m').textContent = m.toFixed(1) + ' kg';
+          document.getElementById('sim-hud').innerHTML = `
+            <div class="flex justify-between"><span class="text-slate-400">Berat Beban (W = mg)</span><span class="font-bold text-rose-400">${W.toFixed(1)} N</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Regangan Δx = W/k</span><span class="font-bold text-amber-300">${(dxEq*100).toFixed(1)} cm</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Energi Tersimpan (½kΔx²)</span><span class="font-bold text-emerald-400">${(0.5*k*dxEq*dxEq).toFixed(2)} J</span></div>`;
+
+          st.drawGrid(-2.1, 3.6, 0.9);
+          st.cuboid3D(0, 2.25, 0, 2.8, 0.25, 1.0, { front:'#475569', top:'#64748b', side:'#334155' });
+          const yTop = 2.12, yNat = 0.75, yBot = yNat - yCur;
+          st.line3D([-1.1, yNat, 0], [-1.1, yNat - 2.1, 0], '#64748b', 2);
+          st.line3D([-1.1, yNat, 0], [0.55, yNat, 0], 'rgba(148,163,184,0.45)', 1.5, [4,3]);
+          st.label3D([-1.35, yNat, 0], '0', '#cbd5e1', 'bold 11px Inter');
+          if (dxEq > 0.01) {
+            st.line3D([-1.1, yBot, 0], [0.55, yBot, 0], 'rgba(250,204,21,0.55)', 1.5, [4,3]);
+            st.label3D([-1.45, yBot, 0], 'Δx', '#fde047', 'bold 11px Inter');
+          }
+          st.spring3D(0, yTop, yBot, 0, 0.34, 10, '#34d399', 4);
+          if (m > 0) {
+            const s = 0.22 + m * 0.025;
+            st.cuboid3D(0, yBot - s, 0, s*2, s*2, s*1.7, { front:'#0d9488', top:'#2dd4bf', side:'#0f766e' });
+            st.label3D([0, yBot - s, s+0.12], `${m} kg`, '#fff', 'bold 11px Inter');
+            const fScale = 1.1 / Math.max(W, 40);
+            st.arrow3D([0.55, yBot, 0], [0.55, yBot + W*fScale, 0], '#34d399', 3.5, 'F_p');
+            st.arrow3D([-0.55, yBot - s, 0], [-0.55, yBot - s - W*fScale, 0], '#fb7185', 3.5, 'W');
+          }
+        });
+      }
+
+      // 4. SUSUNAN SERI & PARALEL (k1, k2 terpisah!)
+      else if (id === 'seri_paralel') {
+        main.innerHTML = conceptShell({
+          title: '4. Susunan Pegas Seri & Paralel',
+          subtitle: 'Atur konstanta k₁ dan k₂ secara bebas untuk melihat perbedaan gaya dan pertambahan panjang tiap susunan.',
+          formulaHtml: '1/k<sub>s</sub> = 1/k<sub>1</sub> + 1/k<sub>2</sub> &nbsp;|&nbsp; k<sub>p</sub> = k<sub>1</sub> + k<sub>2</sub>',
+          derivation: '<strong>Seri:</strong> gaya sama (<em>F₁=F₂=F</em>), simpangan dijumlahkan (<em>Δx=Δx₁+Δx₂</em>) ⇒ pegas lebih lentur.<br/><strong>Paralel:</strong> simpangan sama (<em>Δx₁=Δx₂=Δx</em>), gaya terbagi (<em>F=F₁+F₂</em>) ⇒ pegas lebih kaku.',
+          symbols: [
+            ['k₁, k₂', 'konstanta masing-masing pegas (N/m)'],
+            ['k_s', 'konstanta pengganti seri = (k₁k₂)/(k₁+k₂)'],
+            ['k_p', 'konstanta pengganti paralel = k₁+k₂'],
+            ['F₁, F₂', 'gaya tarik yang dialami tiap pegas (N)']
+          ],
+          daily: [
+            'Susunan paralel dipakai pada jok motor dan kasur pegas agar kuat menahan beban.',
+            'Perbandingan pegas identik seri vs paralel: Δx_seri : Δx_paralel = 4 : 1.'
+          ],
+          controlsHtml: `
+            <h3 class="font-extrabold text-slate-900">Atur k₁, k₂ &amp; Beban</h3>
+            <div class="space-y-3 text-xs">
+              <div><div class="flex justify-between font-bold mb-1"><span>Konstanta Pegas 1 (k₁)</span><span id="v-k1" class="text-emerald-700">120 N/m</span></div><input id="sl-k1" type="range" min="60" max="240" step="20" value="120" class="w-full accent-emerald-700"/></div>
+              <div><div class="flex justify-between font-bold mb-1"><span>Konstanta Pegas 2 (k₂)</span><span id="v-k2" class="text-teal-700">240 N/m</span></div><input id="sl-k2" type="range" min="60" max="240" step="20" value="240" class="w-full accent-teal-600"/></div>
+              <div><div class="flex justify-between font-bold mb-1"><span>Massa Beban Sama (m)</span><span id="v-m" class="text-emerald-700">3.0 kg</span></div><input id="sl-m" type="range" min="1" max="6" step="0.5" value="3" class="w-full accent-emerald-700"/></div>
+            </div>`
+        });
+
+        const st = create3DStage('sim3d-wrap', 'sim-panel', { rx: 0.16, ry: -0.22, camDist: 8.8, scale: 385 });
+        cleanupSim = st.destroy;
+        const slK1 = document.getElementById('sl-k1'), slK2 = document.getElementById('sl-k2'), slM = document.getElementById('sl-m');
+
+        st.start(() => {
+          const k1 = parseFloat(slK1.value), k2 = parseFloat(slK2.value), m = parseFloat(slM.value), W = m * G;
+          const kS = (k1 * k2) / (k1 + k2), kP = k1 + k2;
+          const dxS = W / kS, dxP = W / kP;
+          const Fp1 = k1 * dxP, Fp2 = k2 * dxP;
+
+          document.getElementById('v-k1').textContent = k1 + ' N/m';
+          document.getElementById('v-k2').textContent = k2 + ' N/m';
+          document.getElementById('v-m').textContent = m.toFixed(1) + ' kg';
+          document.getElementById('sim-hud').innerHTML = `
+            <div class="text-rose-300 font-bold">SERI (k_s = ${kS.toFixed(1)} N/m)</div>
+            <div class="flex justify-between text-[11px]"><span>Δx₁=${(W/k1*100).toFixed(1)}cm, Δx₂=${(W/k2*100).toFixed(1)}cm</span><span>Total ${(dxS*100).toFixed(1)}cm</span></div>
+            <div class="text-emerald-300 font-bold pt-1 border-t border-slate-700">PARALEL (k_p = ${kP.toFixed(0)} N/m)</div>
+            <div class="flex justify-between text-[11px]"><span>F₁=${Fp1.toFixed(1)}N, F₂=${Fp2.toFixed(1)}N</span><span>Δx=${(dxP*100).toFixed(1)}cm</span></div>
+            <div class="flex justify-between pt-1 border-t border-slate-700"><span class="text-slate-400">Rasio Δx_s / Δx_p</span><span class="font-bold text-amber-300">${(dxS/dxP).toFixed(2)}×</span></div>`;
+
+          st.drawGrid(-2.2, 3.8, 0.95);
+          st.cuboid3D(0, 2.35, 0, 5.2, 0.22, 0.9, { front:'#475569', top:'#64748b', side:'#334155' });
+          const sc = 1.9;
+          const dx1v = Math.min(0.95, (W/k1)*sc), dx2v = Math.min(0.95, (W/k2)*sc);
+          const sPv = Math.min(1.4, dxP*sc);
+
+          // SERI (x = -1.35)
+          const yMid = 1.15 - dx1v, yBotS = 0.05 - dx1v - dx2v;
+          st.spring3D(-1.35, 2.24, yMid, 0, 0.24, 6, '#34d399', 3.2);
+          st.spring3D(-1.35, yMid, yBotS, 0, 0.24, 6, '#2dd4bf', 3.2);
+          st.cuboid3D(-1.35, yBotS-0.24, 0, 0.56, 0.48, 0.48, { front:'#e11d48', top:'#fb7185', side:'#9f1239' });
+          st.label3D([-1.35, 2.65, 0], 'SERI', '#fb7185', 'bold 12px Inter');
+
+          // PARALEL (x = +1.35)
+          const yBotP = 0.85 - sPv;
+          st.spring3D(0.98, 2.24, yBotP, 0, 0.21, 7, '#34d399', 3.2);
+          st.spring3D(1.72, 2.24, yBotP, 0, 0.21, 7, '#2dd4bf', 3.2);
+          st.line3D([0.85, yBotP, 0], [1.85, yBotP, 0], '#e2e8f0', 5);
+          st.cuboid3D(1.35, yBotP-0.24, 0, 0.56, 0.48, 0.48, { front:'#059669', top:'#34d399', side:'#065f46' });
+          st.label3D([1.35, 2.65, 0], 'PARALEL', '#34d399', 'bold 12px Inter');
+        });
+      }
+
+      // 5. SUSUNAN CAMPURAN & PEMOTONGAN PEGAS (NEW!)
+      else if (id === 'campuran') {
+        main.innerHTML = conceptShell({
+          title: '5. Susunan Campuran & Pemotongan Pegas',
+          subtitle: 'Konsep favorit ujian SMA/UTBK: reduksi susunan campuran dan hukum k · L = konstan saat pegas dipotong.',
+          formulaHtml: 'k · L = konstan &nbsp;|&nbsp; k′ = n · k',
+          derivation: 'Jika sebuah pegas panjang <em>L</em> berkonstanta <em>k</em> dipotong menjadi <strong>n</strong> bagian sama panjang, tiap potongan menjadi <strong>n kali lebih kaku</strong> (<em>k′ = n·k</em>) karena lilitan lebih sedikit.',
+          symbols: [
+            ['n', 'jumlah potongan pegas sama panjang'],
+            ['k′', 'konstanta tiap potongan baru (N/m)'],
+            ['k_camp', 'kombinasi paralel (k₁+k₂) yang diseri dengan k₃']
+          ],
+          daily: [
+            'Memendekkan per/pegas suspensi membuat ayunan kendaraan terasa jauh lebih keras.',
+            'Kasur pegas multi-zona menggabungkan pegas keras & lunak secara campuran.'
+          ],
+          controlsHtml: `
+            <h3 class="font-extrabold text-slate-900">Mode: Pemotongan / Campuran</h3>
+            <div class="space-y-3 text-xs">
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="btn-pot" class="py-2 rounded-xl bg-emerald-700 text-white font-bold">Pemotongan</button>
+                <button type="button" id="btn-cmp" class="py-2 rounded-xl bg-slate-100 text-slate-700 font-bold">Campuran</button>
+              </div>
+              <div id="ctrl-pot">
+                <div class="flex justify-between font-bold mb-1"><span>Jumlah Potongan (n)</span><span id="v-n" class="text-emerald-700">2 bagian</span></div>
+                <input id="sl-n" type="range" min="1" max="4" step="1" value="2" class="w-full accent-emerald-700"/>
+              </div>
+              <div><div class="flex justify-between font-bold mb-1"><span>Konstanta Awal (k)</span><span id="v-k" class="text-emerald-700">120 N/m</span></div><input id="sl-k" type="range" min="60" max="240" step="20" value="120" class="w-full accent-emerald-700"/></div>
+              <div><div class="flex justify-between font-bold mb-1"><span>Massa Beban (m)</span><span id="v-m" class="text-emerald-700">3.0 kg</span></div><input id="sl-m" type="range" min="1" max="6" step="0.5" value="3" class="w-full accent-emerald-700"/></div>
+            </div>`
+        });
+
+        const st = create3DStage('sim3d-wrap', 'sim-panel', { rx: 0.16, ry: -0.2, camDist: 8.6, scale: 380 });
+        cleanupSim = st.destroy;
+        let mode = 'pot';
+        const btnP = document.getElementById('btn-pot'), btnC = document.getElementById('btn-cmp');
+        const slN = document.getElementById('sl-n'), slK = document.getElementById('sl-k'), slM = document.getElementById('sl-m');
+        btnP.addEventListener('click', () => { mode='pot'; btnP.className='py-2 rounded-xl bg-emerald-700 text-white font-bold'; btnC.className='py-2 rounded-xl bg-slate-100 text-slate-700 font-bold'; document.getElementById('ctrl-pot').classList.remove('hidden'); });
+        btnC.addEventListener('click', () => { mode='cmp'; btnC.className='py-2 rounded-xl bg-emerald-700 text-white font-bold'; btnP.className='py-2 rounded-xl bg-slate-100 text-slate-700 font-bold'; document.getElementById('ctrl-pot').classList.add('hidden'); });
+
+        st.start(() => {
+          const n = parseInt(slN.value, 10), k = parseFloat(slK.value), m = parseFloat(slM.value), W = m * G;
+          document.getElementById('v-n').textContent = n + ' bagian';
+          document.getElementById('v-k').textContent = k + ' N/m';
+          document.getElementById('v-m').textContent = m.toFixed(1) + ' kg';
+
+          st.drawGrid(-2.2, 3.8, 0.95);
+          st.cuboid3D(0, 2.35, 0, 5.2, 0.22, 0.9, { front:'#475569', top:'#64748b', side:'#334155' });
+
+          if (mode === 'pot') {
+            const kNew = n * k, dxOrig = W / k, dxNew = W / kNew;
+            document.getElementById('sim-hud').innerHTML = `
+              <div class="flex justify-between"><span class="text-slate-400">Asli (L utuh, k=${k})</span><span class="font-bold text-sky-300">Δx = ${(dxOrig*100).toFixed(1)} cm</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">1 Potongan (L/${n})</span><span class="font-bold text-emerald-400">k′ = ${kNew} N/m</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">Regangan Potongan</span><span class="font-bold text-amber-300">Δx′ = ${(dxNew*100).toFixed(1)} cm (1/${n}×)</span></div>`;
+
+            // Original on left
+            const yBot0 = 0.25 - Math.min(1.4, dxOrig * 1.8);
+            st.spring3D(-1.35, 2.24, yBot0, 0, 0.26, 12, '#38bdf8', 3.4);
+            st.cuboid3D(-1.35, yBot0-0.24, 0, 0.56, 0.48, 0.48, { front:'#0284c7', top:'#38bdf8', side:'#0369a1' });
+            st.label3D([-1.35, 2.65, 0], `UTUH (L, k)`, '#38bdf8', 'bold 11px Inter');
+
+            // Cut piece on right
+            const natLen = 1.99 / n;
+            const yBot1 = (2.24 - natLen) - Math.min(1.0, dxNew * 1.8);
+            st.spring3D(1.35, 2.24, yBot1, 0, 0.26, Math.max(3, Math.round(12/n)), '#34d399', 3.4);
+            st.cuboid3D(1.35, yBot1-0.24, 0, 0.56, 0.48, 0.48, { front:'#059669', top:'#34d399', side:'#065f46' });
+            st.label3D([1.35, 2.65, 0], `POTONGAN (L/${n}, ${n}k)`, '#34d399', 'bold 11px Inter');
+          } else {
+            const kP = 2 * k, kTot = (kP * k) / (kP + k); // 2k/3
+            const dxTot = W / kTot;
+            document.getElementById('sim-hud').innerHTML = `
+              <div class="flex justify-between"><span class="text-slate-400">Tahap 1: 2 Paralel</span><span class="font-bold text-sky-300">k_p = ${kP} N/m</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">Tahap 2: Seri dgn k</span><span class="font-bold text-emerald-400">k_tot = ${kTot.toFixed(1)} N/m</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">Total Pertambahan Δx</span><span class="font-bold text-amber-300">${(dxTot*100).toFixed(1)} cm</span></div>`;
+
+            const sTot = Math.min(1.5, dxTot * 1.7);
+            const yMid = 1.15 - sTot * 0.33, yBot = 0.2 - sTot;
+            st.spring3D(-0.4, 2.24, yMid, 0, 0.22, 6, '#38bdf8', 3.2);
+            st.spring3D( 0.4, 2.24, yMid, 0, 0.22, 6, '#38bdf8', 3.2);
+            st.line3D([-0.55, yMid, 0], [0.55, yMid, 0], '#e2e8f0', 5);
+            st.spring3D(0, yMid, yBot, 0, 0.24, 6, '#34d399', 3.4);
+            st.cuboid3D(0, yBot-0.25, 0, 0.6, 0.5, 0.5, { front:'#d97706', top:'#facc15', side:'#92400e' });
+            st.label3D([0, 2.65, 0], '2 PARALEL + 1 SERI (k_tot = 2k/3)', '#facc15', 'bold 11px Inter');
+          }
+        });
+      }
+
+      // 6. ENERGI POTENSIAL & GRAFIK F-dx
+      else if (id === 'energi') {
+        main.innerHTML = conceptShell({
+          title: '6. Energi Potensial Elastis & Grafik F–Δx',
+          subtitle: 'Luas daerah di bawah kurva gaya–regangan sama dengan usaha untuk meregangkan pegas.',
+          formulaHtml: 'E<sub>p</sub> = ½k·Δx² = ½F·Δx = F²/(2k)',
+          derivation: 'Usaha memindahkan dari regangan <em>x₁</em> ke <em>x₂</em> adalah <strong>W = ΔEp = ½k(x₂² − x₁²)</strong> (bukan ½k(x₂−x₁)²!).',
+          symbols: [
+            ['E_p', 'energi potensial elastis pegas (Joule)'],
+            ['Luas Δ', '½ × alas (Δx) × tinggi (F)'],
+            ['k', 'gradien / kemiringan garis F terhadap Δx']
+          ],
+          daily: [
+            'Busur panah & ketapel mengubah energi potensial elastis menjadi energi kinetik anak panah.',
+            'Trampolin menyimpan energi saat ditekan lalu memantulkan kembali.'
+          ],
+          controlsHtml: `
+            <h3 class="font-extrabold text-slate-900">Atur Konstanta &amp; Regangan</h3>
+            <div class="space-y-3 text-xs">
+              <div><div class="flex justify-between font-bold mb-1"><span>Konstanta Pegas (k)</span><span id="v-k" class="text-emerald-700">120 N/m</span></div><input id="sl-k" type="range" min="40" max="240" step="10" value="120" class="w-full accent-emerald-700"/></div>
+              <div><div class="flex justify-between font-bold mb-1"><span>Gaya Tarik (F)</span><span id="v-f" class="text-emerald-700">24 N</span></div><input id="sl-f" type="range" min="0" max="48" step="2" value="24" class="w-full accent-emerald-700"/></div>
+            </div>`
+        });
+
+        const st = create3DStage('sim3d-wrap', 'sim-panel', { rx: 0, ry: 0, camDist: 7.5, scale: 360, badge: 'Grafik Interaktif F–Δx' });
+        cleanupSim = st.destroy;
+        const slK = document.getElementById('sl-k'), slF = document.getElementById('sl-f');
+
+        st.start(() => {
+          const k = parseFloat(slK.value), F = parseFloat(slF.value), dx = F / k, Ep = 0.5 * F * dx;
+          document.getElementById('v-k').textContent = k + ' N/m';
+          document.getElementById('v-f').textContent = F + ' N';
+          document.getElementById('sim-hud').innerHTML = `
+            <div class="flex justify-between"><span class="text-slate-400">Regangan (Δx = F/k)</span><span class="font-bold text-amber-300">${dx.toFixed(3)} m</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Ep = ½kΔx² = F²/2k</span><span class="font-bold text-emerald-400">${Ep.toFixed(2)} J</span></div>`;
+
+          const ctx = st.ctx, ox = 110, oy = 370, gx = 520, gy = 300;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(148,163,184,0.2)'; ctx.lineWidth = 1;
+          for (let i = 1; i <= 5; i++) {
+            ctx.beginPath(); ctx.moveTo(ox+(gx/5)*i, oy); ctx.lineTo(ox+(gx/5)*i, oy-gy); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(ox, oy-(gy/5)*i); ctx.lineTo(ox+gx, oy-(gy/5)*i); ctx.stroke();
+          }
+          ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(ox, oy-gy-10); ctx.lineTo(ox, oy); ctx.lineTo(ox+gx+10, oy); ctx.stroke();
+          ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 13px Inter';
+          ctx.fillText('F (N)', ox-46, oy-gy); ctx.fillText('Δx (m)', ox+gx-35, oy+28);
+
+          const maxDx = 0.6, maxF = 60;
+          const px = ox + Math.min(1, dx/maxDx)*gx, py = oy - Math.min(1, F/maxF)*gy;
+          ctx.fillStyle = 'rgba(52,211,153,0.25)';
+          ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(px, oy); ctx.lineTo(px, py); ctx.closePath(); ctx.fill();
+          const xEnd = Math.min(maxDx, maxF/k);
+          ctx.strokeStyle = '#34d399'; ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox+(xEnd/maxDx)*gx, oy-((k*xEnd)/maxF)*gy); ctx.stroke();
+          ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 12px Inter'; ctx.fillText(`(${dx.toFixed(2)} m, ${F} N)`, px+10, py-8);
+          ctx.fillStyle = '#6ee7b7'; ctx.fillText(`Luas Δ = Ep = ${Ep.toFixed(2)} J`, (ox+px)/2-40, oy-16);
+          ctx.restore();
+        });
+      }
+
+      // 7. OSILASI HARMONIS PEGAS (NEW!)
+      else if (id === 'osilasi') {
+        main.innerHTML = conceptShell({
+          title: '7. Osilasi Harmonis Pegas & Energi Mekanik',
+          subtitle: 'Simulasi gerak harmonis sederhana (GHS) vertikal tanpa gesekan lengkap dengan vektor v⃗, a⃗, dan grafik Ep↔Ek.',
+          formulaHtml: 'T = 2π√(m/k) &nbsp;|&nbsp; ω = √(k/m) &nbsp;|&nbsp; E<sub>m</sub> = E<sub>p</sub> + E<sub>k</sub>',
+          derivation: 'Di titik simpangan ekstrem (±A): <strong>v = 0, Ek = 0, Ep maks, |a| maks</strong>.<br/>Di titik setimbang (y = 0): <strong>v maks, Ek maks, Ep = 0, a = 0</strong>.',
+          symbols: [
+            ['T, f', 'periode (s) & frekuensi getaran (Hz)'],
+            ['ω', 'frekuensi sudut = 2πf (rad/s)'],
+            ['v⃗, a⃗', 'kecepatan & percepatan pemulih a = −ω²y']
+          ],
+          daily: [
+            'Jam mekanik dan pendulum pegas pengatur detak.',
+            'Analisis getaran jembatan akibat angin dan beban kendaraan.'
+          ],
+          controlsHtml: `
+            <h3 class="font-extrabold text-slate-900">Kontrol Osilasi GHS 3D</h3>
+            <div class="space-y-3 text-xs">
+              <div><div class="flex justify-between font-bold mb-1"><span>Konstanta Pegas (k)</span><span id="v-k" class="text-emerald-700">100 N/m</span></div><input id="sl-k" type="range" min="40" max="240" step="10" value="100" class="w-full accent-emerald-700"/></div>
+              <div><div class="flex justify-between font-bold mb-1"><span>Massa (m)</span><span id="v-m" class="text-emerald-700">2.0 kg</span></div><input id="sl-m" type="range" min="0.5" max="6" step="0.5" value="2" class="w-full accent-emerald-700"/></div>
+              <div><div class="flex justify-between font-bold mb-1"><span>Amplitudo (A)</span><span id="v-a" class="text-emerald-700">0.40 m</span></div><input id="sl-a" type="range" min="0.1" max="0.6" step="0.05" value="0.4" class="w-full accent-emerald-700"/></div>
+              <button type="button" id="btn-play" class="w-full py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold">Putar / Jeda</button>
+            </div>`
+        });
+
+        const st = create3DStage('sim3d-wrap', 'sim-panel', { rx: 0.16, ry: -0.25, camDist: 8.2, scale: 380 });
+        cleanupSim = st.destroy;
+        const slK = document.getElementById('sl-k'), slM = document.getElementById('sl-m'), slA = document.getElementById('sl-a');
+        let t = 0, playing = true;
+        document.getElementById('btn-play').addEventListener('click', () => playing = !playing);
+
+        st.start((dt) => {
+          const k = parseFloat(slK.value), m = parseFloat(slM.value), A = parseFloat(slA.value);
+          const omega = Math.sqrt(k / m), T = (2*Math.PI)/omega, f = 1/T;
+          if (playing) t += dt;
+          const y = A * Math.cos(omega * t);
+          const v = -A * omega * Math.sin(omega * t);
+          const acc = -omega * omega * y;
+          const Ep = 0.5*k*y*y, Ek = 0.5*m*v*v, Em = 0.5*k*A*A;
+
+          document.getElementById('v-k').textContent = k + ' N/m';
+          document.getElementById('v-m').textContent = m.toFixed(1) + ' kg';
+          document.getElementById('v-a').textContent = A.toFixed(2) + ' m';
+          document.getElementById('sim-hud').innerHTML = `
+            <div class="flex justify-between"><span class="text-slate-400">T / f</span><span class="font-bold text-sky-300">${T.toFixed(2)} s / ${f.toFixed(2)} Hz</span></div>
+            <div class="flex justify-between"><span class="text-emerald-400">Ep = ½ky²</span><span>${Ep.toFixed(2)} J</span></div>
+            <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-emerald-400" style="width:${(Ep/Em)*100}%"></div></div>
+            <div class="flex justify-between"><span class="text-amber-300">Ek = ½mv²</span><span>${Ek.toFixed(2)} J</span></div>
+            <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-amber-400" style="width:${(Ek/Em)*100}%"></div></div>
+            <div class="flex justify-between pt-1 border-t border-slate-700"><span class="text-slate-400">a = −ω²y</span><span class="font-bold text-rose-300">${acc.toFixed(2)} m/s²</span></div>`;
+
+          st.drawGrid(-2.1, 3.6, 0.9);
+          st.cuboid3D(0, 2.25, 0, 2.6, 0.22, 0.9, { front:'#475569', top:'#64748b', side:'#334155' });
+          const yBot = y * 2.1;
+          st.line3D([-1.2, 0, 0], [1.2, 0, 0], 'rgba(148,163,184,0.4)', 1.5, [4,3]);
+          st.label3D([-1.5, 0, 0], 'y=0', '#94a3b8', 'bold 11px Inter');
+          st.spring3D(0, 2.14, yBot, 0, 0.34, 10, '#34d399', 4);
+          st.cuboid3D(0, yBot-0.28, 0, 0.65, 0.56, 0.52, { front:'#0d9488', top:'#2dd4bf', side:'#0f766e' });
+          const vLen = Math.max(-1.1, Math.min(1.1, v * 0.26));
+          if (Math.abs(vLen) > 0.05) st.arrow3D([0.62, yBot-0.28, 0], [0.62, yBot-0.28+vLen, 0], '#facc15', 3.5, 'v⃗');
+          const aLen = Math.max(-1.1, Math.min(1.1, acc * 0.04));
+          if (Math.abs(aLen) > 0.05) st.arrow3D([-0.62, yBot-0.28, 0], [-0.62, yBot-0.28+aLen, 0], '#fb7185', 3.5, 'a⃗');
+        });
+      }
+
+      // 8. MODULUS GESER, BULK & APLIKASI TEKNIK (MULTI-BAHAN 3D)
+      else if (id === 'modulus_geser') {
+        main.innerHTML = conceptShell({
+          title: '8. Modulus Geser, Bulk & Aplikasi Teknik',
+          subtitle: 'Bandingkan deformasi geser 3D pada berbagai benda: baja, tembaga, aluminium, kayu, dan karet anti-gempa.',
+          formulaHtml: 'S = (F/A) / (Δx/h) &nbsp;|&nbsp; B = −ΔP / (ΔV/V<sub>0</sub>)',
+          derivation: 'Pada tegangan geser, gaya <strong>sejajar</strong> permukaan atas menggeser bidang sejauh <em>Δx = (F · h) / (A · S)</em> dengan sudut geser <em>γ ≈ Δx/h</em> (radian).',
+          symbols: [
+            ['S (atau G)', 'modulus geser / shear modulus (Pa)'],
+            ['τ = F/A', 'tegangan geser sejajar permukaan (Pa)'],
+            ['γ = Δx/h', 'regangan / sudut geser (radian)'],
+            ['B', 'modulus bulk / kompresibilitas volume (Pa)']
+          ],
+          daily: [
+            'Baut jembatan & paku keling baja menahan gaya geser antar pelat.',
+            'Balok kayu & aluminium rangka mengalami geser saat menumpu beban samping.',
+            'Bantalan karet anti-gempa (base isolator) sengaja dibuat lentur agar menyerap goyangan.'
+          ],
+          controlsHtml: `
+            <h3 class="font-extrabold text-slate-900">Deformasi Geser Multi-Bahan</h3>
+            <div class="space-y-3 text-xs">
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" id="gs-single" class="py-1.5 rounded-xl bg-emerald-700 text-white font-bold">1 Benda Detail</button>
+                <button type="button" id="gs-comp" class="py-1.5 rounded-xl bg-slate-100 text-slate-700 font-bold">Bandingkan 3 Benda</button>
+              </div>
+              <div id="gs-mat-wrap" class="grid grid-cols-2 gap-1.5">
+                <button type="button" data-gm="baja" class="gs-mat py-1.5 px-2 rounded-lg bg-emerald-700 text-white font-bold">Baja (80 GPa)</button>
+                <button type="button" data-gm="tembaga" class="gs-mat py-1.5 px-2 rounded-lg bg-slate-100 text-slate-700 font-bold">Tembaga (45 GPa)</button>
+                <button type="button" data-gm="aluminium" class="gs-mat py-1.5 px-2 rounded-lg bg-slate-100 text-slate-700 font-bold">Aluminium (26 GPa)</button>
+                <button type="button" data-gm="kayu" class="gs-mat py-1.5 px-2 rounded-lg bg-slate-100 text-slate-700 font-bold">Kayu (6 GPa)</button>
+                <button type="button" data-gm="karet" class="gs-mat col-span-2 py-1.5 px-2 rounded-lg bg-slate-100 text-slate-700 font-bold">Karet Isolator (~0,05 GPa • sangat lentur)</button>
+              </div>
+              <div><div class="flex justify-between font-bold mb-1"><span>Gaya Geser (F)</span><span id="v-f" class="text-emerald-700">40 kN</span></div><input id="sl-f" type="range" min="0" max="100" step="5" value="40" class="w-full accent-emerald-700"/></div>
+              <div><div class="flex justify-between font-bold mb-1"><span>Luas Permukaan (A)</span><span id="v-a" class="text-emerald-700">0.02 m²</span></div><input id="sl-a" type="range" min="0.01" max="0.05" step="0.005" value="0.02" class="w-full accent-emerald-700"/></div>
+              <div><div class="flex justify-between font-bold mb-1"><span>Tinggi Balok (h)</span><span id="v-h" class="text-emerald-700">1.0 m</span></div><input id="sl-h" type="range" min="0.5" max="2.0" step="0.1" value="1.0" class="w-full accent-emerald-700"/></div>
+            </div>`
+        });
+
+        const st = create3DStage('sim3d-wrap', 'sim-panel', { rx: 0.25, ry: -0.34, camDist: 8.8, scale: 385 });
+        cleanupSim = st.destroy;
+        const slF = document.getElementById('sl-f'), slA = document.getElementById('sl-a'), slH = document.getElementById('sl-h');
+
+        const GM = {
+          baja:      { label: 'Baja',      S_GPa: 80,   front: 'rgba(148,163,184,0.9)', top: '#cbd5e1', side: '#475569' },
+          tembaga:   { label: 'Tembaga',   S_GPa: 45,   front: 'rgba(245,158,11,0.88)', top: '#fcd34d', side: '#92400e' },
+          aluminium: { label: 'Aluminium', S_GPa: 26,   front: 'rgba(56,189,248,0.88)', top: '#7dd3fc', side: '#0369a1' },
+          kayu:      { label: 'Kayu',      S_GPa: 6,    front: 'rgba(180,115,65,0.9)',  top: '#d6a374', side: '#6b3e1b' },
+          karet:     { label: 'Karet',     S_GPa: 0.05, front: 'rgba(192,132,252,0.88)',top: '#e9d5ff', side: '#6b21a8' }
+        };
+
+        let viewMode = 'single';
+        let matKey = 'baja';
+        const btnS = document.getElementById('gs-single'), btnC = document.getElementById('gs-comp');
+        const matWrap = document.getElementById('gs-mat-wrap');
+
+        btnS.addEventListener('click', () => {
+          viewMode = 'single';
+          btnS.className = 'py-1.5 rounded-xl bg-emerald-700 text-white font-bold';
+          btnC.className = 'py-1.5 rounded-xl bg-slate-100 text-slate-700 font-bold';
+          matWrap.classList.remove('hidden');
+        });
+        btnC.addEventListener('click', () => {
+          viewMode = 'comp';
+          btnC.className = 'py-1.5 rounded-xl bg-emerald-700 text-white font-bold';
+          btnS.className = 'py-1.5 rounded-xl bg-slate-100 text-slate-700 font-bold';
+          matWrap.classList.add('hidden');
+        });
+        main.querySelectorAll('.gs-mat').forEach(btn => btn.addEventListener('click', () => {
+          matKey = btn.dataset.gm;
+          main.querySelectorAll('.gs-mat').forEach(b => {
+            const on = b.dataset.gm === matKey;
+            const span = b.dataset.gm === 'karet' ? 'col-span-2 ' : '';
+            b.className = on
+              ? `gs-mat ${span}py-1.5 px-2 rounded-lg bg-emerald-700 text-white font-bold`
+              : `gs-mat ${span}py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold`;
+          });
+        }));
+
+        function drawShearPrism(cx, w, hVis, d, shift, colors, label, FkN) {
+          const x0 = cx - w/2, x1 = cx + w/2, y0 = -1.45, y1 = y0 + hVis, z0 = -d/2, z1 = d/2;
+          st.line3D([x0,y0,z1],[x0,y1,z1],'rgba(148,163,184,0.38)',1.3,[4,3]);
+          st.line3D([x1,y0,z1],[x1,y1,z1],'rgba(148,163,184,0.38)',1.3,[4,3]);
+          st.line3D([x0,y1,z1],[x1,y1,z1],'rgba(148,163,184,0.38)',1.3,[4,3]);
+          st.poly3D([[x0,y0,z0],[x1,y0,z0],[x1+shift,y1,z0],[x0+shift,y1,z0]], colors.side, '#0f172a', 1);
+          st.poly3D([[x0,y0,z0],[x0,y0,z1],[x0+shift,y1,z1],[x0+shift,y1,z0]], colors.side, '#e2e8f0', 1);
+          st.poly3D([[x1,y0,z0],[x1+shift,y1,z0],[x1+shift,y1,z1],[x1,y0,z1]], colors.side, '#e2e8f0', 1);
+          st.poly3D([[x0+shift,y1,z0],[x0+shift,y1,z1],[x1+shift,y1,z1],[x1+shift,y1,z0]], colors.top, '#f8fafc', 1.2);
+          st.poly3D([[x0,y0,z1],[x1,y0,z1],[x1+shift,y1,z1],[x0+shift,y1,z1]], colors.front, '#f8fafc', 1.3);
+          if (FkN > 0) {
+            st.arrow3D([cx+shift, y1+0.07, 0], [cx+shift+0.32+(FkN/100)*0.65, y1+0.07, 0], '#f97316', 3.2, 'F');
+          }
+          st.label3D([cx, y0-0.28, 0], label, '#f8fafc', 'bold 11px Inter');
+        }
+
+        function calcShear(FkN, A, h, S_GPa) {
+          const tauMPa = (FkN * 1e3) / A / 1e6;
+          const gamma = tauMPa / (S_GPa * 1e3); // rad
+          const dxMm = gamma * h * 1000;
+          // Visual shift scaled clearly so stiff metals show subtle tilt while soft materials tilt noticeably
+          const visShift = Math.min(1.1, Math.log10(1 + gamma * 6000) * 0.42);
+          return { tauMPa, gamma, dxMm, visShift };
+        }
+
+        st.start(() => {
+          const FkN = parseFloat(slF.value), A = parseFloat(slA.value), h = parseFloat(slH.value);
+          document.getElementById('v-f').textContent = FkN + ' kN';
+          document.getElementById('v-a').textContent = A.toFixed(3) + ' m²';
+          document.getElementById('v-h').textContent = h.toFixed(1) + ' m';
+
+          st.drawGrid(-1.45, 4.0, 1.0);
+          const hVis = 0.85 + (h / 2.0) * 1.15;
+
+          if (viewMode === 'single') {
+            const info = GM[matKey];
+            const res = calcShear(FkN, A, h, info.S_GPa);
+            document.getElementById('sim-hud').innerHTML = `
+              <div class="flex justify-between"><span class="text-slate-400">Bahan / S</span><span class="font-bold text-emerald-400">${info.label} (${info.S_GPa} GPa)</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">Tegangan Geser (τ = F/A)</span><span class="font-bold text-sky-300">${res.tauMPa.toFixed(2)} MPa</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">Sudut Geser (γ = τ/S)</span><span class="font-bold text-amber-300">${(res.gamma*1000).toFixed(3)} mrad</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">Pergeseran Δx = γ·h</span><span class="font-bold text-rose-300">${res.dxMm.toFixed(3)} mm</span></div>`;
+            drawShearPrism(0, 1.85, hVis, 1.45, res.visShift, info, `${info.label} (S=${info.S_GPa} GPa)`, FkN);
+          } else {
+            const picks = ['baja', 'kayu', 'karet'];
+            const xs = [-2.25, 0, 2.25];
+            let hud = `<div class="text-[11px] text-slate-400 mb-1">Gaya sama F = ${FkN} kN (A=${A.toFixed(3)} m², h=${h.toFixed(1)} m)</div>`;
+            picks.forEach((pk, i) => {
+              const info = GM[pk];
+              const res = calcShear(FkN, A, h, info.S_GPa);
+              hud += `<div class="flex justify-between text-[11px]"><span style="color:${info.top}" class="font-bold">${info.label} (${info.S_GPa} GPa)</span><span>Δx=${res.dxMm < 10 ? res.dxMm.toFixed(2)+' mm' : (res.dxMm/10).toFixed(1)+' cm'}</span></div>`;
+              drawShearPrism(xs[i], 1.1, hVis, 1.0, res.visShift * 0.72, info, info.label, FkN);
+            });
+            document.getElementById('sim-hud').innerHTML = hud;
+          }
+        });
+      }
+
+      // 9. RANCANG BEBAS PEGAS (FREE-FORM SERIES-PARALLEL SANDBOX 3D)
+      else if (id === 'sandbox') {
+        main.innerHTML = conceptShell({
+          title: '9. Rancang Bebas Pegas (Lab Sandbox 3D)',
+          subtitle: 'Tambahkan pegas sebanyak yang diinginkan, atur konstanta k tiap pegas, dan pilih hubungan Seri atau Paralel secara bebas.',
+          formulaHtml: 'k<sub>p,i</sub> = Σ k<sub>j</sub> &nbsp;|&nbsp; 1/k<sub>tot</sub> = Σ (1 / k<sub>p,i</sub>)',
+          derivation: 'Setiap <strong>Baris</strong> berisi pegas-pegas yang terhubung <strong>Paralel</strong> (sejajar). Antar-baris dari atas ke bawah terhubung <strong>Seri</strong>. Anda dapat memindahkan pegas, menggabung baris menjadi paralel, atau menambah baris seri baru sesuka hati.',
+          symbols: [
+            ['k_j', 'konstanta tiap pegas bebas (20–400 N/m)'],
+            ['k_p,i', 'konstanta paralel pada baris ke-i (N/m)'],
+            ['k_tot', 'konstanta pengganti seluruh jaringan (N/m)'],
+            ['Δx_i, Δx', 'pertambahan panjang baris ke-i & total (cm)']
+          ],
+          daily: [
+            'Merancang sistem suspensi kendaraan multi-tahap (soft + stiff).',
+            'Eksperimen bebas di depan kelas untuk membuktikan soal campuran UTBK.',
+            'Membandingkan efek menambah pegas paralel (makin kaku) vs seri (makin lentur).'
+          ],
+          controlsHtml: `
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-extrabold text-slate-900">Builder Jaringan Pegas</h3>
+              <span id="sb-count" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold tabular-nums">3 pegas</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-[11px]">
+              <button type="button" data-preset="2s" class="sb-pre px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">2 Seri</button>
+              <button type="button" data-preset="2p" class="sb-pre px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">2 Paralel</button>
+              <button type="button" data-preset="camp" class="sb-pre px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 font-bold text-emerald-700 border border-emerald-200">2P + 1S</button>
+              <button type="button" data-preset="3t" class="sb-pre px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 font-bold text-sky-700 border border-sky-200">1S+2P+3P</button>
+            </div>
+            <div class="text-xs">
+              <div class="flex justify-between font-bold mb-1"><span>Massa Beban Bawah (m)</span><span id="sb-vm" class="text-emerald-700 tabular-nums">3.0 kg</span></div>
+              <input id="sb-m" type="range" min="0.5" max="10" step="0.5" value="3" class="w-full accent-emerald-700"/>
+            </div>
+            <div id="sb-list" class="space-y-2.5 max-h-60 overflow-y-auto pr-1"></div>
+            <button type="button" id="sb-add-stage" class="w-full py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition">+ Tambah Baris Seri Baru (di Bawah)</button>`
+        });
+
+        const st = create3DStage('sim3d-wrap', 'sim-panel', { rx: 0.14, ry: -0.18, camDist: 9.2, scale: 390, badge: '3D Sandbox • Seret untuk memutar' });
+        cleanupSim = st.destroy;
+
+        let stages = [
+          [{ k: 120 }, { k: 120 }],
+          [{ k: 120 }]
+        ];
+        const stageColors = ['#34d399', '#38bdf8', '#facc15', '#fb7185', '#a78bfa', '#fb923c'];
+        const slM = document.getElementById('sb-m');
+        const listEl = document.getElementById('sb-list');
+        const countEl = document.getElementById('sb-count');
+
+        function totalSprings() { return stages.reduce((a, row) => a + row.length, 0); }
+
+        function renderBuilder() {
+          countEl.textContent = `${totalSprings()} pegas • ${stages.length} baris`;
+          listEl.innerHTML = stages.map((row, si) => {
+            const col = stageColors[si % stageColors.length];
+            const kp = row.reduce((a, sp) => a + sp.k, 0);
+            const relLabel = row.length > 1 ? `Paralel (${row.length})` : 'Tunggal';
+            return `
+              <div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 space-y-2">
+                <div class="flex items-center justify-between gap-1">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${col}"></span>
+                    <span class="text-[11px] font-extrabold text-slate-800 truncate">Baris ${si+1} • ${relLabel}</span>
+                    <span class="text-[10px] font-bold text-slate-500 tabular-nums">k_p=${kp}</span>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    ${si > 0 ? `<button type="button" data-act="merge" data-si="${si}" class="px-1.5 py-0.5 rounded bg-sky-100 hover:bg-sky-200 text-sky-800 text-[10px] font-bold" title="Gabung paralel dengan baris di atas">↑ Gabung</button>` : ''}
+                    ${stages.length > 1 ? `<button type="button" data-act="delrow" data-si="${si}" class="px-1.5 py-0.5 rounded bg-rose-100 hover:bg-rose-200 text-rose-700 text-[10px] font-bold" title="Hapus baris">×</button>` : ''}
+                  </div>
+                </div>
+                <div class="space-y-1.5">
+                  ${row.map((sp, pi) => `
+                    <div class="flex items-center gap-1.5 bg-white rounded-lg border border-slate-200 px-2 py-1">
+                      <span class="text-[10px] font-bold text-slate-500 w-7">P${si+1}.${pi+1}</span>
+                      <input type="range" min="20" max="400" step="10" value="${sp.k}" data-si="${si}" data-pi="${pi}" class="sb-k-sl flex-1 accent-emerald-700 min-w-0" />
+                      <span class="text-[10px] font-bold text-emerald-700 w-10 text-right tabular-nums">${sp.k}</span>
+                      ${(row.length > 1 || stages.length > 1) ? `<button type="button" data-act="delsp" data-si="${si}" data-pi="${pi}" class="text-rose-500 hover:text-rose-700 font-bold text-xs px-0.5" title="Hapus pegas">×</button>` : ''}
+                    </div>`).join('')}
+                </div>
+                <button type="button" data-act="addpar" data-si="${si}" class="w-full py-1 rounded-lg bg-white hover:bg-emerald-50 border border-dashed border-emerald-400 text-emerald-700 text-[10px] font-bold transition">+ Tambah Pegas Paralel di Baris ${si+1}</button>
+              </div>`;
+          }).join('');
+
+          listEl.querySelectorAll('.sb-k-sl').forEach(inp => {
+            inp.addEventListener('input', () => {
+              const si = Number(inp.dataset.si), pi = Number(inp.dataset.pi);
+              stages[si][pi].k = Number(inp.value);
+              const valSpan = inp.parentElement.querySelector('span.text-emerald-700');
+              if (valSpan) valSpan.textContent = inp.value;
+              const kpSpan = inp.closest('.rounded-xl').querySelector('.text-slate-500.tabular-nums');
+              if (kpSpan) kpSpan.textContent = `k_p=${stages[si].reduce((a,sp)=>a+sp.k,0)}`;
+            });
+          });
+          listEl.querySelectorAll('[data-act="addpar"]').forEach(btn => btn.addEventListener('click', () => {
+            const si = Number(btn.dataset.si);
+            if (stages[si].length < 5) { stages[si].push({ k: 120 }); renderBuilder(); }
+          }));
+          listEl.querySelectorAll('[data-act="delsp"]').forEach(btn => btn.addEventListener('click', () => {
+            const si = Number(btn.dataset.si), pi = Number(btn.dataset.pi);
+            stages[si].splice(pi, 1);
+            if (stages[si].length === 0) stages.splice(si, 1);
+            if (stages.length === 0) stages.push([{ k: 120 }]);
+            renderBuilder();
+          }));
+          listEl.querySelectorAll('[data-act="delrow"]').forEach(btn => btn.addEventListener('click', () => {
+            const si = Number(btn.dataset.si);
+            if (stages.length > 1) { stages.splice(si, 1); renderBuilder(); }
+          }));
+          listEl.querySelectorAll('[data-act="merge"]').forEach(btn => btn.addEventListener('click', () => {
+            const si = Number(btn.dataset.si);
+            if (si > 0) {
+              const merged = stages[si-1].concat(stages[si]).slice(0, 5);
+              stages.splice(si-1, 2, merged);
+              renderBuilder();
+            }
+          }));
+        }
+
+        document.getElementById('sb-add-stage').addEventListener('click', () => {
+          if (stages.length < 5) { stages.push([{ k: 120 }]); renderBuilder(); }
+        });
+        main.querySelectorAll('.sb-pre').forEach(btn => btn.addEventListener('click', () => {
+          const p = btn.dataset.preset;
+          if (p === '2s') stages = [[{ k: 120 }], [{ k: 120 }]];
+          else if (p === '2p') stages = [[{ k: 120 }, { k: 120 }]];
+          else if (p === 'camp') stages = [[{ k: 120 }, { k: 120 }], [{ k: 120 }]];
+          else if (p === '3t') stages = [[{ k: 240 }], [{ k: 120 }, { k: 120 }], [{ k: 80 }, { k: 80 }, { k: 80 }]];
+          renderBuilder();
+        }));
+
+        renderBuilder();
+        let dynStretch = 0, vy = 0;
+
+        st.start((dt) => {
+          const m = parseFloat(slM.value), W = m * G;
+          document.getElementById('sb-vm').textContent = m.toFixed(1) + ' kg';
+
+          const kps = stages.map(row => row.reduce((a, sp) => a + sp.k, 0));
+          const invK = kps.reduce((a, kp) => a + 1 / kp, 0);
+          const kTot = invK > 0 ? 1 / invK : 0;
+          const dxTot = kTot > 0 ? W / kTot : 0;
+          const Ep = 0.5 * kTot * dxTot * dxTot;
+
+          // Smooth damped bounce when changing springs/mass
+          const targetTotalVis = Math.min(2.3, dxTot * 1.6);
+          vy += ((targetTotalVis - dynStretch) * 32 - vy * 5.8) * dt;
+          dynStretch += vy * dt;
+
+          const stageLines = kps.map((kp, i) => {
+            const dxI = (W / kp) * 100;
+            return `<div class="flex justify-between text-[11px]"><span style="color:${stageColors[i%stageColors.length]}" class="font-bold">Baris ${i+1} (${stages[i].length>1?stages[i].length+'P':'1S'}): k_p=${kp}</span><span>Δx=${dxI.toFixed(1)} cm</span></div>`;
+          }).join('');
+
+          document.getElementById('sim-hud').innerHTML = `
+            ${stageLines}
+            <div class="pt-1 mt-1 border-t border-slate-700 flex justify-between"><span class="text-slate-400">k_total</span><span class="font-bold text-emerald-400">${kTot.toFixed(2)} N/m</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">W = m·g</span><span class="font-bold text-rose-300">${W.toFixed(1)} N</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Total Δx</span><span class="font-bold text-amber-300">${(dxTot*100).toFixed(2)} cm</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Energi Ep</span><span class="font-bold text-sky-300">${Ep.toFixed(2)} J</span></div>`;
+
+          st.drawGrid(-2.6, 4.2, 1.05);
+          // Ceiling support
+          const yCeil = 2.65;
+          st.cuboid3D(0, yCeil + 0.12, 0, 5.4, 0.22, 0.9, { front:'#475569', top:'#64748b', side:'#334155' });
+
+          // Distribute natural length + live elastic stretch proportionally across stages
+          const numS = stages.length;
+          const baseStageH = Math.min(1.15, 2.55 / numS);
+          const ratioScale = dxTot > 0.0001 ? Math.max(0, dynStretch) / dxTot : 0;
+          let yCur = yCeil;
+
+          stages.forEach((row, si) => {
+            const col = stageColors[si % stageColors.length];
+            const dxI = W / kps[si];
+            const stH = baseStageH + dxI * ratioScale;
+            const yNext = yCur - stH;
+            const nP = row.length;
+            const spacing = nP > 1 ? Math.min(1.05, 3.2 / (nP - 1)) : 0;
+            const xStart = -((nP - 1) * spacing) / 2;
+
+            if (nP > 1) {
+              const barL = xStart - 0.18, barR = xStart + (nP - 1) * spacing + 0.18;
+              st.line3D([barL, yCur, 0], [barR, yCur, 0], '#e2e8f0', 5);
+              st.line3D([barL, yNext, 0], [barR, yNext, 0], '#e2e8f0', 5);
+            }
+            const turns = Math.max(4, Math.round(9 / Math.sqrt(numS)));
+            row.forEach((sp, pi) => {
+              const sx = xStart + pi * spacing;
+              const rad = Math.min(0.24, 0.16 + (sp.k / 400) * 0.09);
+              st.spring3D(sx, yCur, yNext, 0, rad, turns, col, 2.9);
+              st.label3D([sx, (yCur + yNext)/2, rad + 0.14], `${sp.k}`, '#f8fafc', 'bold 10px Inter');
+            });
+
+            // Connector stub between series stages
+            if (si < numS - 1) {
+              st.line3D([0, yNext, 0], [0, yNext - 0.16, 0], '#cbd5e1', 3);
+              yCur = yNext - 0.16;
+            } else {
+              yCur = yNext;
+            }
+          });
+
+          // Hanging mass at bottom
+          const sBox = 0.24 + m * 0.018;
+          st.cuboid3D(0, yCur - sBox, 0, sBox*2.2, sBox*2, sBox*1.8, { front:'#059669', top:'#34d399', side:'#065f46' });
+          st.label3D([0, yCur - sBox, sBox+0.12], `${m} kg`, '#fff', 'bold 11px Inter');
+        });
+      }
+
+      // 10. LATIHAN (12 SOAL)
+      else if (id === 'latihan') {
+        const st = getCurrentStudent();
+        const saved = st ? (st.practice || {}) : {};
+        main.innerHTML = `
+          <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-2xl font-extrabold text-slate-900">Latihan Soal Bertingkat (12 Soal)</h2>
+                <p class="text-sm text-slate-600">Mencakup tingkat Dasar, Menengah, HOTS, dan tipe UTBK. Gunakan titik atau koma untuk desimal.</p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200 tabular-nums" id="prac-score">Benar: ${Object.values(saved).filter(Boolean).length}/${PRACTICE_QS.length}</span>
+            </div>
+            <div class="space-y-4">
+              ${PRACTICE_QS.map((q, i) => `
+                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2.5">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${q.level==='Dasar'?'bg-emerald-100 text-emerald-700':q.level==='Menengah'?'bg-amber-100 text-amber-700':q.level==='HOTS'?'bg-rose-100 text-rose-700':'bg-indigo-100 text-indigo-700'}">${q.level}</span>
+                    <span class="text-xs font-bold text-slate-500">Soal ${i+1}</span>
+                  </div>
+                  <p class="text-sm font-medium text-slate-900">${q.q}</p>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <input type="text" id="pinp-${i}" placeholder="Jawaban (${q.unit})" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm bg-white w-44 focus:ring-2 focus:ring-emerald-500 outline-none" />
+                    <button type="button" data-i="${i}" class="pcheck px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">Cek</button>
+                    <button type="button" data-s="${i}" class="psol px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold">Pembahasan</button>
+                    <span id="pfb-${i}" class="text-xs font-bold"></span>
+                  </div>
+                  <div id="psol-${i}" class="hidden text-xs text-slate-700 bg-white border border-emerald-200 rounded-xl p-3"><strong>Pembahasan:</strong> ${q.sol}</div>
+                </div>`).join('')}
+            </div>
+          </section>`;
+        main.querySelectorAll('.pcheck').forEach(btn => btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.i), q = PRACTICE_QS[i];
+          const val = parseFloat(String(document.getElementById(`pinp-${i}`).value).replace(',', '.'));
+          const fb = document.getElementById(`pfb-${i}`);
+          const ok = !isNaN(val) && Math.abs(val - q.ans) <= q.tol;
+          fb.textContent = ok ? `✓ Benar! (${q.ans} ${q.unit})` : `✕ Belum tepat. Coba lagi atau lihat pembahasan.`;
+          fb.className = 'text-xs font-bold ' + (ok ? 'text-emerald-600' : 'text-rose-600');
+          if (st) {
+            st.practice = st.practice || {}; st.practice[i] = ok; st.lastActive = nowStr();
+            saveJSON(LS_STUDENTS, students);
+            document.getElementById('prac-score').textContent = `Benar: ${Object.values(st.practice).filter(Boolean).length}/${PRACTICE_QS.length}`;
+          }
+        }));
+        main.querySelectorAll('.psol').forEach(btn => btn.addEventListener('click', () => document.getElementById(`psol-${btn.dataset.s}`).classList.toggle('hidden')));
+      }
+
+      // 11. KUIS (10 SOAL)
+      else if (id === 'kuis') {
+        const st = getCurrentStudent();
+        main.innerHTML = `
+          <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-2xl font-extrabold text-slate-900">Kuis Pemahaman Cepat (10 Soal)</h2>
+                <p class="text-sm text-slate-600">Pilih satu jawaban terbaik, lalu klik <strong>Nilai Kuis</strong>.</p>
+              </div>
+              <span id="quiz-badge" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">${st && st.quiz ? `Skor tersimpan: ${st.quiz.score}/${st.quiz.total}` : 'Belum dinilai'}</span>
+            </div>
+            <form id="quiz-form" class="space-y-4">
+              ${QUIZ_QS.map((q, i) => `
+                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2">
+                  <p class="text-sm font-bold text-slate-900">${i+1}. ${q.q}</p>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    ${q.opts.map((o, j) => `
+                      <label class="flex items-center gap-2 p-2.5 rounded-xl bg-white border border-slate-200 hover:border-emerald-400 cursor-pointer text-xs">
+                        <input type="radio" name="qz-${i}" value="${j}" class="accent-emerald-700" />
+                        <span>${o}</span>
+                      </label>`).join('')}
+                  </div>
+                  <div id="qexp-${i}" class="hidden text-xs p-2.5 rounded-lg border"></div>
+                </div>`).join('')}
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow">Nilai Kuis</button>
+            </form>
+          </section>`;
+        document.getElementById('quiz-form').addEventListener('submit', e => {
+          e.preventDefault();
+          let score = 0; const answers = [];
+          QUIZ_QS.forEach((q, i) => {
+            const pick = document.querySelector(`input[name="qz-${i}"]:checked`);
+            const v = pick ? Number(pick.value) : -1;
+            answers.push(v);
+            const ok = v === q.ans; if (ok) score++;
+            const exp = document.getElementById(`qexp-${i}`);
+            exp.classList.remove('hidden');
+            exp.className = 'text-xs p-2.5 rounded-lg border ' + (ok ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800');
+            exp.innerHTML = `<strong>${ok ? '✓ Benar!' : '✕ Salah.'}</strong> ${q.exp}`;
+          });
+          document.getElementById('quiz-badge').textContent = `Skor: ${score}/${QUIZ_QS.length}`;
+          if (st) { st.quiz = { answers, score, total: QUIZ_QS.length }; st.lastActive = nowStr(); saveJSON(LS_STUDENTS, students); }
+        });
+      }
+    }
+
+    // ---------------------------------------------------------
+    // TEACHER DASHBOARD
+    // ---------------------------------------------------------
+    function buildRowsData(list) {
+      return list.map(s => {
+        const done = s.completed ? s.completed.length : 0;
+        const pOk = s.practice ? Object.values(s.practice).filter(Boolean).length : 0;
+        return [s.nis, s.nama, s.kelas, `${done}/${MODULES.length}`, `${pOk}/${PRACTICE_QS.length}`, s.quiz ? `${s.quiz.score}/${s.quiz.total}` : 'Belum', s.lastActive || '-'];
+      });
+    }
+    function downloadXLS(list) {
+      const headers = ['NIS','Nama','Kelas','Progres Modul','Latihan Benar','Skor Kuis','Aktif Terakhir'];
+      const rows = buildRowsData(list);
+      const html = `<html><head><meta charset="utf-8"></head><body><table border="1"><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></body></html>`;
+      const blob = new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'laporan_elastisitas_hooke_11modul.xls'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function renderTeacherDashboard() {
+      const main = document.getElementById('main-content');
+      main.innerHTML = `
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500 font-bold">Total Siswa</div><div id="kpi-total" class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums"></div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500 font-bold">Rata-rata Progres</div><div id="kpi-prog" class="text-2xl font-extrabold text-emerald-700 mt-1 tabular-nums"></div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500 font-bold">Sudah Kuis</div><div id="kpi-quiz" class="text-2xl font-extrabold text-teal-600 mt-1 tabular-nums"></div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500 font-bold">Rata-rata Skor Kuis</div><div id="kpi-avg" class="text-2xl font-extrabold text-amber-600 mt-1 tabular-nums"></div></div>
+        </section>
+
+        <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="t-search" type="text" placeholder="Cari nama atau NIS..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs w-56 focus:ring-2 focus:ring-emerald-500 outline-none" />
+              <select id="t-kelas" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                <option value="">Semua Kelas (30)</option>
+                ${CLASSES.map(c => `<option value="${c}">${c}</option>`).join('')}
+              </select>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btn-csv" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">Ekspor CSV</button>
+              <button type="button" id="btn-xls-modal" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">Ekspor XLS</button>
+              <button type="button" id="btn-xls-dl" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Download XLS</button>
+              <button type="button" id="btn-reset-demo" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">Reset Demo</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-600 uppercase tracking-wider">
+                <tr><th class="px-3 py-2.5">NIS</th><th class="px-3 py-2.5">Nama</th><th class="px-3 py-2.5">Kelas</th><th class="px-3 py-2.5">Progres</th><th class="px-3 py-2.5">Latihan</th><th class="px-3 py-2.5">Kuis</th><th class="px-3 py-2.5 text-right">Aksi</th></tr>
+              </thead>
+              <tbody id="t-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </section>`;
+
+      function getFiltered() {
+        const q = document.getElementById('t-search').value.trim().toLowerCase();
+        const k = document.getElementById('t-kelas').value;
+        return students.filter(s => (!k || s.kelas === k) && (!q || s.nama.toLowerCase().includes(q) || s.nis.toLowerCase().includes(q)));
+      }
+      function renderRows() {
+        const list = getFiltered(), total = students.length;
+        const avgProg = total ? (students.reduce((a,s)=>a+(s.completed?s.completed.length:0),0)/total) : 0;
+        const quizzed = students.filter(s => s.quiz);
+        const avgQuiz = quizzed.length ? (quizzed.reduce((a,s)=>a+(s.quiz.score/s.quiz.total)*100,0)/quizzed.length) : 0;
+        document.getElementById('kpi-total').textContent = total;
+        document.getElementById('kpi-prog').textContent = `${avgProg.toFixed(1)}/${MODULES.length}`;
+        document.getElementById('kpi-quiz').textContent = `${quizzed.length}/${total}`;
+        document.getElementById('kpi-avg').textContent = `${avgQuiz.toFixed(0)}%`;
+        document.getElementById('t-tbody').innerHTML = list.length ? list.map(s => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2.5 font-mono text-slate-600">${s.nis}</td>
+            <td class="px-3 py-2.5 font-bold text-slate-900">${s.nama}</td>
+            <td class="px-3 py-2.5">${s.kelas}</td>
+            <td class="px-3 py-2.5 tabular-nums font-semibold text-emerald-700">${(s.completed||[]).length}/${MODULES.length}</td>
+            <td class="px-3 py-2.5 tabular-nums">${Object.values(s.practice||{}).filter(Boolean).length}/${PRACTICE_QS.length}</td>
+            <td class="px-3 py-2.5 tabular-nums font-bold">${s.quiz ? `${s.quiz.score}/${s.quiz.total}` : '<span class="text-slate-400">Belum</span>'}</td>
+            <td class="px-3 py-2.5 text-right space-x-1">
+              <button type="button" data-det="${s.nis}" class="btn-det px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold">Detail</button>
+              <button type="button" data-del="${s.nis}" class="btn-del px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus</button>
+            </td>
+          </tr>`).join('') : `<tr><td colspan="7" class="px-3 py-6 text-center text-slate-500">Tidak ada data siswa yang cocok.</td></tr>`;
+
+        main.querySelectorAll('.btn-det').forEach(b => b.addEventListener('click', () => {
+          const s = students.find(x => x.nis === b.dataset.det); if (!s) return;
+          openModal(`Detail Progres — ${s.nama}`, `
+            <div class="space-y-3 text-xs">
+              <div class="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl">
+                <div><strong>NIS:</strong> ${s.nis}</div><div><strong>Kelas:</strong> ${s.kelas}</div>
+                <div><strong>Progres:</strong> ${s.completed.length}/${MODULES.length}</div><div><strong>Aktif:</strong> ${s.lastActive || '-'}</div>
+              </div>
+              <div><strong>Modul Selesai:</strong><div class="flex flex-wrap gap-1.5 mt-1">${s.completed.map(id=>`<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">${id}</span>`).join('') || '-'}</div></div>
+              <div><strong>Skor Kuis:</strong> ${s.quiz ? `${s.quiz.score}/${s.quiz.total}` : 'Belum mengerjakan'}</div>
+            </div>`);
+        }));
+        main.querySelectorAll('.btn-del').forEach(b => b.addEventListener('click', () => {
+          students = students.filter(x => x.nis !== b.dataset.del);
+          saveJSON(LS_STUDENTS, students); updateHeaderStats(); renderRows();
+        }));
+      }
+
+      document.getElementById('t-search').addEventListener('input', renderRows);
+      document.getElementById('t-kelas').addEventListener('change', renderRows);
+      document.getElementById('btn-csv').addEventListener('click', () => {
+        const headers = ['NIS','Nama','Kelas','Progres Modul','Latihan Benar','Skor Kuis','Aktif Terakhir'];
+        const csv = [headers.join(','), ...buildRowsData(getFiltered()).map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(','))].join('\n');
+        openModal('Ekspor CSV', `<textarea readonly class="w-full h-56 p-3 rounded-xl border border-slate-300 font-mono text-xs">${csv}</textarea><button type="button" id="cp-csv" class="mt-3 px-4 py-2 rounded-lg bg-emerald-700 text-white text-xs font-bold">Salin CSV</button>`);
+        document.getElementById('cp-csv').addEventListener('click', () => navigator.clipboard && navigator.clipboard.writeText(csv));
+      });
+      document.getElementById('btn-xls-modal').addEventListener('click', () => {
+        const list = getFiltered();
+        const headers = ['NIS','Nama','Kelas','Progres Modul','Latihan Benar','Skor Kuis','Aktif Terakhir'];
+        const rows = buildRowsData(list);
+        const tsv = [headers.join('\t'), ...rows.map(r=>r.join('\t'))].join('\n');
+        openModal('Pratinjau Ekspor XLS', `
+          <div class="overflow-x-auto border border-slate-200 rounded-xl"><table class="w-full text-xs text-left"><thead class="bg-slate-100"><tr>${headers.map(h=>`<th class="p-2">${h}</th>`).join('')}</tr></thead><tbody class="divide-y">${rows.map(r=>`<tr>${r.map(c=>`<td class="p-2">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+          <div class="mt-3 flex gap-2">
+            <button type="button" id="cp-tsv" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold">Salin Tabel (TSV)</button>
+            <button type="button" id="dl-xls-m" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold">Download XLS</button>
+          </div>`);
+        document.getElementById('cp-tsv').addEventListener('click', () => navigator.clipboard && navigator.clipboard.writeText(tsv));
+        document.getElementById('dl-xls-m').addEventListener('click', () => downloadXLS(list));
+      });
+      document.getElementById('btn-xls-dl').addEventListener('click', () => downloadXLS(getFiltered()));
+      document.getElementById('btn-reset-demo').addEventListener('click', () => {
+        students = JSON.parse(JSON.stringify(DEMO_STUDENTS));
+        saveJSON(LS_STUDENTS, students); updateHeaderStats(); renderRows();
+      });
+      renderRows();
+    }
+
+    function bootApp() {
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+      updateHeaderStats(); renderNav();
+      if (session.role === 'guru') renderTeacherDashboard();
+      else renderModule(currentModule);
+    }
+
+    if (session) bootApp();
+  })();
+  </script>
+</body>
+</html>

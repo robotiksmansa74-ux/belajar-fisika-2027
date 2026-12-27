@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Belajar Momentum &amp; Impuls — Modul Interaktif</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    html { font-size: 16px; transition: font-size 0.15s ease; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .scale-btn.active { background-color: #4f46e5; color: #ffffff; }
+    .page-section { display: none; }
+    .page-section.active { display: block; animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    input[type="range"] { accent-color: #4f46e5; }
+    .nav-pill.active { background-color: #eef2ff; color: #3730a3; font-weight: 600; }
+    .modal-backdrop { background-color: rgba(15, 23, 42, 0.55); }
+    .formula-box { background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header id="app-header" class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shrink-0">MI</div>
+        <div class="min-w-0">
+          <div class="font-bold text-sm sm:text-base text-slate-900 truncate">Akademi Momentum &amp; Impuls</div>
+          <div id="header-subtitle" class="text-[11px] text-slate-500 hidden sm:block">Fisika SMA · 7 Modul Interaktif</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div id="student-progress-wrap" class="hidden sm:flex items-center gap-2">
+          <span id="progress-label" class="text-xs font-medium text-slate-600 whitespace-nowrap">0/7 modul</span>
+          <div class="w-20 h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+        <div id="user-badge" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700"></div>
+        <div class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-[11px] font-semibold" role="group" aria-label="Ukuran tampilan">
+          <button type="button" data-scale="16" title="Normal (100%)" class="scale-btn active px-2 py-1 rounded-md text-slate-700 hover:bg-white transition">A</button>
+          <button type="button" data-scale="18" title="Besar (112,5%)" class="scale-btn px-2 py-1 rounded-md text-slate-700 hover:bg-white transition">A+</button>
+          <button type="button" data-scale="20" title="Mode Proyektor (125%)" class="scale-btn px-2 py-1 rounded-md text-slate-700 hover:bg-white transition">A++</button>
+        </div>
+        <button type="button" id="btn-logout" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition">Keluar</button>
+      </div>
+    </div>
+
+    <!-- Student Nav -->
+    <nav id="student-nav" class="border-t border-slate-100 bg-white overflow-x-auto hidden">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 flex items-center gap-1 py-1.5 min-w-max">
+        <button type="button" data-page="beranda" class="nav-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">Beranda</button>
+        <button type="button" data-page="momentum" class="nav-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">1. Momentum</button>
+        <button type="button" data-page="impuls" class="nav-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">2. Impuls</button>
+        <button type="button" data-page="kekekalan" class="nav-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">3. Kekekalan</button>
+        <button type="button" data-page="tumbukan" class="nav-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">4. Tumbukan</button>
+        <button type="button" data-page="restitusi" class="nav-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">5. Bola Memantul</button>
+        <button type="button" data-page="latihan" class="nav-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">6. Latihan</button>
+        <button type="button" data-page="kuis" class="nav-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">7. Kuis</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== LOGIN ==================== -->
+    <section id="page-login" class="page-section active">
+      <div class="max-w-xl mx-auto mt-4 sm:mt-10">
+        <div class="text-center mb-7">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xl shadow-md mb-4">MI</div>
+          <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">Akademi Momentum &amp; Impuls</h1>
+          <p class="text-sm text-slate-600 mt-2">Platform belajar interaktif Fisika SMA — 7 modul lengkap dengan penurunan rumus, penerapan nyata, simulasi tumbukan &amp; pantulan, dan dashboard guru.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50">
+            <button type="button" id="tab-siswa" class="py-3 text-sm font-semibold text-indigo-700 bg-white border-b-2 border-indigo-600 transition">Masuk Siswa</button>
+            <button type="button" id="tab-guru" class="py-3 text-sm font-medium text-slate-500 hover:text-slate-700 transition">Masuk Guru</button>
+          </div>
+
+          <form id="form-login-siswa" class="p-6 space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="siswa-nama">Nama Lengkap</label>
+              <input id="siswa-nama" type="text" required placeholder="Contoh: Fajar Pratama" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1" for="siswa-nis">NIS / Absen</label>
+                <input id="siswa-nis" type="text" required placeholder="Contoh: 103104" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1" for="siswa-kelas">Kelas</label>
+                <select id="siswa-kelas" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+              </div>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition">Masuk ke Modul Siswa</button>
+            <p class="text-[11px] text-slate-500 text-center">Progres &amp; nilai kuis otomatis tersimpan di perangkat ini dan muncul di Dashboard Guru.</p>
+          </form>
+
+          <form id="form-login-guru" class="p-6 space-y-4 hidden">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="guru-nama">Nama Guru</label>
+              <input id="guru-nama" type="text" required value="Pak Khoir" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="guru-kode">Kode Akses Guru</label>
+              <input id="guru-kode" type="password" required placeholder="Masukkan kode akses" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <p class="text-[11px] text-slate-500 mt-1">Kode demo: <span class="font-mono font-semibold text-slate-700">GURU123</span></p>
+            </div>
+            <p id="guru-error" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">Kode akses salah. Gunakan GURU123 untuk mode demo.</p>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition">Buka Dashboard Guru</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BERANDA ==================== -->
+    <section id="page-beranda" class="page-section">
+      <div class="bg-gradient-to-br from-indigo-600 to-indigo-800 rounded-3xl p-6 sm:p-8 text-white shadow-sm mb-6">
+        <span class="inline-block text-xs font-semibold uppercase tracking-wide bg-white/15 px-3 py-1 rounded-full mb-3">Fisika SMA · g = 10 m/s²</span>
+        <h2 class="text-2xl sm:text-3xl font-bold">Momentum &amp; Impuls</h2>
+        <p class="text-indigo-100 text-sm sm:text-base mt-2 max-w-2xl">Pahami mengapa truk sulit berhenti mendadak, bagaimana airbag menyelamatkan pengemudi, hingga simulasi tumbukan 1D dan bola memantul. Selesaikan 7 modul berikut secara berurutan.</p>
+        <div class="mt-5 flex flex-wrap gap-3">
+          <button type="button" data-goto="momentum" class="px-5 py-2.5 rounded-xl bg-white text-indigo-700 text-sm font-semibold hover:bg-indigo-50 transition">Mulai Belajar →</button>
+          <button type="button" data-goto="tumbukan" class="px-5 py-2.5 rounded-xl bg-indigo-500/40 text-white border border-white/25 text-sm font-semibold hover:bg-indigo-500/60 transition">Langsung ke Simulasi Tumbukan</button>
+        </div>
+      </div>
+
+      <h3 class="text-base font-bold text-slate-900 mb-3">Peta Belajar (7 Modul)</h3>
+      <div id="roadmap-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== MODUL 1: MOMENTUM ==================== -->
+    <section id="page-momentum" class="page-section">
+      <div class="mb-6">
+        <span class="text-xs font-semibold uppercase tracking-wide text-indigo-600">Modul 1 dari 7</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-1">Momentum Linear</h2>
+        <p class="text-slate-600 text-sm mt-1">Momentum menyatakan ukuran kesukaran untuk menghentikan suatu benda yang sedang bergerak.</p>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-5 mb-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <h3 class="font-bold text-slate-900 mb-3">Konsep &amp; Penurunan Rumus</h3>
+          <p class="text-sm text-slate-600 leading-relaxed mb-3">Besaran momentum linear adalah besaran <strong>vektor</strong> (punya besar dan arah) yang searah dengan kecepatan benda.</p>
+          <div class="formula-box border border-indigo-100 rounded-xl p-4 text-center mb-4">
+            <div class="text-xl font-bold text-indigo-800">p = m · v</div>
+            <div class="text-xs text-slate-600 mt-1">p = momentum (kg·m/s) · m = massa (kg) · v = kecepatan (m/s)</div>
+          </div>
+          <div class="text-xs font-semibold uppercase tracking-wide text-indigo-700 mb-2">Bagaimana Rumus Ini Diturunkan?</div>
+          <ol class="text-sm text-slate-700 space-y-2 list-decimal list-inside">
+            <li>Mulai dari Hukum II Newton: <span class="font-mono bg-slate-100 px-1.5 py-0.5 rounded">F = m · a</span></li>
+            <li>Substitusi percepatan rata-rata <span class="font-mono bg-slate-100 px-1.5 py-0.5 rounded">a = Δv / Δt</span>: <span class="font-mono bg-slate-100 px-1.5 py-0.5 rounded">F = m · (v₂ − v₁) / Δt</span></li>
+            <li>Kelompokkan <span class="font-mono bg-slate-100 px-1.5 py-0.5 rounded">m · v</span> sebagai satu besaran baru yang dinamakan momentum (<span class="font-mono font-semibold">p</span>), sehingga <span class="font-mono bg-slate-100 px-1.5 py-0.5 rounded">F = Δp / Δt</span>.</li>
+          </ol>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <h3 class="font-bold text-slate-900 mb-3">Kalkulator Interaktif Momentum</h3>
+          <div class="space-y-4 mb-5">
+            <label class="block">
+              <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                <span>Massa benda (m)</span>
+                <span id="mom-val-m" class="font-bold text-indigo-700">10 kg</span>
+              </div>
+              <input id="mom-in-m" type="range" min="1" max="50" step="1" value="10" class="w-full" />
+            </label>
+            <label class="block">
+              <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                <span>Kecepatan benda (v)</span>
+                <span id="mom-val-v" class="font-bold text-indigo-700">5 m/s</span>
+              </div>
+              <input id="mom-in-v" type="range" min="-20" max="20" step="1" value="5" class="w-full" />
+            </label>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-center mb-4">
+            <div class="bg-indigo-50 rounded-xl p-4">
+              <div class="text-xs text-indigo-700">Momentum (p)</div>
+              <div id="mom-out-p" class="text-xl font-bold text-indigo-900 tabular-nums mt-1">50 kg·m/s</div>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-4">
+              <div class="text-xs text-slate-500">Arah Vektor</div>
+              <div id="mom-out-dir" class="text-sm font-bold text-slate-800 mt-2">Ke kanan (+)</div>
+            </div>
+          </div>
+          <div class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <strong>Catatan Vektor:</strong> Jika arah gerak berbalik ke kiri, tanda kecepatan menjadi negatif sehingga momentum juga bernilai negatif.
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <h3 class="font-bold text-slate-900 mb-3">Penerapan dalam Kehidupan Sehari-hari</h3>
+        <div class="grid sm:grid-cols-3 gap-3 text-sm">
+          <div class="bg-slate-50 rounded-xl p-4">
+            <div class="font-semibold text-slate-900 mb-1">Truk vs Sepeda</div>
+            <p class="text-xs text-slate-600">Truk bermassa besar tetap punya momentum jauh lebih besar daripada sepeda meski lajunya pelan, sehingga jarak pengeremannya lebih panjang.</p>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-4">
+            <div class="font-semibold text-slate-900 mb-1">Peluru Ringan &amp; Cepat</div>
+            <p class="text-xs text-slate-600">Walaupun massanya sangat kecil, kecepatan peluru yang tinggi menghasilkan momentum besar dan daya tembus kuat.</p>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-4">
+            <div class="font-semibold text-slate-900 mb-1">Bola Kasti &amp; Bola Bowling</div>
+            <p class="text-xs text-slate-600">Pada kecepatan yang sama, bola bowling lebih sulit dihentikan karena massanya jauh lebih besar.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-between items-center gap-3">
+        <button type="button" data-goto="beranda" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">← Beranda</button>
+        <button type="button" class="complete-next-btn px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition" data-complete="momentum" data-next="impuls">Selesai &amp; Lanjut ke Impuls →</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODUL 2: IMPULS ==================== -->
+    <section id="page-impuls" class="page-section">
+      <div class="mb-6">
+        <span class="text-xs font-semibold uppercase tracking-wide text-indigo-600">Modul 2 dari 7</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-1">Impuls &amp; Teorema Impuls–Momentum</h2>
+        <p class="text-slate-600 text-sm mt-1">Impuls adalah hasil kali gaya rata-rata dengan selang waktu kontak yang menyebabkan perubahan momentum.</p>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-5 mb-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <h3 class="font-bold text-slate-900 mb-3">Konsep &amp; Penurunan Rumus</h3>
+          <div class="formula-box border border-indigo-100 rounded-xl p-4 text-center mb-4">
+            <div class="text-xl font-bold text-indigo-800">I = F · Δt = Δp = m(v₂ − v₁)</div>
+            <div class="text-xs text-slate-600 mt-1">I = impuls (N·s atau kg·m/s) · F = gaya rata-rata (N) · Δt = selang waktu (s)</div>
+          </div>
+          <div class="text-xs font-semibold uppercase tracking-wide text-indigo-700 mb-2">Penurunan dari Hukum II Newton</div>
+          <ol class="text-sm text-slate-700 space-y-2 list-decimal list-inside">
+            <li>Dari <span class="font-mono bg-slate-100 px-1.5 py-0.5 rounded">F = m · (v₂ − v₁) / Δt</span></li>
+            <li>Kalikan kedua ruas dengan <span class="font-mono bg-slate-100 px-1.5 py-0.5 rounded">Δt</span>: <span class="font-mono bg-slate-100 px-1.5 py-0.5 rounded">F · Δt = m·v₂ − m·v₁</span></li>
+            <li>Ruas kiri adalah impuls (<span class="font-mono font-semibold">I</span>) dan ruas kanan adalah perubahan momentum (<span class="font-mono font-semibold">Δp</span>).</li>
+            <li>Secara grafis, nilai impuls sama dengan <strong>luas daerah di bawah grafik F–t</strong>.</li>
+          </ol>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <h3 class="font-bold text-slate-900 mb-2">Simulasi Grafik F–t (Impuls Konstan)</h3>
+          <p class="text-xs text-slate-600 mb-3">Lihat bagaimana memperpanjang waktu kontak (Δt) menurunkan gaya benturan (F) untuk impuls yang sama.</p>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden mb-4">
+            <svg viewBox="0 0 360 155" class="w-full h-auto block" role="img" aria-label="Grafik gaya terhadap waktu impuls">
+              <line x1="40" y1="125" x2="340" y2="125" stroke="#475569" stroke-width="1.8" />
+              <line x1="40" y1="125" x2="40" y2="18" stroke="#475569" stroke-width="1.8" />
+              <text x="335" y="142" text-anchor="end" font-size="12.5" fill="#475569">t (s)</text>
+              <text x="32" y="25" text-anchor="end" font-size="12.5" fill="#475569">F</text>
+              <rect id="imp-rect" x="42" y="45" width="90" height="80" fill="#6366f1" fill-opacity="0.28" stroke="#4f46e5" stroke-width="2" />
+              <text id="imp-area-lbl" x="87" y="90" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">I = 100 N·s</text>
+              <text id="imp-f-lbl" x="34" y="49" text-anchor="end" font-size="13.5" fill="#3730a3">200 N</text>
+              <text id="imp-t-lbl" x="132" y="140" text-anchor="middle" font-size="13.5" fill="#3730a3">0,5 s</text>
+            </svg>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3 mb-3">
+            <label class="block">
+              <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                <span>Impuls (I = Δp)</span>
+                <span id="imp-val-i" class="font-bold text-indigo-700">100 N·s</span>
+              </div>
+              <input id="imp-in-i" type="range" min="20" max="200" step="10" value="100" class="w-full" />
+            </label>
+            <label class="block">
+              <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                <span>Waktu kontak (Δt)</span>
+                <span id="imp-val-t" class="font-bold text-indigo-700">0,5 s</span>
+              </div>
+              <input id="imp-in-t" type="range" min="0.1" max="2.0" step="0.1" value="0.5" class="w-full" />
+            </label>
+          </div>
+          <div class="bg-indigo-50 rounded-xl p-3 text-center">
+            <span class="text-xs text-indigo-700">Gaya Rata-rata Benturan (F = I / Δt): </span>
+            <span id="imp-out-f" class="text-base font-bold text-indigo-900 tabular-nums">200,0 N</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <h3 class="font-bold text-slate-900 mb-3">Penerapan dalam Kehidupan Sehari-hari</h3>
+        <div class="grid sm:grid-cols-3 gap-3 text-sm">
+          <div class="bg-slate-50 rounded-xl p-4">
+            <div class="font-semibold text-slate-900 mb-1">Airbag &amp; Helm</div>
+            <p class="text-xs text-slate-600">Bantalan udara dan busa helm memperpanjang waktu kontak Δt saat benturan sehingga gaya F yang diterima tubuh jauh lebih kecil.</p>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-4">
+            <div class="font-semibold text-slate-900 mb-1">Menekuk Lutut Saat Mendarat</div>
+            <p class="text-xs text-slate-600">Saat melompat dari tempat tinggi, menekuk lutut memperlama waktu berhenti sehingga lutut tidak cedera akibat gaya impulsif besar.</p>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-4">
+            <div class="font-semibold text-slate-900 mb-1">Sarung Tinju &amp; Matras</div>
+            <p class="text-xs text-slate-600">Busa tebal memperpanjang Δt pukulan atau jatuhan untuk mengurangi rasa sakit dan risiko cedera.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-between items-center gap-3">
+        <button type="button" data-goto="momentum" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">← Momentum</button>
+        <button type="button" class="complete-next-btn px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition" data-complete="impuls" data-next="kekekalan">Selesai &amp; Lanjut ke Kekekalan →</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODUL 3: KEKEKALAN MOMENTUM ==================== -->
+    <section id="page-kekekalan" class="page-section">
+      <div class="mb-6">
+        <span class="text-xs font-semibold uppercase tracking-wide text-indigo-600">Modul 3 dari 7</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-1">Hukum Kekekalan Momentum Linear</h2>
+        <p class="text-slate-600 text-sm mt-1">Selama tidak ada gaya luar yang bekerja pada sistem, jumlah momentum total sebelum dan sesudah tumbukan selalu tetap.</p>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-5 mb-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <h3 class="font-bold text-slate-900 mb-3">Konsep &amp; Penurunan Rumus</h3>
+          <div class="formula-box border border-indigo-100 rounded-xl p-4 text-center mb-4">
+            <div class="text-lg sm:text-xl font-bold text-indigo-800">m₁v₁ + m₂v₂ = m₁v₁' + m₂v₂'</div>
+            <div class="text-xs text-slate-600 mt-1">v₁, v₂ = sebelum tumbukan · v₁', v₂' = sesudah tumbukan</div>
+          </div>
+          <div class="text-xs font-semibold uppercase tracking-wide text-indigo-700 mb-2">Penurunan dari Hukum III Newton</div>
+          <ol class="text-sm text-slate-700 space-y-2 list-decimal list-inside">
+            <li>Saat dua benda bertumbukan, berlaku aksi–reaksi: <span class="font-mono bg-slate-100 px-1.5 py-0.5 rounded">F₁ = −F₂</span></li>
+            <li>Karena waktu kontak sama (<span class="font-mono bg-slate-100 px-1.5 py-0.5 rounded">Δt</span>), impulsnya berlawanan: <span class="font-mono bg-slate-100 px-1.5 py-0.5 rounded">I₁ = −I₂</span></li>
+            <li>Ubah menjadi perubahan momentum: <span class="font-mono bg-slate-100 px-1.5 py-0.5 rounded">m₁(v₁' − v₁) = −m₂(v₂' − v₂)</span></li>
+            <li>Pindahkan suku awal ke kiri dan akhir ke kanan: <span class="font-mono bg-slate-100 px-1.5 py-0.5 rounded">m₁v₁ + m₂v₂ = m₁v₁' + m₂v₂'</span></li>
+          </ol>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <h3 class="font-bold text-slate-900 mb-2">Kalkulator Hentakan (Recoil)</h3>
+          <p class="text-xs text-slate-600 mb-4">Contoh sistem awalnya diam: seseorang melempar bola atau peluru ditembakkan dari senapan.</p>
+          <div class="space-y-3 mb-4">
+            <label class="block">
+              <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                <span>Massa benda 1 / senapan (m₁)</span>
+                <span id="rec-val-m1" class="font-bold text-indigo-700">4 kg</span>
+              </div>
+              <input id="rec-in-m1" type="range" min="1" max="10" step="0.5" value="4" class="w-full" />
+            </label>
+            <label class="block">
+              <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                <span>Massa benda 2 / peluru (m₂)</span>
+                <span id="rec-val-m2" class="font-bold text-indigo-700">0,05 kg</span>
+              </div>
+              <input id="rec-in-m2" type="range" min="0.01" max="0.2" step="0.01" value="0.05" class="w-full" />
+            </label>
+            <label class="block">
+              <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                <span>Kecepatan peluru keluar (v₂')</span>
+                <span id="rec-val-v2" class="font-bold text-indigo-700">200 m/s</span>
+              </div>
+              <input id="rec-in-v2" type="range" min="50" max="400" step="10" value="200" class="w-full" />
+            </label>
+          </div>
+          <div class="bg-indigo-50 rounded-xl p-4 text-center">
+            <div class="text-xs text-indigo-700">Kecepatan Hentakan Senapan (v₁' = −m₂v₂' / m₁)</div>
+            <div id="rec-out-v1" class="text-2xl font-bold text-indigo-900 tabular-nums mt-1">−2,50 m/s</div>
+            <div class="text-[11px] text-indigo-600 mt-1">Tanda negatif berarti berlawanan arah gerak peluru.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <h3 class="font-bold text-slate-900 mb-3">Penerapan dalam Kehidupan Sehari-hari</h3>
+        <div class="grid sm:grid-cols-3 gap-3 text-sm">
+          <div class="bg-slate-50 rounded-xl p-4">
+            <div class="font-semibold text-slate-900 mb-1">Dorongan Roket</div>
+            <p class="text-xs text-slate-600">Gas panas disemburkan ke belakang sehingga roket mendapat momentum sama besar ke arah depan.</p>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-4">
+            <div class="font-semibold text-slate-900 mb-1">Hentakan Senapan</div>
+            <p class="text-xs text-slate-600">Saat peluru melesat ke depan, bahu penembak merasakan dorongan senapan ke belakang (recoil).</p>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-4">
+            <div class="font-semibold text-slate-900 mb-1">Melompat dari Perahu</div>
+            <p class="text-xs text-slate-600">Ketika seseorang melompat ke dermaga, perahu yang ringan ikut terdorong menjauhi dermaga.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-between items-center gap-3">
+        <button type="button" data-goto="impuls" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">← Impuls</button>
+        <button type="button" class="complete-next-btn px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition" data-complete="kekekalan" data-next="tumbukan">Selesai &amp; Lanjut ke Tumbukan →</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODUL 4: TUMBUKAN (SIMULASI ANIMASI) ==================== -->
+    <section id="page-tumbukan" class="page-section">
+      <div class="mb-6">
+        <span class="text-xs font-semibold uppercase tracking-wide text-indigo-600">Modul 4 dari 7</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-1">Jenis Tumbukan &amp; Koefisien Restitusi (e)</h2>
+        <p class="text-slate-600 text-sm mt-1">Uji tumbukan lenting sempurna (e = 1), lenting sebagian (0 &lt; e &lt; 1), dan tidak lenting sama sekali (e = 0) secara langsung.</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm mb-5">
+        <div class="flex flex-wrap gap-2 mb-4">
+          <button type="button" data-e="1" class="col-preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white transition">Lenting Sempurna (e = 1)</button>
+          <button type="button" data-e="0.5" class="col-preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Lenting Sebagian (e = 0,5)</button>
+          <button type="button" data-e="0" class="col-preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Tidak Lenting (e = 0)</button>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden mb-4">
+          <svg id="col-svg" viewBox="0 0 640 160" class="w-full h-auto block" role="img" aria-label="Simulasi animasi tumbukan 1 dimensi">
+            <!-- Track -->
+            <line x1="20" y1="122" x2="620" y2="122" stroke="#94a3b8" stroke-width="3" />
+            <!-- Impact flash -->
+            <circle id="col-flash" cx="320" cy="94" r="24" fill="#fbbf24" fill-opacity="0" />
+            <!-- Cart 1 -->
+            <g id="col-b1" transform="translate(150, 94)">
+              <rect x="-26" y="-26" width="52" height="52" rx="10" fill="#4f46e5" />
+              <text x="0" y="5" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">m₁</text>
+              <circle cx="-14" cy="27" r="4" fill="#0f172a" />
+              <circle cx="14" cy="27" r="4" fill="#0f172a" />
+            </g>
+            <!-- Cart 2 -->
+            <g id="col-b2" transform="translate(470, 94)">
+              <rect x="-26" y="-26" width="52" height="52" rx="10" fill="#0284c7" />
+              <text x="0" y="5" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">m₂</text>
+              <circle cx="-14" cy="27" r="4" fill="#0f172a" />
+              <circle cx="14" cy="27" r="4" fill="#0f172a" />
+            </g>
+            <text id="col-status" x="320" y="28" text-anchor="middle" font-size="13.5" font-weight="600" fill="#334155">Siap — tekan Tabrakkan!</text>
+          </svg>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 mb-5">
+          <button type="button" id="col-play" class="px-4 py-2 bg-indigo-600 text-white text-sm font-semibold rounded-xl hover:bg-indigo-700 transition">Tabrakkan!</button>
+          <button type="button" id="col-reset" class="px-4 py-2 bg-slate-100 text-slate-700 text-sm font-medium rounded-xl hover:bg-slate-200 transition">Ulangi</button>
+          <span id="col-badge" class="ml-auto text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700">e = 1,0 · Lenting Sempurna</span>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-5">
+          <label class="block">
+            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1"><span>m₁</span><span id="col-val-m1" class="font-bold text-indigo-700">2 kg</span></div>
+            <input id="col-in-m1" type="range" min="1" max="8" step="1" value="2" class="w-full" />
+          </label>
+          <label class="block">
+            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1"><span>v₁ awal</span><span id="col-val-v1" class="font-bold text-indigo-700">6 m/s</span></div>
+            <input id="col-in-v1" type="range" min="1" max="10" step="1" value="6" class="w-full" />
+          </label>
+          <label class="block">
+            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1"><span>m₂</span><span id="col-val-m2" class="font-bold text-sky-700">2 kg</span></div>
+            <input id="col-in-m2" type="range" min="1" max="8" step="1" value="2" class="w-full" />
+          </label>
+          <label class="block">
+            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1"><span>v₂ awal</span><span id="col-val-v2" class="font-bold text-sky-700">-2 m/s</span></div>
+            <input id="col-in-v2" type="range" min="-8" max="4" step="1" value="-2" class="w-full" />
+          </label>
+          <label class="block">
+            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1"><span>Restitusi (e)</span><span id="col-val-e" class="font-bold text-indigo-700">1,0</span></div>
+            <input id="col-in-e" type="range" min="0" max="1" step="0.1" value="1" class="w-full" />
+          </label>
+        </div>
+
+        <div class="grid sm:grid-cols-4 gap-3 text-center">
+          <div class="bg-indigo-50 rounded-xl p-3">
+            <div class="text-xs text-indigo-700">v₁' Akhir</div>
+            <div id="col-out-v1p" class="text-lg font-bold text-indigo-900 tabular-nums mt-0.5">-2,0 m/s</div>
+          </div>
+          <div class="bg-sky-50 rounded-xl p-3">
+            <div class="text-xs text-sky-700">v₂' Akhir</div>
+            <div id="col-out-v2p" class="text-lg font-bold text-sky-900 tabular-nums mt-0.5">6,0 m/s</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3">
+            <div class="text-xs text-slate-500">Momentum Total (Kekal)</div>
+            <div id="col-out-p" class="text-lg font-bold text-slate-900 tabular-nums mt-0.5">8,0 kg·m/s</div>
+          </div>
+          <div class="bg-amber-50 rounded-xl p-3">
+            <div class="text-xs text-amber-800">Ek Hilang (ΔEk)</div>
+            <div id="col-out-dek" class="text-lg font-bold text-amber-900 tabular-nums mt-0.5">0,0 J</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <h3 class="font-bold text-slate-900 mb-2">Rumus &amp; Penurunan Koefisien Restitusi</h3>
+        <div class="formula-box border border-indigo-100 rounded-xl p-3 text-center mb-3">
+          <span class="font-bold text-indigo-800">e = −(v₁' − v₂') / (v₁ − v₂)</span>
+        </div>
+        <p class="text-xs text-slate-600 leading-relaxed">Pada <strong>lenting sempurna (e = 1)</strong>, momentum dan energi kinetik keduanya kekal sehingga <span class="font-mono">v₁' − v₂' = −(v₁ − v₂)</span>. Pada <strong>tidak lenting sama sekali (e = 0)</strong>, kedua benda menyatu setelah tumbukan (<span class="font-mono">v₁' = v₂'</span>) dan sebagian energi kinetik berubah menjadi panas, bunyi, atau deformasi.</p>
+      </div>
+
+      <div class="mt-6 flex justify-between items-center gap-3">
+        <button type="button" data-goto="kekekalan" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">← Kekekalan</button>
+        <button type="button" class="complete-next-btn px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition" data-complete="tumbukan" data-next="restitusi">Selesai &amp; Lanjut ke Bola Memantul →</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODUL 5: BOLA MEMANTUL ==================== -->
+    <section id="page-restitusi" class="page-section">
+      <div class="mb-6">
+        <span class="text-xs font-semibold uppercase tracking-wide text-indigo-600">Modul 5 dari 7</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-1">Bola Memantul &amp; Koefisien Restitusi</h2>
+        <p class="text-slate-600 text-sm mt-1">Amati animasi jatuhnya bola dan lihat bagaimana tinggi pantulan berkurang mengikuti pola geometri terhadap kuadrat koefisien restitusi (e²).</p>
+      </div>
+
+      <!-- Interactive Bouncing Ball Animation Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="font-bold text-slate-900">Simulasi Animasi Pantulan Bola (g = 10 m/s²)</h3>
+            <p class="text-xs text-slate-500">Tekan <strong>Jatuhkan Bola</strong> untuk melihat jejak lintasan dan tinggi tiap pantulan secara langsung.</p>
+          </div>
+          <span id="bnc-sim-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700">Siap dijatuhkan</span>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden mb-4">
+          <svg id="bnc-sim-svg" viewBox="0 0 640 220" class="w-full h-auto block" role="img" aria-label="Simulasi animasi bola memantul">
+            <!-- Horizontal height guides -->
+            <line id="bnc-guide-0" x1="36" y1="26" x2="615" y2="26" stroke="#c7d2fe" stroke-width="1" stroke-dasharray="4 4" />
+            <line id="bnc-guide-1" x1="36" y1="80" x2="615" y2="80" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 4" />
+            <line id="bnc-guide-2" x1="36" y1="115" x2="615" y2="115" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 4" />
+            <text id="bnc-glbl-0" x="30" y="30" text-anchor="end" font-size="13.5" fill="#4338ca" font-weight="600">h₀</text>
+            <text id="bnc-glbl-1" x="30" y="84" text-anchor="end" font-size="13.5" fill="#64748b">h₁</text>
+            <text id="bnc-glbl-2" x="30" y="119" text-anchor="end" font-size="13.5" fill="#64748b">h₂</text>
+
+            <!-- Floor -->
+            <rect x="20" y="190" width="600" height="10" rx="3" fill="#475569" />
+
+            <!-- Trajectory trail -->
+            <polyline id="bnc-trail" fill="none" stroke="#6366f1" stroke-width="2" stroke-dasharray="4 4" stroke-opacity="0.7" points="" />
+
+            <!-- Shadow -->
+            <ellipse id="bnc-shadow" cx="70" cy="190" rx="14" ry="3.5" fill="#0f172a" fill-opacity="0.18" />
+
+            <!-- Bouncing Ball -->
+            <g id="bnc-ball-grp" transform="translate(70, 26)">
+              <circle id="bnc-ball" cx="0" cy="0" r="12" fill="#4f46e5" stroke="#ffffff" stroke-width="2" />
+              <circle cx="-4" cy="-4" r="3" fill="#a5b4fc" fill-opacity="0.75" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 mb-4">
+          <button type="button" id="bnc-play" class="px-4 py-2 bg-indigo-600 text-white text-sm font-semibold rounded-xl hover:bg-indigo-700 transition">Jatuhkan Bola</button>
+          <button type="button" id="bnc-reset" class="px-4 py-2 bg-slate-100 text-slate-700 text-sm font-medium rounded-xl hover:bg-slate-200 transition">Ulangi</button>
+          <div class="ml-auto flex flex-wrap gap-3 text-xs tabular-nums">
+            <span class="bg-slate-100 px-3 py-1.5 rounded-lg text-slate-700">Pantulan: <strong id="bnc-live-n" class="text-indigo-700">0</strong></span>
+            <span class="bg-slate-100 px-3 py-1.5 rounded-lg text-slate-700">h: <strong id="bnc-live-h" class="text-indigo-700">10,0 m</strong></span>
+            <span class="bg-slate-100 px-3 py-1.5 rounded-lg text-slate-700">v: <strong id="bnc-live-v" class="text-indigo-700">0,0 m/s</strong></span>
+            <span class="bg-slate-100 px-3 py-1.5 rounded-lg text-slate-700">t: <strong id="bnc-live-t" class="text-indigo-700">0,00 s</strong></span>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <label class="block">
+            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+              <span>Tinggi Awal (h₀)</span>
+              <span id="bnc-val-h0" class="font-bold text-indigo-700">10 m</span>
+            </div>
+            <input id="bnc-in-h0" type="range" min="2" max="20" step="1" value="10" class="w-full" />
+          </label>
+          <label class="block">
+            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+              <span>Koefisien Restitusi (e)</span>
+              <span id="bnc-val-e" class="font-bold text-indigo-700">0,80</span>
+            </div>
+            <input id="bnc-in-e" type="range" min="0.2" max="0.95" step="0.05" value="0.8" class="w-full" />
+          </label>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-5 mb-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <h3 class="font-bold text-slate-900 mb-3">Penurunan Rumus Pantulan</h3>
+          <div class="formula-box border border-indigo-100 rounded-xl p-4 text-center mb-4">
+            <div class="text-xl font-bold text-indigo-800">e = √(h₁ / h₀) &nbsp;⇒&nbsp; hₙ = e²ⁿ · h₀</div>
+            <div class="text-xs text-slate-600 mt-1">h₀ = tinggi awal · h₁, h₂, ... = tinggi pantulan ke-1, ke-2, ...</div>
+          </div>
+          <ol class="text-sm text-slate-700 space-y-2 list-decimal list-inside">
+            <li>Lantai diam (<span class="font-mono">v₂ = v₂' = 0</span>), sehingga <span class="font-mono bg-slate-100 px-1.5 py-0.5 rounded">e = −v₁' / v₁</span></li>
+            <li>Kelajuan saat menyentuh lantai dari tinggi h₀: <span class="font-mono bg-slate-100 px-1.5 py-0.5 rounded">v₁ = √(2gh₀)</span></li>
+            <li>Kelajuan pantul ke tinggi h₁: <span class="font-mono bg-slate-100 px-1.5 py-0.5 rounded">v₁' = √(2gh₁)</span></li>
+            <li>Bagi keduanya: <span class="font-mono bg-slate-100 px-1.5 py-0.5 rounded">e = √(h₁ / h₀)</span>, sehingga <span class="font-mono bg-slate-100 px-1.5 py-0.5 rounded">h₁ = e² · h₀</span>.</li>
+          </ol>
+          <div class="mt-4 bg-slate-50 rounded-xl p-3 text-xs text-slate-600">
+            <strong>Penerapan:</strong> Uji kelayakan bola basket/tenis di pabrik olahraga memakai rasio tinggi pantulan terhadap tinggi jatuhnya untuk memastikan nilai <em>e</em> sesuai standar.
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <h3 class="font-bold text-slate-900 mb-3">Perbandingan Tinggi Pantulan</h3>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden">
+            <svg viewBox="0 0 360 180" class="w-full h-auto block" role="img" aria-label="Diagram tinggi pantulan bola">
+              <line x1="25" y1="150" x2="335" y2="150" stroke="#475569" stroke-width="2.5" />
+              <rect id="bnc-bar0" x="45" y="30" width="44" height="120" rx="6" fill="#4f46e5" fill-opacity="0.85" />
+              <rect id="bnc-bar1" x="120" y="75" width="44" height="75" rx="6" fill="#6366f1" fill-opacity="0.85" />
+              <rect id="bnc-bar2" x="195" y="103" width="44" height="47" rx="6" fill="#818cf8" fill-opacity="0.85" />
+              <rect id="bnc-bar3" x="270" y="121" width="44" height="29" rx="6" fill="#a5b4fc" fill-opacity="0.9" />
+              <text id="bnc-lbl0" x="67" y="24" text-anchor="middle" font-size="13.5" font-weight="700" fill="#312e81">10,0 m</text>
+              <text id="bnc-lbl1" x="142" y="69" text-anchor="middle" font-size="13.5" font-weight="700" fill="#3730a3">6,4 m</text>
+              <text id="bnc-lbl2" x="217" y="97" text-anchor="middle" font-size="13.5" font-weight="700" fill="#4338ca">4,1 m</text>
+              <text id="bnc-lbl3" x="292" y="115" text-anchor="middle" font-size="13.5" font-weight="700" fill="#4f46e5">2,6 m</text>
+              <text x="67" y="167" text-anchor="middle" font-size="13.5" fill="#475569">h₀</text>
+              <text x="142" y="167" text-anchor="middle" font-size="13.5" fill="#475569">h₁</text>
+              <text x="217" y="167" text-anchor="middle" font-size="13.5" fill="#475569">h₂</text>
+              <text x="292" y="167" text-anchor="middle" font-size="13.5" fill="#475569">h₃</text>
+            </svg>
+          </div>
+          <p class="mt-3 text-xs text-slate-600">Setiap kali memantul, tinggi maksimum berkurang menjadi <strong>e²</strong> kali tinggi sebelumnya. Makin kecil nilai <em>e</em>, makin cepat bola berhenti.</p>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-between items-center gap-3">
+        <button type="button" data-goto="tumbukan" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">← Tumbukan</button>
+        <button type="button" class="complete-next-btn px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition" data-complete="restitusi" data-next="latihan">Selesai &amp; Lanjut ke Latihan →</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODUL 6: LATIHAN ==================== -->
+    <section id="page-latihan" class="page-section">
+      <div class="mb-6">
+        <span class="text-xs font-semibold uppercase tracking-wide text-indigo-600">Modul 6 dari 7</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-1">Latihan Soal Bertingkat</h2>
+        <p class="text-slate-600 text-sm mt-1">Gunakan <strong>g = 10 m/s²</strong>. Masukkan angka saja (pakai titik atau koma untuk desimal).</p>
+      </div>
+      <div id="practice-list" class="space-y-4"></div>
+      <div class="mt-6 flex justify-between items-center gap-3">
+        <button type="button" data-goto="restitusi" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">← Bola Memantul</button>
+        <button type="button" class="complete-next-btn px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition" data-complete="latihan" data-next="kuis">Selesai &amp; Lanjut ke Kuis →</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODUL 7: KUIS ==================== -->
+    <section id="page-kuis" class="page-section">
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wide text-indigo-600">Modul 7 dari 7</span>
+          <h2 class="text-2xl font-bold text-slate-900 mt-1">Kuis Evaluasi Momentum &amp; Impuls</h2>
+          <p class="text-slate-600 text-sm mt-1">Pilih satu jawaban terbaik pada tiap soal untuk melihat umpan balik langsung dan menyimpan skor ke Dashboard Guru.</p>
+        </div>
+        <div class="bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-2 text-right">
+          <div class="text-[11px] font-medium text-indigo-700">Skor Kuis</div>
+          <div id="quiz-score-live" class="text-lg font-bold text-indigo-900 tabular-nums">0/0</div>
+        </div>
+      </div>
+      <div id="quiz-list" class="space-y-4"></div>
+      <div class="mt-6 flex justify-between items-center gap-3">
+        <button type="button" data-goto="latihan" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">← Latihan</button>
+        <button type="button" id="btn-reset-quiz" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">Ulangi Kuis</button>
+      </div>
+    </section>
+
+    <!-- ==================== DASHBOARD GURU ==================== -->
+    <section id="page-guru" class="page-section">
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wide text-indigo-600">Panel Guru · Pak Khoir</span>
+          <h2 class="text-2xl font-bold text-slate-900 mt-1">Dashboard Nilai &amp; Progres Siswa</h2>
+          <p class="text-slate-600 text-sm mt-1">Pantau ketuntasan 7 modul Momentum &amp; Impuls dan unduh rekap nilai.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="btn-export-csv" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">Ekspor CSV</button>
+          <button type="button" id="btn-export-xls" class="px-3.5 py-2 rounded-xl border border-indigo-200 bg-indigo-50 text-xs sm:text-sm font-semibold text-indigo-700 hover:bg-indigo-100 transition">Ekspor XLS</button>
+          <button type="button" id="btn-download-xls" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-semibold hover:bg-indigo-700 transition">Download XLS</button>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-4 gap-3 mb-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs text-slate-500">Total Siswa</div>
+          <div id="guru-stat-total" class="text-2xl font-bold text-slate-900 tabular-nums mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs text-slate-500">Tuntas (7/7 Modul)</div>
+          <div id="guru-stat-done" class="text-2xl font-bold text-emerald-700 tabular-nums mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs text-slate-500">Rata-rata Progres</div>
+          <div id="guru-stat-avgprog" class="text-2xl font-bold text-indigo-700 tabular-nums mt-1">0%</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs text-slate-500">Rata-rata Kuis</div>
+          <div id="guru-stat-avgquiz" class="text-2xl font-bold text-slate-900 tabular-nums mt-1">-</div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-100 flex flex-wrap gap-3 items-center justify-between">
+          <input id="guru-search" type="text" placeholder="Cari nama atau NIS siswa..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <select id="guru-filter-kelas" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="SEMUA">Semua Kelas</option>
+          </select>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-xs font-semibold uppercase text-slate-500 border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3">Siswa</th>
+                <th class="px-4 py-3">Kelas</th>
+                <th class="px-4 py-3">Progres Modul</th>
+                <th class="px-4 py-3">Nilai Kuis</th>
+                <th class="px-4 py-3">Terakhir Aktif</th>
+                <th class="px-4 py-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="guru-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Detail Siswa -->
+  <div id="modal-detail" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6">
+      <div class="flex items-start justify-between mb-4">
+        <div>
+          <h3 id="detail-nama" class="text-lg font-bold text-slate-900">Nama Siswa</h3>
+          <p id="detail-meta" class="text-xs text-slate-500">NIS · Kelas</p>
+        </div>
+        <button type="button" id="detail-close" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+      <div id="detail-body" class="space-y-2 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- Modal Ekspor CSV -->
+  <div id="modal-csv" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-2xl w-full p-6">
+      <div class="flex items-start justify-between mb-3">
+        <h3 class="text-lg font-bold text-slate-900">Ekspor Data CSV</h3>
+        <button type="button" id="csv-close" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+      <textarea id="csv-preview" readonly rows="8" class="w-full font-mono text-xs bg-slate-50 border border-slate-300 rounded-xl p-3 mb-3"></textarea>
+      <div id="csv-status" class="hidden text-xs font-medium rounded-lg px-3 py-2 mb-3"></div>
+      <div class="flex flex-wrap gap-2 justify-end">
+        <button type="button" id="csv-copy" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Salin CSV</button>
+        <button type="button" id="csv-download" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700">Unduh .csv</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Ekspor XLS -->
+  <div id="modal-xls" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-3xl w-full p-6">
+      <div class="flex items-start justify-between mb-3">
+        <h3 class="text-lg font-bold text-slate-900">Ekspor Data XLS (Excel)</h3>
+        <button type="button" id="xls-close" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+      <div id="xls-table-preview" class="max-h-64 overflow-auto border border-slate-200 rounded-xl mb-3 text-xs"></div>
+      <div id="xls-status" class="hidden text-xs font-medium rounded-lg px-3 py-2 mb-3"></div>
+      <div class="flex flex-wrap gap-2 justify-end">
+        <button type="button" id="xls-copy" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Salin Tabel untuk Excel</button>
+        <button type="button" id="xls-download" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700">Download .xls</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TEACHER_CODE = 'GURU123';
+    const STORAGE_STUDENTS = 'momentum_impuls_students_v1';
+    const STORAGE_SESSION = 'momentum_impuls_session_v1';
+
+    const CLASSES = [];
+    ['X', 'XI', 'XII'].forEach(lvl => {
+      for (let i = 1; i <= 10; i++) CLASSES.push(`${lvl} ${i}`);
+    });
+
+    const MODULES = [
+      { id: 'momentum', title: 'Momentum Linear', desc: 'Konsep vektor p = m·v, penurunan rumus, dan kalkulator interaktif.' },
+      { id: 'impuls', title: 'Impuls & Grafik F–t', desc: 'Teorema impuls–momentum dan simulasi pengurangan gaya benturan.' },
+      { id: 'kekekalan', title: 'Kekekalan Momentum', desc: 'Penurunan dari Hukum III Newton dan kalkulator hentakan recoil.' },
+      { id: 'tumbukan', title: 'Tumbukan & Restitusi', desc: 'Simulasi animasi tumbukan 1D lenting sempurna, sebagian, dan tak lenting.' },
+      { id: 'restitusi', title: 'Bola Memantul', desc: 'Penurunan hₙ = e²ⁿ·h₀ dan visualisasi tinggi pantulan berturut-turut.' },
+      { id: 'latihan', title: 'Latihan Bertingkat', desc: '4 soal numerik lengkap dengan tombol Cek Jawaban dan pembahasan.' },
+      { id: 'kuis', title: 'Kuis Evaluasi', desc: '6 soal pilihan ganda dengan umpan balik instan & rekap skor.' }
+    ];
+
+    const DEFAULT_STUDENTS = [
+      { nis: '103101', nama: 'Fajar Pratama', kelas: 'X 2', completed: ['momentum','impuls','kekekalan','tumbukan','restitusi','latihan','kuis'], quizCorrect: 6, quizAnswered: 6, lastActive: '26/12/2026 08:15' },
+      { nis: '103102', nama: 'Salsa Aulia', kelas: 'X 5', completed: ['momentum','impuls','kekekalan','tumbukan'], quizCorrect: 2, quizAnswered: 3, lastActive: '26/12/2026 09:05' },
+      { nis: '103103', nama: 'Dimas Saputra', kelas: 'XI 1', completed: ['momentum','impuls'], quizCorrect: 0, quizAnswered: 0, lastActive: '25/12/2026 16:40' }
+    ];
+
+    function fmtId(num, dec = 1) {
+      return Number(num).toFixed(dec).replace('.', ',');
+    }
+    function escHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+    function cloneDefaults() {
+      return DEFAULT_STUDENTS.map(s => ({ ...s, completed: [...s.completed] }));
+    }
+    function nowStamp() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    let students = cloneDefaults();
+    let session = null;
+    let completed = new Set();
+    let quizAnswers = {};
+
+    try {
+      const savedS = localStorage.getItem(STORAGE_STUDENTS);
+      if (savedS) students = JSON.parse(savedS);
+      const savedSess = localStorage.getItem(STORAGE_SESSION);
+      if (savedSess) session = JSON.parse(savedSess);
+    } catch (e) {}
+
+    function saveStudents() {
+      try { localStorage.setItem(STORAGE_STUDENTS, JSON.stringify(students)); } catch (e) {}
+    }
+    function saveSession() {
+      try { localStorage.setItem(STORAGE_SESSION, JSON.stringify(session)); } catch (e) {}
+    }
+    function syncActiveStudent() {
+      if (!session || session.role !== 'siswa') return;
+      const idx = students.findIndex(s => s.nis === session.nis);
+      const quizCorrect = Object.entries(quizAnswers).filter(([qid, ans]) => QUIZ_ITEMS[qid] && ans === QUIZ_ITEMS[qid].ans).length;
+      const quizAnswered = Object.keys(quizAnswers).length;
+      const record = {
+        nis: session.nis, nama: session.nama, kelas: session.kelas,
+        completed: Array.from(completed), quizCorrect, quizAnswered, lastActive: nowStamp()
+      };
+      if (idx >= 0) students[idx] = record; else students.push(record);
+      saveStudents();
+    }
+    function saveProgress() {
+      const count = completed.size;
+      const pct = Math.round((count / MODULES.length) * 100);
+      document.getElementById('progress-label').textContent = `${count}/${MODULES.length} modul`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+      renderRoadmap();
+      syncActiveStudent();
+    }
+
+    // Populate class dropdowns
+    const siswaKelasEl = document.getElementById('siswa-kelas');
+    const guruFilterEl = document.getElementById('guru-filter-kelas');
+    CLASSES.forEach(k => {
+      const o1 = document.createElement('option'); o1.value = k; o1.textContent = k; siswaKelasEl.appendChild(o1);
+      const o2 = document.createElement('option'); o2.value = k; o2.textContent = k; guruFilterEl.appendChild(o2);
+    });
+
+    function updateHeaderForSession() {
+      const header = document.getElementById('app-header');
+      const nav = document.getElementById('student-nav');
+      const prog = document.getElementById('student-progress-wrap');
+      const badge = document.getElementById('user-badge');
+      if (!session) {
+        header.classList.add('hidden');
+        return;
+      }
+      header.classList.remove('hidden');
+      badge.classList.remove('hidden');
+      if (session.role === 'guru') {
+        nav.classList.add('hidden');
+        prog.classList.add('hidden');
+        badge.textContent = `Guru: ${session.nama}`;
+      } else {
+        nav.classList.remove('hidden');
+        prog.classList.remove('hidden');
+        badge.textContent = `${session.nama} · ${session.kelas}`;
+      }
+    }
+
+    function renderRoadmap() {
+      const grid = document.getElementById('roadmap-grid');
+      if (!grid) return;
+      grid.innerHTML = MODULES.map((m, i) => {
+        const done = completed.has(m.id);
+        return `<button type="button" data-goto="${m.id}" class="text-left bg-white rounded-2xl border ${done ? 'border-emerald-200' : 'border-slate-200'} p-5 shadow-sm hover:border-indigo-300 hover:shadow transition flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-indigo-600">Modul ${i+1}</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${done ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">${done ? 'Selesai' : 'Belum'}</span>
+          </div>
+          <div class="font-bold text-slate-900">${escHtml(m.title)}</div>
+          <p class="text-xs text-slate-600 leading-relaxed">${escHtml(m.desc)}</p>
+        </button>`;
+      }).join('');
+      grid.querySelectorAll('[data-goto]').forEach(el => el.addEventListener('click', () => goToPage(el.getAttribute('data-goto'))));
+    }
+
+    function goToPage(id) {
+      document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(`page-${id}`);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-page') === id);
+      });
+      if (id === 'guru') renderGuruDashboard();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Login tabs
+    document.getElementById('tab-siswa').addEventListener('click', () => {
+      document.getElementById('form-login-siswa').classList.remove('hidden');
+      document.getElementById('form-login-guru').classList.add('hidden');
+      document.getElementById('tab-siswa').className = 'py-3 text-sm font-semibold text-indigo-700 bg-white border-b-2 border-indigo-600 transition';
+      document.getElementById('tab-guru').className = 'py-3 text-sm font-medium text-slate-500 hover:text-slate-700 transition';
+    });
+    document.getElementById('tab-guru').addEventListener('click', () => {
+      document.getElementById('form-login-guru').classList.remove('hidden');
+      document.getElementById('form-login-siswa').classList.add('hidden');
+      document.getElementById('tab-guru').className = 'py-3 text-sm font-semibold text-indigo-700 bg-white border-b-2 border-indigo-600 transition';
+      document.getElementById('tab-siswa').className = 'py-3 text-sm font-medium text-slate-500 hover:text-slate-700 transition';
+    });
+
+    function loadStudentStateByNis(nis) {
+      const found = students.find(s => s.nis === nis);
+      completed = new Set(found ? found.completed : []);
+      quizAnswers = {};
+      saveProgress();
+      renderQuiz();
+    }
+
+    document.getElementById('form-login-siswa').addEventListener('submit', e => {
+      e.preventDefault();
+      const nama = document.getElementById('siswa-nama').value.trim();
+      const nis = document.getElementById('siswa-nis').value.trim();
+      const kelas = siswaKelasEl.value;
+      if (!nama || !nis) return;
+      session = { role: 'siswa', nama, nis, kelas };
+      saveSession();
+      loadStudentStateByNis(nis);
+      updateHeaderForSession();
+      goToPage('beranda');
+    });
+
+    document.getElementById('form-login-guru').addEventListener('submit', e => {
+      e.preventDefault();
+      const nama = document.getElementById('guru-nama').value.trim() || 'Pak Khoir';
+      const kode = document.getElementById('guru-kode').value.trim();
+      const err = document.getElementById('guru-error');
+      if (kode !== TEACHER_CODE) {
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+      session = { role: 'guru', nama };
+      saveSession();
+      updateHeaderForSession();
+      goToPage('guru');
+    });
+
+    document.getElementById('btn-logout').addEventListener('click', () => {
+      session = null;
+      saveSession();
+      updateHeaderForSession();
+      goToPage('login');
+    });
+
+    document.querySelectorAll('.nav-pill').forEach(b => b.addEventListener('click', () => goToPage(b.getAttribute('data-page'))));
+    document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => goToPage(b.getAttribute('data-goto'))));
+    document.querySelectorAll('.complete-next-btn').forEach(b => b.addEventListener('click', () => {
+      completed.add(b.getAttribute('data-complete'));
+      saveProgress();
+      goToPage(b.getAttribute('data-next'));
+    }));
+
+    // -------- Modul 1: Momentum --------
+    (function initMom() {
+      const mEl = document.getElementById('mom-in-m');
+      const vEl = document.getElementById('mom-in-v');
+      function update() {
+        const m = parseFloat(mEl.value);
+        const v = parseFloat(vEl.value);
+        const p = m * v;
+        document.getElementById('mom-val-m').textContent = `${m} kg`;
+        document.getElementById('mom-val-v').textContent = `${v} m/s`;
+        document.getElementById('mom-out-p').textContent = `${fmtId(p, 0)} kg·m/s`;
+        document.getElementById('mom-out-dir').textContent = v > 0 ? 'Ke kanan (+)' : v < 0 ? 'Ke kiri (−)' : 'Diam (0)';
+      }
+      [mEl, vEl].forEach(el => el.addEventListener('input', update));
+      update();
+    })();
+
+    // -------- Modul 2: Impuls --------
+    (function initImp() {
+      const iEl = document.getElementById('imp-in-i');
+      const tEl = document.getElementById('imp-in-t');
+      function update() {
+        const I = parseFloat(iEl.value);
+        const dt = parseFloat(tEl.value);
+        const F = I / dt;
+        document.getElementById('imp-val-i').textContent = `${I} N·s`;
+        document.getElementById('imp-val-t').textContent = `${fmtId(dt, 1)} s`;
+        document.getElementById('imp-out-f').textContent = `${fmtId(F, 1)} N`;
+
+        const w = Math.min(280, Math.max(24, dt * 130));
+        const h = Math.min(100, Math.max(12, (F / 600) * 95));
+        const y = 125 - h;
+        const rect = document.getElementById('imp-rect');
+        rect.setAttribute('width', w.toFixed(1));
+        rect.setAttribute('height', h.toFixed(1));
+        rect.setAttribute('y', y.toFixed(1));
+        const lbl = document.getElementById('imp-area-lbl');
+        lbl.setAttribute('x', (42 + w / 2).toFixed(1));
+        lbl.setAttribute('y', Math.max(28, y - 6).toFixed(1));
+        lbl.textContent = `I = ${I} N·s`;
+        document.getElementById('imp-f-lbl').setAttribute('y', (y + 4).toFixed(1));
+        document.getElementById('imp-f-lbl').textContent = `${Math.round(F)} N`;
+        document.getElementById('imp-t-lbl').setAttribute('x', (42 + w).toFixed(1));
+        document.getElementById('imp-t-lbl').textContent = `${fmtId(dt, 1)} s`;
+      }
+      [iEl, tEl].forEach(el => el.addEventListener('input', update));
+      update();
+    })();
+
+    // -------- Modul 3: Recoil --------
+    (function initRec() {
+      const m1El = document.getElementById('rec-in-m1');
+      const m2El = document.getElementById('rec-in-m2');
+      const v2El = document.getElementById('rec-in-v2');
+      function update() {
+        const m1 = parseFloat(m1El.value);
+        const m2 = parseFloat(m2El.value);
+        const v2 = parseFloat(v2El.value);
+        const v1p = -(m2 * v2) / m1;
+        document.getElementById('rec-val-m1').textContent = `${fmtId(m1, 1)} kg`;
+        document.getElementById('rec-val-m2').textContent = `${fmtId(m2, 2)} kg`;
+        document.getElementById('rec-val-v2').textContent = `${v2} m/s`;
+        document.getElementById('rec-out-v1').textContent = `${fmtId(v1p, 2)} m/s`;
+      }
+      [m1El, m2El, v2El].forEach(el => el.addEventListener('input', update));
+      update();
+    })();
+
+    // -------- Modul 4: Simulasi Tumbukan 1D --------
+    (function initCol() {
+      const m1El = document.getElementById('col-in-m1');
+      const m2El = document.getElementById('col-in-m2');
+      const v1El = document.getElementById('col-in-v1');
+      const v2El = document.getElementById('col-in-v2');
+      const eEl = document.getElementById('col-in-e');
+      const playBtn = document.getElementById('col-play');
+      const resetBtn = document.getElementById('col-reset');
+
+      let x1 = 150, x2 = 470, curV1 = 6, curV2 = -2;
+      let collided = false, playing = false, raf = 0, lastTs = 0;
+
+      function calc() {
+        const m1 = parseFloat(m1El.value);
+        const m2 = parseFloat(m2El.value);
+        const v1 = parseFloat(v1El.value);
+        const v2 = parseFloat(v2El.value);
+        const e = parseFloat(eEl.value);
+        const v1p = (m1 * v1 + m2 * v2 - m2 * e * (v1 - v2)) / (m1 + m2);
+        const v2p = (m1 * v1 + m2 * v2 + m1 * e * (v1 - v2)) / (m1 + m2);
+        const pTot = m1 * v1 + m2 * v2;
+        const ek0 = 0.5 * m1 * v1 * v1 + 0.5 * m2 * v2 * v2;
+        const ek1 = 0.5 * m1 * v1p * v1p + 0.5 * m2 * v2p * v2p;
+        const dek = Math.max(0, ek0 - ek1);
+        return { m1, m2, v1, v2, e, v1p, v2p, pTot, dek };
+      }
+
+      function renderUI() {
+        const st = calc();
+        document.getElementById('col-val-m1').textContent = `${st.m1} kg`;
+        document.getElementById('col-val-m2').textContent = `${st.m2} kg`;
+        document.getElementById('col-val-v1').textContent = `${st.v1} m/s`;
+        document.getElementById('col-val-v2').textContent = `${st.v2} m/s`;
+        document.getElementById('col-val-e').textContent = fmtId(st.e, 1);
+        document.getElementById('col-out-v1p').textContent = `${fmtId(st.v1p, 1)} m/s`;
+        document.getElementById('col-out-v2p').textContent = `${fmtId(st.v2p, 1)} m/s`;
+        document.getElementById('col-out-p').textContent = `${fmtId(st.pTot, 1)} kg·m/s`;
+        document.getElementById('col-out-dek').textContent = `${fmtId(st.dek, 1)} J`;
+        const typeLbl = st.e >= 0.99 ? 'Lenting Sempurna' : st.e <= 0.01 ? 'Tidak Lenting' : 'Lenting Sebagian';
+        document.getElementById('col-badge').textContent = `e = ${fmtId(st.e, 1)} · ${typeLbl}`;
+        document.getElementById('col-b1').setAttribute('transform', `translate(${x1.toFixed(1)}, 94)`);
+        document.getElementById('col-b2').setAttribute('transform', `translate(${x2.toFixed(1)}, 94)`);
+      }
+
+      function resetSim() {
+        playing = false; collided = false; cancelAnimationFrame(raf);
+        const st = calc();
+        x1 = 150; x2 = 470; curV1 = st.v1; curV2 = st.v2;
+        document.getElementById('col-flash').setAttribute('fill-opacity', '0');
+        document.getElementById('col-status').textContent = 'Siap — tekan Tabrakkan!';
+        playBtn.textContent = 'Tabrakkan!';
+        renderUI();
+      }
+
+      function tick(ts) {
+        if (!playing) return;
+        const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 1 / 60;
+        lastTs = ts;
+        const pxPerM = 28;
+        x1 += curV1 * pxPerM * dt;
+        x2 += curV2 * pxPerM * dt;
+
+        if (!collided && x2 - x1 <= 52) {
+          collided = true;
+          const st = calc();
+          const mid = (x1 + x2) / 2;
+          x1 = mid - 26; x2 = mid + 26;
+          curV1 = st.v1p; curV2 = st.v2p;
+          const flash = document.getElementById('col-flash');
+          flash.setAttribute('cx', mid.toFixed(1));
+          flash.setAttribute('fill-opacity', '0.75');
+          setTimeout(() => flash.setAttribute('fill-opacity', '0'), 220);
+          document.getElementById('col-status').textContent = `Bertumbukan! v₁' = ${fmtId(st.v1p, 1)} m/s, v₂' = ${fmtId(st.v2p, 1)} m/s`;
+        }
+
+        if (x1 < 46 || x2 > 594) {
+          x1 = Math.max(46, Math.min(594, x1));
+          x2 = Math.max(46, Math.min(594, x2));
+          playing = false;
+          playBtn.textContent = 'Tabrakkan!';
+        }
+        renderUI();
+        if (playing) raf = requestAnimationFrame(tick);
+      }
+
+      document.querySelectorAll('.col-preset-btn').forEach(btn => btn.addEventListener('click', () => {
+        eEl.value = btn.getAttribute('data-e');
+        document.querySelectorAll('.col-preset-btn').forEach(b => {
+          b.className = b === btn
+            ? 'col-preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white transition'
+            : 'col-preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        });
+        resetSim();
+      }));
+
+      [m1El, m2El, v1El, v2El, eEl].forEach(el => el.addEventListener('input', resetSim));
+      playBtn.addEventListener('click', () => {
+        if (playing) {
+          playing = false; cancelAnimationFrame(raf); playBtn.textContent = 'Lanjutkan';
+        } else {
+          if (x1 <= 46 || x2 >= 594) resetSim();
+          playing = true; lastTs = 0; playBtn.textContent = 'Jeda';
+          document.getElementById('col-status').textContent = collided ? 'Sesudah tumbukan...' : 'Mendekati titik tumbukan...';
+          raf = requestAnimationFrame(tick);
+        }
+      });
+      resetBtn.addEventListener('click', resetSim);
+      resetSim();
+    })();
+
+    // -------- Modul 5: Bola Memantul (Simulasi Animasi + Grafik Batang) --------
+    (function initBounce() {
+      const G = 10;
+      const h0El = document.getElementById('bnc-in-h0');
+      const eEl = document.getElementById('bnc-in-e');
+      const playBtn = document.getElementById('bnc-play');
+      const resetBtn = document.getElementById('bnc-reset');
+      const badgeEl = document.getElementById('bnc-sim-badge');
+      const trailEl = document.getElementById('bnc-trail');
+      const ballGrp = document.getElementById('bnc-ball-grp');
+      const shadowEl = document.getElementById('bnc-shadow');
+
+      const floorY = 190;
+      const ballR = 12;
+      const topY = 26;
+      const availPx = floorY - ballR - topY; // 152 px
+
+      let simH = 10, simV = 0, simT = 0, simX = 70, bounces = 0;
+      let playing = false, raf = 0, lastTs = 0, pts = [];
+
+      function hToY(h, h0) {
+        return (floorY - ballR) - (h / h0) * availPx;
+      }
+
+      function updateGuidesAndBars() {
+        const h0 = parseFloat(h0El.value);
+        const e = parseFloat(eEl.value);
+        document.getElementById('bnc-val-h0').textContent = `${h0} m`;
+        document.getElementById('bnc-val-e').textContent = fmtId(e, 2);
+        const hs = [h0, h0 * Math.pow(e, 2), h0 * Math.pow(e, 4), h0 * Math.pow(e, 6)];
+
+        // Update bar chart
+        const maxPx = 120;
+        hs.forEach((h, idx) => {
+          const px = Math.max(4, (h / h0) * maxPx);
+          const y = 150 - px;
+          const bar = document.getElementById(`bnc-bar${idx}`);
+          const lbl = document.getElementById(`bnc-lbl${idx}`);
+          bar.setAttribute('y', y.toFixed(1));
+          bar.setAttribute('height', px.toFixed(1));
+          lbl.setAttribute('y', (y - 6).toFixed(1));
+          lbl.textContent = `${fmtId(h, 1)} m`;
+        });
+
+        // Update horizontal guides in animation SVG
+        [0, 1, 2].forEach(i => {
+          const gy = hToY(hs[i], h0);
+          document.getElementById(`bnc-guide-${i}`).setAttribute('y1', gy.toFixed(1));
+          document.getElementById(`bnc-guide-${i}`).setAttribute('y2', gy.toFixed(1));
+          document.getElementById(`bnc-glbl-${i}`).setAttribute('y', (gy + 4).toFixed(1));
+        });
+      }
+
+      function renderBall() {
+        const h0 = parseFloat(h0El.value);
+        const y = hToY(Math.max(0, simH), h0);
+        ballGrp.setAttribute('transform', `translate(${simX.toFixed(1)}, ${y.toFixed(1)})`);
+        const scale = Math.max(0.35, 1 - (simH / h0) * 0.6);
+        shadowEl.setAttribute('cx', simX.toFixed(1));
+        shadowEl.setAttribute('rx', (15 * scale).toFixed(1));
+        shadowEl.setAttribute('fill-opacity', (0.28 * scale).toFixed(2));
+        document.getElementById('bnc-live-n').textContent = bounces;
+        document.getElementById('bnc-live-h').textContent = `${fmtId(Math.max(0, simH), 1)} m`;
+        document.getElementById('bnc-live-v').textContent = `${fmtId(Math.abs(simV), 1)} m/s`;
+        document.getElementById('bnc-live-t').textContent = `${fmtId(simT, 2)} s`;
+      }
+
+      function resetSim() {
+        playing = false; cancelAnimationFrame(raf);
+        const h0 = parseFloat(h0El.value);
+        simH = h0; simV = 0; simT = 0; simX = 70; bounces = 0;
+        pts = [`${simX.toFixed(1)},${hToY(simH, h0).toFixed(1)}`];
+        trailEl.setAttribute('points', '');
+        playBtn.textContent = 'Jatuhkan Bola';
+        badgeEl.textContent = 'Siap dijatuhkan';
+        updateGuidesAndBars();
+        renderBall();
+      }
+
+      function tick(ts) {
+        if (!playing) return;
+        const dt = lastTs ? Math.min(0.04, (ts - lastTs) / 1000) : 1 / 60;
+        lastTs = ts;
+        const h0 = parseFloat(h0El.value);
+        const e = parseFloat(eEl.value);
+
+        // Physics step (gravity downward)
+        const vPrev = simV;
+        simV -= G * dt;
+        simH += (vPrev + simV) * 0.5 * dt;
+        simT += dt;
+        simX += 58 * dt;
+
+        if (simH <= 0 && simV < 0) {
+          simH = 0;
+          const vImpact = Math.abs(simV);
+          const vBounce = vImpact * e;
+          bounces += 1;
+          // Squash effect brief feedback
+          ballGrp.setAttribute('transform', `translate(${simX.toFixed(1)}, ${(floorY - ballR + 3).toFixed(1)}) scale(1.22, 0.78)`);
+          if (vBounce < 0.85 || simX > 600 || bounces >= 12) {
+            simV = 0;
+            playing = false;
+            playBtn.textContent = 'Jatuhkan Bola';
+            badgeEl.textContent = `Berhenti setelah ${bounces} pantulan`;
+            renderBall();
+            return;
+          }
+          simV = vBounce;
+          badgeEl.textContent = `Pantulan ke-${bounces}`;
+        }
+
+        const curY = hToY(Math.max(0, simH), h0);
+        pts.push(`${simX.toFixed(1)},${curY.toFixed(1)}`);
+        if (pts.length > 350) pts.shift();
+        trailEl.setAttribute('points', pts.join(' '));
+
+        if (simX >= 605) {
+          playing = false;
+          playBtn.textContent = 'Jatuhkan Bola';
+          badgeEl.textContent = `Selesai (${bounces} pantulan)`;
+        }
+
+        renderBall();
+        if (playing) raf = requestAnimationFrame(tick);
+      }
+
+      [h0El, eEl].forEach(el => el.addEventListener('input', resetSim));
+      playBtn.addEventListener('click', () => {
+        if (playing) {
+          playing = false; cancelAnimationFrame(raf);
+          playBtn.textContent = 'Lanjutkan';
+          badgeEl.textContent = 'Dijeda';
+        } else {
+          if (simX >= 600 || (bounces > 0 && Math.abs(simV) < 0.1 && simH <= 0.05)) resetSim();
+          playing = true; lastTs = 0;
+          playBtn.textContent = 'Jeda';
+          badgeEl.textContent = bounces === 0 ? 'Bola jatuh...' : `Pantulan ke-${bounces}`;
+          raf = requestAnimationFrame(tick);
+        }
+      });
+      resetBtn.addEventListener('click', resetSim);
+      resetSim();
+    })();
+
+    // -------- Modul 6: Latihan Soal --------
+    const PRACTICE_ITEMS = [
+      {
+        level: 'Mudah · Momentum',
+        q: 'Sebuah bola bermassa 2 kg bergerak lurus dengan kecepatan 6 m/s. Berapa besar momentumnya (kg·m/s)?',
+        ans: 12, tol: 0.1,
+        sol: 'p = m · v = 2 × 6 = 12 kg·m/s.'
+      },
+      {
+        level: 'Sedang · Impuls & Gaya',
+        q: 'Bola bermassa 0,5 kg yang semula diam ditendang hingga melaju 20 m/s. Jika waktu kontak kaki dengan bola 0,2 s, berapa gaya rata-ratanya (N)?',
+        ans: 50, tol: 0.5,
+        sol: 'I = Δp = m(v₂ − v₁) = 0,5 × (20 − 0) = 10 N·s. Maka F = I / Δt = 10 / 0,2 = 50 N.'
+      },
+      {
+        level: 'Menengah · Tidak Lenting',
+        q: 'Balok A (3 kg) bergerak 4 m/s menumbuk balok B (1 kg) yang diam. Keduanya menyatu setelah tumbukan. Berapa kecepatan gabungannya (m/s)?',
+        ans: 3, tol: 0.1,
+        sol: 'm₁v₁ + m₂v₂ = (m₁ + m₂)v′ → 3(4) + 1(0) = 4v′ → v′ = 12 / 4 = 3 m/s.'
+      },
+      {
+        level: 'Menantang · Bola Memantul',
+        q: 'Bola dijatuhkan dari ketinggian 10 m ke lantai dengan koefisien restitusi e = 0,5. Berapa tinggi pantulan pertamanya (m)?',
+        ans: 2.5, tol: 0.1,
+        sol: 'h₁ = e² · h₀ = (0,5)² × 10 = 0,25 × 10 = 2,5 m.'
+      }
+    ];
+
+    function renderPractice() {
+      const wrap = document.getElementById('practice-list');
+      wrap.innerHTML = PRACTICE_ITEMS.map((item, idx) => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="text-xs font-semibold text-indigo-600 mb-1">Soal ${idx+1} · ${escHtml(item.level)}</div>
+          <p class="text-sm text-slate-800 mb-3">${escHtml(item.q)}</p>
+          <div class="flex flex-wrap gap-2 items-center">
+            <input id="prac-in-${idx}" type="text" placeholder="Jawaban angka..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm w-44 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button type="button" data-prac-check="${idx}" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition">Cek Jawaban</button>
+          </div>
+          <div id="prac-fb-${idx}" class="hidden mt-3 text-xs rounded-xl p-3 border"></div>
+        </div>
+      `).join('');
+
+      wrap.querySelectorAll('[data-prac-check]').forEach(btn => btn.addEventListener('click', () => {
+        const idx = parseInt(btn.getAttribute('data-prac-check'), 10);
+        const item = PRACTICE_ITEMS[idx];
+        const raw = document.getElementById(`prac-in-${idx}`).value.trim().replace(',', '.');
+        const val = parseFloat(raw);
+        const fb = document.getElementById(`prac-fb-${idx}`);
+        fb.classList.remove('hidden');
+        if (Number.isNaN(val)) {
+          fb.className = 'mt-3 text-xs rounded-xl p-3 border bg-amber-50 border-amber-200 text-amber-800';
+          fb.textContent = 'Masukkan angka yang valid terlebih dahulu.';
+          return;
+        }
+        const ok = Math.abs(val - item.ans) <= item.tol;
+        fb.className = ok
+          ? 'mt-3 text-xs rounded-xl p-3 border bg-emerald-50 border-emerald-200 text-emerald-800'
+          : 'mt-3 text-xs rounded-xl p-3 border bg-rose-50 border-rose-200 text-rose-800';
+        fb.innerHTML = ok
+          ? `<strong>Benar!</strong> Pembahasan: ${escHtml(item.sol)}`
+          : `<strong>Belum tepat.</strong> Jawaban yang benar adalah <strong>${fmtId(item.ans, item.ans % 1 === 0 ? 0 : 1)}</strong>. Pembahasan: ${escHtml(item.sol)}`;
+      }));
+    }
+
+    // -------- Modul 7: Kuis --------
+    const QUIZ_ITEMS = [
+      {
+        q: 'Satuan momentum linear dalam SI adalah ...',
+        opts: ['kg·m/s²', 'kg·m/s', 'N·m', 'J·s'],
+        ans: 1,
+        exp: 'Momentum p = m·v sehingga satuannya kg·m/s (setara dengan N·s).'
+      },
+      {
+        q: 'Airbag pada mobil dirancang untuk mengurangi cedera dengan cara ...',
+        opts: ['Memperkecil perubahan momentum', 'Memperbesar gaya impulsif', 'Memperpanjang waktu kontak Δt', 'Menghilangkan massa pengemudi'],
+        ans: 2,
+        exp: 'Karena I = F·Δt konstan, memperpanjang waktu kontak Δt akan memperkecil gaya rata-rata F.'
+      },
+      {
+        q: 'Besaran yang sama dengan luas daerah di bawah grafik F terhadap t adalah ...',
+        opts: ['Momentum awal', 'Energi kinetik', 'Daya', 'Impuls'],
+        ans: 3,
+        exp: 'Luas di bawah kurva F–t menyatakan F·Δt = impuls.'
+      },
+      {
+        q: 'Pada tumbukan lenting sempurna (e = 1), besaran yang kekal adalah ...',
+        opts: ['Momentum saja', 'Energi kinetik saja', 'Momentum dan energi kinetik', 'Kecepatan masing-masing benda'],
+        ans: 2,
+        exp: 'Lenting sempurna mempertahankan momentum total sekaligus energi kinetik total.'
+      },
+      {
+        q: 'Dua benda bertumbukan dan setelah tumbukan keduanya bergerak bersama-sama. Nilai koefisien restitusinya (e) adalah ...',
+        opts: ['0', '0,5', '1', 'Tak terhingga'],
+        ans: 0,
+        exp: 'Jika v₁′ = v₂′, maka e = −(v₁′ − v₂′)/(v₁ − v₂) = 0 (tidak lenting sama sekali).'
+      },
+      {
+        q: 'Bola dijatuhkan dari ketinggian 4 m dan memantul setinggi 1 m. Nilai koefisien restitusinya adalah ...',
+        opts: ['0,25', '0,50', '0,75', '1,00'],
+        ans: 1,
+        exp: 'e = √(h₁ / h₀) = √(1 / 4) = 0,50.'
+      }
+    ];
+
+    function renderQuiz() {
+      const wrap = document.getElementById('quiz-list');
+      let correctCount = 0;
+      const answeredCount = Object.keys(quizAnswers).length;
+      wrap.innerHTML = QUIZ_ITEMS.map((item, qid) => {
+        const picked = quizAnswers[qid];
+        const isDone = picked !== undefined;
+        if (isDone && picked === item.ans) correctCount++;
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="text-xs font-semibold text-indigo-600 mb-1">Pertanyaan ${qid+1} dari ${QUIZ_ITEMS.length}</div>
+            <p class="text-sm font-medium text-slate-900 mb-3">${escHtml(item.q)}</p>
+            <div class="grid sm:grid-cols-2 gap-2">
+              ${item.opts.map((opt, oid) => {
+                let cls = 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-indigo-50 hover:border-indigo-300';
+                if (isDone) {
+                  if (oid === item.ans) cls = 'border-emerald-400 bg-emerald-50 text-emerald-900 font-semibold';
+                  else if (oid === picked) cls = 'border-rose-400 bg-rose-50 text-rose-900';
+                  else cls = 'border-slate-100 bg-slate-50 text-slate-400';
+                }
+                return `<button type="button" data-q="${qid}" data-o="${oid}" ${isDone ? 'disabled' : ''} class="text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm transition ${cls}">${String.fromCharCode(65+oid)}. ${escHtml(opt)}</button>`;
+              }).join('')}
+            </div>
+            ${isDone ? `<div class="mt-3 text-xs rounded-xl p-3 border ${picked === item.ans ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'}"><strong>${picked === item.ans ? 'Benar!' : 'Kurang tepat.'}</strong> ${escHtml(item.exp)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('quiz-score-live').textContent = `${correctCount}/${answeredCount}`;
+      wrap.querySelectorAll('[data-q]').forEach(btn => btn.addEventListener('click', () => {
+        const qid = parseInt(btn.getAttribute('data-q'), 10);
+        const oid = parseInt(btn.getAttribute('data-o'), 10);
+        quizAnswers[qid] = oid;
+        if (Object.keys(quizAnswers).length === QUIZ_ITEMS.length) completed.add('kuis');
+        renderQuiz();
+        saveProgress();
+      }));
+    }
+
+    document.getElementById('btn-reset-quiz').addEventListener('click', () => {
+      quizAnswers = {};
+      renderQuiz();
+      syncActiveStudent();
+    });
+
+    // -------- Dashboard Guru --------
+    function renderGuruDashboard() {
+      const q = document.getElementById('guru-search').value.trim().toLowerCase();
+      const fk = guruFilterEl.value;
+      const filtered = students.filter(s => {
+        const matchQ = !q || s.nama.toLowerCase().includes(q) || s.nis.toLowerCase().includes(q);
+        const matchK = fk === 'SEMUA' || s.kelas === fk;
+        return matchQ && matchK;
+      });
+
+      const doneCount = filtered.filter(s => s.completed.length === MODULES.length).length;
+      const avgProg = filtered.length
+        ? Math.round(filtered.reduce((a, s) => a + (s.completed.length / MODULES.length) * 100, 0) / filtered.length)
+        : 0;
+      const quizRows = filtered.filter(s => s.quizAnswered > 0);
+      const avgQuiz = quizRows.length
+        ? Math.round(quizRows.reduce((a, s) => a + (s.quizCorrect / s.quizAnswered) * 100, 0) / quizRows.length) + '%'
+        : '-';
+
+      document.getElementById('guru-stat-total').textContent = filtered.length;
+      document.getElementById('guru-stat-done').textContent = doneCount;
+      document.getElementById('guru-stat-avgprog').textContent = `${avgProg}%`;
+      document.getElementById('guru-stat-avgquiz').textContent = avgQuiz;
+
+      const tbody = document.getElementById('guru-tbody');
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-sm text-slate-500">Tidak ada siswa yang cocok dengan filter.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = filtered.map(s => {
+        const pct = Math.round((s.completed.length / MODULES.length) * 100);
+        const quizTxt = s.quizAnswered > 0 ? `${s.quizCorrect}/${s.quizAnswered} (${Math.round(s.quizCorrect/s.quizAnswered*100)}%)` : 'Belum';
+        return `<tr class="hover:bg-slate-50">
+          <td class="px-4 py-3"><div class="font-semibold text-slate-900">${escHtml(s.nama)}</div><div class="text-xs text-slate-500">NIS ${escHtml(s.nis)}</div></td>
+          <td class="px-4 py-3"><span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${escHtml(s.kelas)}</span></td>
+          <td class="px-4 py-3"><div class="flex items-center gap-2"><div class="w-20 h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-indigo-600" style="width:${pct}%"></div></div><span class="text-xs font-medium text-slate-700 tabular-nums">${s.completed.length}/${MODULES.length}</span></div></td>
+          <td class="px-4 py-3 text-xs font-semibold text-slate-800 tabular-nums">${escHtml(quizTxt)}</td>
+          <td class="px-4 py-3 text-xs text-slate-500 tabular-nums">${escHtml(s.lastActive || '-')}</td>
+          <td class="px-4 py-3 text-right"><button type="button" data-detail-nis="${escHtml(s.nis)}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">Detail</button></td>
+        </tr>`;
+      }).join('');
+
+      tbody.querySelectorAll('[data-detail-nis]').forEach(btn => btn.addEventListener('click', () => {
+        const nis = btn.getAttribute('data-detail-nis');
+        openDetailModal(nis);
+      }));
+    }
+
+    function openDetailModal(nis) {
+      const s = students.find(x => x.nis === nis);
+      if (!s) return;
+      document.getElementById('detail-nama').textContent = s.nama;
+      document.getElementById('detail-meta').textContent = `NIS ${s.nis} · Kelas ${s.kelas}`;
+      document.getElementById('detail-body').innerHTML = MODULES.map((m, i) => {
+        const ok = s.completed.includes(m.id);
+        return `<div class="flex items-center justify-between py-1.5 border-b border-slate-100 last:border-0">
+          <span class="text-slate-700">${i+1}. ${escHtml(m.title)}</span>
+          <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${ok ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">${ok ? 'Selesai' : 'Belum'}</span>
+        </div>`;
+      }).join('');
+      const modal = document.getElementById('modal-detail');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+
+    document.getElementById('detail-close').addEventListener('click', () => {
+      const m = document.getElementById('modal-detail'); m.classList.add('hidden'); m.classList.remove('flex');
+    });
+    document.getElementById('guru-search').addEventListener('input', renderGuruDashboard);
+    guruFilterEl.addEventListener('change', renderGuruDashboard);
+
+    // Export Helpers (CSV + XLS + Direct Download XLS)
+    function getExportRows() {
+      return students.map(s => [
+        s.nis, s.nama, s.kelas,
+        `${s.completed.length}/${MODULES.length}`,
+        `${Math.round(s.completed.length / MODULES.length * 100)}%`,
+        s.quizAnswered > 0 ? `${s.quizCorrect}/${s.quizAnswered}` : 'Belum',
+        s.quizAnswered > 0 ? `${Math.round(s.quizCorrect / s.quizAnswered * 100)}%` : '-',
+        s.lastActive || '-'
+      ]);
+    }
+    const EXPORT_HEADERS = ['NIS', 'Nama', 'Kelas', 'Modul Selesai', 'Persentase', 'Skor Kuis', 'Nilai Kuis', 'Terakhir Aktif'];
+
+    function showCsvStatus(msg, ok = true) {
+      const el = document.getElementById('csv-status');
+      el.className = `text-xs font-medium rounded-lg px-3 py-2 mb-3 ${ok ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}`;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+    function showXlsStatus(msg, ok = true) {
+      const el = document.getElementById('xls-status');
+      el.className = `text-xs font-medium rounded-lg px-3 py-2 mb-3 ${ok ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}`;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function copyFallback(text, onDone) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => onDone(true)).catch(() => {
+          const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+          const ok = document.execCommand('copy'); document.body.removeChild(ta); onDone(ok);
+        });
+      } else {
+        const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+        const ok = document.execCommand('copy'); document.body.removeChild(ta); onDone(ok);
+      }
+    }
+
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      const rows = [EXPORT_HEADERS, ...getExportRows()];
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      document.getElementById('csv-preview').value = csv;
+      document.getElementById('csv-status').classList.add('hidden');
+      const m = document.getElementById('modal-csv'); m.classList.remove('hidden'); m.classList.add('flex');
+    });
+    document.getElementById('csv-close').addEventListener('click', () => {
+      const m = document.getElementById('modal-csv'); m.classList.add('hidden'); m.classList.remove('flex');
+    });
+    document.getElementById('csv-copy').addEventListener('click', () => {
+      copyFallback(document.getElementById('csv-preview').value, ok => {
+        showCsvStatus(ok ? 'CSV berhasil disalin ke clipboard!' : 'Gagal menyalin otomatis. Blok teks lalu tekan Ctrl+C.', ok);
+      });
+    });
+    document.getElementById('csv-download').addEventListener('click', () => {
+      const csv = '\uFEFF' + document.getElementById('csv-preview').value;
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'rekap_momentum_impuls.csv';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showCsvStatus('File CSV telah diminta untuk diunduh. Jika diblokir pratinjau, gunakan tombol Salin CSV.');
+    });
+
+    function prepareXlsData() {
+      const rows = getExportRows();
+      const tblHtml = `<table border="1" style="border-collapse:collapse;width:100%;"><thead><tr>${EXPORT_HEADERS.map(h => `<th style="background:#eef2ff;padding:6px 8px;text-align:left;">${escHtml(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(v => `<td style="padding:6px 8px;">${escHtml(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+      const tsv = [EXPORT_HEADERS, ...rows].map(r => r.join('\t')).join('\n');
+      return { tblHtml, tsv };
+    }
+    function triggerXlsDownload() {
+      const { tblHtml } = prepareXlsData();
+      const doc = `\uFEFF<html><head><meta charset="utf-8"></head><body>${tblHtml}</body></html>`;
+      const blob = new Blob([doc], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'rekap_momentum_impuls.xls';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    document.getElementById('btn-export-xls').addEventListener('click', () => {
+      const { tblHtml } = prepareXlsData();
+      document.getElementById('xls-table-preview').innerHTML = tblHtml;
+      document.getElementById('xls-status').classList.add('hidden');
+      const m = document.getElementById('modal-xls'); m.classList.remove('hidden'); m.classList.add('flex');
+    });
+    document.getElementById('btn-download-xls').addEventListener('click', () => {
+      const { tblHtml } = prepareXlsData();
+      document.getElementById('xls-table-preview').innerHTML = tblHtml;
+      triggerXlsDownload();
+      showXlsStatus('Download .xls dijalankan. Jika diblokir oleh pratinjau, gunakan tombol Salin Tabel untuk Excel.');
+      const m = document.getElementById('modal-xls'); m.classList.remove('hidden'); m.classList.add('flex');
+    });
+    document.getElementById('xls-close').addEventListener('click', () => {
+      const m = document.getElementById('modal-xls'); m.classList.add('hidden'); m.classList.remove('flex');
+    });
+    document.getElementById('xls-copy').addEventListener('click', () => {
+      const { tsv } = prepareXlsData();
+      copyFallback(tsv, ok => {
+        showXlsStatus(ok ? 'Tabel Excel (TSV) berhasil disalin! Tempel langsung di Excel atau Google Sheets.' : 'Gagal menyalin otomatis.', ok);
+      });
+    });
+    document.getElementById('xls-download').addEventListener('click', () => {
+      triggerXlsDownload();
+      showXlsStatus('Download .xls dijalankan. Jika diblokir pratinjau, klik Salin Tabel untuk Excel.');
+    });
+
+    // -------- Pengatur Ukuran Tampilan / Mode Proyektor --------
+    (function initDisplayScale() {
+      const KEY = 'momentum_impuls_scale_v1';
+      const buttons = document.querySelectorAll('.scale-btn');
+      function applyScale(px) {
+        const size = [16, 18, 20].includes(px) ? px : 16;
+        document.documentElement.style.fontSize = size + 'px';
+        buttons.forEach(b => b.classList.toggle('active', parseInt(b.getAttribute('data-scale'), 10) === size));
+        try { localStorage.setItem(KEY, String(size)); } catch (e) {}
+      }
+      let saved = 16;
+      try {
+        const raw = parseInt(localStorage.getItem(KEY) || '16', 10);
+        if ([16, 18, 20].includes(raw)) saved = raw;
+      } catch (e) {}
+      applyScale(saved);
+      buttons.forEach(b => b.addEventListener('click', () => applyScale(parseInt(b.getAttribute('data-scale'), 10))));
+    })();
+
+    // Init
+    renderPractice();
+    renderQuiz();
+    renderRoadmap();
+    if (session) {
+      updateHeaderForSession();
+      if (session.role === 'guru') goToPage('guru');
+      else { loadStudentStateByNis(session.nis); goToPage('beranda'); }
+    } else {
+      goToPage('login');
+    }
+  </script>
+</body>
+</html>

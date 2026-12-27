@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorium Fisika 3D — Relativitas Khusus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root { --accent: #6d28d9; --accent2: #c026d3; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .formula-box { font-family: 'Inter', Georgia, Cambria, "Times New Roman", serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .sim-fs-panel.is-fs,
+    .sim-fs-panel:fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 60 !important;
+      border-radius: 0 !important;
+      border: none !important;
+      margin: 0 !important;
+      padding: 1rem 1.25rem !important;
+      display: grid !important;
+      grid-template-columns: minmax(270px, 330px) minmax(0, 1fr) !important;
+      grid-template-rows: 1fr !important;
+      align-items: stretch !important;
+      gap: 1rem !important;
+      overflow: hidden !important;
+      background: #f1f5f9 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+    }
+    .sim-fs-panel.is-fs > .sim-controls-col,
+    .sim-fs-panel:fullscreen > .sim-controls-col {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 0.85rem !important;
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 1rem !important;
+      padding: 1.1rem !important;
+      overflow-y: auto !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
+    }
+    .sim-fs-panel.is-fs > .sim-controls-col .grid,
+    .sim-fs-panel:fullscreen > .sim-controls-col .grid {
+      grid-template-columns: 1fr !important;
+      gap: 0.8rem !important;
+    }
+    .sim-fs-panel.is-fs > .sim-stage-col,
+    .sim-fs-panel:fullscreen > .sim-stage-col {
+      display: flex !important;
+      flex-direction: column !important;
+      min-width: 0 !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+    }
+    .sim-fs-panel.is-fs .sim3d-wrap,
+    .sim-fs-panel:fullscreen .sim3d-wrap {
+      flex: 1 1 auto !important;
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    .sim-fs-panel.is-fs canvas,
+    .sim-fs-panel:fullscreen canvas {
+      width: 100% !important;
+      height: 100% !important;
+      max-height: calc(100vh - 2.5rem) !important;
+      object-fit: contain !important;
+    }
+    @media (max-width: 860px) {
+      .sim-fs-panel.is-fs,
+      .sim-fs-panel:fullscreen {
+        grid-template-columns: 1fr !important;
+        grid-template-rows: auto minmax(280px, 1fr) !important;
+        overflow-y: auto !important;
+      }
+      .sim-fs-panel.is-fs canvas,
+      .sim-fs-panel:fullscreen canvas {
+        max-height: 58vh !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- LOGIN VIEW -->
+  <div id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-violet-950 via-purple-900 to-fuchsia-900">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-violet-100 overflow-hidden">
+      <div class="bg-gradient-to-r from-violet-700 to-fuchsia-600 p-6 text-white text-center">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-white/15 backdrop-blur mb-3 font-extrabold text-lg">
+          c
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight">Relativitas Khusus</h1>
+        <p class="text-violet-100 text-sm mt-1">Simulasi 3D Jam Cahaya, Kontraksi Panjang &amp; E = mc²</p>
+      </div>
+      <div class="p-6 space-y-5">
+        <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl text-sm font-bold">
+          <button type="button" id="tab-siswa" class="py-2 rounded-lg bg-white text-violet-700 shadow-sm transition">Login Siswa</button>
+          <button type="button" id="tab-guru" class="py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">Login Guru</button>
+        </div>
+
+        <form id="form-siswa" class="space-y-3.5">
+          <div>
+            <label for="s-nama" class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap</label>
+            <input id="s-nama" type="text" required placeholder="Contoh: Rania Putri" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-violet-500 outline-none" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="s-kelas" class="block text-xs font-bold text-slate-700 mb-1">Kelas</label>
+              <select id="s-kelas" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-violet-500 outline-none"></select>
+            </div>
+            <div>
+              <label for="s-nis" class="block text-xs font-bold text-slate-700 mb-1">NIS / Kode Siswa</label>
+              <input id="s-nis" type="text" required placeholder="108101" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-violet-500 outline-none" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-violet-700 hover:bg-violet-800 text-white font-bold text-sm shadow-sm transition">Masuk ke Laboratorium 3D</button>
+        </form>
+
+        <form id="form-guru" class="hidden space-y-3.5">
+          <div>
+            <label for="g-nama" class="block text-xs font-bold text-slate-700 mb-1">Nama Guru</label>
+            <input id="g-nama" type="text" value="Pak Khoir" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-violet-500 outline-none" />
+          </div>
+          <div>
+            <label for="g-kode" class="block text-xs font-bold text-slate-700 mb-1">Kode Akses Guru</label>
+            <input id="g-kode" type="password" required placeholder="Masukkan kode akses" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-violet-500 outline-none" />
+            <p class="text-[11px] text-slate-500 mt-1">Kode demo: <code class="font-bold text-violet-700">GURU123</code></p>
+          </div>
+          <p id="g-err" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-fuchsia-700 hover:bg-fuchsia-800 text-white font-bold text-sm shadow-sm transition">Masuk Dashboard Guru</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP VIEW -->
+  <div id="app-view" class="hidden flex-1 flex flex-col">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-700 to-fuchsia-600 text-white flex items-center justify-center font-extrabold text-sm shadow-sm">γ</div>
+          <div>
+            <div class="font-extrabold text-slate-900 leading-tight text-sm sm:text-base">Relativitas Khusus Einstein</div>
+            <div id="user-badge" class="text-xs text-slate-500 font-medium"></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="flex items-center bg-slate-100 rounded-xl p-0.5 border border-slate-200 text-xs font-bold" title="Ukuran Tampilan / Mode Proyektor">
+            <button type="button" data-scale="16" class="scale-btn px-2 py-1 rounded-lg transition">A</button>
+            <button type="button" data-scale="18" class="scale-btn px-2 py-1 rounded-lg transition">A+</button>
+            <button type="button" data-scale="20" class="scale-btn px-2 py-1 rounded-lg transition">A++</button>
+          </div>
+          <span id="header-progress" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-violet-50 text-violet-800 border border-violet-200"></span>
+          <button type="button" id="btn-logout" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Keluar</button>
+        </div>
+      </div>
+      <nav id="student-nav" class="bg-slate-50 border-t border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-1.5 overflow-x-auto text-xs font-bold">
+          <button type="button" data-page="home" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl bg-violet-700 text-white shadow-sm transition">Beranda</button>
+          <button type="button" data-page="postulat" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-slate-700 hover:bg-white transition">1. Kecepatan Relatif</button>
+          <button type="button" data-page="dilatasi" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-slate-700 hover:bg-white transition">2. Dilatasi Waktu</button>
+          <button type="button" data-page="kontraksi" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-slate-700 hover:bg-white transition">3. Kontraksi Panjang</button>
+          <button type="button" data-page="massa" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-slate-700 hover:bg-white transition">4. Massa &amp; Faktor γ</button>
+          <button type="button" data-page="energi" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-slate-700 hover:bg-white transition">5. Energi E = mc²</button>
+          <button type="button" data-page="latihan" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-slate-700 hover:bg-white transition">6. Latihan</button>
+          <button type="button" data-page="kuis" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-slate-700 hover:bg-white transition">7. Kuis</button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+
+      <!-- BERANDA -->
+      <section id="page-home" class="page-section space-y-6">
+        <div class="rounded-3xl bg-gradient-to-r from-violet-800 via-purple-700 to-fuchsia-700 p-6 sm:p-8 text-white shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div class="space-y-2 max-w-2xl">
+            <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-bold">Fisika Kelas XII • Laboratorium 3D Interaktif</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Teori Relativitas Khusus</h2>
+            <p class="text-violet-100 text-sm sm:text-base">Jelajahi efek kecepatan mendekati cahaya (<em>v → c</em>): penjumlahan kecepatan relativistik, jam cahaya 3D pada dilatasi waktu, pemendekan roket (kontraksi panjang), faktor Lorentz <strong>γ</strong>, dan kesetaraan massa-energi <strong>E = mc²</strong>.</p>
+          </div>
+          <div class="bg-white/15 backdrop-blur rounded-2xl p-4 min-w-[200px] text-center border border-white/20">
+            <div class="text-xs font-bold text-violet-100 uppercase tracking-wide">Progres Belajar</div>
+            <div id="home-progress-text" class="text-3xl font-extrabold mt-1">0/7</div>
+            <div class="w-full h-2 bg-white/25 rounded-full mt-2 overflow-hidden"><div id="home-progress-bar" class="h-full bg-amber-300 rounded-full transition-all" style="width:0%"></div></div>
+          </div>
+        </div>
+        <div id="module-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </section>
+
+      <!-- MODUL 1: POSTULAT & KECEPATAN RELATIF -->
+      <section id="page-postulat" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold text-violet-700 uppercase">Modul 1 dari 7</div><h2 class="text-2xl font-extrabold text-slate-900">Postulat Einstein &amp; Penjumlahan Kecepatan</h2></div>
+          <button type="button" data-complete="postulat" class="complete-btn px-4 py-2 rounded-xl bg-slate-100 hover:bg-violet-100 text-slate-700 text-xs font-bold transition">Tandai Selesai</button>
+        </div>
+        <div class="grid lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+              <h3 class="font-bold text-lg text-slate-900">Dua Postulat &amp; Rumus Einstein</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">(1) Hukum fisika berlaku sama di semua kerangka inersia. (2) Kelajuan cahaya di ruang hampa (<strong>c ≈ 3×10⁸ m/s</strong>) selalu sama bagi semua pengamat.</p>
+              <div class="formula-box bg-violet-50 border border-violet-200 rounded-xl p-3.5 text-center space-y-1.5 text-violet-950 font-bold">
+                <div class="text-base">v<sub>AC</sub> = (v<sub>AB</sub> + v<sub>BC</sub>) / (1 + v<sub>AB</sub>·v<sub>BC</sub> / c²)</div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs space-y-1 text-slate-700">
+                <div class="font-bold text-slate-900 mb-1">Keterangan Simbol &amp; Satuan</div>
+                <div><strong>v<sub>AB</sub></strong>: kecepatan pesawat B relatif terhadap Bumi A (dalam c)</div>
+                <div><strong>v<sub>BC</sub></strong>: kecepatan peluru/cahaya C relatif terhadap pesawat B</div>
+                <div><strong>v<sub>AC</sub></strong>: kecepatan C menurut pengamat di Bumi A (selalu ≤ c)</div>
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-2">
+              <h3 class="font-bold text-base text-slate-900">Penerapan Sehari-hari</h3>
+              <ul class="text-sm text-slate-600 space-y-1.5 list-disc pl-4">
+                <li>Pemercepat partikel (seperti LHC di CERN) menjaga kecepatan proton tetap di bawah <strong>c</strong> walau terus diberi energi.</li>
+                <li>Pada kecepatan rendah sehari-hari (<em>v ≪ c</em>), rumus Einstein otomatis menyederhana menjadi rumus klasik <em>v<sub>AB</sub> + v<sub>BC</sub></em>.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="sim-fs-panel lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="sim-controls-col space-y-4">
+              <h3 class="font-bold text-lg text-slate-900">Simulasi 3D Pesawat &amp; Proyektil Relativistik</h3>
+              <div class="grid grid-cols-2 gap-3">
+                <div><label for="rel-v1" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Pesawat (v<sub>AB</sub>)</span><span id="rel-v1-val" class="text-violet-700">0,60 c</span></label><input id="rel-v1" type="range" min="0.1" max="0.95" step="0.05" value="0.6" class="w-full accent-violet-600" /></div>
+                <div><label for="rel-v2" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Peluru (v<sub>BC</sub>)</span><span id="rel-v2-val" class="text-fuchsia-700">0,80 c</span></label><input id="rel-v2" type="range" min="0.1" max="1.0" step="0.05" value="0.8" class="w-full accent-fuchsia-600" /></div>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 text-center">
+                <div class="bg-violet-50 border border-violet-200 rounded-xl p-2.5"><div class="text-xs text-violet-700">Menurut Einstein</div><div id="rel-out-e" class="text-lg font-extrabold text-violet-900 tabular-nums">0,946 c</div></div>
+                <div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5"><div class="text-xs text-rose-700">Klasik (Salah &gt; c)</div><div id="rel-out-g" class="text-lg font-extrabold text-rose-900 tabular-nums">1,400 c</div></div>
+              </div>
+            </div>
+            <div class="sim-stage-col">
+              <div class="sim3d-wrap relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950 shadow-inner">
+                <canvas id="cv3d-post" width="640" height="330" class="w-full h-auto block cursor-grab active:cursor-grabbing touch-none"></canvas>
+                <div class="pointer-events-none absolute top-2.5 left-3 px-2.5 py-1 rounded-full bg-slate-900/75 border border-slate-700 text-[10.5px] font-bold text-violet-300">3D • Seret untuk memutar sudut pandang</div>
+                <div id="cv3d-post-hud" class="pointer-events-none absolute bottom-2.5 left-3 right-3 text-center text-[11px] font-bold text-slate-200 bg-slate-900/65 rounded-lg py-1 px-2">v_AC Einstein = 0,946 c (selalu ≤ c)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 2: DILATASI WAKTU (JAM CAHAYA 3D) -->
+      <section id="page-dilatasi" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold text-violet-700 uppercase">Modul 2 dari 7</div><h2 class="text-2xl font-extrabold text-slate-900">Dilatasi Waktu (Jam Cahaya 3D)</h2></div>
+          <button type="button" data-complete="dilatasi" class="complete-btn px-4 py-2 rounded-xl bg-slate-100 hover:bg-violet-100 text-slate-700 text-xs font-bold transition">Tandai Selesai</button>
+        </div>
+        <div class="grid lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+              <h3 class="font-bold text-lg text-slate-900">Waktu Berjalan Lebih Lambat</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">Bagi pengamat di luar pesawat yang bergerak cepat, foton di dalam <strong>jam cahaya</strong> menempuh lintasan <strong>zig-zag yang lebih panjang</strong>. Karena kelajuan cahaya tetap <em>c</em>, selang waktu terukur (<strong>Δt</strong>) menjadi lebih besar daripada waktu sejati (<strong>Δt<sub>0</sub></strong>).</p>
+              <div class="formula-box bg-violet-50 border border-violet-200 rounded-xl p-3.5 text-center space-y-1.5 text-violet-950 font-bold">
+                <div class="text-base">Δt = γ · Δt<sub>0</sub> = Δt<sub>0</sub> / √(1 − v²/c²)</div>
+                <div class="text-base">γ = 1 / √(1 − v²/c²)</div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs space-y-1 text-slate-700">
+                <div class="font-bold text-slate-900 mb-1">Keterangan Simbol &amp; Satuan</div>
+                <div><strong>Δt<sub>0</sub></strong>: selang waktu sejati (pengamat diam bersama jam)</div>
+                <div><strong>Δt</strong>: selang waktu relatif (pengamat melihat jam bergerak)</div>
+                <div><strong>γ</strong>: faktor Lorentz (selalu ≥ 1)</div>
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-2">
+              <h3 class="font-bold text-base text-slate-900">Penerapan Sehari-hari</h3>
+              <ul class="text-sm text-slate-600 space-y-1.5 list-disc pl-4">
+                <li><strong>Satelit GPS</strong> harus mengoreksi efek dilatasi waktu setiap hari agar akurasi lokasi tidak meleset belasan kilometer.</li>
+                <li>Partikel <em>muon</em> dari sinar kosmik dapat mencapai permukaan Bumi karena waktu paruhnya melambat saat melaju ~0,99c.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="sim-fs-panel lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="sim-controls-col space-y-4">
+              <h3 class="font-bold text-lg text-slate-900">Simulasi 3D Jam Cahaya Diam vs Bergerak</h3>
+              <div>
+                <label for="dt-v" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Kecepatan Pesawat (v)</span><span id="dt-v-val" class="text-violet-700">0,80 c</span></label>
+                <input id="dt-v" type="range" min="0" max="0.96" step="0.02" value="0.80" class="w-full accent-violet-600" />
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 text-center">
+                <div class="bg-violet-50 border border-violet-200 rounded-xl p-2.5"><div class="text-xs text-violet-700">Faktor Lorentz (γ)</div><div id="dt-out-g" class="text-lg font-extrabold text-violet-900 tabular-nums">1,67×</div></div>
+                <div class="bg-fuchsia-50 border border-fuchsia-200 rounded-xl p-2.5"><div class="text-xs text-fuchsia-700">Jika Δt<sub>0</sub> = 10 s → Δt</div><div id="dt-out-t" class="text-lg font-extrabold text-fuchsia-900 tabular-nums">16,7 s</div></div>
+              </div>
+            </div>
+            <div class="sim-stage-col">
+              <div class="sim3d-wrap relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950 shadow-inner">
+                <canvas id="cv3d-dt" width="640" height="330" class="w-full h-auto block cursor-grab active:cursor-grabbing touch-none"></canvas>
+                <div class="pointer-events-none absolute top-2.5 left-3 px-2.5 py-1 rounded-full bg-slate-900/75 border border-slate-700 text-[10.5px] font-bold text-violet-300">3D • Seret untuk memutar sudut pandang</div>
+                <div id="cv3d-dt-hud" class="pointer-events-none absolute bottom-2.5 left-3 right-3 text-center text-[11px] font-bold text-slate-200 bg-slate-900/65 rounded-lg py-1 px-2">v = 0,80 c → γ = 1,67× (jam bergerak melambat)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 3: KONTRAKSI PANJANG -->
+      <section id="page-kontraksi" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold text-violet-700 uppercase">Modul 3 dari 7</div><h2 class="text-2xl font-extrabold text-slate-900">Kontraksi Panjang</h2></div>
+          <button type="button" data-complete="kontraksi" class="complete-btn px-4 py-2 rounded-xl bg-slate-100 hover:bg-violet-100 text-slate-700 text-xs font-bold transition">Tandai Selesai</button>
+        </div>
+        <div class="grid lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+              <h3 class="font-bold text-lg text-slate-900">Pemendekan Searah Gerak</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">Benda yang bergerak dengan kecepatan relativistik tampak <strong>lebih pendek hanya sepanjang arah geraknya</strong>. Lebar dan tinggi benda (tegak lurus arah gerak) tetap sama.</p>
+              <div class="formula-box bg-violet-50 border border-violet-200 rounded-xl p-3.5 text-center space-y-1.5 text-violet-950 font-bold">
+                <div class="text-base">L = L<sub>0</sub> / γ = L<sub>0</sub> · √(1 − v²/c²)</div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs space-y-1 text-slate-700">
+                <div class="font-bold text-slate-900 mb-1">Keterangan Simbol &amp; Satuan</div>
+                <div><strong>L<sub>0</sub></strong>: panjang sejati (saat benda diam terhadap pengamat)</div>
+                <div><strong>L</strong>: panjang relativistik (selalu ≤ L<sub>0</sub>)</div>
+              </div>
+            </div>
+          </div>
+          <div class="sim-fs-panel lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="sim-controls-col space-y-4">
+              <h3 class="font-bold text-lg text-slate-900">Simulasi 3D Pemendekan Pesawat</h3>
+              <div>
+                <label for="kp-v" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Kecepatan Pesawat (v)</span><span id="kp-v-val" class="text-violet-700">0,80 c</span></label>
+                <input id="kp-v" type="range" min="0" max="0.98" step="0.02" value="0.80" class="w-full accent-violet-600" />
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 text-center">
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><div class="text-xs text-slate-500">Panjang Diam (L<sub>0</sub>)</div><div class="text-lg font-extrabold text-slate-900 tabular-nums">100 m</div></div>
+                <div class="bg-violet-50 border border-violet-200 rounded-xl p-2.5"><div class="text-xs text-violet-700">Panjang Terukur (L)</div><div id="kp-out-l" class="text-lg font-extrabold text-violet-900 tabular-nums">60,0 m</div></div>
+              </div>
+            </div>
+            <div class="sim-stage-col">
+              <div class="sim3d-wrap relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950 shadow-inner">
+                <canvas id="cv3d-kp" width="640" height="330" class="w-full h-auto block cursor-grab active:cursor-grabbing touch-none"></canvas>
+                <div class="pointer-events-none absolute top-2.5 left-3 px-2.5 py-1 rounded-full bg-slate-900/75 border border-slate-700 text-[10.5px] font-bold text-violet-300">3D • Seret untuk memutar sudut pandang</div>
+                <div id="cv3d-kp-hud" class="pointer-events-none absolute bottom-2.5 left-3 right-3 text-center text-[11px] font-bold text-slate-200 bg-slate-900/65 rounded-lg py-1 px-2">v = 0,80 c → L = 60,0% dari L_0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 4: MASSA & FAKTOR LORENTZ -->
+      <section id="page-massa" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold text-violet-700 uppercase">Modul 4 dari 7</div><h2 class="text-2xl font-extrabold text-slate-900">Massa Relativistik &amp; Kurva Faktor Lorentz (γ)</h2></div>
+          <button type="button" data-complete="massa" class="complete-btn px-4 py-2 rounded-xl bg-slate-100 hover:bg-violet-100 text-slate-700 text-xs font-bold transition">Tandai Selesai</button>
+        </div>
+        <div class="grid lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+              <h3 class="font-bold text-lg text-slate-900">Momentum &amp; Massa Relativistik</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">Saat partikel mendekati kelajuan cahaya, momentumnya meningkat jauh lebih cepat daripada nilai klasik karena faktor Lorentz <strong>γ</strong> melonjak menuju tak hingga.</p>
+              <div class="formula-box bg-violet-50 border border-violet-200 rounded-xl p-3.5 text-center space-y-1.5 text-violet-950 font-bold">
+                <div class="text-base">m = γ · m<sub>0</sub> &nbsp;&nbsp;|&nbsp;&nbsp; p = γ · m<sub>0</sub> · v</div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs space-y-1 text-slate-700">
+                <div class="font-bold text-slate-900 mb-1">Keterangan Simbol &amp; Satuan</div>
+                <div><strong>m<sub>0</sub></strong>: massa diam benda (kg)</div>
+                <div><strong>m</strong>: massa relativistik efektif (kg)</div>
+                <div><strong>p</strong>: momentum relativistik (kg·m/s)</div>
+              </div>
+            </div>
+          </div>
+          <div class="sim-fs-panel lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="sim-controls-col space-y-4">
+              <h3 class="font-bold text-lg text-slate-900">Simulasi 3D Kurva γ terhadap v/c</h3>
+              <div>
+                <label for="ms-v" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Kecepatan (v / c)</span><span id="ms-v-val" class="text-violet-700">0,80 c</span></label>
+                <input id="ms-v" type="range" min="0" max="0.98" step="0.01" value="0.80" class="w-full accent-violet-600" />
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 text-center">
+                <div class="bg-violet-50 border border-violet-200 rounded-xl p-2.5"><div class="text-xs text-violet-700">Faktor γ = m / m<sub>0</sub></div><div id="ms-out-g" class="text-lg font-extrabold text-violet-900 tabular-nums">1,67</div></div>
+                <div class="bg-fuchsia-50 border border-fuchsia-200 rounded-xl p-2.5"><div class="text-xs text-fuchsia-700">Momentum / (m<sub>0</sub>c)</div><div id="ms-out-p" class="text-lg font-extrabold text-fuchsia-900 tabular-nums">1,33</div></div>
+              </div>
+            </div>
+            <div class="sim-stage-col">
+              <div class="sim3d-wrap relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950 shadow-inner">
+                <canvas id="cv3d-ms" width="640" height="330" class="w-full h-auto block cursor-grab active:cursor-grabbing touch-none"></canvas>
+                <div class="pointer-events-none absolute top-2.5 left-3 px-2.5 py-1 rounded-full bg-slate-900/75 border border-slate-700 text-[10.5px] font-bold text-violet-300">3D • Seret untuk memutar sudut pandang</div>
+                <div id="cv3d-ms-hud" class="pointer-events-none absolute bottom-2.5 left-3 right-3 text-center text-[11px] font-bold text-slate-200 bg-slate-900/65 rounded-lg py-1 px-2">v = 0,80 c → γ = 1,67 (melonjak tajam saat v → c)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 5: ENERGI E = mc^2 -->
+      <section id="page-energi" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold text-violet-700 uppercase">Modul 5 dari 7</div><h2 class="text-2xl font-extrabold text-slate-900">Kesetaraan Massa &amp; Energi (E = mc²)</h2></div>
+          <button type="button" data-complete="energi" class="complete-btn px-4 py-2 rounded-xl bg-slate-100 hover:bg-violet-100 text-slate-700 text-xs font-bold transition">Tandai Selesai</button>
+        </div>
+        <div class="grid lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+              <h3 class="font-bold text-lg text-slate-900">Energi Diam, Total &amp; Kinetik</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">Massa diam sekecil apa pun menyimpan energi yang luar biasa besar karena dikalikan <strong>c² = 9 × 10¹⁶ m²/s²</strong>.</p>
+              <div class="formula-box bg-violet-50 border border-violet-200 rounded-xl p-3.5 text-center space-y-1.5 text-violet-950 font-bold">
+                <div class="text-base">E<sub>0</sub> = m<sub>0</sub> c² &nbsp;&nbsp;|&nbsp;&nbsp; E = γ · E<sub>0</sub></div>
+                <div class="text-base">E<sub>k</sub> = E − E<sub>0</sub> = (γ − 1) · m<sub>0</sub> c²</div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs space-y-1 text-slate-700">
+                <div class="font-bold text-slate-900 mb-1">Penerapan Sehari-hari</div>
+                <div>• Reaksi fusi nuklir di Matahari dan pembangkit listrik tenaga nuklir (PLTN) mengubah sedikit massa menjadi energi panas &amp; cahaya yang sangat besar.</div>
+                <div>• Pemindaian medis PET (<em>Positron Emission Tomography</em>) memanfaatkan pemusnahan elektron-positron menjadi dua foton gamma.</div>
+              </div>
+            </div>
+          </div>
+          <div class="sim-fs-panel lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="sim-controls-col space-y-4">
+              <h3 class="font-bold text-lg text-slate-900">Simulasi 3D Energi Diam &amp; Kinetik</h3>
+              <div>
+                <label for="en-v" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>Kecepatan Partikel (v)</span><span id="en-v-val" class="text-violet-700">0,80 c</span></label>
+                <input id="en-v" type="range" min="0" max="0.96" step="0.02" value="0.80" class="w-full accent-violet-600" />
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 text-center">
+                <div class="bg-violet-50 border border-violet-200 rounded-xl p-2.5"><div class="text-xs text-violet-700">Energi Total (E / E<sub>0</sub>)</div><div id="en-out-tot" class="text-lg font-extrabold text-violet-900 tabular-nums">1,67 E<sub>0</sub></div></div>
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5"><div class="text-xs text-amber-700">Energi Kinetik (E<sub>k</sub>)</div><div id="en-out-k" class="text-lg font-extrabold text-amber-900 tabular-nums">0,67 E<sub>0</sub></div></div>
+              </div>
+            </div>
+            <div class="sim-stage-col">
+              <div class="sim3d-wrap relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950 shadow-inner">
+                <canvas id="cv3d-en" width="640" height="330" class="w-full h-auto block cursor-grab active:cursor-grabbing touch-none"></canvas>
+                <div class="pointer-events-none absolute top-2.5 left-3 px-2.5 py-1 rounded-full bg-slate-900/75 border border-slate-700 text-[10.5px] font-bold text-violet-300">3D • Seret untuk memutar sudut pandang</div>
+                <div id="cv3d-en-hud" class="pointer-events-none absolute bottom-2.5 left-3 right-3 text-center text-[11px] font-bold text-slate-200 bg-slate-900/65 rounded-lg py-1 px-2">E = E_0 + E_k = 1,67 E_0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODUL 6: LATIHAN SOAL -->
+      <section id="page-latihan" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold text-violet-700 uppercase">Modul 6 dari 7</div><h2 class="text-2xl font-extrabold text-slate-900">Latihan Soal Bertingkat (8 Soal)</h2></div>
+          <button type="button" data-complete="latihan" class="complete-btn px-4 py-2 rounded-xl bg-slate-100 hover:bg-violet-100 text-slate-700 text-xs font-bold transition">Tandai Selesai</button>
+        </div>
+        <div id="practice-list" class="grid md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- MODUL 7: KUIS PEMAHAMAN -->
+      <section id="page-kuis" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="text-xs font-bold text-violet-700 uppercase">Modul 7 dari 7</div><h2 class="text-2xl font-extrabold text-slate-900">Kuis Pemahaman Relativitas Khusus</h2></div>
+          <button type="button" id="quiz-reset" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Ulangi Kuis</button>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 flex items-center justify-between">
+          <div class="text-sm font-semibold text-slate-700">Skor Kuis Tersimpan: <span id="quiz-score" class="font-extrabold text-violet-700">0/8</span></div>
+          <div class="text-xs text-slate-500">Pilih satu jawaban terbaik untuk tiap soal</div>
+        </div>
+        <div id="quiz-list" class="space-y-4"></div>
+      </section>
+
+      <!-- DASHBOARD GURU -->
+      <section id="page-guru" class="page-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold text-fuchsia-700 uppercase">Panel Pengajar</div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Dashboard Progres Siswa — Relativitas Khusus</h2>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-export-csv" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-bold transition">Ekspor CSV</button>
+            <button type="button" id="btn-export-xls" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-bold transition">Ekspor XLS</button>
+            <button type="button" id="btn-dl-xls" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition">Download XLS</button>
+            <button type="button" id="btn-reset-demo" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold transition">Reset Demo</button>
+          </div>
+        </div>
+        <div id="guru-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap gap-3 items-center justify-between">
+          <input id="g-search" type="text" placeholder="Cari nama atau NIS siswa..." class="flex-1 min-w-[220px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-violet-500 outline-none" />
+          <select id="g-filter-kelas" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-violet-500 outline-none"></select>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500 font-bold">
+              <tr>
+                <th class="px-4 py-3">Siswa</th>
+                <th class="px-4 py-3">Kelas</th>
+                <th class="px-4 py-3">NIS</th>
+                <th class="px-4 py-3">Progres Modul</th>
+                <th class="px-4 py-3">Skor Kuis</th>
+                <th class="px-4 py-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="g-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="modal-title" class="font-bold text-slate-900"></h3>
+        <button type="button" id="modal-close" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto text-sm flex-1"></div>
+      <div id="modal-footer" class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const K_STUDENTS = 'relativitas_khusus_students_v1';
+      const K_SESSION  = 'relativitas_khusus_session_v1';
+      const K_SCALE    = 'relativitas_khusus_scale_v1';
+
+      const CLASSES = [];
+      ['X', 'XI', 'XII'].forEach(g => { for (let i = 1; i <= 10; i++) CLASSES.push(`${g} ${i}`); });
+
+      const MODULES = [
+        { id: 'postulat',  num: 1, title: 'Postulat & Kecepatan Relatif', desc: 'Simulasi 3D penjumlahan kecepatan Einstein (selalu ≤ c).' },
+        { id: 'dilatasi',  num: 2, title: 'Dilatasi Waktu (Jam Cahaya)', desc: 'Bandingkan foton vertikal vs zig-zag pada pesawat melaju.' },
+        { id: 'kontraksi', num: 3, title: 'Kontraksi Panjang', desc: 'Amati pemendekan roket searah gerak saat v mendekati c.' },
+        { id: 'massa',     num: 4, title: 'Massa & Faktor Lorentz (γ)', desc: 'Kurva 3D lonjakan γ dan momentum relativistik.' },
+        { id: 'energi',    num: 5, title: 'Kesetaraan E = mc²', desc: 'Visualisasi 3D energi diam, kinetik, dan energi total.' },
+        { id: 'latihan',   num: 6, title: 'Latihan Soal Bertingkat', desc: '8 soal hitungan Dasar, Menengah & HOTS.' },
+        { id: 'kuis',      num: 7, title: 'Kuis Pemahaman', desc: '8 soal pilihan ganda cepat dengan pembahasan.' }
+      ];
+      const TOTAL_MOD = MODULES.length;
+
+      const PRACTICE = [
+        { lvl: 'Dasar', q: 'Jika v = 0,6c, berapa nilai faktor Lorentz (γ)?', ans: 1.25, unit: '', tol: 0.02, exp: 'γ = 1/√(1 − 0,36) = 1/√0,64 = 1/0,8 = 1,25.' },
+        { lvl: 'Dasar', q: 'Sebuah roket diam panjangnya L_0 = 100 m bergerak dengan v = 0,8c (γ = 5/3). Berapa panjang terukurnya (m)?', ans: 60, unit: 'm', tol: 0.5, exp: 'L = L_0 / γ = 100 × 0,6 = 60 m.' },
+        { lvl: 'Dasar', q: 'Dua benda saling bergerak: v_AB = 0,5c dan v_BC = 0,5c searah. Berapa v_AC menurut Einstein (dalam c)?', ans: 0.8, unit: 'c', tol: 0.02, exp: 'v_AC = (0,5 + 0,5) / (1 + 0,25) = 1 / 1,25 = 0,8 c.' },
+        { lvl: 'Menengah', q: 'Di dalam pesawat berkecepatan v = 0,6c (γ = 1,25), selang waktu kejadian adalah Δt_0 = 8 s. Berapa selang waktu menurut pengamat di Bumi?', ans: 10, unit: 's', tol: 0.1, exp: 'Δt = γ · Δt_0 = 1,25 × 8 = 10 s.' },
+        { lvl: 'Menengah', q: 'Jika energi diam sebuah partikel adalah E_0, dan ia melaju hingga γ = 1,67, berapa energi kinetiknya dalam satuan E_0?', ans: 0.67, unit: 'E_0', tol: 0.03, exp: 'E_k = (γ − 1) E_0 = (1,67 − 1) E_0 = 0,67 E_0.' },
+        { lvl: 'Menengah', q: 'Berapa kecepatan (dalam c) agar massa relativistik benda menjadi tepat 2 kali massa diamnya (γ = 2)?', ans: 0.87, unit: 'c', tol: 0.02, exp: '1/√(1 − v²/c²) = 2 ⇒ v²/c² = 3/4 ⇒ v = ½√3 c ≈ 0,866 c.' },
+        { lvl: 'HOTS', q: 'Massa sebesar 1 gram (0,001 kg) dikonversi seluruhnya menjadi energi. Berapa energinya dalam satuan 10¹³ J?', ans: 9, unit: '×10¹³ J', tol: 0.1, exp: 'E = m c² = 10⁻³ × (3×10⁸)² = 9 × 10¹³ J.' },
+        { lvl: 'HOTS', q: 'Pesawat A melaju 0,8c ke kanan, menembakkan foton (1,0c) ke kanan. Berapa kelajuan foton menurut pengamat di Bumi (dalam c)?', ans: 1, unit: 'c', tol: 0.01, exp: 'v = (0,8 + 1,0)/(1 + 0,8) = 1,8/1,8 = 1,0 c (Postulat II Einstein).' }
+      ];
+
+      const QUIZ = [
+        { q: 'Menurut postulat kedua Einstein, kelajuan cahaya di ruang hampa...', opts: ['Bergantung kecepatan sumbernya', 'Bergantung kecepatan pengamat', 'Selalu sama (c) untuk semua pengamat inersia', 'Menjadi nol saat diam'], ans: 2, exp: 'Kelajuan cahaya c di vakum bersifat konstan bagi seluruh kerangka acuan inersia.' },
+        { q: 'Seorang pengamat di Bumi melihat jam di dalam roket berkecepatan 0,9c akan berjalan...', opts: ['Lebih cepat dari jam di Bumi', 'Sama persis dengan jam di Bumi', 'Lebih lambat dari jam di Bumi', 'Berjalan mundur'], ans: 2, exp: 'Dilatasi waktu: jam yang bergerak terhadap pengamat selalu tampak berdetak lebih lambat.' },
+        { q: 'Kontraksi panjang hanya terjadi pada dimensi benda yang...', opts: ['Tegak lurus arah gerak', 'Searah dengan arah gerak', 'Miring 45° dari gerak', 'Seluruh dimensi sama besar'], ans: 1, exp: 'Pemendekan panjang relativistik hanya berlaku sepanjang sumbu gerak benda.' },
+        { q: 'Berapa nilai faktor Lorentz (γ) jika benda diam (v = 0)?', opts: ['0', '0,5', '1', 'Tak hingga'], ans: 2, exp: 'Untuk v = 0, γ = 1/√(1 − 0) = 1.' },
+        { q: 'Semakin mendekati kecepatan cahaya, nilai energi kinetik benda bermassa akan...', opts: ['Tetap konstan', 'Berhenti naik di ½mc²', 'Meningkat menuju tak hingga', 'Berkurang menjadi nol'], ans: 2, exp: 'Karena γ → ∞ saat v → c, energi kinetik E_k = (γ − 1)m_0c² melonjak tanpa batas.' },
+        { q: 'Rumus kesetaraan massa dan energi Einstein yang benar adalah...', opts: ['E = m c', 'E = ½ m c²', 'E = m c²', 'E = m / c²'], ans: 2, exp: 'Energi diam benda setara dengan E_0 = m_0 c².' },
+        { q: 'Partikel muon kosmik dapat mencapai permukaan Bumi karena efek...', opts: ['Refraksi cahaya', 'Dilatasi waktu & kontraksi panjang', 'Hukum Coulomb', 'Interferensi gelombang'], ans: 1, exp: 'Bagi pengamat Bumi, waktu hidup muon memanjang; bagi muon, jarak atmosfer memendek.' },
+        { q: 'Sistem satelit GPS wajib memperhitungkan teori relativitas agar...', opts: ['Sinyal Wi-Fi lebih jauh', 'Penentuan lokasi tidak meleset belasan km/hari', 'Baterai satelit awet', 'Orbit satelit berbentuk kotak'], ans: 1, exp: 'Tanpa koreksi relativistik waktu, jam satelit bergeser puluhan mikrodetik per hari.' }
+      ];
+
+      function seedStudents() {
+        return [
+          { nama: 'Rania Putri', kelas: 'XII 3', nis: '108101', done: MODULES.map(m => m.id), quiz: { 0:2,1:2,2:1,3:2,4:2,5:2,6:1,7:1 }, quizScore: 8, updated: '2026-12-27' },
+          { nama: 'Farhan Malik', kelas: 'XII 5', nis: '108102', done: ['postulat','dilatasi','kontraksi'], quiz: { 0:2,1:2,2:1 }, quizScore: 3, updated: '2026-12-26' },
+          { nama: 'Salsa Bila', kelas: 'XII 8', nis: '108103', done: ['postulat'], quiz: {}, quizScore: null, updated: '2026-12-25' }
+        ];
+      }
+
+      const loadJSON = (k, fb) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } };
+      const saveJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+      let students = loadJSON(K_STUDENTS, null);
+      if (!Array.isArray(students) || !students.length) { students = seedStudents(); saveJSON(K_STUDENTS, students); }
+      let session = loadJSON(K_SESSION, null);
+
+      const sKelas = document.getElementById('s-kelas'), gKelas = document.getElementById('g-filter-kelas');
+      gKelas.innerHTML = '<option value="ALL">Semua Kelas (30)</option>' + CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
+      sKelas.innerHTML = CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
+
+      function applyScale(px) {
+        const v = Number(px) || 16;
+        document.documentElement.style.fontSize = `${v}px`; saveJSON(K_SCALE, v);
+        document.querySelectorAll('.scale-btn').forEach(b => {
+          b.className = Number(b.dataset.scale) === v
+            ? 'scale-btn px-2 py-1 rounded-lg bg-white text-violet-700 shadow-sm transition'
+            : 'scale-btn px-2 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition';
+        });
+      }
+      applyScale(loadJSON(K_SCALE, 16));
+      document.querySelectorAll('.scale-btn').forEach(b => b.addEventListener('click', () => applyScale(b.dataset.scale)));
+
+      const tabS = document.getElementById('tab-siswa'), tabG = document.getElementById('tab-guru');
+      const formS = document.getElementById('form-siswa'), formG = document.getElementById('form-guru');
+      tabS.addEventListener('click', () => { tabS.className='py-2 rounded-lg bg-white text-violet-700 shadow-sm transition'; tabG.className='py-2 rounded-lg text-slate-600 transition'; formS.classList.remove('hidden'); formG.classList.add('hidden'); });
+      tabG.addEventListener('click', () => { tabG.className='py-2 rounded-lg bg-white text-fuchsia-700 shadow-sm transition'; tabS.className='py-2 rounded-lg text-slate-600 transition'; formG.classList.remove('hidden'); formS.classList.add('hidden'); });
+
+      const getCurrentStudent = () => (session && session.role === 'siswa') ? (students.find(s => s.nis === session.nis) || null) : null;
+
+      formS.addEventListener('submit', e => {
+        e.preventDefault();
+        const nama = document.getElementById('s-nama').value.trim(), kelas = document.getElementById('s-kelas').value, nis = document.getElementById('s-nis').value.trim();
+        if (!nama || !nis) return;
+        let st = students.find(s => s.nis === nis);
+        if (!st) { st = { nama, kelas, nis, done: [], quiz: {}, quizScore: null, updated: new Date().toISOString().slice(0,10) }; students.push(st); }
+        else { st.nama = nama; st.kelas = kelas; st.updated = new Date().toISOString().slice(0,10); }
+        saveJSON(K_STUDENTS, students); session = { role:'siswa', nama, kelas, nis }; saveJSON(K_SESSION, session); enterApp();
+      });
+      formG.addEventListener('submit', e => {
+        e.preventDefault();
+        const nama = document.getElementById('g-nama').value.trim() || 'Pak Khoir', kode = document.getElementById('g-kode').value.trim();
+        const err = document.getElementById('g-err');
+        if (kode !== 'GURU123') { err.textContent = 'Kode akses guru salah. Gunakan kode demo: GURU123'; err.classList.remove('hidden'); return; }
+        err.classList.add('hidden'); session = { role:'guru', nama }; saveJSON(K_SESSION, session); enterApp();
+      });
+      document.getElementById('btn-logout').addEventListener('click', () => {
+        session = null; saveJSON(K_SESSION, null);
+        document.getElementById('app-view').classList.add('hidden'); document.getElementById('login-view').classList.remove('hidden');
+      });
+
+      function showPage(id) {
+        document.querySelectorAll('.page-section').forEach(el => el.classList.add('hidden'));
+        const t = document.getElementById(`page-${id}`); if (t) t.classList.remove('hidden');
+        document.querySelectorAll('.nav-btn').forEach(b => {
+          b.className = b.dataset.page === id
+            ? 'nav-btn shrink-0 px-3 py-1.5 rounded-xl bg-violet-700 text-white shadow-sm transition'
+            : 'nav-btn shrink-0 px-3 py-1.5 rounded-xl text-slate-700 hover:bg-white transition';
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => showPage(b.dataset.page)));
+
+      function renderHomeCards() {
+        const st = getCurrentStudent(), doneSet = new Set(st ? st.done : []), c = doneSet.size;
+        document.getElementById('home-progress-text').textContent = `${c}/${TOTAL_MOD}`;
+        document.getElementById('home-progress-bar').style.width = `${Math.round((c/TOTAL_MOD)*100)}%`;
+        const hp = document.getElementById('header-progress');
+        if (session && session.role === 'siswa') { hp.textContent = `Progres: ${c}/${TOTAL_MOD}`; hp.classList.remove('hidden'); } else hp.classList.add('hidden');
+        document.getElementById('module-cards').innerHTML = MODULES.map(m => {
+          const ok = doneSet.has(m.id);
+          return `<button type="button" data-go="${m.id}" class="text-left bg-white hover:border-violet-400 hover:shadow-md rounded-2xl border border-slate-200 p-4 transition flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded-lg bg-violet-50 text-violet-700 text-[11px] font-bold">Modul ${m.num}</span>
+              ${ok ? '<span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">✓ Selesai</span>' : '<span class="text-[11px] font-semibold text-slate-400">Belum</span>'}
+            </div>
+            <div class="font-bold text-slate-900 text-sm">${m.title}</div>
+            <p class="text-xs text-slate-500 leading-relaxed">${m.desc}</p>
+          </button>`;
+        }).join('');
+        document.querySelectorAll('[data-go]').forEach(el => el.addEventListener('click', () => showPage(el.dataset.go)));
+      }
+      function syncCompleteButtons() {
+        const st = getCurrentStudent(), doneSet = new Set(st ? st.done : []);
+        document.querySelectorAll('.complete-btn').forEach(btn => {
+          const ok = doneSet.has(btn.dataset.complete);
+          btn.textContent = ok ? '✓ Sudah Selesai' : 'Tandai Selesai';
+          btn.className = ok ? 'complete-btn px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-sm transition' : 'complete-btn px-4 py-2 rounded-xl bg-slate-100 hover:bg-violet-100 text-slate-700 text-xs font-bold transition';
+        });
+      }
+      document.querySelectorAll('.complete-btn').forEach(btn => btn.addEventListener('click', () => {
+        const st = getCurrentStudent(); if (!st) return;
+        const id = btn.dataset.complete;
+        st.done = st.done.includes(id) ? st.done.filter(x => x !== id) : [...st.done, id];
+        st.updated = new Date().toISOString().slice(0,10);
+        saveJSON(K_STUDENTS, students); syncCompleteButtons(); renderHomeCards();
+      }));
+
+      function renderPractice() {
+        document.getElementById('practice-list').innerHTML = PRACTICE.map((p, i) => `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+            <div class="flex items-center justify-between"><span class="text-xs font-extrabold text-slate-500">Soal ${i+1}</span><span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${p.lvl==='Dasar'?'bg-emerald-50 text-emerald-700':p.lvl==='Menengah'?'bg-amber-50 text-amber-700':'bg-rose-50 text-rose-700'}">${p.lvl}</span></div>
+            <p class="text-sm text-slate-800 leading-relaxed">${p.q}</p>
+            <div class="flex items-center gap-2"><input id="pr-in-${i}" type="number" step="any" placeholder="Jawaban" class="w-32 px-3 py-1.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-violet-500" /><span class="text-xs font-bold text-slate-500">${p.unit}</span><button type="button" data-check="${i}" class="px-3.5 py-1.5 rounded-xl bg-violet-700 hover:bg-violet-800 text-white text-xs font-bold transition">Cek</button></div>
+            <div id="pr-fb-${i}" class="hidden text-xs rounded-xl p-2.5 leading-relaxed"></div>
+          </div>`).join('');
+        document.querySelectorAll('[data-check]').forEach(btn => btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.check), p = PRACTICE[i], raw = document.getElementById(`pr-in-${i}`).value.trim(), fb = document.getElementById(`pr-fb-${i}`);
+          if (!raw) { fb.className='text-xs rounded-xl p-2.5 bg-amber-50 text-amber-800 border border-amber-200'; fb.textContent='Masukkan angka jawaban terlebih dahulu.'; return; }
+          const ok = Math.abs(Number(raw) - p.ans) <= p.tol;
+          fb.className = ok ? 'text-xs rounded-xl p-2.5 bg-emerald-50 text-emerald-900 border border-emerald-200' : 'text-xs rounded-xl p-2.5 bg-rose-50 text-rose-900 border border-rose-200';
+          fb.innerHTML = ok ? `<strong>✓ Benar!</strong> ${p.exp}` : `<strong>✗ Belum tepat.</strong> Jawaban benar: <strong>${p.ans} ${p.unit}</strong>. ${p.exp}`;
+        }));
+      }
+
+      function renderQuiz() {
+        const st = getCurrentStudent(), saved = (st && st.quiz) || {}; let score = 0;
+        document.getElementById('quiz-list').innerHTML = QUIZ.map((q, i) => {
+          const picked = saved[i]; if (picked === q.ans) score++;
+          return `<div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+            <div class="font-bold text-sm text-slate-900">${i+1}. ${q.q}</div>
+            <div class="grid sm:grid-cols-2 gap-2">
+              ${q.opts.map((opt, oi) => {
+                let cls = 'border-slate-200 hover:border-violet-400 bg-slate-50 text-slate-800';
+                if (picked !== undefined) { if (oi === q.ans) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900'; else if (oi === picked) cls = 'border-rose-500 bg-rose-50 text-rose-900'; }
+                return `<button type="button" data-q="${i}" data-o="${oi}" class="quiz-opt text-left px-3.5 py-2.5 rounded-xl border text-xs font-semibold transition ${cls}">${opt}</button>`;
+              }).join('')}
+            </div>
+            ${picked !== undefined ? `<div class="text-xs rounded-xl p-2.5 ${picked===q.ans?'bg-emerald-50 text-emerald-900':'bg-rose-50 text-rose-900'}"><strong>${picked===q.ans?'✓ Benar!':'✗ Kurang tepat.'}</strong> ${q.exp}</div>` : ''}
+          </div>`;
+        }).join('');
+        document.getElementById('quiz-score').textContent = `${score}/${QUIZ.length}`;
+        document.querySelectorAll('.quiz-opt').forEach(btn => btn.addEventListener('click', () => {
+          const cur = getCurrentStudent(); if (!cur) return;
+          cur.quiz = cur.quiz || {}; cur.quiz[Number(btn.dataset.q)] = Number(btn.dataset.o);
+          cur.quizScore = QUIZ.reduce((a, it, idx) => a + (cur.quiz[idx] === it.ans ? 1 : 0), 0);
+          if (Object.keys(cur.quiz).length === QUIZ.length && !cur.done.includes('kuis')) cur.done.push('kuis');
+          cur.updated = new Date().toISOString().slice(0,10);
+          saveJSON(K_STUDENTS, students); renderQuiz(); renderHomeCards(); syncCompleteButtons();
+        }));
+      }
+      document.getElementById('quiz-reset').addEventListener('click', () => { const c = getCurrentStudent(); if (!c) return; c.quiz={}; c.quizScore=null; saveJSON(K_STUDENTS, students); renderQuiz(); });
+
+      const getFiltered = () => {
+        const q = document.getElementById('g-search').value.trim().toLowerCase(), k = document.getElementById('g-filter-kelas').value;
+        return students.filter(s => (k==='ALL'||s.kelas===k) && (!q || s.nama.toLowerCase().includes(q) || s.nis.toLowerCase().includes(q)));
+      };
+      function renderGuru() {
+        const list = getFiltered();
+        const avgProg = students.length ? Math.round(students.reduce((a,s)=>a+(s.done.length/TOTAL_MOD)*100,0)/students.length) : 0;
+        const doneAll = students.filter(s=>s.done.length===TOTAL_MOD).length;
+        const qz = students.filter(s=>s.quizScore!==null&&s.quizScore!==undefined);
+        const avgQ = qz.length ? (qz.reduce((a,s)=>a+s.quizScore,0)/qz.length).toFixed(1).replace('.',',') : '-';
+        document.getElementById('guru-kpis').innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs font-bold text-slate-500">Total Siswa</div><div class="text-2xl font-extrabold text-slate-900 mt-1">${students.length}</div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs font-bold text-slate-500">Rata-rata Progres</div><div class="text-2xl font-extrabold text-violet-700 mt-1">${avgProg}%</div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs font-bold text-slate-500">Tuntas ${TOTAL_MOD}/${TOTAL_MOD}</div><div class="text-2xl font-extrabold text-emerald-700 mt-1">${doneAll}</div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs font-bold text-slate-500">Rata-rata Kuis</div><div class="text-2xl font-extrabold text-fuchsia-700 mt-1">${avgQ}/${QUIZ.length}</div></div>`;
+        document.getElementById('g-table-body').innerHTML = list.length ? list.map(s => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 font-bold text-slate-900">${s.nama}</td>
+            <td class="px-4 py-3 text-slate-600">${s.kelas}</td>
+            <td class="px-4 py-3 text-slate-600 tabular-nums">${s.nis}</td>
+            <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${s.done.length===TOTAL_MOD?'bg-emerald-50 text-emerald-700':'bg-violet-50 text-violet-700'}">${s.done.length}/${TOTAL_MOD}</span></td>
+            <td class="px-4 py-3 font-bold text-slate-800">${s.quizScore!==null&&s.quizScore!==undefined?`${s.quizScore}/${QUIZ.length}`:'Belum'}</td>
+            <td class="px-4 py-3 text-right space-x-2"><button type="button" data-det="${s.nis}" class="text-xs font-bold text-violet-700 hover:underline">Detail</button><button type="button" data-del="${s.nis}" class="text-xs font-bold text-rose-600 hover:underline">Hapus</button></td>
+          </tr>`).join('') : `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500 text-sm">Tidak ada data siswa.</td></tr>`;
+        document.querySelectorAll('[data-det]').forEach(b => b.addEventListener('click', () => {
+          const s = students.find(x=>x.nis===b.dataset.det); if (!s) return;
+          openModal(`Detail Siswa — ${s.nama}`, `<div class="space-y-2 text-xs">${MODULES.map(m=>`<div class="flex justify-between px-3 py-1.5 rounded-lg border ${s.done.includes(m.id)?'bg-emerald-50 border-emerald-200 text-emerald-900':'bg-slate-50 border-slate-200 text-slate-500'}"><span>${m.num}. ${m.title}</span><strong>${s.done.includes(m.id)?'Selesai':'Belum'}</strong></div>`).join('')}</div>`, '');
+        }));
+        document.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { students=students.filter(x=>x.nis!==b.dataset.del); saveJSON(K_STUDENTS, students); renderGuru(); }));
+      }
+      document.getElementById('g-search').addEventListener('input', renderGuru);
+      document.getElementById('g-filter-kelas').addEventListener('change', renderGuru);
+      document.getElementById('btn-reset-demo').addEventListener('click', () => { students=seedStudents(); saveJSON(K_STUDENTS, students); renderGuru(); });
+
+      const modalOv = document.getElementById('modal-overlay');
+      function openModal(t, b, f) {
+        document.getElementById('modal-title').textContent = t; document.getElementById('modal-body').innerHTML = b;
+        document.getElementById('modal-footer').innerHTML = f || '<button type="button" id="m-ok" class="px-4 py-1.5 rounded-xl bg-violet-700 text-white text-xs font-bold">Tutup</button>';
+        modalOv.classList.remove('hidden'); const ok = document.getElementById('m-ok'); if (ok) ok.addEventListener('click', () => modalOv.classList.add('hidden'));
+      }
+      document.getElementById('modal-close').addEventListener('click', () => modalOv.classList.add('hidden'));
+      modalOv.addEventListener('click', e => { if (e.target === modalOv) modalOv.classList.add('hidden'); });
+
+      const HEADERS = ['Nama','Kelas','NIS','Progres Modul','Skor Kuis','Terakhir Diperbarui'];
+      const buildRows = () => getFiltered().map(s => [s.nama, s.kelas, s.nis, `${s.done.length}/${TOTAL_MOD}`, s.quizScore!==null&&s.quizScore!==undefined?`${s.quizScore}/${QUIZ.length}`:'Belum', s.updated||'']);
+      function downloadXls() {
+        const esc = v => String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        const tbl = `<table border="1"><tr>${HEADERS.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${buildRows().map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`;
+        const blob = new Blob(['\uFEFF'+`<html><head><meta charset="utf-8"></head><body>${tbl}</body></html>`], { type:'application/vnd.ms-excel;charset=utf-8;' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'laporan_relativitas_khusus.xls'; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      }
+      document.getElementById('btn-dl-xls').addEventListener('click', downloadXls);
+      document.getElementById('btn-export-csv').addEventListener('click', () => {
+        const csv = [HEADERS,...buildRows()].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+        openModal('Ekspor CSV', `<textarea readonly class="w-full h-56 p-3 rounded-xl border border-slate-300 font-mono text-xs">${csv}</textarea>`, `<button type="button" id="copy-csv" class="px-4 py-1.5 rounded-xl bg-violet-700 text-white text-xs font-bold">Salin CSV</button>`);
+        document.getElementById('copy-csv').addEventListener('click', () => navigator.clipboard && navigator.clipboard.writeText(csv));
+      });
+      document.getElementById('btn-export-xls').addEventListener('click', () => {
+        const rows = buildRows(), tsv = [HEADERS,...rows].map(r=>r.join('\t')).join('\n');
+        const tblHtml = `<table class="w-full text-xs border border-slate-200"><thead class="bg-slate-100"><tr>${HEADERS.map(h=>`<th class="p-2 border border-slate-200 text-left">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td class="p-2 border border-slate-200">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+        openModal('Pratinjau Ekspor XLS', tblHtml, `<button type="button" id="copy-tsv" class="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold">Salin Tabel</button><button type="button" id="dl-m" class="px-3.5 py-1.5 rounded-xl bg-emerald-700 text-white text-xs font-bold">Download XLS</button>`);
+        document.getElementById('copy-tsv').addEventListener('click', () => navigator.clipboard && navigator.clipboard.writeText(tsv));
+        document.getElementById('dl-m').addEventListener('click', downloadXls);
+      });
+
+      function enterApp() {
+        document.getElementById('login-view').classList.add('hidden'); document.getElementById('app-view').classList.remove('hidden');
+        if (session.role === 'guru') {
+          document.getElementById('user-badge').textContent = `Guru: ${session.nama}`;
+          document.getElementById('student-nav').classList.add('hidden'); document.getElementById('header-progress').classList.add('hidden');
+          renderGuru(); showPage('guru');
+        } else {
+          document.getElementById('user-badge').textContent = `${session.nama} • ${session.kelas} (${session.nis})`;
+          document.getElementById('student-nav').classList.remove('hidden');
+          renderPractice(); renderQuiz(); syncCompleteButtons(); renderHomeCards(); showPage('home');
+        }
+      }
+
+      // ================= ZERO-DEPENDENCY 3D ENGINE =================
+      const st3 = { v1: 0.6, v2: 0.8, dtV: 0.8, kpV: 0.8, msV: 0.8, enV: 0.8, t: 0 };
+      const cams = {};
+      function makeCam(id, rx, ry, dist) {
+        const cv = document.getElementById(id), wrap = cv.closest('.sim3d-wrap');
+        const cam = { cv, wrap, ctx: cv.getContext('2d'), rx, ry, dist, zoom: 1.0, dragging: false, lx: 0, ly: 0 };
+        const down = e => { cam.dragging = true; const p = e.touches ? e.touches[0] : e; cam.lx = p.clientX; cam.ly = p.clientY; };
+        const move = e => {
+          if (!cam.dragging) return;
+          const p = e.touches ? e.touches[0] : e;
+          cam.ry += (p.clientX - cam.lx) * 0.008;
+          cam.rx = Math.max(-1.25, Math.min(1.25, cam.rx + (p.clientY - cam.ly) * 0.008));
+          cam.lx = p.clientX; cam.ly = p.clientY;
+          if (e.cancelable) e.preventDefault();
+        };
+        const up = () => { cam.dragging = false; };
+        cv.addEventListener('mousedown', down); window.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
+        cv.addEventListener('touchstart', down, { passive: true }); window.addEventListener('touchmove', move, { passive: false }); window.addEventListener('touchend', up);
+
+        const bar = document.createElement('div');
+        bar.className = 'absolute top-2.5 right-3 z-10 flex items-center gap-1 bg-slate-900/80 backdrop-blur border border-slate-700 rounded-full px-1.5 py-0.5 text-[11px] font-bold text-slate-200';
+        const btnOut = document.createElement('button'); btnOut.type='button'; btnOut.title='Perkecil'; btnOut.textContent='−'; btnOut.className='w-6 h-6 rounded-full hover:bg-slate-700 transition';
+        const lblZoom = document.createElement('button'); lblZoom.type='button'; lblZoom.title='Reset Zoom'; lblZoom.textContent='100%'; lblZoom.className='px-1.5 h-6 rounded-full hover:bg-slate-700 text-violet-300 transition';
+        const btnIn = document.createElement('button'); btnIn.type='button'; btnIn.title='Perbesar'; btnIn.textContent='+'; btnIn.className='w-6 h-6 rounded-full hover:bg-slate-700 transition';
+        const btnFs = document.createElement('button'); btnFs.type='button'; btnFs.title='Layar Penuh'; btnFs.textContent='⛶'; btnFs.className='w-6 h-6 rounded-full hover:bg-violet-700 text-white transition ml-0.5';
+        bar.append(btnOut, lblZoom, btnIn, btnFs); wrap.appendChild(bar);
+
+        const setZoom = z => { cam.zoom = Math.max(0.5, Math.min(2.8, Number(z.toFixed(2)))); lblZoom.textContent = `${Math.round(cam.zoom*100)}%`; };
+        btnOut.addEventListener('click', () => setZoom(cam.zoom - 0.2));
+        btnIn.addEventListener('click', () => setZoom(cam.zoom + 0.2));
+        lblZoom.addEventListener('click', () => setZoom(1.0));
+        cv.addEventListener('wheel', e => { e.preventDefault(); setZoom(cam.zoom + (e.deltaY < 0 ? 0.12 : -0.12)); }, { passive: false });
+
+        const fsTarget = cv.closest('.sim-fs-panel') || wrap;
+        const syncFs = () => { const a = fsTarget.classList.contains('is-fs') || document.fullscreenElement === fsTarget; btnFs.textContent = a ? '✕' : '⛶'; btnFs.title = a ? 'Keluar Layar Penuh (Esc)' : 'Layar Penuh'; };
+        btnFs.addEventListener('click', () => {
+          if (fsTarget.classList.contains('is-fs') || document.fullscreenElement === fsTarget) {
+            fsTarget.classList.remove('is-fs'); if (document.fullscreenElement === fsTarget && document.exitFullscreen) document.exitFullscreen().catch(()=>{});
+          } else { fsTarget.classList.add('is-fs'); if (fsTarget.requestFullscreen) fsTarget.requestFullscreen().catch(()=>{}); }
+          syncFs();
+        });
+        document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) fsTarget.classList.remove('is-fs'); syncFs(); });
+        window.addEventListener('keydown', e => { if (e.key === 'Escape' && fsTarget.classList.contains('is-fs')) { fsTarget.classList.remove('is-fs'); syncFs(); } });
+        cams[id] = cam;
+      }
+
+      function proj(cam, x, y, z) {
+        const cy=Math.cos(cam.ry), sy=Math.sin(cam.ry), cx=Math.cos(cam.rx), sx=Math.sin(cam.rx);
+        const x1=x*cy - z*sy, z1=x*sy + z*cy, y2=y*cx - z1*sx, z2=y*sx + z1*cx;
+        const s = (480 / (480 + cam.dist + z2)) * (cam.zoom || 1.0);
+        return { x: cam.cv.width/2 + x1*s, y: cam.cv.height/2 + y2*s, s, z: z2 };
+      }
+      function clear3D(cam) {
+        const { ctx, cv } = cam;
+        const g = ctx.createRadialGradient(cv.width/2, cv.height/2, 20, cv.width/2, cv.height/2, 370);
+        g.addColorStop(0,'#0f172a'); g.addColorStop(1,'#020617');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, cv.width, cv.height);
+        ctx.strokeStyle = 'rgba(167,139,250,0.11)'; ctx.lineWidth = 1;
+        for (let i = -160; i <= 160; i += 40) {
+          const a = proj(cam, i, 78, -110), b = proj(cam, i, 78, 110);
+          ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+          const c = proj(cam, -160, 78, i*0.68), d = proj(cam, 160, 78, i*0.68);
+          ctx.beginPath(); ctx.moveTo(c.x,c.y); ctx.lineTo(d.x,d.y); ctx.stroke();
+        }
+      }
+      function line3D(cam, a, b, col, w) {
+        const p1=proj(cam,a[0],a[1],a[2]), p2=proj(cam,b[0],b[1],b[2]);
+        cam.ctx.strokeStyle=col; cam.ctx.lineWidth=Math.max(0.8,w*((p1.s+p2.s)/2)); cam.ctx.lineCap='round';
+        cam.ctx.beginPath(); cam.ctx.moveTo(p1.x,p1.y); cam.ctx.lineTo(p2.x,p2.y); cam.ctx.stroke();
+      }
+      function arrow3D(cam, a, b, col, w) {
+        const p1=proj(cam,a[0],a[1],a[2]), p2=proj(cam,b[0],b[1],b[2]); line3D(cam,a,b,col,w);
+        const ang=Math.atan2(p2.y-p1.y, p2.x-p1.x), sz=Math.max(6,9*p2.s);
+        cam.ctx.fillStyle=col; cam.ctx.beginPath(); cam.ctx.moveTo(p2.x,p2.y);
+        cam.ctx.lineTo(p2.x-sz*Math.cos(ang-0.45), p2.y-sz*Math.sin(ang-0.45));
+        cam.ctx.lineTo(p2.x-sz*Math.cos(ang+0.45), p2.y-sz*Math.sin(ang+0.45)); cam.ctx.closePath(); cam.ctx.fill();
+      }
+      function sphere3D(cam, x, y, z, r, col, stroke) {
+        const p=proj(cam,x,y,z); cam.ctx.fillStyle=col;
+        cam.ctx.beginPath(); cam.ctx.arc(p.x,p.y,Math.max(2,r*p.s),0,Math.PI*2); cam.ctx.fill();
+        if (stroke) { cam.ctx.strokeStyle=stroke; cam.ctx.lineWidth=1.2; cam.ctx.stroke(); }
+      }
+      function drawPoly3D(cam, pts, stroke, w) {
+        cam.ctx.strokeStyle=stroke; cam.ctx.lineWidth=w; cam.ctx.lineCap='round'; cam.ctx.lineJoin='round';
+        cam.ctx.beginPath(); pts.forEach((pt,i)=>{ const p=proj(cam,pt[0],pt[1],pt[2]); if(i===0) cam.ctx.moveTo(p.x,p.y); else cam.ctx.lineTo(p.x,p.y); }); cam.ctx.stroke();
+      }
+      function drawBox3D(cam, cx, cy, cz, sx, sy, sz, faceCols, stroke) {
+        const hx=sx/2, hy=sy/2, hz=sz/2;
+        const v=[[cx-hx,cy-hy,cz-hz],[cx+hx,cy-hy,cz-hz],[cx+hx,cy+hy,cz-hz],[cx-hx,cy+hy,cz-hz],[cx-hx,cy-hy,cz+hz],[cx+hx,cy-hy,cz+hz],[cx+hx,cy+hy,cz+hz],[cx-hx,cy+hy,cz+hz]];
+        const faces=[[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[1,2,6,5],[0,3,7,4]];
+        faces.map((f,i)=>({f,i,z:f.reduce((a,idx)=>a+proj(cam,v[idx][0],v[idx][1],v[idx][2]).z,0)/4})).sort((a,b)=>b.z-a.z).forEach(o=>{
+          cam.ctx.fillStyle=faceCols[o.i%faceCols.length]; cam.ctx.strokeStyle=stroke; cam.ctx.lineWidth=1;
+          cam.ctx.beginPath(); o.f.forEach((idx,k)=>{ const p=proj(cam,v[idx][0],v[idx][1],v[idx][2]); if(k===0) cam.ctx.moveTo(p.x,p.y); else cam.ctx.lineTo(p.x,p.y); });
+          cam.ctx.closePath(); cam.ctx.fill(); cam.ctx.stroke();
+        });
+      }
+      const gammaOf = v => 1 / Math.sqrt(Math.max(0.01, 1 - v * v));
+
+      // 1. Postulat / Kecepatan Relatif 3D
+      function drawPost3D(t) {
+        const cam = cams['cv3d-post']; clear3D(cam);
+        const ve = (st3.v1 + st3.v2) / (1 + st3.v1 * st3.v2);
+        // Track lines
+        line3D(cam, [-140, -18, 0], [140, -18, 0], 'rgba(148,163,184,0.35)', 1.5);
+        line3D(cam, [-140, 26, 0], [140, 26, 0], 'rgba(148,163,184,0.35)', 1.5);
+        // Moving spacecraft (top)
+        const rx = -120 + ((t * 50 * st3.v1) % 240);
+        drawBox3D(cam, rx, -18, 0, 42, 16, 18, ['#7c3aed','#5b21b6'], '#ddd6fe');
+        arrow3D(cam, [rx+22, -18, 0], [rx+48, -18, 0], '#a78bfa', 2.6);
+        // Projectile moving at Einstein v_AC (bottom)
+        const px = -120 + ((t * 50 * ve) % 240);
+        sphere3D(cam, px, 26, 0, 7, '#f0abfc', '#86198f');
+        arrow3D(cam, [px+8, 26, 0], [px+36, 26, 0], '#e879f9', 2.6);
+        // Reference light pulse moving at c = 1.0
+        const lx = -120 + ((t * 50) % 240);
+        sphere3D(cam, lx, 52, 0, 4.5, '#fde047', '#ca8a04');
+      }
+
+      // 2. Dilatasi Waktu: 3D Light Clock
+      function drawDt3D(t) {
+        const cam = cams['cv3d-dt']; clear3D(cam);
+        const gam = gammaOf(st3.dtV);
+        // Stationary light clock on left (x = -95)
+        drawBox3D(cam, -95, -52, 0, 38, 6, 30, ['#38bdf8','#0284c7'], '#e0f2fe');
+        drawBox3D(cam, -95, 52, 0, 38, 6, 30, ['#38bdf8','#0284c7'], '#e0f2fe');
+        const yS = Math.sin(t * 2.8) * 46;
+        line3D(cam, [-95, -48, 0], [-95, 48, 0], 'rgba(56,189,248,0.35)', 2);
+        sphere3D(cam, -95, yS, 0, 6.5, '#fde047', '#ca8a04');
+        // Moving light clock on right showing zigzag path
+        const path = [];
+        const span = 12 + st3.dtV * 145;
+        const legs = 4;
+        for (let i = 0; i <= legs; i++) path.push([ -20 + (i / legs) * span, i % 2 === 0 ? 48 : -48, 0 ]);
+        drawPoly3D(cam, path, 'rgba(232,121,249,0.55)', 2.4);
+        const u = ((t * 2.8 / gam) % (legs * 2)) / 2; // slower ticking by gamma
+        const legIdx = Math.floor(u) % legs;
+        const f = u - Math.floor(u);
+        const a = path[legIdx], b = path[legIdx + 1];
+        const mx = a[0] + (b[0] - a[0]) * f, my = a[1] + (b[1] - a[1]) * f;
+        drawBox3D(cam, mx, -52, 0, 34, 6, 26, ['#c026d3','#86198f'], '#fae8ff');
+        drawBox3D(cam, mx, 52, 0, 34, 6, 26, ['#c026d3','#86198f'], '#fae8ff');
+        sphere3D(cam, mx, my, 0, 6.5, '#f0abfc', '#ffffff');
+      }
+
+      // 3. Kontraksi Panjang 3D
+      function drawKp3D(t) {
+        const cam = cams['cv3d-kp']; clear3D(cam);
+        const L = 160 / gammaOf(st3.kpV);
+        // Stationary reference spacecraft (back/top)
+        drawBox3D(cam, 0, -30, -18, 160, 24, 24, ['#475569','#334155'], '#cbd5e1');
+        // Foreshortened moving spacecraft (front/bottom)
+        const pulse = Math.sin(t * 2) * 4;
+        drawBox3D(cam, pulse, 24, 14, L, 24, 24, ['#7c3aed','#c026d3'], '#f5d0fe');
+        // End markers
+        line3D(cam, [-80, -48, -18], [-80, 42, 14], 'rgba(250,204,21,0.35)', 1.2);
+        line3D(cam, [80, -48, -18], [80, 42, 14], 'rgba(250,204,21,0.35)', 1.2);
+      }
+
+      // 4. Massa & Faktor Lorentz 3D Curve
+      function drawMs3D(t) {
+        const cam = cams['cv3d-ms']; clear3D(cam);
+        line3D(cam, [-135, 58, 0], [135, 58, 0], '#94a3b8', 2);
+        line3D(cam, [-135, 58, 0], [-135, -58, 0], '#94a3b8', 2);
+        line3D(cam, [130, 58, 0], [130, -58, 0], 'rgba(244,63,94,0.55)', 1.8); // c asymptote
+        const pts = [];
+        for (let i = 0; i <= 65; i++) {
+          const v = (i / 65) * 0.98;
+          const g = Math.min(7.5, gammaOf(v));
+          pts.push([-130 + v * 260, 58 - (g / 7.5) * 112, 0]);
+        }
+        drawPoly3D(cam, pts, '#a78bfa', 3.4);
+        const curG = Math.min(7.5, gammaOf(st3.msV));
+        const cx = -130 + st3.msV * 260, cy = 58 - (curG / 7.5) * 112;
+        line3D(cam, [cx, 58, 0], [cx, cy, 0], '#f0abfc', 2);
+        sphere3D(cam, cx, cy, 0, 6.5 + Math.sin(t*4)*1, '#fde047', '#7c3aed');
+      }
+
+      // 5. Energi E = mc^2 3D
+      function drawEn3D(t) {
+        const cam = cams['cv3d-en']; clear3D(cam);
+        const gam = gammaOf(st3.enV);
+        const r0 = 24;
+        const rTot = Math.min(62, r0 * Math.pow(gam, 0.52));
+        // Inner rest energy core E_0
+        sphere3D(cam, -55, 0, 0, r0, '#7c3aed', '#ddd6fe');
+        // Outer total energy aura E = gamma E_0
+        const p = proj(cam, 55, 0, 0);
+        cam.ctx.save();
+        const gr = cam.ctx.createRadialGradient(p.x, p.y, 4, p.x, p.y, rTot * 1.45 * p.s);
+        gr.addColorStop(0, 'rgba(250,204,21,0.9)');
+        gr.addColorStop(0.55, 'rgba(192,38,211,0.55)');
+        gr.addColorStop(1, 'rgba(192,38,211,0)');
+        cam.ctx.fillStyle = gr; cam.ctx.beginPath(); cam.ctx.arc(p.x, p.y, rTot * 1.45 * p.s, 0, Math.PI*2); cam.ctx.fill();
+        cam.ctx.restore();
+        sphere3D(cam, 55, 0, 0, r0, '#a855f7', '#fff');
+        // Orbiting kinetic energy rings
+        for (let k = 0; k < 3; k++) {
+          const ang = t * 1.6 + k * 2.09;
+          sphere3D(cam, 55 + Math.cos(ang)*rTot, Math.sin(ang)*rTot*0.6, Math.sin(ang)*rTot*0.6, 4.5, '#fde047', '#b45309');
+        }
+      }
+
+      // UI Updaters
+      function updatePost() {
+        st3.v1 = Number(document.getElementById('rel-v1').value);
+        st3.v2 = Number(document.getElementById('rel-v2').value);
+        const ve = (st3.v1 + st3.v2) / (1 + st3.v1 * st3.v2);
+        const vg = st3.v1 + st3.v2;
+        document.getElementById('rel-v1-val').textContent = `${st3.v1.toFixed(2).replace('.',',')} c`;
+        document.getElementById('rel-v2-val').textContent = `${st3.v2.toFixed(2).replace('.',',')} c`;
+        document.getElementById('rel-out-e').textContent = `${ve.toFixed(3).replace('.',',')} c`;
+        document.getElementById('rel-out-g').textContent = `${vg.toFixed(3).replace('.',',')} c`;
+        document.getElementById('cv3d-post-hud').textContent = `Einstein: ${ve.toFixed(3).replace('.',',')} c (selalu ≤ c) vs Klasik: ${vg.toFixed(3).replace('.',',')} c`;
+      }
+      function updateDt() {
+        st3.dtV = Number(document.getElementById('dt-v').value);
+        const g = gammaOf(st3.dtV);
+        document.getElementById('dt-v-val').textContent = `${st3.dtV.toFixed(2).replace('.',',')} c`;
+        document.getElementById('dt-out-g').textContent = `${g.toFixed(2).replace('.',',')}×`;
+        document.getElementById('dt-out-t').textContent = `${(10*g).toFixed(1).replace('.',',')} s`;
+        document.getElementById('cv3d-dt-hud').textContent = `v = ${st3.dtV.toFixed(2).replace('.',',')} c → γ = ${g.toFixed(2).replace('.',',')}×`;
+      }
+      function updateKp() {
+        st3.kpV = Number(document.getElementById('kp-v').value);
+        const l = 100 / gammaOf(st3.kpV);
+        document.getElementById('kp-v-val').textContent = `${st3.kpV.toFixed(2).replace('.',',')} c`;
+        document.getElementById('kp-out-l').textContent = `${l.toFixed(1).replace('.',',')} m`;
+        document.getElementById('cv3d-kp-hud').textContent = `v = ${st3.kpV.toFixed(2).replace('.',',')} c → L = ${l.toFixed(1).replace('.',',')}% dari L_0`;
+      }
+      function updateMs() {
+        st3.msV = Number(document.getElementById('ms-v').value);
+        const g = gammaOf(st3.msV), p = g * st3.msV;
+        document.getElementById('ms-v-val').textContent = `${st3.msV.toFixed(2).replace('.',',')} c`;
+        document.getElementById('ms-out-g').textContent = g.toFixed(2).replace('.',',');
+        document.getElementById('ms-out-p').textContent = p.toFixed(2).replace('.',',');
+        document.getElementById('cv3d-ms-hud').textContent = `v = ${st3.msV.toFixed(2).replace('.',',')} c → γ = ${g.toFixed(2).replace('.',',')}`;
+      }
+      function updateEn() {
+        st3.enV = Number(document.getElementById('en-v').value);
+        const g = gammaOf(st3.enV);
+        document.getElementById('en-v-val').textContent = `${st3.enV.toFixed(2).replace('.',',')} c`;
+        document.getElementById('en-out-tot').innerHTML = `${g.toFixed(2).replace('.',',')} E<sub>0</sub>`;
+        document.getElementById('en-out-k').innerHTML = `${(g-1).toFixed(2).replace('.',',')} E<sub>0</sub>`;
+        document.getElementById('cv3d-en-hud').textContent = `E = E_0 + E_k = ${g.toFixed(2).replace('.',',')} E_0`;
+      }
+
+      ['cv3d-post','cv3d-dt','cv3d-kp','cv3d-ms','cv3d-en'].forEach((id, i) => {
+        const p = [[0.28,-0.28,80],[0.26,-0.24,80],[0.30,-0.32,75],[0.24,-0.22,85],[0.28,-0.32,75]];
+        makeCam(id, p[i][0], p[i][1], p[i][2]);
+      });
+      ['rel-v1','rel-v2'].forEach(id => document.getElementById(id).addEventListener('input', updatePost));
+      document.getElementById('dt-v').addEventListener('input', updateDt);
+      document.getElementById('kp-v').addEventListener('input', updateKp);
+      document.getElementById('ms-v').addEventListener('input', updateMs);
+      document.getElementById('en-v').addEventListener('input', updateEn);
+      updatePost(); updateDt(); updateKp(); updateMs(); updateEn();
+
+      let lastTs = 0;
+      function tick(ts) {
+        if (!lastTs) lastTs = ts;
+        st3.t += Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
+        if (!document.getElementById('page-postulat').classList.contains('hidden')) drawPost3D(st3.t);
+        if (!document.getElementById('page-dilatasi').classList.contains('hidden')) drawDt3D(st3.t);
+        if (!document.getElementById('page-kontraksi').classList.contains('hidden')) drawKp3D(st3.t);
+        if (!document.getElementById('page-massa').classList.contains('hidden')) drawMs3D(st3.t);
+        if (!document.getElementById('page-energi').classList.contains('hidden')) drawEn3D(st3.t);
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+
+      if (session) enterApp();
+    })();
+  </script>
+</body>
+</html>

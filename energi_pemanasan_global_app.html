@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorium Fisika 3D — Sumber Energi &amp; Pemanasan Global</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root { --accent: #0f766e; --accent2: #059669; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .formula-box { font-family: 'Inter', Georgia, Cambria, "Times New Roman", serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .sim-fs-panel.is-fs,
+    .sim-fs-panel:fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 60 !important;
+      border-radius: 0 !important;
+      border: none !important;
+      margin: 0 !important;
+      padding: 1rem 1.25rem !important;
+      display: grid !important;
+      grid-template-columns: minmax(270px, 330px) minmax(0, 1fr) !important;
+      grid-template-rows: 1fr !important;
+      align-items: stretch !important;
+      gap: 1rem !important;
+      overflow: hidden !important;
+      background: #f1f5f9 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+    }
+    .sim-fs-panel.is-fs > .sim-controls-col,
+    .sim-fs-panel:fullscreen > .sim-controls-col {
+      grid-column: 1 / 2 !important;
+      grid-row: 1 / 2 !important;
+      width: auto !important;
+      min-width: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 0.85rem !important;
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 1rem !important;
+      padding: 1.1rem !important;
+      overflow-y: auto !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
+    }
+    .sim-fs-panel.is-fs > .sim-controls-col .grid,
+    .sim-fs-panel:fullscreen > .sim-controls-col .grid {
+      grid-template-columns: 1fr !important;
+      gap: 0.8rem !important;
+    }
+    .sim-fs-panel.is-fs > .sim-stage-col,
+    .sim-fs-panel:fullscreen > .sim-stage-col {
+      grid-column: 2 / 3 !important;
+      grid-row: 1 / 2 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      min-width: 0 !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+    }
+    .sim-fs-panel.is-fs .sim3d-wrap,
+    .sim-fs-panel:fullscreen .sim3d-wrap {
+      flex: 1 1 auto !important;
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    .sim-fs-panel.is-fs canvas,
+    .sim-fs-panel:fullscreen canvas {
+      width: 100% !important;
+      height: 100% !important;
+      max-height: calc(100vh - 5rem) !important;
+      object-fit: contain !important;
+    }
+    @media (max-width: 860px) {
+      .sim-fs-panel.is-fs,
+      .sim-fs-panel:fullscreen {
+        grid-template-columns: 1fr !important;
+        grid-template-rows: auto minmax(280px, 1fr) !important;
+        overflow-y: auto !important;
+      }
+      .sim-fs-panel.is-fs > .sim-controls-col,
+      .sim-fs-panel:fullscreen > .sim-controls-col {
+        grid-column: 1 / -1 !important;
+        grid-row: 1 / 2 !important;
+      }
+      .sim-fs-panel.is-fs > .sim-stage-col,
+      .sim-fs-panel:fullscreen > .sim-stage-col {
+        grid-column: 1 / -1 !important;
+        grid-row: 2 / 3 !important;
+      }
+      .sim-fs-panel.is-fs canvas,
+      .sim-fs-panel:fullscreen canvas {
+        max-height: 58vh !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- LOGIN VIEW -->
+  <div id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-teal-950 via-emerald-950 to-slate-950">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-teal-100 overflow-hidden">
+      <div class="bg-gradient-to-r from-teal-700 to-emerald-600 p-6 text-white text-center">
+        <div class="inline-flex items-center justify-center w-20 h-12 rounded-2xl bg-white/15 backdrop-blur mb-3 font-extrabold text-sm">η &amp; CO₂</div>
+        <h1 class="text-2xl font-extrabold tracking-tight">Sumber Energi &amp; Pemanasan Global</h1>
+        <p class="text-teal-100 text-sm mt-1">10 Modul • PLTS, PLTB, PLTA, Efek Rumah Kaca &amp; Jejak Karbon</p>
+      </div>
+      <div class="p-6 space-y-5">
+        <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl text-sm font-bold">
+          <button type="button" id="tab-siswa" class="py-2 rounded-lg bg-white text-teal-700 shadow-sm transition">Login Siswa</button>
+          <button type="button" id="tab-guru" class="py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">Login Guru</button>
+        </div>
+
+        <form id="form-siswa" class="space-y-3.5">
+          <div>
+            <label for="s-nama" class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap</label>
+            <input id="s-nama" type="text" required placeholder="Contoh: Aisyah Rahma" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 outline-none" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="s-kelas" class="block text-xs font-bold text-slate-700 mb-1">Kelas</label>
+              <select id="s-kelas" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-teal-500 outline-none"></select>
+            </div>
+            <div>
+              <label for="s-nis" class="block text-xs font-bold text-slate-700 mb-1">NIS / Kode Siswa</label>
+              <input id="s-nis" type="text" required placeholder="171701" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 outline-none" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm shadow transition">Masuk sebagai Siswa</button>
+        </form>
+
+        <form id="form-guru" class="space-y-3.5 hidden">
+          <div>
+            <label for="g-nama" class="block text-xs font-bold text-slate-700 mb-1">Nama Guru</label>
+            <input id="g-nama" type="text" value="Pak Khoir" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 outline-none" />
+          </div>
+          <div>
+            <label for="g-kode" class="block text-xs font-bold text-slate-700 mb-1">Kode Akses Guru</label>
+            <input id="g-kode" type="password" required placeholder="Demo: GURU123" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 outline-none" />
+            <p class="text-[11px] text-slate-500 mt-1">Kode akses demo: <span class="font-mono font-bold text-slate-700">GURU123</span></p>
+          </div>
+          <p id="guru-err" class="text-xs font-semibold text-rose-600 hidden"></p>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow transition">Masuk Dashboard Guru</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app-view" class="hidden min-h-screen flex flex-col">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-700 to-emerald-600 text-white font-extrabold flex items-center justify-center shadow-sm text-xs">EBT</div>
+          <div>
+            <div class="font-extrabold text-slate-900 leading-tight">Sumber Energi &amp; Pemanasan Global</div>
+            <div id="user-badge" class="text-xs text-slate-500 font-medium"></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="inline-flex items-center bg-slate-100 rounded-lg p-0.5 border border-slate-200" title="Mode Proyektor (Ukuran Teks)">
+            <button type="button" data-scale="16" class="scale-btn px-2 py-1 rounded text-xs font-bold">A</button>
+            <button type="button" data-scale="18" class="scale-btn px-2 py-1 rounded text-xs font-bold">A+</button>
+            <button type="button" data-scale="20" class="scale-btn px-2 py-1 rounded text-xs font-bold">A++</button>
+          </div>
+          <span id="progress-pill" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 text-xs font-bold border border-teal-200 tabular-nums"></span>
+          <button type="button" id="btn-logout" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Keluar</button>
+        </div>
+      </div>
+      <nav id="module-nav" class="bg-slate-50 border-t border-slate-200 overflow-x-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex gap-1.5 py-2 min-w-max"></div>
+      </nav>
+    </header>
+
+    <main id="main-content" class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6"></main>
+
+    <footer class="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
+      Laboratorium Fisika SMA 3D • Asumsi <span class="font-semibold text-slate-700">g = 10 m/s²</span> • ρ_air = 1.000 kg/m³ • ρ_udara = 1,225 kg/m³ • Batas Betz = 59,3%
+    </footer>
+  </div>
+
+  <!-- MODAL UMUM -->
+  <div id="modal-overlay" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200">
+        <h3 id="modal-title" class="font-extrabold text-slate-900"></h3>
+        <button type="button" id="modal-close" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto text-sm"></div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    const LS_STUDENTS = 'energi_pemanasan_global_students_v1';
+    const LS_SESSION  = 'energi_pemanasan_global_session_v1';
+    const LS_SCALE    = 'energi_pemanasan_global_scale_v1';
+    const TEACHER_CODE = 'GURU123';
+
+    const CLASSES = [];
+    for (const lvl of ['X', 'XI', 'XII']) {
+      for (let i = 1; i <= 10; i++) CLASSES.push(`${lvl} ${i}`);
+    }
+
+    const MODULES = [
+      { id: 'sumber',    label: '1. Sumber Energi' },
+      { id: 'efisiensi', label: '2. Efisiensi & Konversi' },
+      { id: 'plts',      label: '3. Panel Surya (PLTS)' },
+      { id: 'pltb',      label: '4. Turbin Angin (PLTB)' },
+      { id: 'plta',      label: '5. PLTA & Panas Bumi' },
+      { id: 'grk',       label: '6. Efek Rumah Kaca' },
+      { id: 'dampak',    label: '7. Albedo & Dampak Iklim' },
+      { id: 'karbon',    label: '8. Jejak Karbon' },
+      { id: 'latihan',   label: '9. Latihan (10 Soal)' },
+      { id: 'kuis',      label: '10. Kuis (10 Soal)' }
+    ];
+
+    const DEMO_STUDENTS = [
+      {
+        nis: '171701', nama: 'Aisyah Rahma', kelas: 'X 3',
+        completed: MODULES.map(m => m.id),
+        practice: { 0:true,1:true,2:true,3:true,4:true,5:true,6:true,7:true,8:true,9:true },
+        quiz: { answers: [1,2,0,3,1,2,0,1,3,2], score: 10, total: 10 },
+        lastActive: '2026-12-27 22:05'
+      },
+      {
+        nis: '171702', nama: 'Bagas Prakoso', kelas: 'X 6',
+        completed: ['sumber','efisiensi','plts','pltb','plta'],
+        practice: { 0:true,1:true,2:true,3:false },
+        quiz: { answers: [1,2,1,3], score: 3, total: 4 },
+        lastActive: '2026-12-27 20:50'
+      },
+      {
+        nis: '171703', nama: 'Dina Safitri', kelas: 'X 10',
+        completed: ['sumber','efisiensi'],
+        practice: { 0:true },
+        quiz: null,
+        lastActive: '2026-12-27 19:40'
+      }
+    ];
+
+    const PRACTICE_QS = [
+      {
+        level: 'Dasar',
+        q: 'Sebuah PLTU menerima energi panas 500 MJ per detik dan menghasilkan listrik 175 MW. Hitung efisiensi PLTU tersebut dalam persen (%)!',
+        ans: 35, tol: 0.5, unit: '%',
+        sol: 'η = (P_out / P_in) × 100% = (175 / 500) × 100% = 35%.'
+      },
+      {
+        level: 'Dasar',
+        q: 'Lampu LED 10 W menghasilkan daya cahaya 4 W. Berapakah efisiensi lampu LED tersebut (%)?',
+        ans: 40, tol: 0.5, unit: '%',
+        sol: 'η = (4 / 10) × 100% = 40% (jauh lebih tinggi dibanding lampu pijar ~5%).'
+      },
+      {
+        level: 'Dasar',
+        q: 'Sebuah panel surya seluas 2 m² memiliki efisiensi 20% dan menerima radiasi matahari tegak lurus 1.000 W/m². Berapa daya listrik yang dihasilkan (W)?',
+        ans: 400, tol: 5, unit: 'W',
+        sol: 'P = I · A · η · cos 0° = 1000 × 2 × 0,20 × 1 = 400 W.'
+      },
+      {
+        level: 'Menengah',
+        q: 'Jika sudut datang sinar matahari terhadap garis normal panel surya adalah 60° (cos 60° = 0,5) pada soal sebelumnya (daya puncak 400 W), berapa daya listrik keluarannya sekarang (W)?',
+        ans: 200, tol: 5, unit: 'W',
+        sol: 'P = P_maks × cos 60° = 400 × 0,5 = 200 W.'
+      },
+      {
+        level: 'Menengah',
+        q: 'Sebuah PLTA memiliki debit air 20 m³/s, ketinggian jatuh 50 m, dan efisiensi total 80%. Hitung daya listrik yang dihasilkan dalam megawatt (MW)! (ρ = 1.000 kg/m³, g = 10 m/s²)',
+        ans: 8, tol: 0.2, unit: 'MW',
+        sol: 'P = η ρ g Q h = 0,8 × 1000 × 10 × 20 × 50 = 8.000.000 W = 8 MW.'
+      },
+      {
+        level: 'Menengah',
+        q: 'Jika kecepatan angin yang memutar turbin PLTB naik menjadi 2 kali lipat semula, menjadi berapa kali lipat daya kinetik angin yang tersedia?',
+        ans: 8, tol: 0.1, unit: 'kali',
+        sol: 'P ∝ v³. Jika v′ = 2v, maka P′ = 2³ P = 8 kali semula.'
+      },
+      {
+        level: 'Menengah',
+        q: 'Sebuah rumah memakai 3 kWh listrik per hari dari PLTU batu bara (faktor emisi 0,8 kg CO₂/kWh). Berapakah emisi CO₂ dalam 30 hari (kg)?',
+        ans: 72, tol: 1, unit: 'kg',
+        sol: 'Energi = 3 × 30 = 90 kWh. Emisi = 90 × 0,8 = 72 kg CO₂.'
+      },
+      {
+        level: 'HOTS',
+        q: 'Turbin angin berjari-jari 10 m (A ≈ 314 m²) menerima angin 10 m/s (ρ = 1,2 kg/m³). Dengan koefisien daya Cp = 0,40, hitung daya listrik turbin dalam kilowatt (kW)!',
+        ans: 75.36, tol: 2, unit: 'kW',
+        sol: 'P = ½ ρ A v³ Cp = 0,5 × 1,2 × 314 × 1000 × 0,40 = 75.360 W ≈ 75,36 kW.'
+      },
+      {
+        level: 'HOTS',
+        q: 'Energi listrik 12 kWh per hari digantikan seluruhnya oleh panel surya. Jika 1 pohon dewasa menyerap ~20 kg CO₂/tahun dan faktor emisi jaringan 0,8 kg/kWh, berapa pohon setara untuk menyerap emisi 1 tahun (365 hari)?',
+        ans: 175.2, tol: 5, unit: 'pohon',
+        sol: 'Emisi/tahun = 12 × 365 × 0,8 = 3.504 kg. Setara pohon = 3.504 / 20 ≈ 175,2 pohon.'
+      },
+      {
+        level: 'HOTS',
+        q: 'Menurut batas Betz, berapakah persentase maksimum energi kinetik angin yang secara teoretis dapat diserap oleh turbin angin (%)?',
+        ans: 59.3, tol: 0.5, unit: '%',
+        sol: 'Batas Betz = 16/27 × 100% ≈ 59,26% ≈ 59,3%.'
+      }
+    ];
+
+    const QUIZ_QS = [
+      {
+        q: 'Berikut ini yang termasuk sumber energi terbarukan adalah...',
+        opts: ['Batu bara dan gas alam', 'Surya, angin, air, dan panas bumi', 'Minyak bumi dan LPG', 'Batu bara dan minyak mentah'],
+        ans: 1,
+        sol: 'Energi terbarukan dapat diperbarui secara alami dalam waktu singkat: surya, angin, air, biomassa, dan panas bumi.'
+      },
+      {
+        q: 'Alasan utama mengapa PLTU batu bara menghasilkan emisi karbon yang jauh lebih tinggi dibanding PLTA adalah...',
+        opts: ['PLTU menggunakan air laut', 'PLTU memiliki turbin lebih besar', 'Pembakaran batu bara melepaskan gas CO₂ ke atmosfer', 'PLTA tidak memerlukan generator'],
+        ans: 2,
+        sol: 'Pembakaran bahan bakar fosil (karbon) bereaksi dengan oksigen membentuk gas rumah kaca CO₂.'
+      },
+      {
+        q: 'Dalam hukum radiasi benda hitam, daya pancar radiasi termal suatu benda berbanding lurus dengan...',
+        opts: ['T⁴', 'T', 'T²', '1/T'],
+        ans: 0,
+        sol: 'Hukum Stefan-Boltzmann: P = e σ A T⁴.'
+      },
+      {
+        q: 'Gas yang paling besar kontribusinya dari aktivitas manusia terhadap penguatan efek rumah kaca adalah...',
+        opts: ['Oksigen (O₂)', 'Nitrogen (N₂)', 'Argon (Ar)', 'Karbon dioksida (CO₂)'],
+        ans: 3,
+        sol: 'Pembakaran fosil dan deforestasi meningkatkan konsentrasi CO₂ secara drastis.'
+      },
+      {
+        q: 'Apa yang terjadi pada albedo Bumi ketika lapisan es kutub mencair menjadi air laut gelap?',
+        opts: ['Albedo meningkat, Bumi mendingin', 'Albedo menurun, Bumi menyerap lebih banyak panas', 'Albedo tetap tidak berubah', 'Sinar matahari tidak lagi sampai ke Bumi'],
+        ans: 1,
+        sol: 'Es memantulkan cahaya (albedo tinggi ~0,8), sedangkan air laut gelap menyerap panas (albedo rendah ~0,06), memicu umpan balik positif.'
+      },
+      {
+        q: 'Proses konversi energi yang terjadi pada Pembangkit Listrik Tenaga Surya (PLTS) adalah...',
+        opts: ['Gerak → Listrik', 'Panas → Gerak → Listrik', 'Cahaya → Listrik (efek fotovoltaik)', 'Kimia → Listrik'],
+        ans: 2,
+        sol: 'Sel fotovoltaik mengubah energi foton cahaya matahari langsung menjadi energi listrik searah (DC).'
+      },
+      {
+        q: 'Pada PLTB, variabel yang paling besar pengaruhnya terhadap kenaikan daya listrik adalah...',
+        opts: ['Kecepatan angin (v³)', 'Massa jenis udara (ρ)', 'Warna menara turbin', 'Tinggi permukaan laut'],
+        ans: 0,
+        sol: 'Karena P = ½ ρ A v³ Cp, daya angin sebanding dengan pangkat tiga kecepatan angin.'
+      },
+      {
+        q: 'Efek rumah kaca sebenarnya diperlukan bagi kehidupan di Bumi karena...',
+        opts: ['Menghalangi seluruh sinar matahari', 'Menjaga suhu rata-rata Bumi tetap hangat (~15°C) agar air tetap cair', 'Menghasilkan gas oksigen secara otomatis', 'Mencegah terjadinya pasang surut laut'],
+        ans: 1,
+        sol: 'Tanpa efek rumah kaca alami, suhu rata-rata Bumi akan turun drastis hingga sekitar −18°C.'
+      },
+      {
+        q: 'Langkah paling efektif di tingkat rumah tangga untuk menekan konsumsi listrik harian adalah...',
+        opts: ['Membiarkan AC menyala saat ruangan kosong', 'Menggunakan lampu pijar di semua ruangan', 'Menyetrika satu baju setiap hari', 'Beralih ke lampu LED dan mematikan perangkat siaga'],
+        ans: 3,
+        sol: 'Lampu LED memiliki efisiensi jauh lebih tinggi daripada lampu pijar dan mengurangi beban energi harian.'
+      },
+      {
+        q: 'Manakah yang merupakan energi panas bumi (geothermal)?',
+        opts: ['Energi dari pergerakan angin di pantai', 'Energi gelombang pasang surut laut', 'Energi termal yang berasal dari panas internal kerak Bumi', 'Energi yang tersimpan dalam batu bara'],
+        ans: 2,
+        sol: 'Energi panas bumi memanfaatkan uap/air panas dari batuan panas di bawah permukaan Bumi.'
+      }
+    ];
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) { return fallback; }
+    }
+    function saveJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    let students = loadJSON(LS_STUDENTS, null);
+    if (!Array.isArray(students) || students.length === 0) {
+      students = JSON.parse(JSON.stringify(DEMO_STUDENTS));
+      saveJSON(LS_STUDENTS, students);
+    }
+    let session = loadJSON(LS_SESSION, null);
+    let currentModule = MODULES[0].id;
+    let activeRAF = null;
+    function stopAnim() { if (activeRAF !== null) { cancelAnimationFrame(activeRAF); activeRAF = null; } }
+
+    document.getElementById('s-kelas').innerHTML = CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
+
+    function applyScale(px) {
+      const val = [16, 18, 20].includes(Number(px)) ? Number(px) : 16;
+      document.documentElement.style.fontSize = val + 'px';
+      saveJSON(LS_SCALE, val);
+      document.querySelectorAll('.scale-btn').forEach(b => {
+        const active = Number(b.dataset.scale) === val;
+        b.className = `scale-btn px-2 py-1 rounded text-xs font-bold transition ${active ? 'bg-teal-700 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-200'}`;
+      });
+    }
+    applyScale(loadJSON(LS_SCALE, 16));
+    document.querySelectorAll('.scale-btn').forEach(b => b.addEventListener('click', () => applyScale(b.dataset.scale)));
+
+    const modalOv = document.getElementById('modal-overlay');
+    function openModal(title, html) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = html;
+      modalOv.classList.remove('hidden'); modalOv.classList.add('flex');
+    }
+    function closeModal() { modalOv.classList.add('hidden'); modalOv.classList.remove('flex'); }
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    modalOv.addEventListener('click', e => { if (e.target === modalOv) closeModal(); });
+
+    const tabSiswa = document.getElementById('tab-siswa');
+    const tabGuru = document.getElementById('tab-guru');
+    const formSiswa = document.getElementById('form-siswa');
+    const formGuru = document.getElementById('form-guru');
+    tabSiswa.addEventListener('click', () => {
+      tabSiswa.className = 'py-2 rounded-lg bg-white text-teal-700 shadow-sm transition';
+      tabGuru.className = 'py-2 rounded-lg text-slate-600 hover:text-slate-900 transition';
+      formSiswa.classList.remove('hidden'); formGuru.classList.add('hidden');
+    });
+    tabGuru.addEventListener('click', () => {
+      tabGuru.className = 'py-2 rounded-lg bg-white text-teal-700 shadow-sm transition';
+      tabSiswa.className = 'py-2 rounded-lg text-slate-600 hover:text-slate-900 transition';
+      formGuru.classList.remove('hidden'); formSiswa.classList.add('hidden');
+    });
+
+    function nowStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+    }
+
+    function getStudentRec() {
+      if (!session || session.role !== 'siswa') return null;
+      let s = students.find(x => x.nis === session.nis);
+      if (!s) {
+        s = { nis: session.nis, nama: session.nama, kelas: session.kelas, completed: [], practice: {}, quiz: null, lastActive: nowStr() };
+        students.push(s); saveJSON(LS_STUDENTS, students);
+      }
+      return s;
+    }
+    function markComplete(modId) {
+      const s = getStudentRec(); if (!s) return;
+      if (!s.completed.includes(modId)) s.completed.push(modId);
+      s.lastActive = nowStr(); saveJSON(LS_STUDENTS, students);
+      updateHeaderStats(); renderNav();
+    }
+
+    formSiswa.addEventListener('submit', e => {
+      e.preventDefault();
+      const nama = document.getElementById('s-nama').value.trim();
+      const kelas = document.getElementById('s-kelas').value;
+      const nis = document.getElementById('s-nis').value.trim();
+      if (!nama || !nis) return;
+      session = { role: 'siswa', nama, kelas, nis };
+      saveJSON(LS_SESSION, session); getStudentRec(); bootApp();
+    });
+    formGuru.addEventListener('submit', e => {
+      e.preventDefault();
+      const nama = document.getElementById('g-nama').value.trim() || 'Pak Khoir';
+      const kode = document.getElementById('g-kode').value.trim();
+      const errEl = document.getElementById('guru-err');
+      if (kode !== TEACHER_CODE) {
+        errEl.textContent = 'Kode akses salah. Gunakan GURU123 untuk mode demo.';
+        errEl.classList.remove('hidden'); return;
+      }
+      errEl.classList.add('hidden');
+      session = { role: 'guru', nama }; saveJSON(LS_SESSION, session); bootApp();
+    });
+    document.getElementById('btn-logout').addEventListener('click', () => {
+      stopAnim(); session = null; saveJSON(LS_SESSION, null);
+      document.getElementById('app-view').classList.add('hidden');
+      document.getElementById('login-view').classList.remove('hidden');
+    });
+
+    function updateHeaderStats() {
+      const badge = document.getElementById('user-badge');
+      const pill = document.getElementById('progress-pill');
+      if (session.role === 'guru') {
+        badge.textContent = `Guru • ${session.nama} (Mode Dashboard)`;
+        pill.textContent = `${students.length} Siswa Terdaftar`;
+      } else {
+        const s = getStudentRec();
+        badge.textContent = `${session.nama} • Kelas ${session.kelas} • NIS ${session.nis}`;
+        pill.textContent = `Progres ${s.completed.length}/${MODULES.length}`;
+      }
+    }
+
+    function renderNav() {
+      const navInner = document.querySelector('#module-nav > div');
+      if (session.role === 'guru') {
+        navInner.innerHTML = `<button type="button" id="nav-guru-dash" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white">Dashboard Guru</button>` +
+          MODULES.map(m => `<button type="button" data-mod="${m.id}" class="nav-mod px-3 py-1.5 rounded-lg text-xs font-semibold transition ${currentModule === m.id ? 'bg-teal-700 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-200'}">${m.label}</button>`).join('');
+        document.getElementById('nav-guru-dash').addEventListener('click', () => { stopAnim(); renderTeacherDashboard(); });
+      } else {
+        const s = getStudentRec();
+        navInner.innerHTML = MODULES.map(m => {
+          const done = s.completed.includes(m.id);
+          const act = currentModule === m.id;
+          return `<button type="button" data-mod="${m.id}" class="nav-mod px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 ${act ? 'bg-teal-700 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-200'}">
+            ${done ? `<span class="${act ? 'text-teal-200' : 'text-emerald-600'}">✓</span>` : ''}${m.label}
+          </button>`;
+        }).join('');
+      }
+      navInner.querySelectorAll('.nav-mod').forEach(btn => {
+        btn.addEventListener('click', () => { currentModule = btn.dataset.mod; renderNav(); renderModule(currentModule); });
+      });
+    }
+
+    // === ZERO-DEPENDENCY RIGHT-HANDED 3D ENGINE (ENHANCED REALISM) ===
+    function shadeHex(hex, amt) {
+      if (!hex || !hex.startsWith('#') || (hex.length !== 7)) return hex;
+      const n = parseInt(hex.slice(1), 16);
+      const r = Math.max(0, Math.min(255, ((n >> 16) & 255) + amt));
+      const g = Math.max(0, Math.min(255, ((n >> 8) & 255) + amt));
+      const b = Math.max(0, Math.min(255, (n & 255) + amt));
+      return `rgb(${r},${g},${b})`;
+    }
+
+    function create3DStage(canvas, opts = {}) {
+      const ctx = canvas.getContext('2d');
+      const state = {
+        rx: opts.rx ?? -0.32,
+        ry: opts.ry ?? 0.50,
+        zoom: opts.zoom ?? 1.0,
+        camDist: opts.camDist ?? 8.8,
+        fov: opts.fov ?? 540,
+        dragging: false, lx: 0, ly: 0
+      };
+      function project(x, y, z) {
+        const cy = Math.cos(state.ry), sy = Math.sin(state.ry);
+        const cx = Math.cos(state.rx), sx = Math.sin(state.rx);
+        const x1 = x * cy + z * sy;
+        const z1 = -x * sy + z * cy;
+        const y2 = y * cx - z1 * sx;
+        const z2 = y * sx + z1 * cx;
+        const d = Math.max(1.2, state.camDist - z2); // Right-handed (+z toward viewer)
+        const scale = (state.fov * state.zoom) / d;
+        return { x: canvas.width / 2 + x1 * scale, y: canvas.height / 2 - y2 * scale, s: scale, z: z2 };
+      }
+      function line3D(a, b, color, width = 2, dash = null) {
+        const pa = project(a[0], a[1], a[2]), pb = project(b[0], b[1], b[2]);
+        ctx.save(); if (dash) ctx.setLineDash(dash);
+        ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+        ctx.restore();
+      }
+      function arrow3D(a, b, color, width = 2.5, label = '') {
+        const pa = project(a[0], a[1], a[2]), pb = project(b[0], b[1], b[2]);
+        const dx = pb.x - pa.x, dy = pb.y - pa.y, len = Math.hypot(dx, dy);
+        if (len < 2) return;
+        ctx.save();
+        ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+        const ux = dx / len, uy = dy / len, hs = Math.min(12, Math.max(6, len * 0.24));
+        ctx.beginPath();
+        ctx.moveTo(pb.x, pb.y);
+        ctx.lineTo(pb.x - ux * hs - uy * hs * 0.48, pb.y - uy * hs + ux * hs * 0.48);
+        ctx.lineTo(pb.x - ux * hs + uy * hs * 0.48, pb.y - uy * hs - ux * hs * 0.48);
+        ctx.closePath(); ctx.fill();
+        if (label) {
+          ctx.font = 'bold 11px Inter, sans-serif';
+          ctx.fillStyle = 'rgba(2,6,23,0.75)';
+          const tx = pb.x + ux * 8 + 2, ty = pb.y + uy * 8 + 4;
+          const tw = ctx.measureText(label).width;
+          ctx.fillRect(tx - 3, ty - 11, tw + 6, 15);
+          ctx.fillStyle = color;
+          ctx.fillText(label, tx, ty);
+        }
+        ctx.restore();
+      }
+      function sphere3D(c, rWorld, baseColor, highlight = '#ffffff', alpha = 1) {
+        const p = project(c[0], c[1], c[2]);
+        const r = Math.max(2, rWorld * p.s);
+        const g = ctx.createRadialGradient(p.x - r * 0.34, p.y - r * 0.34, r * 0.08, p.x, p.y, r);
+        g.addColorStop(0, highlight); g.addColorStop(0.35, baseColor); g.addColorStop(1, '#020617');
+        ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        return p;
+      }
+      function quad3D(pts, fill, stroke = null, lw = 1.2) {
+        ctx.save(); ctx.beginPath();
+        pts.forEach((pt, i) => {
+          const p = project(pt[0], pt[1], pt[2]);
+          if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+        });
+        ctx.closePath();
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+        ctx.restore();
+      }
+      function solidBox3D(x0, x1, y0, y1, z0, z1, baseHex = '#14b8a6', stroke = 'rgba(255,255,255,0.22)', alpha = 0.92) {
+        const pts = [[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];
+        const faces = [
+          { idx: [0,1,2,3], shade: -36 }, // back
+          { idx: [4,5,6,7], shade: 8 },   // front
+          { idx: [0,3,7,4], shade: -22 }, // left
+          { idx: [1,2,6,5], shade: -10 }, // right
+          { idx: [0,1,5,4], shade: -46 }, // bottom
+          { idx: [3,2,6,7], shade: 36 }   // top (lit)
+        ];
+        faces.forEach(f => {
+          const zAvg = f.idx.reduce((a, k) => a + project(pts[k][0], pts[k][1], pts[k][2]).z, 0) / 4;
+          f.z = zAvg;
+        });
+        faces.sort((a, b) => a.z - b.z);
+        ctx.save(); ctx.globalAlpha = alpha;
+        faces.forEach(f => quad3D(f.idx.map(k => pts[k]), shadeHex(baseHex, f.shade), stroke, 0.9));
+        ctx.restore();
+      }
+      function box3D(x0, x1, y0, y1, z0, z1, stroke = 'rgba(148,163,184,0.45)', fillFace = null) {
+        const pts = [[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];
+        if (fillFace) [[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[0,3,7,4],[1,2,6,5]].forEach(idx => quad3D(idx.map(i => pts[i]), fillFace));
+        [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]].forEach(([a,b]) => line3D(pts[a], pts[b], stroke, 1.3));
+      }
+      function label3D(pos, text, color = '#f8fafc', size = 11, align = 'center') {
+        const p = project(pos[0], pos[1], pos[2]);
+        ctx.save();
+        ctx.font = `bold ${size}px Inter, sans-serif`;
+        ctx.textAlign = align;
+        ctx.fillStyle = 'rgba(2,6,23,0.68)';
+        const tw = ctx.measureText(text).width;
+        const bx = align === 'center' ? p.x - tw/2 - 4 : p.x - 4;
+        ctx.beginPath(); ctx.roundRect(bx, p.y - size, tw + 8, size + 5, 4); ctx.fill();
+        ctx.fillStyle = color; ctx.fillText(text, p.x, p.y);
+        ctx.restore();
+      }
+      function clearStudio(hudText = '', skyTop = '#064e3b', skyBot = '#020617') {
+        const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        bg.addColorStop(0, skyTop); bg.addColorStop(0.55, '#0f172a'); bg.addColorStop(1, skyBot);
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        // Subtle ambient floor grid
+        for (let i = -3; i <= 3; i++) {
+          line3D([i, -1.8, -3], [i, -1.8, 3], 'rgba(148,163,184,0.10)', 1);
+          line3D([-3, -1.8, i], [3, -1.8, i], 'rgba(148,163,184,0.10)', 1);
+        }
+        ctx.save();
+        ctx.fillStyle = 'rgba(15,23,42,0.78)';
+        ctx.strokeStyle = 'rgba(45,212,191,0.35)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.roundRect(12, 12, 236, 26, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#99f6e4'; ctx.font = '600 11px Inter, sans-serif';
+        ctx.fillText('3D • Seret untuk memutar sudut pandang', 22, 29);
+        if (hudText) {
+          ctx.font = '700 12px Inter, sans-serif';
+          const w = Math.max(150, ctx.measureText(hudText).width + 24);
+          ctx.fillStyle = 'rgba(15,23,42,0.85)';
+          ctx.beginPath(); ctx.roundRect(canvas.width - w - 12, 12, w, 28, 8); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#f8fafc'; ctx.fillText(hudText, canvas.width - w, 30);
+        }
+        ctx.restore();
+      }
+      canvas.style.cursor = 'grab';
+      canvas.addEventListener('pointerdown', e => { state.dragging = true; state.lx = e.clientX; state.ly = e.clientY; canvas.style.cursor = 'grabbing'; canvas.setPointerCapture(e.pointerId); });
+      canvas.addEventListener('pointermove', e => {
+        if (!state.dragging) return;
+        state.ry += (e.clientX - state.lx) * 0.0085;
+        state.rx = Math.max(-1.25, Math.min(1.25, state.rx + (e.clientY - state.ly) * 0.0085));
+        state.lx = e.clientX; state.ly = e.clientY;
+      });
+      canvas.addEventListener('pointerup', () => { state.dragging = false; canvas.style.cursor = 'grab'; });
+      canvas.addEventListener('pointercancel', () => { state.dragging = false; canvas.style.cursor = 'grab'; });
+      canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        state.zoom = Math.max(0.5, Math.min(2.8, state.zoom * (e.deltaY < 0 ? 1.08 : 0.92)));
+      }, { passive: false });
+      return { ctx, state, project, line3D, arrow3D, sphere3D, quad3D, solidBox3D, box3D, label3D, clearStudio };
+    }
+
+    function wireStageToolbar(panelEl, stageObj) {
+      const zLabel = panelEl.querySelector('.zoom-label');
+      const setZ = z => { stageObj.state.zoom = Math.max(0.5, Math.min(2.8, z)); if (zLabel) zLabel.textContent = Math.round(stageObj.state.zoom * 100) + '%'; };
+      stageObj.state._syncZoom = () => { if (zLabel) zLabel.textContent = Math.round(stageObj.state.zoom * 100) + '%'; };
+      panelEl.querySelector('.zoom-out')?.addEventListener('click', () => setZ(stageObj.state.zoom - 0.15));
+      panelEl.querySelector('.zoom-reset')?.addEventListener('click', () => { setZ(1.0); stageObj.state.rx = -0.32; stageObj.state.ry = 0.50; });
+      panelEl.querySelector('.zoom-in')?.addEventListener('click', () => setZ(stageObj.state.zoom + 0.15));
+      const fsBtn = panelEl.querySelector('.fs-toggle');
+      const toggleFS = () => {
+        const isFs = panelEl.classList.toggle('is-fs');
+        if (fsBtn) fsBtn.textContent = isFs ? '✕ Keluar' : '⛶ Fullscreen';
+        document.body.style.overflow = isFs ? 'hidden' : '';
+      };
+      fsBtn?.addEventListener('click', toggleFS);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && panelEl.classList.contains('is-fs')) toggleFS(); });
+    }
+
+    function stageCardHTML(controlsHTML, height = 430) {
+      return `
+        <section class="sim-fs-panel bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <div class="sim-controls-col lg:col-span-4 space-y-4">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+              <h3 class="font-extrabold text-slate-900 text-sm">Panel Kontrol Simulasi</h3>
+              <span class="px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 text-[10px] font-bold">LIVE 3D</span>
+            </div>
+            ${controlsHTML}
+          </div>
+          <div class="sim-stage-col lg:col-span-8 flex flex-col gap-2 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900 text-slate-200 px-3 py-1.5 rounded-xl text-xs">
+              <span class="font-semibold text-teal-300">Tampilan Studio 3D (Kanan-Tangan)</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" class="zoom-out px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 font-bold">−</button>
+                <button type="button" class="zoom-reset zoom-label px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 font-mono font-bold tabular-nums">100%</button>
+                <button type="button" class="zoom-in px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 font-bold">+</button>
+                <button type="button" class="fs-toggle ml-1 px-2.5 py-0.5 rounded bg-teal-700 hover:bg-teal-600 text-white font-bold">⛶ Fullscreen</button>
+              </div>
+            </div>
+            <div class="sim3d-wrap rounded-xl overflow-hidden bg-slate-950 border border-slate-800 shadow-inner">
+              <canvas width="820" height="${height}" class="w-full h-auto block touch-none"></canvas>
+            </div>
+          </div>
+        </section>`;
+    }
+
+    function conceptHeaderHTML(badge, title, subtitle, formulas, symbols, apps) {
+      return `
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-gradient-to-r from-teal-700 to-emerald-600 px-5 py-4 text-white flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-bold tracking-wide mb-1">${badge}</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold">${title}</h2>
+              <p class="text-teal-100 text-xs sm:text-sm mt-0.5">${subtitle}</p>
+            </div>
+            <button type="button" id="btn-mark-done" class="px-3.5 py-2 rounded-xl bg-white text-teal-800 hover:bg-teal-50 font-bold text-xs shadow-sm transition">Tandai Selesai ✓</button>
+          </div>
+          <div class="p-5 grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs sm:text-sm">
+            <div class="bg-teal-50 border border-teal-200 rounded-xl p-4 space-y-2">
+              <div class="font-extrabold text-teal-900 uppercase tracking-wider text-[11px]">Rumus Utama</div>
+              <div class="formula-box space-y-1.5 text-slate-900">${formulas}</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1.5">
+              <div class="font-extrabold text-slate-700 uppercase tracking-wider text-[11px]">Keterangan Simbol &amp; Satuan</div>
+              <ul class="space-y-1 text-slate-700 text-xs">${symbols.map(x => `<li>• ${x}</li>`).join('')}</ul>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-1.5">
+              <div class="font-extrabold text-emerald-900 uppercase tracking-wider text-[11px]">Penerapan Sehari-hari</div>
+              <ul class="space-y-1 text-emerald-950 text-xs">${apps.map(x => `<li>• ${x}</li>`).join('')}</ul>
+            </div>
+          </div>
+        </section>`;
+    }
+
+    const main = document.getElementById('main-content');
+    function bindMarkDone(id) {
+      const btn = document.getElementById('btn-mark-done'); if (!btn) return;
+      const s = getStudentRec();
+      if (s && s.completed.includes(id)) {
+        btn.textContent = 'Sudah Selesai ✓';
+        btn.className = 'px-3.5 py-2 rounded-xl bg-emerald-500 text-white font-bold text-xs shadow-sm';
+      }
+      btn.addEventListener('click', () => {
+        markComplete(id);
+        btn.textContent = 'Sudah Selesai ✓';
+        btn.className = 'px-3.5 py-2 rounded-xl bg-emerald-500 text-white font-bold text-xs shadow-sm';
+      });
+    }
+
+    function renderModule(id) {
+      stopAnim();
+      if (id === 'sumber') return modSumber();
+      if (id === 'efisiensi') return modEfisiensi();
+      if (id === 'plts') return modPLTS();
+      if (id === 'pltb') return modPLTB();
+      if (id === 'plta') return modPLTA();
+      if (id === 'grk') return modGRK();
+      if (id === 'dampak') return modDampak();
+      if (id === 'karbon') return modKarbon();
+      if (id === 'latihan') return modLatihan();
+      if (id === 'kuis') return modKuis();
+    }
+
+    // 1. Sumber Energi & Klasifikasi (3D Solid Shaded Columns + Smoke Puffs on Fossil)
+    function modSumber() {
+      const items = [
+        { k: 'Batu Bara',  co2: 820, renew: false, col: '#64748b' },
+        { k: 'Gas Alam',   co2: 490, renew: false, col: '#f59e0b' },
+        { k: 'Surya',      co2: 45,  renew: true,  col: '#eab308' },
+        { k: 'Panas Bumi', co2: 38,  renew: true,  col: '#ef4444' },
+        { k: 'PLTA',       co2: 24,  renew: true,  col: '#0ea5e9' },
+        { k: 'Angin',      co2: 12,  renew: true,  col: '#10b981' }
+      ];
+      main.innerHTML = conceptHeaderHTML(
+        'Modul 1 • Energi Terbarukan & Fosil',
+        'Sumber Energi & Intensitas Emisi',
+        'Membandingkan emisi siklus hidup (g CO₂/kWh) antara pembangkit fosil dan energi baru terbarukan (EBT).',
+        `<div class="text-sm font-bold text-teal-800">Emisi = Energi (kWh) × Faktor Emisi</div>`,
+        [
+          '<b>Fosil</b> = cadangan terbatas & melepas karbon purba',
+          '<b>EBT</b> = terbarukan secara alami & rendah emisi CO₂',
+          '<b>Satuan</b> = g CO₂e per kWh listrik yang dibangkitkan'
+        ],
+        [
+          'Transisi bauran energi nasional menuju Net Zero Emission',
+          'Pemilihan sumber energi lokal sesuai potensi geografis'
+        ]
+      ) + stageCardHTML(`
+        <div class="space-y-3 text-xs">
+          <div class="font-bold text-slate-700">Filter Tampilan</div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-f="all" class="sb-f py-1.5 rounded-lg bg-teal-700 text-white font-bold">Semua</button>
+            <button type="button" data-f="renew" class="sb-f py-1.5 rounded-lg bg-slate-100 text-slate-700 font-bold">EBT</button>
+            <button type="button" data-f="fossil" class="sb-f py-1.5 rounded-lg bg-slate-100 text-slate-700 font-bold">Fosil</button>
+          </div>
+          <div class="space-y-1.5 pt-1">
+            ${items.map(x => `<div class="flex justify-between p-2 rounded-lg bg-slate-50 border border-slate-200"><span class="font-bold flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full" style="background:${x.col}"></span>${x.k}</span><span class="tabular-nums font-mono">${x.co2} g/kWh</span></div>`).join('')}
+          </div>
+        </div>
+      `);
+      bindMarkDone('sumber');
+      let filt = 'all';
+      main.querySelectorAll('.sb-f').forEach(b => b.addEventListener('click', () => {
+        filt = b.dataset.f;
+        main.querySelectorAll('.sb-f').forEach(x => x.className = `sb-f py-1.5 rounded-lg font-bold ${x.dataset.f===filt?'bg-teal-700 text-white':'bg-slate-100 text-slate-700'}`);
+      }));
+
+      const canvas = main.querySelector('.sim3d-wrap canvas');
+      const stage = create3DStage(canvas, { rx: -0.34, ry: 0.38, camDist: 9.4 });
+      wireStageToolbar(main.querySelector('.sim-fs-panel'), stage);
+
+      function tick(now) {
+        const list = items.filter(x => filt==='all' || (filt==='renew'?x.renew:!x.renew));
+        stage.clearStudio('Emisi Siklus Hidup (g CO₂/kWh)', '#0f2942', '#020617');
+        // Pedestal floor plate
+        stage.solidBox3D(-3.1, 3.1, -1.78, -1.62, -1.0, 1.0, '#1e293b', 'rgba(148,163,184,0.2)', 0.95);
+        // Reference horizontal height lines (200, 400, 600, 800 g/kWh)
+        for (const val of [200, 400, 600, 800]) {
+          const y = -1.62 + (val / 850) * 3.15;
+          stage.line3D([-2.9, y, -0.75], [2.9, y, -0.75], 'rgba(148,163,184,0.2)', 1, [4,4]);
+          stage.label3D([-3.1, y + 0.05, -0.75], `${val}`, '#94a3b8', 9, 'right');
+        }
+        list.forEach((it, i) => {
+          const x = -((list.length - 1) * 0.95) / 2 + i * 0.95;
+          const h = Math.max(0.18, (it.co2 / 850) * 3.15);
+          // Cast floor shadow
+          stage.quad3D([[x-0.32,-1.61,-0.32],[x+0.36,-1.61,-0.32],[x+0.36,-1.61,0.38],[x-0.32,-1.61,0.38]], 'rgba(0,0,0,0.38)');
+          stage.solidBox3D(x - 0.30, x + 0.30, -1.62, -1.62 + h, -0.30, 0.30, it.col);
+          // Animated rising CO2 smoke puffs for fossil fuels
+          if (!it.renew) {
+            for (let p = 0; p < 4; p++) {
+              const t = ((now * 0.0007 + p * 0.25 + i * 0.13) % 1);
+              stage.sphere3D([x + Math.sin(t * 5 + p) * 0.12, -1.55 + h + t * 0.85, Math.cos(t * 4) * 0.08], 0.09 + t * 0.11, '#94a3b8', '#cbd5e1', (1 - t) * 0.45);
+            }
+          }
+          stage.label3D([x, -1.35 + h, 0.05], `${it.co2}`, it.renew ? '#6ee7b7' : '#fda4af', 11);
+          stage.label3D([x, -1.92, 0.55], it.k, '#e2e8f0', 10);
+        });
+        stage.state._syncZoom?.();
+        activeRAF = requestAnimationFrame(tick);
+      }
+      activeRAF = requestAnimationFrame(tick);
+    }
+
+    // 2. Efisiensi & Konversi (Animated 3D Energy Particle Flow / Sankey)
+    function modEfisiensi() {
+      const devices = [
+        { k: 'Lampu Pijar', eta: 5 },
+        { k: 'PLTU Batu Bara', eta: 35 },
+        { k: 'Lampu LED', eta: 40 },
+        { k: 'Panel Surya', eta: 21 },
+        { k: 'Turbin Gas (CCGT)', eta: 55 },
+        { k: 'PLTA', eta: 85 },
+        { k: 'Motor Listrik', eta: 90 }
+      ];
+      main.innerHTML = conceptHeaderHTML(
+        'Modul 2 • Kekekalan & Rugi Energi',
+        'Efisiensi & Konversi Energi (η)',
+        'Energi tidak dapat diciptakan atau dimusnahkan, namun sebagian selalu terbuang menjadi kalor saat dikonversi.',
+        `<div class="text-lg font-extrabold text-teal-800">η = (E_out / E_in) × 100%</div>
+         <div class="text-xs text-slate-700">E_rugi = E_in − E_out</div>`,
+        [
+          '<b>η</b> = efisiensi konversi energi (%)',
+          '<b>E_in</b> = energi masukan total (J atau kWh)',
+          '<b>E_out</b> = energi keluaran berguna (J atau kWh)'
+        ],
+        [
+          'Pemilihan lampu LED & motor listrik hemat energi',
+          'Analisis rugi-rugi transmisi listrik & pembangkit termal'
+        ]
+      ) + stageCardHTML(`
+        <div class="space-y-3 text-xs">
+          <div><label class="font-bold block mb-1">Perangkat / Pembangkit</label>
+            <select id="ef-dev" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">${devices.map((d,i)=>`<option value="${i}" ${i===2?'selected':''}>${d.k} (${d.eta}%)</option>`).join('')}</select></div>
+          <div><div class="flex justify-between font-bold mb-1"><span>Daya Masuk (W)</span><span id="ef-in-v" class="tabular-nums text-teal-700">100 W</span></div>
+            <input id="ef-in" type="range" min="10" max="500" step="10" value="100" class="w-full accent-teal-700" /></div>
+          <div class="bg-teal-50 border border-teal-200 rounded-xl p-3 space-y-1">
+            <div>Daya Berguna (P_out): <strong id="ef-out" class="text-emerald-700 tabular-nums">40 W</strong></div>
+            <div>Daya Rugi/Kalor: <strong id="ef-loss" class="text-rose-700 tabular-nums">60 W</strong></div>
+          </div>
+        </div>
+      `);
+      bindMarkDone('efisiensi');
+      const canvas = main.querySelector('.sim3d-wrap canvas');
+      const stage = create3DStage(canvas, { rx: -0.22, ry: 0.20, camDist: 8.8 });
+      wireStageToolbar(main.querySelector('.sim-fs-panel'), stage);
+
+      function tick(now) {
+        const d = devices[Number(document.getElementById('ef-dev').value)];
+        const pin = Number(document.getElementById('ef-in').value);
+        const pout = pin * d.eta / 100, loss = pin - pout;
+        document.getElementById('ef-in-v').textContent = `${pin} W`;
+        document.getElementById('ef-out').textContent = `${pout.toFixed(1)} W (${d.eta}%)`;
+        document.getElementById('ef-loss').textContent = `${loss.toFixed(1)} W (${100-d.eta}%)`;
+
+        stage.clearStudio(`${d.k} • η = ${d.eta}%`, '#0b1d33', '#020617');
+        // Input generator chamber
+        stage.solidBox3D(-2.6, -1.2, -0.95, 0.95, -0.45, 0.45, '#0284c7');
+        stage.label3D([-1.9, 1.25, 0], `Input: ${pin} W`, '#7dd3fc', 11);
+        // Central converter core
+        stage.solidBox3D(-0.45, 0.45, -0.8, 0.8, -0.5, 0.5, '#475569');
+        stage.label3D([0, 1.1, 0], d.k, '#f8fafc', 11);
+
+        const hTotal = 1.9;
+        const hUse = Math.max(0.14, hTotal * (d.eta / 100));
+        const hLoss = Math.max(0.14, hTotal * ((100 - d.eta) / 100));
+        // Useful output tank (top right)
+        stage.solidBox3D(1.3, 2.7, 0.15, 0.15 + hUse * 0.72, -0.42, 0.42, '#10b981');
+        stage.label3D([2.0, 0.4 + hUse * 0.72, 0], `Berguna ${d.eta}%`, '#6ee7b7', 11);
+        // Waste heat chamber (bottom right)
+        stage.solidBox3D(1.3, 2.7, -0.2 - hLoss * 0.72, -0.2, -0.42, 0.42, '#e11d48');
+        stage.label3D([2.0, -0.5 - hLoss * 0.72, 0], `Rugi Kalor ${100-d.eta}%`, '#fda4af', 11);
+
+        // Animated energy photons flowing from input -> core -> split
+        const nIn = 10;
+        for (let i = 0; i < nIn; i++) {
+          const t = (now * 0.001 + i / nIn) % 1;
+          stage.sphere3D([-1.2 + t * 0.75, Math.sin(t * 6 + i) * 0.25, 0], 0.065, '#38bdf8', '#e0f2fe');
+        }
+        const nUse = Math.max(1, Math.round(12 * (d.eta / 100)));
+        for (let i = 0; i < nUse; i++) {
+          const t = (now * 0.0011 + i / nUse) % 1;
+          stage.sphere3D([0.45 + t * 0.85, t * (0.2 + hUse * 0.35), 0], 0.065, '#34d399', '#d1fae5');
+        }
+        const nLoss = Math.max(1, Math.round(12 * ((100 - d.eta) / 100)));
+        for (let i = 0; i < nLoss; i++) {
+          const t = (now * 0.0011 + i / nLoss) % 1;
+          stage.sphere3D([0.45 + t * 0.85, -t * (0.2 + hLoss * 0.35), 0], 0.065, '#fb7185', '#ffe4e6');
+        }
+        // Dissipating heat waves rising from waste chamber
+        for (let i = 0; i < 4; i++) {
+          const t = (now * 0.0008 + i * 0.25) % 1;
+          stage.sphere3D([1.6 + i * 0.28, -0.2 + t * 0.65, 0.2], 0.06 + t * 0.05, '#f43f5e', '#fecdd3', (1 - t) * 0.5);
+        }
+        stage.state._syncZoom?.();
+        activeRAF = requestAnimationFrame(tick);
+      }
+      activeRAF = requestAnimationFrame(tick);
+    }
+
+    // 3. PLTS (Realistic Photovoltaic Array with Cell Grid, Aluminum Frame & Photon Glint)
+    function modPLTS() {
+      main.innerHTML = conceptHeaderHTML(
+        'Modul 3 • Energi Surya',
+        'Panel Surya (PLTS) & Sudut Datang',
+        'Daya keluaran panel surya bergantung pada intensitas cahaya, luas panel, efisiensi sel, dan kosinus sudut datang matahari.',
+        `<div class="text-lg font-extrabold text-teal-800">P = I · A · η · cos θ</div>`,
+        [
+          '<b>I</b> = iradiasi matahari (W/m², maks ~1.000 W/m²)',
+          '<b>A</b> = luas permukaan panel (m²)',
+          '<b>θ</b> = sudut antara sinar matahari dan garis normal panel'
+        ],
+        [
+          'PLTS atap rumah tangga & penerangan jalan tenaga surya',
+          'Satelit dan wahana antariksa dengan pelacak matahari'
+        ]
+      ) + stageCardHTML(`
+        <div class="space-y-3 text-xs">
+          <div><div class="flex justify-between font-bold mb-1"><span>Kemiringan Panel</span><span id="ps-p-v" class="tabular-nums text-teal-700">20°</span></div>
+            <input id="ps-p" type="range" min="-60" max="60" step="5" value="20" class="w-full accent-teal-700" /></div>
+          <div><div class="flex justify-between font-bold mb-1"><span>Posisi Matahari</span><span id="ps-s-v" class="tabular-nums text-amber-600">0° (Tengah)</span></div>
+            <input id="ps-s" type="range" min="-75" max="75" step="5" value="0" class="w-full accent-amber-500" /></div>
+          <div><div class="flex justify-between font-bold mb-1"><span>Luas Panel (m²)</span><span id="ps-a-v" class="tabular-nums">4 m²</span></div>
+            <input id="ps-a" type="range" min="1" max="10" step="1" value="4" class="w-full accent-teal-700" /></div>
+          <div class="bg-teal-50 border border-teal-200 rounded-xl p-3 space-y-1">
+            <div>Sudut Normal (θ): <strong id="ps-th" class="tabular-nums">20°</strong></div>
+            <div>Daya Keluaran (η=20%): <strong id="ps-out" class="text-emerald-700 tabular-nums">751 W</strong></div>
+          </div>
+          <p class="text-[11px] text-slate-500">Arahkan panel agar garis normal hijau (n̂) sejajar dengan sinar matahari untuk mencapai daya puncak (θ = 0°).</p>
+        </div>
+      `);
+      bindMarkDone('plts');
+      const canvas = main.querySelector('.sim3d-wrap canvas');
+      const stage = create3DStage(canvas, { rx: -0.28, ry: 0.36, camDist: 8.8 });
+      wireStageToolbar(main.querySelector('.sim-fs-panel'), stage);
+
+      function tick(now) {
+        const tilt = Number(document.getElementById('ps-p').value);
+        const sunAng = Number(document.getElementById('ps-s').value);
+        const area = Number(document.getElementById('ps-a').value);
+        const diff = Math.abs(sunAng - tilt);
+        const cosT = Math.max(0, Math.cos(diff * Math.PI / 180));
+        const P = 1000 * area * 0.20 * cosT;
+        document.getElementById('ps-p-v').textContent = `${tilt}°`;
+        document.getElementById('ps-s-v').textContent = `${sunAng}°`;
+        document.getElementById('ps-a-v').textContent = `${area} m²`;
+        document.getElementById('ps-th').textContent = `${diff}°`;
+        document.getElementById('ps-out').textContent = `${Math.round(P)} W`;
+
+        // Dynamic sky color based on sun angle
+        const sky = Math.abs(sunAng) > 55 ? '#1e293b' : '#0c4a6e';
+        stage.clearStudio(`P = ${Math.round(P)} W (cos θ = ${cosT.toFixed(2)})`, sky, '#020617');
+        // Concrete pedestal & ground slab
+        stage.solidBox3D(-2.6, 2.6, -1.85, -1.70, -1.5, 1.5, '#14532d', 'rgba(255,255,255,0.08)');
+        stage.solidBox3D(-0.45, 0.45, -1.70, -1.42, -0.45, 0.45, '#64748b');
+        // Steel dual support post
+        stage.line3D([0,-1.42,0], [0,-0.45,0], '#cbd5e1', 12);
+        stage.sphere3D([0,-0.45,0], 0.14, '#94a3b8');
+
+        // Tilted photovoltaic panel geometry
+        const r = tilt * Math.PI / 180, hw = 1.65, hd = 1.05;
+        const c = Math.cos(r), s = Math.sin(r);
+        const toW = (lx, ly, lz) => [lx * c - ly * s, -0.42 + lx * s + ly * c, lz];
+        // Aluminum frame underside
+        stage.quad3D([toW(-hw,-0.08,-hd), toW(hw,-0.08,-hd), toW(hw,-0.08,hd), toW(-hw,-0.08,hd)], '#475569', '#94a3b8', 2);
+        // Dark silicon base face
+        const blueGlow = Math.round(58 + cosT * 95);
+        stage.quad3D([toW(-hw,0,-hd), toW(hw,0,-hd), toW(hw,0,hd), toW(-hw,0,hd)], `rgb(12, 42, ${blueGlow})`, '#e2e8f0', 3.2);
+        // 6x4 individual PV cells with silver busbars
+        for (let ix = 0; ix < 6; ix++) {
+          const x = -hw + (ix / 6) * (2 * hw);
+          if (ix > 0) stage.line3D(toW(x, 0.01, -hd), toW(x, 0.01, hd), 'rgba(226,232,240,0.65)', 1.2);
+        }
+        for (let iz = 0; iz < 4; iz++) {
+          const z = -hd + (iz / 4) * (2 * hd);
+          if (iz > 0) stage.line3D(toW(-hw, 0.01, z), toW(hw, 0.01, z), 'rgba(226,232,240,0.65)', 1.2);
+        }
+        // Subtle specular sheen when well aligned
+        if (cosT > 0.65) {
+          stage.quad3D([toW(-hw*0.5,0.02,-hd*0.8), toW(hw*0.1,0.02,-hd*0.8), toW(-hw*0.1,0.02,hd*0.8), toW(-hw*0.7,0.02,hd*0.8)], `rgba(255,255,255,${(cosT-0.65)*0.45})`);
+        }
+        // Surface normal arrow
+        stage.arrow3D(toW(0,0,0), toW(0,1.25,0), '#22c55e', 2.4, 'n̂');
+
+        // Sun & animated corona + photon stream
+        const sr = sunAng * Math.PI / 180;
+        const sx = Math.sin(sr) * 2.95, sy = -0.35 + Math.cos(sr) * 2.8;
+        const pSun = stage.project(sx, sy, 0);
+        const corona = stage.ctx.createRadialGradient(pSun.x, pSun.y, 6, pSun.x, pSun.y, 58);
+        corona.addColorStop(0, 'rgba(254,240,138,0.95)');
+        corona.addColorStop(0.4, 'rgba(250,204,21,0.35)');
+        corona.addColorStop(1, 'rgba(250,204,21,0)');
+        stage.ctx.save(); stage.ctx.fillStyle = corona;
+        stage.ctx.beginPath(); stage.ctx.arc(pSun.x, pSun.y, 58, 0, Math.PI * 2); stage.ctx.fill(); stage.ctx.restore();
+        stage.sphere3D([sx, sy, 0], 0.30, '#f59e0b', '#fef9c3');
+
+        for (let k = -1; k <= 1; k++) {
+          const tx = k * 0.55;
+          const hit = toW(tx, 0.02, k * 0.25);
+          const srcPt = [sx + tx * 0.5, sy, k * 0.25];
+          stage.line3D(srcPt, hit, 'rgba(250,204,21,0.35)', 1.5, [6,6]);
+          const t = (now * 0.0012 + (k + 1) * 0.33) % 1;
+          stage.sphere3D([srcPt[0] + (hit[0]-srcPt[0])*t, srcPt[1] + (hit[1]-srcPt[1])*t, hit[2]], 0.06, '#facc15', '#fef9c3');
+        }
+        stage.state._syncZoom?.();
+        activeRAF = requestAnimationFrame(tick);
+      }
+      activeRAF = requestAnimationFrame(tick);
+    }
+
+    // 4. PLTB (Realistic Tapered Tower, Nacelle, 3 Tapered Airfoil Blades & Wind Streamlines)
+    function modPLTB() {
+      main.innerHTML = conceptHeaderHTML(
+        'Modul 4 • Energi Angin',
+        'Turbin Angin (PLTB) & Hukum Betz',
+        'Daya angin tumbuh sebanding pangkat tiga kecepatan angin (v³) dan luas sapuan baling-baling.',
+        `<div class="text-lg font-extrabold text-teal-800">P = ½ · ρ · πR² · v³ · Cₚ</div>
+         <div class="text-xs text-slate-700">Batas Betz: Cₚ maksimum = 16/27 ≈ 59,3%</div>`,
+        [
+          '<b>ρ</b> = massa jenis udara (1,225 kg/m³)',
+          '<b>R</b> = panjang bilah turbin (m)',
+          '<b>v</b> = kecepatan angin (m/s)'
+        ],
+        [
+          'PLTB Sidrap & Tolo di Sulawesi Selatan',
+          'Turbin angin lepas pantai (offshore wind farm)'
+        ]
+      ) + stageCardHTML(`
+        <div class="space-y-3 text-xs">
+          <div><div class="flex justify-between font-bold mb-1"><span>Kecepatan Angin (v)</span><span id="tb-v-l" class="tabular-nums text-teal-700">10 m/s</span></div>
+            <input id="tb-v" type="range" min="2" max="18" step="1" value="10" class="w-full accent-teal-700" /></div>
+          <div><div class="flex justify-between font-bold mb-1"><span>Panjang Bilah (R)</span><span id="tb-r-l" class="tabular-nums text-teal-700">15 m</span></div>
+            <input id="tb-r" type="range" min="5" max="30" step="1" value="15" class="w-full accent-teal-700" /></div>
+          <div class="bg-teal-50 border border-teal-200 rounded-xl p-3 space-y-1">
+            <div>Luas Sapuan (A): <strong id="tb-a" class="tabular-nums">707 m²</strong></div>
+            <div>Daya Listrik (Cₚ=0,40): <strong id="tb-p" class="text-emerald-700 tabular-nums">173 kW</strong></div>
+          </div>
+        </div>
+      `);
+      bindMarkDone('pltb');
+      const canvas = main.querySelector('.sim3d-wrap canvas');
+      const stage = create3DStage(canvas, { rx: -0.18, ry: 0.52, camDist: 9.0 });
+      wireStageToolbar(main.querySelector('.sim-fs-panel'), stage);
+      let ang = 0, last = performance.now();
+
+      function tick(now) {
+        const dt = Math.min(0.04, (now - last) / 1000); last = now;
+        const v = Number(document.getElementById('tb-v').value);
+        const R = Number(document.getElementById('tb-r').value);
+        const A = Math.PI * R * R;
+        const P = 0.5 * 1.225 * A * v * v * v * 0.40;
+        document.getElementById('tb-v-l').textContent = `${v} m/s`;
+        document.getElementById('tb-r-l').textContent = `${R} m`;
+        document.getElementById('tb-a').textContent = `${Math.round(A)} m²`;
+        document.getElementById('tb-p').textContent = P >= 1e6 ? `${(P/1e6).toFixed(2)} MW` : `${(P/1e3).toFixed(0)} kW`;
+
+        ang += dt * (v * 0.32);
+        stage.clearStudio(`v=${v} m/s • P=${P>=1e6?(P/1e6).toFixed(2)+' MW':(P/1e3).toFixed(0)+' kW'}`, '#0c4a6e', '#020617');
+        // Green hillside base
+        stage.solidBox3D(-2.8, 2.8, -1.9, -1.72, -1.8, 1.8, '#166534', 'rgba(255,255,255,0.06)');
+        // Concrete foundation pad
+        stage.solidBox3D(-0.4, 0.4, -1.72, -1.56, -0.4, 0.4, '#64748b');
+        // Tapered white steel tower
+        stage.quad3D([[-0.22,-1.56,0.08],[0.22,-1.56,0.08],[0.09,0.58,0.04],[-0.09,0.58,0.04]], '#e2e8f0', '#94a3b8', 1.2);
+        stage.quad3D([[-0.22,-1.56,-0.08],[0.22,-1.56,-0.08],[0.09,0.58,-0.04],[-0.09,0.58,-0.04]], '#cbd5e1', '#64748b', 1);
+        // Nacelle generator housing
+        stage.solidBox3D(-0.18, 0.18, 0.46, 0.78, -0.42, 0.25, '#f8fafc', '#94a3b8');
+        // Rotor swept disk hint
+        const blen = 0.85 + (R / 30) * 1.45;
+        const ptsDisk = [];
+        for (let i = 0; i <= 32; i++) {
+          const a = (i / 32) * Math.PI * 2;
+          ptsDisk.push([Math.cos(a) * blen, 0.62 + Math.sin(a) * blen, 0.28]);
+        }
+        for (let i = 0; i < 32; i++) stage.line3D(ptsDisk[i], ptsDisk[i+1], 'rgba(56,189,248,0.18)', 1, [4,4]);
+
+        // 3 realistic tapered airfoil blades
+        for (let i = 0; i < 3; i++) {
+          const a = ang + (i * Math.PI * 2) / 3;
+          const ca = Math.cos(a), sa = Math.sin(a);
+          const nx = -sa, ny = ca;
+          const p0 = [ca * 0.12 + nx * 0.08, 0.62 + sa * 0.12 + ny * 0.08, 0.30];
+          const p1 = [ca * 0.12 - nx * 0.08, 0.62 + sa * 0.12 - ny * 0.08, 0.30];
+          const p2 = [ca * (blen * 0.35) + nx * 0.13, 0.62 + sa * (blen * 0.35) + ny * 0.13, 0.29];
+          const p3 = [ca * (blen * 0.35) - nx * 0.05, 0.62 + sa * (blen * 0.35) - ny * 0.05, 0.29];
+          const tip = [ca * blen, 0.62 + sa * blen, 0.28];
+          stage.quad3D([p0, p2, tip, p3, p1], '#f8fafc', '#94a3b8', 1.2);
+          // Red aviation tip stripe
+          const s0 = [ca * (blen * 0.86) + nx * 0.035, 0.62 + sa * (blen * 0.86) + ny * 0.035, 0.29];
+          const s1 = [ca * (blen * 0.86) - nx * 0.025, 0.62 + sa * (blen * 0.86) - ny * 0.025, 0.29];
+          stage.quad3D([s0, tip, s1], '#ef4444');
+        }
+        // Aerodynamic spinner nose cone
+        stage.sphere3D([0, 0.62, 0.35], 0.18, '#e2e8f0', '#ffffff');
+
+        // Animated wind streamlines moving along +Z toward rotor
+        for (let k = 0; k < 5; k++) {
+          const z = -2.2 + ((now * 0.0012 * (0.4 + v/8) + k * 0.4) % 4.2);
+          const wx = Math.sin(k * 2.1) * 1.3;
+          const wy = 0.2 + Math.cos(k * 1.7) * 0.9;
+          stage.arrow3D([wx, wy, z - 0.5], [wx, wy, z + 0.3], 'rgba(125,211,252,0.55)', 1.8);
+        }
+        stage.state._syncZoom?.();
+        activeRAF = requestAnimationFrame(tick);
+      }
+      activeRAF = requestAnimationFrame(tick);
+    }
+
+    // 5. PLTA (Cutaway Dam, Animated Reservoir Waves, Penstock Flow & Rotating Runner Wheel)
+    function modPLTA() {
+      main.innerHTML = conceptHeaderHTML(
+        'Modul 5 • Energi Air & Geotermal',
+        'PLTA & Energi Panas Bumi',
+        'Energi potensial air yang jatuh dari ketinggian h memutar turbin air untuk menghasilkan listrik stabil.',
+        `<div class="text-lg font-extrabold text-teal-800">P = η · ρ · g · Q · h</div>`,
+        [
+          '<b>Q</b> = debit aliran air (m³/s)',
+          '<b>h</b> = tinggi jatuh efektif / head (m)',
+          '<b>ρ</b> = 1.000 kg/m³ • <b>g</b> = 10 m/s²'
+        ],
+        [
+          'PLTA Cirata, Saguling, dan Sigura-gura di Indonesia',
+          'PLTP Kamojang & Sarulla (panas bumi)'
+        ]
+      ) + stageCardHTML(`
+        <div class="space-y-3 text-xs">
+          <div><div class="flex justify-between font-bold mb-1"><span>Tinggi Jatuh (h)</span><span id="hd-h-l" class="tabular-nums text-teal-700">50 m</span></div>
+            <input id="hd-h" type="range" min="10" max="120" step="5" value="50" class="w-full accent-teal-700" /></div>
+          <div><div class="flex justify-between font-bold mb-1"><span>Debit Air (Q)</span><span id="hd-q-l" class="tabular-nums text-sky-700">20 m³/s</span></div>
+            <input id="hd-q" type="range" min="5" max="60" step="5" value="20" class="w-full accent-sky-600" /></div>
+          <div class="bg-teal-50 border border-teal-200 rounded-xl p-3 space-y-1">
+            <div>Daya Listrik (η=80%): <strong id="hd-p" class="text-emerald-700 tabular-nums">8,00 MW</strong></div>
+            <div>Rumah Terlayani (~1 kW/rmh): <strong id="hd-rm" class="tabular-nums">8.000</strong></div>
+          </div>
+        </div>
+      `);
+      bindMarkDone('plta');
+      const canvas = main.querySelector('.sim3d-wrap canvas');
+      const stage = create3DStage(canvas, { rx: -0.22, ry: 0.28, camDist: 9.0 });
+      wireStageToolbar(main.querySelector('.sim-fs-panel'), stage);
+      let ang = 0, last = performance.now();
+
+      function tick(now) {
+        const dt = Math.min(0.04, (now - last) / 1000); last = now;
+        const h = Number(document.getElementById('hd-h').value);
+        const Q = Number(document.getElementById('hd-q').value);
+        const P = 0.8 * 1000 * 10 * Q * h / 1e6; // MW
+        document.getElementById('hd-h-l').textContent = `${h} m`;
+        document.getElementById('hd-q-l').textContent = `${Q} m³/s`;
+        document.getElementById('hd-p').textContent = `${P.toFixed(2).replace('.',',')} MW`;
+        document.getElementById('hd-rm').textContent = Math.round(P * 1000).toLocaleString('id-ID');
+
+        ang += dt * (1.2 + P * 0.28);
+        const topY = -1.1 + (h / 120) * 2.55;
+        stage.clearStudio(`P = ${P.toFixed(2)} MW • Q = ${Q} m³/s`, '#0f2942', '#020617');
+        // Reservoir water volume
+        const wave = Math.sin(now * 0.003) * 0.05;
+        stage.solidBox3D(-2.9, -0.85, -1.75, topY + wave, -1.0, 1.0, '#0284c7', 'rgba(125,211,252,0.28)', 0.82);
+        // Sloped concrete dam wall
+        stage.quad3D([[-0.85,-1.75,1.05],[-0.35,-1.75,1.05],[-0.62,topY+0.25,1.05],[-0.88,topY+0.25,1.05]], '#64748b', '#94a3b8', 1.4);
+        stage.quad3D([[-0.85,-1.75,-1.05],[-0.35,-1.75,-1.05],[-0.62,topY+0.25,-1.05],[-0.88,topY+0.25,-1.05]], '#475569', '#64748b', 1);
+        stage.solidBox3D(-0.88, -0.58, topY + 0.12, topY + 0.28, -1.05, 1.05, '#94a3b8');
+        // Penstock steel pipe
+        const pIn = [-0.75, topY - 0.18, 0], pOut = [0.85, -1.05, 0];
+        stage.line3D(pIn, pOut, '#475569', Math.max(8, 7 + Q/6));
+        stage.line3D(pIn, pOut, '#0ea5e9', Math.max(5, 4 + Q/7));
+        // Animated water droplets rushing down penstock
+        const dropCount = Math.max(5, Math.round(Q / 5));
+        for (let i = 0; i < dropCount; i++) {
+          const t = (now * 0.0014 + i / dropCount) % 1;
+          stage.sphere3D([pIn[0]+(pOut[0]-pIn[0])*t, pIn[1]+(pOut[1]-pIn[1])*t, 0.12], 0.08, '#7dd3fc', '#e0f2fe');
+        }
+        // Tailrace river
+        stage.solidBox3D(0.8, 2.9, -1.75, -1.42, -0.9, 0.9, '#0369a1', 'rgba(125,211,252,0.2)', 0.78);
+        // Powerhouse frame + glowing output bulb
+        stage.box3D(0.75, 2.05, -1.42, 0.05, -0.7, 0.7, 'rgba(203,213,225,0.45)', 'rgba(15,23,42,0.35)');
+        const glow = Math.min(1, P / 25);
+        stage.sphere3D([1.4, 0.35, 0], 0.22, '#facc15', '#fef9c3', 0.25 + glow * 0.75);
+        stage.label3D([1.4, 0.72, 0], `${P.toFixed(1)} MW`, '#fde68a', 11);
+        // Rotating runner wheel blades
+        stage.sphere3D([1.15, -1.02, 0], 0.26, '#94a3b8');
+        for (let i = 0; i < 8; i++) {
+          const a = ang + (i * Math.PI) / 4;
+          stage.line3D([1.15, -1.02, 0], [1.15 + Math.cos(a)*0.58, -1.02 + Math.sin(a)*0.58, 0], '#f8fafc', 4.5);
+        }
+        // Splash particles below turbine
+        for (let i = 0; i < 6; i++) {
+          const t = (now * 0.002 + i * 0.17) % 1;
+          stage.sphere3D([1.15 + t * 1.1, -1.25 + Math.sin(t * Math.PI) * 0.28, Math.sin(i)*0.25], 0.06, '#bae6fd', '#ffffff', (1 - t) * 0.7);
+        }
+        stage.label3D([-1.9, topY + 0.35, 0], `h = ${h} m`, '#7dd3fc', 11);
+        stage.state._syncZoom?.();
+        activeRAF = requestAnimationFrame(tick);
+      }
+      activeRAF = requestAnimationFrame(tick);
+    }
+
+    // 6. Efek Rumah Kaca (Textured Rotating Earth, Orbiting CO2 Molecules & Bouncing IR Photons)
+    function modGRK() {
+      main.innerHTML = conceptHeaderHTML(
+        'Modul 6 • Kesetimbangan Radiasi',
+        'Efek Rumah Kaca & Gas Atmosfer',
+        'Gas rumah kaca menahan sebagian radiasi inframerah yang dipancarkan Bumi sehingga suhu permukaan naik.',
+        `<div class="text-sm font-bold text-teal-800">P_pancar = e · σ · A · T⁴</div>`,
+        [
+          '<b>σ</b> = konstanta Stefan-Boltzmann (5,67 × 10⁻⁸ W/m²K⁴)',
+          '<b>CO₂ pra-industri</b> ≈ 280 ppm • <b>saat ini</b> ≈ 420+ ppm'
+        ],
+        [
+          'Menjaga suhu Bumi tetap layak huni (~15°C)',
+          'Risiko pemanasan berlebih akibat lonjakan emisi fosil'
+        ]
+      ) + stageCardHTML(`
+        <div class="space-y-3 text-xs">
+          <div><div class="flex justify-between font-bold mb-1"><span>Konsentrasi CO₂ (ppm)</span><span id="gk-c-l" class="tabular-nums text-rose-700">420 ppm</span></div>
+            <input id="gk-c" type="range" min="200" max="800" step="10" value="420" class="w-full accent-rose-600" /></div>
+          <div class="bg-teal-50 border border-teal-200 rounded-xl p-3 space-y-1">
+            <div>Estimasi Suhu Rata-rata: <strong id="gk-t" class="text-rose-700 tabular-nums">15,2 °C</strong></div>
+            <div>Energi Terperangkap: <strong id="gk-trap" class="tabular-nums">Sedang</strong></div>
+          </div>
+          <p class="text-[11px] text-slate-500">Partikel abu-merah = molekul CO₂ di atmosfer. Panah kuning = sinar matahari masuk; panah merah = inframerah yang dipantulkan kembali ke Bumi.</p>
+        </div>
+      `);
+      bindMarkDone('grk');
+      const canvas = main.querySelector('.sim3d-wrap canvas');
+      const stage = create3DStage(canvas, { rx: -0.22, ry: 0.35, camDist: 8.6 });
+      wireStageToolbar(main.querySelector('.sim-fs-panel'), stage);
+
+      function tick(now) {
+        const co2 = Number(document.getElementById('gk-c').value);
+        const dT = 3.0 * Math.log2(co2 / 280);
+        const T = 14.0 + dT;
+        document.getElementById('gk-c-l').textContent = `${co2} ppm`;
+        document.getElementById('gk-t').textContent = `${T.toFixed(1).replace('.',',')} °C`;
+        document.getElementById('gk-trap').textContent = co2 < 320 ? 'Rendah (Alami)' : co2 < 500 ? 'Meningkat' : 'Tinggi (Kritis)';
+
+        stage.clearStudio(`CO₂=${co2} ppm • T≈${T.toFixed(1)}°C`, '#020617', '#020617');
+        // Distant stars
+        for (let i = 0; i < 18; i++) {
+          const sx = ((i * 197) % 820), sy = ((i * 113) % 430);
+          stage.ctx.fillStyle = 'rgba(255,255,255,0.45)';
+          stage.ctx.fillRect(sx, sy, 2, 2);
+        }
+        // Earth ocean sphere
+        const spin = now * 0.0004;
+        stage.sphere3D([0,-0.15,0], 1.18, '#0284c7', '#7dd3fc');
+        // Stylized rotating green continents & polar ice caps
+        for (let i = 0; i < 5; i++) {
+          const a = spin + i * 1.25;
+          const lat = Math.sin(i * 2.1) * 0.55;
+          if (Math.cos(a) > -0.2) {
+            const rr = Math.cos(lat) * 1.16;
+            stage.sphere3D([Math.sin(a) * rr, -0.15 + Math.sin(lat) * 1.15, Math.cos(a) * rr], 0.24, '#16a34a', '#4ade80', 0.85);
+          }
+        }
+        stage.sphere3D([0, -0.15 + 1.02, 0.1], 0.34, '#e0f2fe', '#ffffff', 0.9);
+        // Greenhouse atmosphere Fresnel shell
+        const op = 0.08 + ((co2 - 200) / 600) * 0.36;
+        const pe = stage.project(0, -0.15, 0);
+        const halo = stage.ctx.createRadialGradient(pe.x, pe.y, 1.15 * pe.s, pe.x, pe.y, 1.85 * pe.s);
+        halo.addColorStop(0, `rgba(244,63,94,${op})`);
+        halo.addColorStop(0.55, `rgba(56,189,248,${op * 0.6})`);
+        halo.addColorStop(1, 'rgba(2,6,23,0)');
+        stage.ctx.save(); stage.ctx.fillStyle = halo;
+        stage.ctx.beginPath(); stage.ctx.arc(pe.x, pe.y, 1.85 * pe.s, 0, Math.PI * 2); stage.ctx.fill(); stage.ctx.restore();
+
+        // Orbiting CO2 molecules (count scales with ppm)
+        const nMol = Math.round(3 + ((co2 - 200) / 600) * 11);
+        for (let i = 0; i < nMol; i++) {
+          const a = spin * 1.4 + (i * Math.PI * 2) / nMol;
+          const r = 1.56 + Math.sin(i * 3) * 0.08;
+          const y = -0.15 + Math.sin(a * 1.5 + i) * 0.85;
+          const mx = Math.cos(a) * r, mz = Math.sin(a) * r;
+          stage.sphere3D([mx, y, mz], 0.075, '#475569', '#94a3b8');
+          stage.sphere3D([mx - 0.11, y, mz], 0.055, '#ef4444', '#fca5a5');
+          stage.sphere3D([mx + 0.11, y, mz], 0.055, '#ef4444', '#fca5a5');
+        }
+        // Incoming solar photon stream
+        const ph = (now * 0.0011) % 1;
+        stage.arrow3D([-2.6, 1.9, 0.2], [-1.05, 0.7, 0.2], '#facc15', 2.4, 'Sinar UV/Tampak');
+        stage.sphere3D([-2.6 + ph * 1.55, 1.9 - ph * 1.2, 0.2], 0.08, '#facc15', '#fef9c3');
+        // Reflected IR bouncing inside atmosphere
+        const refl = Math.min(4, Math.round(1 + (co2 - 200) / 200));
+        for (let i = 0; i < refl; i++) {
+          const t = (now * 0.0009 + i * 0.25) % 1;
+          const yStart = 0.55 - i * 0.22;
+          stage.arrow3D([1.35 + i * 0.12, yStart + 0.35, 0.1], [0.85, yStart - 0.2, 0.1], '#fb7185', 2.1, i === 0 ? 'IR Terpantul' : '');
+          stage.sphere3D([1.35 - t * 0.5, yStart + 0.35 - t * 0.55, 0.1], 0.065, '#f43f5e', '#fecdd3');
+        }
+        stage.state._syncZoom?.();
+        activeRAF = requestAnimationFrame(tick);
+      }
+      activeRAF = requestAnimationFrame(tick);
+    }
+
+    // 7. Albedo & Dampak Iklim (Arctic Iceberg Diorama + Dynamic Ocean & Tide Pole)
+    function modDampak() {
+      main.innerHTML = conceptHeaderHTML(
+        'Modul 7 • Umpan Balik Iklim',
+        'Albedo Es Kutub & Dampak Pemanasan',
+        'Es yang mencair menurunkan daya pantul (albedo) Bumi sehingga laut menyerap lebih banyak energi panas.',
+        `<div class="text-sm font-bold text-teal-800">α = Radiasi Dipantulkan / Radiasi Datang</div>`,
+        [
+          '<b>Albedo Es/Salju</b> ≈ 0,80 (memantulkan 80% cahaya)',
+          '<b>Albedo Laut Gelap</b> ≈ 0,06 (menyerap 94% cahaya)'
+        ],
+        [
+          'Pencairan gletser & kenaikan muka air laut',
+          'Pemutihan terumbu karang dan cuaca ekstrem'
+        ]
+      ) + stageCardHTML(`
+        <div class="space-y-3 text-xs">
+          <div><div class="flex justify-between font-bold mb-1"><span>Kenaikan Suhu (ΔT)</span><span id="al-t-l" class="tabular-nums text-rose-700">+1,2 °C</span></div>
+            <input id="al-t" type="range" min="0" max="4" step="0.2" value="1.2" class="w-full accent-rose-600" /></div>
+          <div class="bg-teal-50 border border-teal-200 rounded-xl p-3 space-y-1">
+            <div>Tutupan Es Kutub: <strong id="al-ice" class="tabular-nums">70%</strong></div>
+            <div>Albedo Rata-rata: <strong id="al-alb" class="tabular-nums">0,58</strong></div>
+            <div>Estimasi Naik Muka Laut: <strong id="al-sea" class="text-sky-700 tabular-nums">+0,28 m</strong></div>
+          </div>
+        </div>
+      `);
+      bindMarkDone('dampak');
+      const canvas = main.querySelector('.sim3d-wrap canvas');
+      const stage = create3DStage(canvas, { rx: -0.40, ry: 0.48, camDist: 8.8 });
+      wireStageToolbar(main.querySelector('.sim-fs-panel'), stage);
+
+      function tick(now) {
+        const dT = Number(document.getElementById('al-t').value);
+        const iceFrac = Math.max(0.10, 1 - dT * 0.22);
+        const alb = iceFrac * 0.80 + (1 - iceFrac) * 0.06;
+        const sea = dT * 0.23;
+        document.getElementById('al-t-l').textContent = `+${dT.toFixed(1).replace('.',',')} °C`;
+        document.getElementById('al-ice').textContent = `${Math.round(iceFrac*100)}%`;
+        document.getElementById('al-alb').textContent = alb.toFixed(2).replace('.',',');
+        document.getElementById('al-sea').textContent = `+${sea.toFixed(2).replace('.',',')} m`;
+
+        const skyCol = dT > 2.4 ? '#3f1d2e' : '#0c4a6e';
+        stage.clearStudio(`Albedo = ${alb.toFixed(2)} • Es ${Math.round(iceFrac*100)}%`, skyCol, '#020617');
+        const seaY = -1.15 + sea * 0.72 + Math.sin(now * 0.0025) * 0.03;
+        // Deep ocean volume
+        stage.solidBox3D(-2.5, 2.5, -1.78, seaY, -1.8, 1.8, '#0369a1', 'rgba(125,211,252,0.22)', 0.86);
+        // Sculpted main glacier / ice sheet
+        const iw = 2.05 * iceFrac;
+        stage.solidBox3D(-iw, iw * 0.7, seaY - 0.12, seaY + 0.36, -iw * 0.65, iw * 0.65, '#bae6fd', '#f8fafc', 0.94);
+        // Elevated glacier ridge cap
+        stage.solidBox3D(-iw * 0.7, iw * 0.25, seaY + 0.36, seaY + 0.62, -iw * 0.42, iw * 0.42, '#f0f9ff', '#ffffff', 0.96);
+        // Tide gauge marker on right
+        stage.line3D([2.25, -1.75, 1.4], [2.25, 0.35, 1.4], '#f8fafc', 3);
+        stage.label3D([2.35, seaY + 0.1, 1.4], `+${sea.toFixed(2)} m`, '#7dd3fc', 10, 'left');
+
+        // Sun rays hitting ice (strong crisp white reflection) vs dark ocean (weak reflection)
+        stage.arrow3D([-1.4, 1.85, 0], [-0.45, seaY + 0.62, 0], '#facc15', 2.6, 'Datang');
+        stage.arrow3D([-0.45, seaY + 0.62, 0], [-0.45 + alb * 1.9, seaY + 0.62 + alb * 1.65, 0], '#f8fafc', 2.5, 'Pantul (Es)');
+        // Ray absorbed in dark ocean
+        stage.arrow3D([1.1, 1.65, 0.4], [1.45, seaY, 0.4], '#facc15', 2.0);
+        stage.sphere3D([1.45, seaY, 0.4], 0.10, '#f43f5e', '#fecdd3', 0.65);
+
+        stage.state._syncZoom?.();
+        activeRAF = requestAnimationFrame(tick);
+      }
+      activeRAF = requestAnimationFrame(tick);
+    }
+
+    // 8. Kalkulator Jejak Karbon (3D Eco-Diorama: Power Plant Stack, Fuel Block & Living Pine Forest)
+    function modKarbon() {
+      main.innerHTML = conceptHeaderHTML(
+        'Modul 8 • Mitigasi Pribadi',
+        'Kalkulator Jejak Karbon & Pohon Penyerap',
+        'Hitung estimasi emisi CO₂ tahunan dari penggunaan listrik dan transportasi, lalu lihat jumlah pohon setara.',
+        `<div class="text-sm font-bold text-teal-800">Pohon ≈ Emisi CO₂ (kg/thn) ÷ 20 kg</div>`,
+        [
+          '<b>Listrik PLN</b> ≈ 0,8 kg CO₂ per kWh',
+          '<b>BBM Bensin</b> ≈ 2,3 kg CO₂ per liter',
+          '<b>1 Pohon Dewasa</b> ≈ menyerap 20 kg CO₂/tahun'
+        ],
+        [
+          'Audit energi rumah tangga & sekolah',
+          'Perencanaan pengurangan emisi & penghijauan'
+        ]
+      ) + stageCardHTML(`
+        <div class="space-y-3 text-xs">
+          <div><div class="flex justify-between font-bold mb-1"><span>Listrik (kWh / hari)</span><span id="kr-e-l" class="tabular-nums text-teal-700">6 kWh</span></div>
+            <input id="kr-e" type="range" min="1" max="25" step="1" value="6" class="w-full accent-teal-700" /></div>
+          <div><div class="flex justify-between font-bold mb-1"><span>Bensin (liter / minggu)</span><span id="kr-b-l" class="tabular-nums text-amber-700">10 L</span></div>
+            <input id="kr-b" type="range" min="0" max="40" step="1" value="10" class="w-full accent-amber-600" /></div>
+          <div><div class="flex justify-between font-bold mb-1"><span>Bauran PLTS Atap (%)</span><span id="kr-s-l" class="tabular-nums text-emerald-700">0%</span></div>
+            <input id="kr-s" type="range" min="0" max="100" step="10" value="0" class="w-full accent-emerald-600" /></div>
+          <div class="bg-teal-50 border border-teal-200 rounded-xl p-3 space-y-1">
+            <div>Emisi Tahunan: <strong id="kr-tot" class="text-rose-700 tabular-nums">2.948 kg</strong></div>
+            <div>Setara Pohon Penyerap: <strong id="kr-tr" class="text-emerald-700 tabular-nums">147 pohon</strong></div>
+          </div>
+        </div>
+      `);
+      bindMarkDone('karbon');
+      const canvas = main.querySelector('.sim3d-wrap canvas');
+      const stage = create3DStage(canvas, { rx: -0.32, ry: 0.45, camDist: 9.2 });
+      wireStageToolbar(main.querySelector('.sim-fs-panel'), stage);
+
+      function tick(now) {
+        const kwh = Number(document.getElementById('kr-e').value);
+        const bb = Number(document.getElementById('kr-b').value);
+        const solar = Number(document.getElementById('kr-s').value) / 100;
+        const emEl = kwh * 365 * 0.8 * (1 - solar);
+        const emBb = bb * 52 * 2.3;
+        const tot = emEl + emBb;
+        const trees = Math.ceil(tot / 20);
+        document.getElementById('kr-e-l').textContent = `${kwh} kWh`;
+        document.getElementById('kr-b-l').textContent = `${bb} L`;
+        document.getElementById('kr-s-l').textContent = `${Math.round(solar*100)}%`;
+        document.getElementById('kr-tot').textContent = `${Math.round(tot).toLocaleString('id-ID')} kg CO₂`;
+        document.getElementById('kr-tr').textContent = `${trees} pohon`;
+
+        stage.clearStudio(`Emisi = ${(tot/1000).toFixed(2)} ton CO₂/thn`, '#064e3b', '#020617');
+        // Ground diorama base
+        stage.solidBox3D(-2.9, 2.9, -1.78, -1.62, -1.2, 1.2, '#14532d', 'rgba(255,255,255,0.08)');
+        // Left: Power plant emission tower
+        const h1 = Math.max(0.25, Math.min(2.6, (emEl / 4000) * 2.6));
+        stage.solidBox3D(-2.3, -1.3, -1.62, -1.62 + h1, -0.45, 0.45, '#0ea5e9');
+        for (let i = 0; i < Math.round(emEl / 1200) + 1; i++) {
+          if (emEl < 100) break;
+          const t = (now * 0.0007 + i * 0.25) % 1;
+          stage.sphere3D([-1.8 + Math.sin(t*4)*0.12, -1.5 + h1 + t * 0.75, 0], 0.1 + t * 0.1, '#94a3b8', '#e2e8f0', (1-t)*0.55);
+        }
+        stage.label3D([-1.8, -1.9, 0.65], `Listrik ${Math.round(emEl)} kg`, '#7dd3fc', 10);
+
+        // Middle: Fuel emission column
+        const h2 = Math.max(0.25, Math.min(2.6, (emBb / 4000) * 2.6));
+        stage.solidBox3D(-0.55, 0.45, -1.62, -1.62 + h2, -0.45, 0.45, '#f59e0b');
+        if (emBb > 100) {
+          for (let i = 0; i < Math.round(emBb / 1200) + 1; i++) {
+            const t = (now * 0.0008 + i * 0.3) % 1;
+            stage.sphere3D([-0.05 + Math.cos(t*4)*0.12, -1.5 + h2 + t * 0.7, 0], 0.09 + t * 0.09, '#78716c', '#d6d3d1', (1-t)*0.55);
+          }
+        }
+        stage.label3D([-0.05, -1.9, 0.65], `BBM ${Math.round(emBb)} kg`, '#fcd34d', 10);
+
+        // Right: Living 3D forest grove (1 rendered tree ≈ 30 real trees, capped cleanly)
+        const nVis = Math.max(1, Math.min(9, Math.ceil(trees / 30)));
+        for (let i = 0; i < nVis; i++) {
+          const row = Math.floor(i / 3), col = i % 3;
+          const tx = 1.25 + col * 0.52, tz = -0.48 + row * 0.48;
+          stage.line3D([tx, -1.62, tz], [tx, -1.25, tz], '#78350f', 4);
+          stage.sphere3D([tx, -1.12, tz], 0.22, '#15803d', '#4ade80');
+        }
+        stage.label3D([1.8, -1.9, 0.65], `≈ ${trees} Pohon`, '#86efac', 10);
+
+        stage.state._syncZoom?.();
+        activeRAF = requestAnimationFrame(tick);
+      }
+      activeRAF = requestAnimationFrame(tick);
+    }
+
+    // 9. Latihan (10 Soal)
+    function modLatihan() {
+      const s = getStudentRec();
+      const pr = (s && s.practice) ? s.practice : {};
+      main.innerHTML = `
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-900">Latihan Soal Bertingkat (10 Soal)</h2>
+              <p class="text-xs text-slate-500">Dasar, Menengah, dan HOTS • Gunakan titik (.) atau koma (,) untuk desimal.</p>
+            </div>
+            <button type="button" id="btn-mark-done" class="px-3.5 py-2 rounded-xl bg-teal-700 text-white text-xs font-bold">Tandai Modul Selesai ✓</button>
+          </div>
+          <div class="space-y-4">
+            ${PRACTICE_QS.map((item, i) => `
+              <div class="p-4 rounded-xl border ${pr[i] ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-slate-50/50'} space-y-2.5">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${item.level==='Dasar'?'bg-sky-100 text-sky-800':item.level==='Menengah'?'bg-amber-100 text-amber-800':'bg-rose-100 text-rose-800'}">${item.level}</span>
+                  <span class="text-xs font-bold text-slate-500">Soal ${i+1}</span>
+                  ${pr[i] ? '<span class="ml-auto text-xs font-bold text-emerald-700">✓ Benar</span>' : ''}
+                </div>
+                <p class="text-sm font-medium text-slate-900">${item.q}</p>
+                <div class="flex flex-wrap items-center gap-2">
+                  <input id="pq-in-${i}" type="text" placeholder="Jawaban (${item.unit})" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm w-40 bg-white outline-none focus:ring-2 focus:ring-teal-500" />
+                  <button type="button" data-i="${i}" class="pq-chk px-3.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold">Periksa</button>
+                </div>
+                <div id="pq-fb-${i}" class="text-xs hidden"></div>
+              </div>
+            `).join('')}
+          </div>
+        </section>`;
+      bindMarkDone('latihan');
+      main.querySelectorAll('.pq-chk').forEach(btn => btn.addEventListener('click', () => {
+        const i = Number(btn.dataset.i), item = PRACTICE_QS[i];
+        const raw = document.getElementById(`pq-in-${i}`).value.trim().replace(',', '.');
+        const val = parseFloat(raw);
+        const fb = document.getElementById(`pq-fb-${i}`);
+        fb.classList.remove('hidden');
+        if (isNaN(val)) { fb.className = 'text-xs font-semibold text-amber-700'; fb.textContent = 'Masukkan angka yang valid.'; return; }
+        const ok = Math.abs(val - item.ans) <= item.tol;
+        fb.className = `text-xs p-2.5 rounded-lg ${ok ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'}`;
+        fb.innerHTML = `<strong>${ok ? 'Benar!' : `Belum tepat (kunci: ${item.ans} ${item.unit}).`}</strong> Pembahasan: ${item.sol}`;
+        const rec = getStudentRec();
+        if (rec) { rec.practice = rec.practice || {}; rec.practice[i] = ok; rec.lastActive = nowStr(); saveJSON(LS_STUDENTS, students); }
+      }));
+    }
+
+    // 10. Kuis (10 Soal)
+    function modKuis() {
+      const s = getStudentRec();
+      const prev = s && s.quiz ? s.quiz : null;
+      main.innerHTML = `
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-900">Kuis Pemahaman (10 Soal)</h2>
+              <p class="text-xs text-slate-500">Pilih satu jawaban terbaik lalu klik Nilai Kuis.</p>
+            </div>
+            ${prev ? `<span class="px-3 py-1.5 rounded-xl bg-teal-100 text-teal-900 text-xs font-bold">Skor Terakhir: ${prev.score}/${prev.total}</span>` : ''}
+          </div>
+          <form id="quiz-form" class="space-y-4">
+            ${QUIZ_QS.map((item, i) => `
+              <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2">
+                <p class="text-sm font-bold text-slate-900">${i+1}. ${item.q}</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                  ${item.opts.map((opt, j) => `
+                    <label class="flex items-start gap-2 p-2 rounded-lg bg-white border border-slate-200 cursor-pointer hover:border-teal-400">
+                      <input type="radio" name="qz-${i}" value="${j}" ${prev && prev.answers[i]===j ? 'checked':''} class="mt-0.5 accent-teal-700" />
+                      <span>${opt}</span>
+                    </label>`).join('')}
+                </div>
+                <div id="qz-fb-${i}" class="text-xs hidden"></div>
+              </div>
+            `).join('')}
+            <div class="flex flex-wrap items-center gap-3">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm shadow">Nilai Kuis</button>
+              <span id="qz-res" class="text-sm font-extrabold text-teal-800"></span>
+            </div>
+          </form>
+        </section>`;
+      document.getElementById('quiz-form').addEventListener('submit', e => {
+        e.preventDefault();
+        let score = 0; const answers = [];
+        QUIZ_QS.forEach((item, i) => {
+          const picked = document.querySelector(`input[name="qz-${i}"]:checked`);
+          const val = picked ? Number(picked.value) : -1;
+          answers.push(val);
+          const ok = val === item.ans;
+          if (ok) score++;
+          const fb = document.getElementById(`qz-fb-${i}`);
+          fb.className = `text-xs p-2 rounded-lg ${ok ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'}`;
+          fb.innerHTML = `<strong>${ok ? 'Benar!' : 'Kurang tepat.'}</strong> ${item.sol}`;
+        });
+        document.getElementById('qz-res').textContent = `Skor Anda: ${score}/${QUIZ_QS.length} (${Math.round(score/QUIZ_QS.length*100)}%)`;
+        const rec = getStudentRec();
+        if (rec) { rec.quiz = { answers, score, total: QUIZ_QS.length }; markComplete('kuis'); }
+      });
+    }
+
+    // === TEACHER DASHBOARD & EXPORTS ===
+    function buildRowsData(list) {
+      return list.map(s => [
+        s.nis, s.nama, s.kelas,
+        `${(s.completed||[]).length}/${MODULES.length}`,
+        `${Object.values(s.practice||{}).filter(Boolean).length}/${PRACTICE_QS.length}`,
+        s.quiz ? `${s.quiz.score}/${s.quiz.total}` : 'Belum',
+        s.lastActive || '-'
+      ]);
+    }
+    function downloadXLS(list) {
+      const headers = ['NIS','Nama','Kelas','Progres Modul','Latihan Benar','Skor Kuis','Aktif Terakhir'];
+      const rows = buildRowsData(list);
+      const html = `<html><head><meta charset="UTF-8"/></head><body><table border="1"><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></body></html>`;
+      const blob = new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'rekap_energi_pemanasan_global.xls';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function renderTeacherDashboard() {
+      main.innerHTML = `
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500 font-bold">Total Siswa</div><div id="kpi-total" class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">0</div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500 font-bold">Rata-rata Progres</div><div id="kpi-prog" class="text-2xl font-extrabold text-teal-700 mt-1 tabular-nums">0</div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500 font-bold">Sudah Kuis</div><div id="kpi-quiz" class="text-2xl font-extrabold text-emerald-700 mt-1 tabular-nums">0</div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500 font-bold">Rata-rata Kuis</div><div id="kpi-avg" class="text-2xl font-extrabold text-teal-800 mt-1 tabular-nums">0%</div></div>
+        </section>
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="t-search" type="text" placeholder="Cari nama / NIS..." class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-teal-500" />
+              <select id="t-kelas" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+                <option value="">Semua Kelas (30)</option>${CLASSES.map(c=>`<option value="${c}">${c}</option>`).join('')}
+              </select>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btn-csv" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">Ekspor CSV</button>
+              <button type="button" id="btn-xls-modal" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">Ekspor XLS</button>
+              <button type="button" id="btn-xls-dl" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Download XLS</button>
+              <button type="button" id="btn-reset-demo" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">Reset Demo</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-600 uppercase tracking-wider">
+                <tr><th class="px-3 py-2.5">NIS</th><th class="px-3 py-2.5">Nama</th><th class="px-3 py-2.5">Kelas</th><th class="px-3 py-2.5">Progres</th><th class="px-3 py-2.5">Latihan</th><th class="px-3 py-2.5">Kuis</th><th class="px-3 py-2.5 text-right">Aksi</th></tr>
+              </thead>
+              <tbody id="t-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </section>`;
+
+      function getFiltered() {
+        const q = document.getElementById('t-search').value.trim().toLowerCase();
+        const k = document.getElementById('t-kelas').value;
+        return students.filter(s => (!k || s.kelas === k) && (!q || s.nama.toLowerCase().includes(q) || s.nis.toLowerCase().includes(q)));
+      }
+      function renderRows() {
+        const list = getFiltered(), total = students.length;
+        const avgProg = total ? (students.reduce((a,s)=>a+(s.completed?s.completed.length:0),0)/total) : 0;
+        const quizzed = students.filter(s => s.quiz);
+        const avgQuiz = quizzed.length ? (quizzed.reduce((a,s)=>a+(s.quiz.score/s.quiz.total)*100,0)/quizzed.length) : 0;
+        document.getElementById('kpi-total').textContent = total;
+        document.getElementById('kpi-prog').textContent = `${avgProg.toFixed(1)}/${MODULES.length}`;
+        document.getElementById('kpi-quiz').textContent = `${quizzed.length}/${total}`;
+        document.getElementById('kpi-avg').textContent = `${avgQuiz.toFixed(0)}%`;
+        document.getElementById('t-tbody').innerHTML = list.length ? list.map(s => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2.5 font-mono text-slate-600">${s.nis}</td>
+            <td class="px-3 py-2.5 font-bold text-slate-900">${s.nama}</td>
+            <td class="px-3 py-2.5">${s.kelas}</td>
+            <td class="px-3 py-2.5 tabular-nums font-semibold text-teal-700">${(s.completed||[]).length}/${MODULES.length}</td>
+            <td class="px-3 py-2.5 tabular-nums">${Object.values(s.practice||{}).filter(Boolean).length}/${PRACTICE_QS.length}</td>
+            <td class="px-3 py-2.5 tabular-nums font-bold">${s.quiz ? `${s.quiz.score}/${s.quiz.total}` : '<span class="text-slate-400">Belum</span>'}</td>
+            <td class="px-3 py-2.5 text-right space-x-1">
+              <button type="button" data-det="${s.nis}" class="btn-det px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 font-bold">Detail</button>
+              <button type="button" data-del="${s.nis}" class="btn-del px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus</button>
+            </td>
+          </tr>`).join('') : `<tr><td colspan="7" class="px-3 py-6 text-center text-slate-500">Tidak ada data siswa yang cocok.</td></tr>`;
+
+        main.querySelectorAll('.btn-det').forEach(b => b.addEventListener('click', () => {
+          const s = students.find(x => x.nis === b.dataset.det); if (!s) return;
+          openModal(`Detail Progres — ${s.nama}`, `
+            <div class="space-y-3 text-xs">
+              <div class="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl">
+                <div><strong>NIS:</strong> ${s.nis}</div><div><strong>Kelas:</strong> ${s.kelas}</div>
+                <div><strong>Progres:</strong> ${s.completed.length}/${MODULES.length}</div><div><strong>Aktif:</strong> ${s.lastActive || '-'}</div>
+              </div>
+              <div><strong>Modul Selesai:</strong><div class="flex flex-wrap gap-1.5 mt-1">${s.completed.map(id=>`<span class="px-2 py-0.5 rounded bg-teal-100 text-teal-900 font-bold">${id}</span>`).join('') || '-'}</div></div>
+              <div><strong>Skor Kuis:</strong> ${s.quiz ? `${s.quiz.score}/${s.quiz.total}` : 'Belum mengerjakan'}</div>
+            </div>`);
+        }));
+        main.querySelectorAll('.btn-del').forEach(b => b.addEventListener('click', () => {
+          students = students.filter(x => x.nis !== b.dataset.del);
+          saveJSON(LS_STUDENTS, students); updateHeaderStats(); renderRows();
+        }));
+      }
+
+      document.getElementById('t-search').addEventListener('input', renderRows);
+      document.getElementById('t-kelas').addEventListener('change', renderRows);
+      document.getElementById('btn-csv').addEventListener('click', () => {
+        const headers = ['NIS','Nama','Kelas','Progres Modul','Latihan Benar','Skor Kuis','Aktif Terakhir'];
+        const csv = [headers.join(','), ...buildRowsData(getFiltered()).map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(','))].join('\n');
+        openModal('Ekspor CSV', `<textarea readonly class="w-full h-56 p-3 rounded-xl border border-slate-300 font-mono text-xs">${csv}</textarea><button type="button" id="cp-csv" class="mt-3 px-4 py-2 rounded-lg bg-teal-700 text-white text-xs font-bold">Salin CSV</button>`);
+        document.getElementById('cp-csv').addEventListener('click', () => navigator.clipboard && navigator.clipboard.writeText(csv));
+      });
+      document.getElementById('btn-xls-modal').addEventListener('click', () => {
+        const list = getFiltered();
+        const headers = ['NIS','Nama','Kelas','Progres Modul','Latihan Benar','Skor Kuis','Aktif Terakhir'];
+        const rows = buildRowsData(list);
+        const tsv = [headers.join('\t'), ...rows.map(r=>r.join('\t'))].join('\n');
+        openModal('Pratinjau Ekspor XLS', `
+          <div class="overflow-x-auto border border-slate-200 rounded-xl"><table class="w-full text-xs text-left"><thead class="bg-slate-100"><tr>${headers.map(h=>`<th class="p-2">${h}</th>`).join('')}</tr></thead><tbody class="divide-y">${rows.map(r=>`<tr>${r.map(c=>`<td class="p-2">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+          <div class="mt-3 flex gap-2">
+            <button type="button" id="cp-tsv" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold">Salin Tabel (TSV)</button>
+            <button type="button" id="dl-xls-m" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold">Download XLS</button>
+          </div>`);
+        document.getElementById('cp-tsv').addEventListener('click', () => navigator.clipboard && navigator.clipboard.writeText(tsv));
+        document.getElementById('dl-xls-m').addEventListener('click', () => downloadXLS(list));
+      });
+      document.getElementById('btn-xls-dl').addEventListener('click', () => downloadXLS(getFiltered()));
+      document.getElementById('btn-reset-demo').addEventListener('click', () => {
+        students = JSON.parse(JSON.stringify(DEMO_STUDENTS));
+        saveJSON(LS_STUDENTS, students); updateHeaderStats(); renderRows();
+      });
+      renderRows();
+    }
+
+    function bootApp() {
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+      updateHeaderStats(); renderNav();
+      if (session.role === 'guru') renderTeacherDashboard();
+      else renderModule(currentModule);
+    }
+    if (session) bootApp();
+  })();
+  </script>
+</body>
+</html>

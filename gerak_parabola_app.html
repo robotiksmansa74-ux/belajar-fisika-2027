@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Belajar Gerak Parabola — Modul Interaktif</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .nav-btn.active {
+      background-color: #7c3aed;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(124, 58, 237, 0.25);
+    }
+    .page-section {
+      display: none;
+      animation: fadeIn 0.22s ease-out;
+    }
+    .page-section.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    input[type="range"] {
+      accent-color: #7c3aed;
+    }
+    .formula-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Header & Navigation -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-violet-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+            P
+          </div>
+          <div>
+            <h1 class="text-base font-bold text-slate-900 leading-tight">Akademi Gerak Parabola</h1>
+            <p class="text-xs text-slate-500 hidden sm:block">GLB (X) + GLBB (Y) · g = 10 m/s²</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <div id="header-progress-wrap" class="hidden md:flex items-center gap-2 text-xs font-medium text-slate-600">
+            <span id="header-progress-text">0/7 selesai</span>
+            <div class="w-24 h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div id="header-progress-bar" class="h-full bg-violet-600 transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+          <div id="header-user-wrap" class="hidden items-center gap-2">
+            <span id="header-user-badge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700"></span>
+            <button id="logout-btn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">Keluar</button>
+          </div>
+          <button id="mobile-menu-btn" type="button" class="hidden lg:hidden px-3 py-1.5 rounded-lg border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50">
+            Menu
+          </button>
+        </div>
+      </div>
+
+      <!-- Desktop Nav -->
+      <nav id="desktop-nav" class="hidden items-center gap-1.5 pb-3 overflow-x-auto" aria-label="Navigasi Halaman">
+        <button type="button" class="nav-btn active px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition whitespace-nowrap" data-page="beranda">Beranda</button>
+        <button type="button" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition whitespace-nowrap" data-page="konsep">1. Konsep &amp; Rumus</button>
+        <button type="button" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition whitespace-nowrap" data-page="simulasi">2. Simulasi Lintasan</button>
+        <button type="button" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition whitespace-nowrap" data-page="latihan">3. Latihan Soal</button>
+        <button type="button" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition whitespace-nowrap" data-page="analisis">4. Analisis</button>
+        <button type="button" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition whitespace-nowrap" data-page="setengah">5. Setengah Parabola</button>
+        <button type="button" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition whitespace-nowrap" data-page="lintasan">6. Sudut &amp; Persamaan</button>
+        <button type="button" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition whitespace-nowrap" data-page="kuis">7. Kuis</button>
+        <button type="button" class="nav-btn hidden px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition whitespace-nowrap" data-page="guru" id="nav-guru-desktop">Dashboard Guru</button>
+      </nav>
+
+      <!-- Mobile Nav -->
+      <nav id="mobile-nav" class="hidden lg:hidden pb-3 grid grid-cols-2 sm:grid-cols-3 gap-2" aria-label="Navigasi Mobile">
+        <button type="button" class="nav-btn active px-3 py-2 rounded-lg text-sm font-medium text-slate-600 bg-slate-50 text-left" data-page="beranda">Beranda</button>
+        <button type="button" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-600 bg-slate-50 text-left" data-page="konsep">1. Konsep</button>
+        <button type="button" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-600 bg-slate-50 text-left" data-page="simulasi">2. Simulasi</button>
+        <button type="button" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-600 bg-slate-50 text-left" data-page="latihan">3. Latihan</button>
+        <button type="button" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-600 bg-slate-50 text-left" data-page="analisis">4. Analisis</button>
+        <button type="button" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-600 bg-slate-50 text-left" data-page="setengah">5. Setengah Parabola</button>
+        <button type="button" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-600 bg-slate-50 text-left" data-page="lintasan">6. Sudut &amp; Persamaan</button>
+        <button type="button" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-600 bg-slate-50 text-left" data-page="kuis">7. Kuis</button>
+        <button type="button" class="nav-btn hidden px-3 py-2 rounded-lg text-sm font-medium text-slate-600 bg-slate-50 text-left" data-page="guru" id="nav-guru-mobile">Dashboard Guru</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== PAGE 0: LOGIN ==================== -->
+    <section id="page-login" class="page-section active">
+      <div class="max-w-lg mx-auto mt-4 sm:mt-8">
+        <div class="text-center mb-6">
+          <div class="w-12 h-12 rounded-2xl bg-violet-600 text-white flex items-center justify-center font-bold text-2xl shadow-sm mx-auto mb-3">
+            P
+          </div>
+          <h2 class="text-2xl font-bold text-slate-900">Masuk ke Akademi Gerak Parabola</h2>
+          <p class="text-sm text-slate-600 mt-1">Pilih peranmu untuk belajar gerak parabola atau memantau progres kelas.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50" role="tablist">
+            <button id="tab-login-siswa" type="button" class="py-3 text-sm font-semibold border-b-2 border-violet-600 text-violet-700 bg-white transition">
+              Masuk sebagai Siswa
+            </button>
+            <button id="tab-login-guru" type="button" class="py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition">
+              Masuk sebagai Guru
+            </button>
+          </div>
+
+          <form id="form-login-siswa" class="p-6 space-y-4">
+            <div>
+              <label for="login-siswa-nama" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Lengkap</label>
+              <input id="login-siswa-nama" type="text" required placeholder="Contoh: Raka Pratama" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="login-siswa-kelas" class="block text-xs font-semibold text-slate-700 mb-1.5">Kelas</label>
+                <select id="login-siswa-kelas" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-violet-500"></select>
+              </div>
+              <div>
+                <label for="login-siswa-nis" class="block text-xs font-semibold text-slate-700 mb-1.5">NIS / Kode Siswa</label>
+                <input id="login-siswa-nis" type="text" required placeholder="102604" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500">
+              </div>
+            </div>
+            <div id="login-siswa-err" class="hidden text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-violet-600 text-white text-sm font-semibold hover:bg-violet-700 transition shadow-sm">
+              Mulai Belajar →
+            </button>
+          </form>
+
+          <form id="form-login-guru" class="hidden p-6 space-y-4">
+            <div>
+              <label for="login-guru-nama" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Guru</label>
+              <input id="login-guru-nama" type="text" value="Pak Khoir" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500">
+            </div>
+            <div>
+              <label for="login-guru-pin" class="block text-xs font-semibold text-slate-700 mb-1.5">Kode Akses Guru</label>
+              <input id="login-guru-pin" type="password" placeholder="Masukkan kode akses" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500">
+              <p class="text-[11px] text-slate-500 mt-1.5">Kode akses demo: <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">GURU123</code></p>
+            </div>
+            <div id="login-guru-err" class="hidden text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition shadow-sm">
+              Buka Dashboard Guru →
+            </button>
+          </form>
+        </div>
+
+        <p class="text-center text-xs text-slate-500 mt-4">
+          Mode lokal: progres dan nilai siswa tersimpan di peramban ini tanpa memerlukan server.
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 1: BERANDA ==================== -->
+    <section id="page-beranda" class="page-section">
+      <div class="bg-gradient-to-br from-violet-600 to-indigo-700 text-white rounded-2xl p-6 sm:p-8 shadow-sm mb-6">
+        <p class="text-violet-100 text-sm font-medium mb-2">Peta Belajar Kinematika 2D</p>
+        <h2 class="text-2xl sm:text-3xl font-bold mb-3">Kuasai Gerak Parabola Secara Bertahap</h2>
+        <p class="text-violet-50 max-w-2xl text-sm sm:text-base leading-relaxed mb-5">
+          Gerak parabola adalah perpaduan dua gerak yang saling tegak lurus: GLB pada sumbu mendatar (X) dan GLBB pada sumbu vertikal (Y). Pelajari penurunan rumusnya, coba simulasi lintasannya, lalu uji pemahamanmu di kuis.
+        </p>
+        <div class="flex flex-wrap gap-3 items-center">
+          <button type="button" data-goto="konsep" class="px-5 py-2.5 bg-white text-violet-700 font-semibold rounded-xl text-sm hover:bg-violet-50 transition shadow-sm">
+            Mulai dari Modul 1 →
+          </button>
+          <button type="button" id="reset-progress-btn" class="px-4 py-2.5 bg-violet-500/30 text-white border border-white/30 font-medium rounded-xl text-sm hover:bg-violet-500/40 transition">
+            Atur Ulang Progres
+          </button>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4" id="roadmap-cards"></div>
+    </section>
+
+    <!-- ==================== PAGE 2: KONSEP & PENURUNAN RUMUS ==================== -->
+    <section id="page-konsep" class="page-section">
+      <div class="mb-6">
+        <span class="text-xs font-semibold uppercase tracking-wide text-violet-600">Modul 1 dari 7</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-1">Konsep, Penurunan Rumus &amp; Penerapan</h2>
+        <p class="text-slate-600 text-sm mt-1">Asumsi ideal: percepatan gravitasi g = 10 m/s² dan hambatan udara diabaikan.</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-4 mb-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 mb-2">Sumbu X (Mendatar) — GLB</div>
+          <div class="formula-box text-base font-bold text-slate-900 mb-1">vx = v₀ · cos α (tetap)</div>
+          <div class="formula-box text-base font-bold text-sky-700 mb-2">x = v₀ · cos α · t</div>
+          <p class="text-xs text-slate-600">Tidak ada gaya mendatar (ax = 0), sehingga kecepatan mendatar selalu sama di setiap titik lintasan.</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-violet-50 text-violet-700 mb-2">Sumbu Y (Vertikal) — GLBB</div>
+          <div class="formula-box text-base font-bold text-slate-900 mb-1">vy = v₀ · sin α − g · t</div>
+          <div class="formula-box text-base font-bold text-violet-700 mb-2">y = v₀ · sin α · t − ½ · g · t²</div>
+          <p class="text-xs text-slate-600">Dipengaruhi gravitasi ke bawah (ay = −g). Saat naik melambat, di puncak vy = 0, lalu turun makin cepat.</p>
+        </div>
+      </div>
+
+      <!-- Penurunan Rumus -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm mb-6">
+        <h3 class="text-base font-bold text-slate-900 mb-3">Bagaimana Rumus Utama Gerak Parabola Diturunkan?</h3>
+        <div class="grid md:grid-cols-2 gap-3 text-xs text-slate-600 leading-relaxed">
+          <div class="bg-slate-50 rounded-xl p-3.5">
+            <div class="font-semibold text-slate-800 mb-1">1. Waktu ke Puncak (tp)</div>
+            <p>Di titik tertinggi, kecepatan vertikal bernilai nol (<span class="formula-box">vy = 0</span>). Substitusikan ke <span class="formula-box">vy = v₀ sin α − g·t</span> → <span class="formula-box">0 = v₀ sin α − g·tp</span> → <span class="formula-box font-semibold text-violet-700">tp = (v₀ · sin α) / g</span>.</p>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3.5">
+            <div class="font-semibold text-slate-800 mb-1">2. Waktu Total di Udara (ttotal)</div>
+            <p>Karena lintasan simetris (naik dan turun sama lama), <span class="formula-box">ttotal = 2 · tp</span> sehingga <span class="formula-box font-semibold text-violet-700">ttotal = (2 · v₀ · sin α) / g</span>.</p>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3.5">
+            <div class="font-semibold text-slate-800 mb-1">3. Tinggi Maksimum (hmaks)</div>
+            <p>Gunakan rumus GLBB <span class="formula-box">vy² = v₀y² − 2·g·y</span> dengan <span class="formula-box">vy = 0</span> → <span class="formula-box">0 = (v₀ sin α)² − 2·g·hmaks</span> → <span class="formula-box font-semibold text-violet-700">hmaks = (v₀² · sin²α) / (2g)</span>.</p>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3.5">
+            <div class="font-semibold text-slate-800 mb-1">4. Jarak Jangkauan Terjauh (xmaks)</div>
+            <p>Substitusikan <span class="formula-box">ttotal</span> ke rumus <span class="formula-box">x = (v₀ cos α)·t</span> → <span class="formula-box">xmaks = v₀² · (2 sin α cos α) / g</span>. Dengan identitas trigonometri <span class="formula-box">2 sin α cos α = sin 2α</span> didapat <span class="formula-box font-semibold text-violet-700">xmaks = (v₀² · sin 2α) / g</span>.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Penerapan Sehari-hari -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <h3 class="text-base font-bold text-slate-900 mb-3">Penerapan Gerak Parabola dalam Kehidupan Sehari-hari</h3>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs text-slate-600 leading-relaxed">
+          <div class="bg-violet-50/60 border border-violet-100 rounded-xl p-3.5">
+            <div class="font-semibold text-slate-800 mb-1">Tendangan Bola</div>
+            <p>Tendangan lambung sepak bola dan tembakan bola basket (free throw) membentuk lintasan melengkung parabola menuju target.</p>
+          </div>
+          <div class="bg-violet-50/60 border border-violet-100 rounded-xl p-3.5">
+            <div class="font-semibold text-slate-800 mb-1">Air Mancur &amp; Selang</div>
+            <p>Semprotan air taman dan pancuran kolam memancarkan titik-titik air dengan sudut tertentu membentuk kurva parabola yang rapi.</p>
+          </div>
+          <div class="bg-violet-50/60 border border-violet-100 rounded-xl p-3.5">
+            <div class="font-semibold text-slate-800 mb-1">Lempar Lembing &amp; Tolak Peluru</div>
+            <p>Atlet memilih sudut lemparan mendekati 45° agar jangkauan mendatarnya mencapai jarak terjauh.</p>
+          </div>
+          <div class="bg-violet-50/60 border border-violet-100 rounded-xl p-3.5">
+            <div class="font-semibold text-slate-800 mb-1">Bantuan dari Pesawat</div>
+            <p>Paket logistik yang dijatuhkan dari pesawat terbang bergerak melengkung setengah parabola karena memiliki kecepatan mendatar pesawat.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-between items-center gap-3">
+        <button type="button" data-goto="beranda" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">← Beranda</button>
+        <button type="button" class="complete-next-btn px-5 py-2.5 rounded-xl bg-violet-600 text-white text-sm font-semibold hover:bg-violet-700 transition" data-complete="konsep" data-next="simulasi">Selesai &amp; Lanjut ke Simulasi →</button>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 3: SIMULASI LINTASAN ==================== -->
+    <section id="page-simulasi" class="page-section">
+      <div class="mb-6">
+        <span class="text-xs font-semibold uppercase tracking-wide text-violet-600">Modul 2 dari 7</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-1">Simulasi Lintasan Gerak Parabola</h2>
+        <p class="text-slate-600 text-sm mt-1">Ubah kecepatan awal (v₀) dan sudut elevasi (α), lalu tekan Mulai untuk melihat gerak proyektil.</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+          <div class="bg-slate-50 rounded-xl p-3 text-center">
+            <div class="text-xs text-slate-500">Waktu Puncak (tp)</div>
+            <div id="sim-out-tp" class="text-lg font-bold text-slate-900 tabular-nums">1,4 s</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3 text-center">
+            <div class="text-xs text-slate-500">Waktu Total</div>
+            <div id="sim-out-tt" class="text-lg font-bold text-slate-900 tabular-nums">2,8 s</div>
+          </div>
+          <div class="bg-violet-50 rounded-xl p-3 text-center">
+            <div class="text-xs text-violet-700 font-medium">Tinggi Maks (hmaks)</div>
+            <div id="sim-out-hm" class="text-lg font-bold text-violet-800 tabular-nums">10,0 m</div>
+          </div>
+          <div class="bg-sky-50 rounded-xl p-3 text-center">
+            <div class="text-xs text-sky-700 font-medium">Jarak Maks (xmaks)</div>
+            <div id="sim-out-xm" class="text-lg font-bold text-sky-800 tabular-nums">40,0 m</div>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden mb-4">
+          <svg id="sim-svg" viewBox="0 0 640 260" class="w-full h-auto block" role="img" aria-label="Simulasi lintasan gerak parabola">
+            <line x1="40" y1="225" x2="610" y2="225" stroke="#475569" stroke-width="2"/>
+            <line x1="40" y1="225" x2="40" y2="20" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <text x="580" y="244" text-anchor="end" font-size="11" fill="#64748b">Sumbu X (0 – 160 m)</text>
+            <text x="48" y="32" font-size="11" fill="#64748b">Y (0 – 80 m)</text>
+            <path id="sim-path" d="M 40 225" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="6 4"/>
+            <circle id="sim-peak" cx="40" cy="225" r="4" fill="#0284c7"/>
+            <text id="sim-peak-lbl" x="40" y="210" text-anchor="middle" font-size="11" font-weight="600" fill="#0284c7">Puncak</text>
+            <circle id="sim-ball" cx="40" cy="225" r="8" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/>
+          </svg>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4 mb-4">
+          <label class="block">
+            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+              <span>Kecepatan awal (v₀)</span>
+              <span id="sim-val-v0" class="font-bold text-violet-700">20 m/s</span>
+            </div>
+            <input id="sim-in-v0" type="range" min="10" max="40" step="2" value="20" class="w-full">
+          </label>
+          <label class="block">
+            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+              <span>Sudut elevasi (α)</span>
+              <span id="sim-val-ang" class="font-bold text-violet-700">45°</span>
+            </div>
+            <input id="sim-in-ang" type="range" min="15" max="75" step="1" value="45" class="w-full">
+          </label>
+        </div>
+
+        <div class="flex flex-wrap gap-2 items-center justify-between">
+          <div class="flex gap-2">
+            <button type="button" id="sim-play" class="px-4 py-2 bg-violet-600 text-white text-sm font-semibold rounded-xl hover:bg-violet-700 transition">Mulai Tembak</button>
+            <button type="button" id="sim-reset" class="px-4 py-2 bg-slate-100 text-slate-700 text-sm font-medium rounded-xl hover:bg-slate-200 transition">Ulangi</button>
+          </div>
+          <span id="sim-tip" class="text-xs font-medium text-violet-700">Sudut 45° menghasilkan jangkauan mendatar terjauh!</span>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-between items-center gap-3">
+        <button type="button" data-goto="konsep" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">← Konsep</button>
+        <button type="button" class="complete-next-btn px-5 py-2.5 rounded-xl bg-violet-600 text-white text-sm font-semibold hover:bg-violet-700 transition" data-complete="simulasi" data-next="latihan">Selesai &amp; Lanjut ke Latihan →</button>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 4: LATIHAN SOAL ==================== -->
+    <section id="page-latihan" class="page-section">
+      <div class="mb-6">
+        <span class="text-xs font-semibold uppercase tracking-wide text-violet-600">Modul 3 dari 7</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-1">Latihan Soal Gerak Parabola</h2>
+        <p class="text-slate-600 text-sm mt-1">Coba hitung jawabannya, tekan Cek, lalu lihat langkah pembahasannya.</p>
+      </div>
+
+      <div class="space-y-4" id="practice-list"></div>
+
+      <div class="mt-6 flex justify-between items-center gap-3">
+        <button type="button" data-goto="simulasi" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">← Simulasi</button>
+        <button type="button" class="complete-next-btn px-5 py-2.5 rounded-xl bg-violet-600 text-white text-sm font-semibold hover:bg-violet-700 transition" data-complete="latihan" data-next="analisis">Selesai &amp; Lanjut ke Analisis →</button>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 5: ANALISIS POSISI (t) ==================== -->
+    <section id="page-analisis" class="page-section">
+      <div class="mb-6">
+        <span class="text-xs font-semibold uppercase tracking-wide text-violet-600">Modul 4 dari 7</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-1">Analisis Posisi &amp; Kecepatan pada Detik ke-t</h2>
+        <p class="text-slate-600 text-sm mt-1">Geser waktu (t) untuk melihat koordinat (x, y) dan komponen kecepatan benda di udara.</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm mb-4">
+        <p class="text-xs text-slate-500 mb-3">Menggunakan kondisi awal tetap: <strong>v₀ = 30 m/s</strong>, <strong>α = 53°</strong> (sin 53° = 0,8; cos 53° = 0,6), sehingga <strong>v₀x = 18 m/s</strong> dan <strong>v₀y = 24 m/s</strong>. Waktu total di udara: <strong>4,8 s</strong>.</p>
+        <label class="block mb-4">
+          <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+            <span>Pilih waktu (t)</span>
+            <span id="ana-val-t" class="font-bold text-violet-700">1,0 s</span>
+          </div>
+          <input id="ana-in-t" type="range" min="0" max="4.8" step="0.2" value="1" class="w-full">
+        </label>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          <div class="bg-sky-50 rounded-xl p-3 text-center">
+            <div class="text-xs text-sky-700">Posisi x</div>
+            <div id="ana-out-x" class="text-lg font-bold text-sky-900 tabular-nums">18,0 m</div>
+          </div>
+          <div class="bg-violet-50 rounded-xl p-3 text-center">
+            <div class="text-xs text-violet-700">Posisi y</div>
+            <div id="ana-out-y" class="text-lg font-bold text-violet-900 tabular-nums">19,0 m</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3 text-center">
+            <div class="text-xs text-slate-500">vx (tetap)</div>
+            <div id="ana-out-vx" class="text-lg font-bold text-slate-900 tabular-nums">18,0 m/s</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3 text-center">
+            <div class="text-xs text-slate-500">vy</div>
+            <div id="ana-out-vy" class="text-lg font-bold text-slate-900 tabular-nums">14,0 m/s</div>
+          </div>
+          <div class="bg-indigo-50 rounded-xl p-3 text-center col-span-2 sm:col-span-1">
+            <div class="text-xs text-indigo-700">Laju total (v)</div>
+            <div id="ana-out-v" class="text-lg font-bold text-indigo-900 tabular-nums">22,8 m/s</div>
+          </div>
+        </div>
+        <div id="ana-phase" class="mt-3 text-xs font-medium text-slate-600 bg-slate-50 rounded-lg p-2.5">
+          Fase: Benda sedang bergerak naik (vy &gt; 0).
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm text-sm text-slate-600 leading-relaxed">
+        <strong class="text-slate-900">Fakta sudut pelengkap (α + β = 90°):</strong> Dua proyektil dengan v₀ sama yang ditembakkan pada sudut yang jumlahnya 90° (misalnya 30° dan 60°, atau 37° dan 53°) akan jatuh di <strong>jarak mendatar (xmaks) yang sama persis</strong>, meskipun tinggi maksimumnya berbeda!
+      </div>
+
+      <div class="mt-6 flex justify-between items-center gap-3">
+        <button type="button" data-goto="latihan" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">← Latihan Soal</button>
+        <button type="button" class="complete-next-btn px-5 py-2.5 rounded-xl bg-violet-600 text-white text-sm font-semibold hover:bg-violet-700 transition" data-complete="analisis" data-next="setengah">Selesai &amp; Lanjut ke Setengah Parabola →</button>
+      </div>
+    </section>
+
+
+    <!-- ==================== PAGE 5B: GERAK SETENGAH PARABOLA ==================== -->
+    <section id="page-setengah" class="page-section">
+      <div class="mb-6">
+        <span class="text-xs font-semibold uppercase tracking-wide text-violet-600">Modul 5 dari 7</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-1">Gerak Setengah Parabola (Lemparan Mendatar)</h2>
+        <p class="text-slate-600 text-sm mt-1">Benda dilempar lurus mendatar dari ketinggian h dengan sudut elevasi α = 0° (sehingga v₀x = v₀ dan v₀y = 0).</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm mb-5">
+        <h3 class="text-base font-bold text-slate-900 mb-3">Penurunan Rumus Gerak Setengah Parabola</h3>
+        <div class="grid md:grid-cols-3 gap-3 text-xs text-slate-600 leading-relaxed">
+          <div class="bg-slate-50 rounded-xl p-3.5">
+            <div class="font-semibold text-slate-800 mb-1">1. Waktu Jatuh (t)</div>
+            <p>Karena <span class="formula-box">v₀y = 0</span>, gerak vertikalnya sama dengan Gerak Jatuh Bebas: <span class="formula-box">h = ½·g·t²</span> → <span class="formula-box font-semibold text-violet-700">t = √(2h / g)</span>.</p>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3.5">
+            <div class="font-semibold text-slate-800 mb-1">2. Jarak Mendatar (x)</div>
+            <p>Sumbu X adalah GLB dengan kecepatan tetap <span class="formula-box">v₀</span>. Substitusikan waktu jatuh: <span class="formula-box font-semibold text-sky-700">x = v₀ · √(2h / g)</span>.</p>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3.5">
+            <div class="font-semibold text-slate-800 mb-1">3. Kecepatan Saat Tiba di Tanah</div>
+            <p><span class="formula-box">vx = v₀</span> dan <span class="formula-box">vy = g · t</span>. Laju totalnya memakai Pythagoras: <span class="formula-box font-semibold text-indigo-700">v = √(v₀² + vy²)</span>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm mb-5">
+        <div class="grid md:grid-cols-2 gap-6 items-center">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden">
+            <svg viewBox="0 0 360 220" class="w-full h-auto block" role="img" aria-label="Diagram lintasan gerak setengah parabola">
+              <rect x="20" y="70" width="52" height="125" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+              <line x1="20" y1="195" x2="340" y2="195" stroke="#475569" stroke-width="2"/>
+              <path id="half-path" d="M 72 70 Q 150 75 260 195" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="6 4"/>
+              <circle cx="72" cy="70" r="6" fill="#7c3aed"/>
+              <circle id="half-land" cx="260" cy="195" r="5" fill="#0284c7"/>
+              <text id="half-lbl-h" x="46" y="136" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">h = 45 m</text>
+              <text id="half-lbl-x" x="170" y="212" text-anchor="middle" font-size="11" font-weight="600" fill="#0284c7">x = 60,0 m</text>
+            </svg>
+          </div>
+
+          <div class="space-y-4">
+            <div class="grid grid-cols-3 gap-2.5 text-center">
+              <div class="bg-slate-50 rounded-xl p-2.5">
+                <div class="text-[11px] text-slate-500">Waktu jatuh</div>
+                <div id="half-out-t" class="text-base font-bold text-slate-900 tabular-nums">3,0 s</div>
+              </div>
+              <div class="bg-sky-50 rounded-xl p-2.5">
+                <div class="text-[11px] text-sky-700 font-medium">Jarak x</div>
+                <div id="half-out-x" class="text-base font-bold text-sky-800 tabular-nums">60,0 m</div>
+              </div>
+              <div class="bg-violet-50 rounded-xl p-2.5">
+                <div class="text-[11px] text-violet-700 font-medium">Laju akhir</div>
+                <div id="half-out-v" class="text-base font-bold text-violet-800 tabular-nums">36,1 m/s</div>
+              </div>
+            </div>
+            <label class="block">
+              <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                <span>Ketinggian awal (h)</span>
+                <span id="half-val-h" class="font-bold text-violet-700">45 m</span>
+              </div>
+              <input id="half-in-h" type="range" min="5" max="125" step="5" value="45" class="w-full">
+            </label>
+            <label class="block">
+              <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                <span>Kecepatan mendatar (v₀)</span>
+                <span id="half-val-v0" class="font-bold text-violet-700">20 m/s</span>
+              </div>
+              <input id="half-in-v0" type="range" min="5" max="40" step="1" value="20" class="w-full">
+            </label>
+            <p class="text-xs text-slate-500 bg-slate-50 rounded-lg p-2.5">
+              Penerapan: paket bantuan yang dijatuhkan dari pesawat terbang mendatar, atau air terjun yang memancar horizontal dari bibir tebing.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-between items-center gap-3">
+        <button type="button" data-goto="analisis" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">← Analisis Posisi</button>
+        <button type="button" class="complete-next-btn px-5 py-2.5 rounded-xl bg-violet-600 text-white text-sm font-semibold hover:bg-violet-700 transition" data-complete="setengah" data-next="lintasan">Selesai &amp; Lanjut ke Sudut &amp; Persamaan →</button>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 6B: SUDUT PELENGKAP & PERSAMAAN LINTASAN ==================== -->
+    <section id="page-lintasan" class="page-section">
+      <div class="mb-6">
+        <span class="text-xs font-semibold uppercase tracking-wide text-violet-600">Modul 6 dari 7</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-1">Sudut Pelengkap &amp; Persamaan Lintasan</h2>
+        <p class="text-slate-600 text-sm mt-1">Bandingkan dua lintasan bersudut pelengkap (α + β = 90°) dan pahami asal persamaan y(x) tanpa waktu.</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="text-base font-bold text-slate-900">Perbandingan Sudut Pelengkap (v₀ = 30 m/s)</h3>
+          <span id="comp-pair-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-violet-50 text-violet-700">α = 30° &amp; β = 60°</span>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden mb-4">
+          <svg viewBox="0 0 640 230" class="w-full h-auto block" role="img" aria-label="Perbandingan lintasan sudut pelengkap">
+            <line x1="40" y1="195" x2="600" y2="195" stroke="#475569" stroke-width="2"/>
+            <path id="comp-path-a" d="" fill="none" stroke="#7c3aed" stroke-width="2.5"/>
+            <path id="comp-path-b" d="" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-dasharray="6 4"/>
+            <circle id="comp-land" cx="40" cy="195" r="5" fill="#059669"/>
+            <text id="comp-lbl-x" x="300" y="216" text-anchor="middle" font-size="11" font-weight="600" fill="#059669">Jarak jatuh sama: xmaks = 77,9 m</text>
+          </svg>
+        </div>
+
+        <label class="block mb-4">
+          <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+            <span>Pilih sudut pertama (α) — sudut kedua otomatis β = 90° − α</span>
+            <span id="comp-val-ang" class="font-bold text-violet-700">30° &amp; 60°</span>
+          </div>
+          <input id="comp-in-ang" type="range" min="15" max="45" step="1" value="30" class="w-full">
+        </label>
+
+        <div class="grid sm:grid-cols-3 gap-3 text-center text-xs">
+          <div class="bg-violet-50 rounded-xl p-3">
+            <div id="comp-lbl-a" class="text-violet-700 font-medium">Tinggi maks (30°)</div>
+            <div id="comp-out-ha" class="text-lg font-bold text-violet-900 tabular-nums mt-0.5">11,3 m</div>
+          </div>
+          <div class="bg-sky-50 rounded-xl p-3">
+            <div id="comp-lbl-b" class="text-sky-700 font-medium">Tinggi maks (60°)</div>
+            <div id="comp-out-hb" class="text-lg font-bold text-sky-900 tabular-nums mt-0.5">33,8 m</div>
+          </div>
+          <div class="bg-emerald-50 rounded-xl p-3">
+            <div class="text-emerald-700 font-medium">Jarak jatuh (sama)</div>
+            <div id="comp-out-xm" class="text-lg font-bold text-emerald-900 tabular-nums mt-0.5">77,9 m</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <h3 class="text-base font-bold text-slate-900 mb-2">Penurunan Persamaan Lintasan y(x)</h3>
+        <div class="text-xs text-slate-600 leading-relaxed space-y-2 bg-slate-50 rounded-xl p-4">
+          <p><strong>Langkah 1:</strong> Dari rumus posisi mendatar <span class="formula-box">x = v₀ · cos α · t</span>, nyatakan waktu: <span class="formula-box font-semibold text-slate-800">t = x / (v₀ · cos α)</span>.</p>
+          <p><strong>Langkah 2:</strong> Substitusikan <span class="formula-box">t</span> ke dalam rumus posisi vertikal <span class="formula-box">y = v₀ · sin α · t − ½ · g · t²</span>.</p>
+          <p><strong>Hasil akhir:</strong> Karena <span class="formula-box">sin α / cos α = tan α</span>, diperoleh persamaan kuadrat (kurva parabola): <span class="formula-box font-bold text-violet-700">y(x) = x · tan α − (g · x²) / (2 · v₀² · cos²α)</span>.</p>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-between items-center gap-3">
+        <button type="button" data-goto="setengah" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">← Setengah Parabola</button>
+        <button type="button" class="complete-next-btn px-5 py-2.5 rounded-xl bg-violet-600 text-white text-sm font-semibold hover:bg-violet-700 transition" data-complete="lintasan" data-next="kuis">Selesai &amp; Lanjut ke Kuis →</button>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 6: KUIS ==================== -->
+    <section id="page-kuis" class="page-section">
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wide text-violet-600">Modul 7 dari 7</span>
+          <h2 class="text-2xl font-bold text-slate-900 mt-1">Kuis Pemahaman Gerak Parabola</h2>
+          <p class="text-slate-600 text-sm mt-1">Pilih jawaban yang paling tepat untuk setiap pertanyaan konsep berikut.</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl px-4 py-2 text-sm font-semibold text-slate-800 shadow-sm">
+          Skor: <span id="quiz-score" class="text-violet-700">0</span> / <span id="quiz-total">6</span>
+        </div>
+      </div>
+
+      <div id="quiz-container" class="space-y-4"></div>
+
+      <div class="mt-6 flex flex-wrap justify-between items-center gap-3">
+        <button type="button" data-goto="lintasan" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">← Sudut &amp; Persamaan</button>
+        <div class="flex gap-2">
+          <button type="button" id="quiz-reset-btn" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">Ulangi Kuis</button>
+          <button type="button" class="complete-next-btn px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition" data-complete="kuis" data-next="beranda">Selesaikan Modul</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 7: DASHBOARD GURU ==================== -->
+    <section id="page-guru" class="page-section">
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wide text-indigo-600">Panel Pemantauan</span>
+          <h2 class="text-2xl font-bold text-slate-900 mt-1">Dashboard Progres Siswa (Gerak Parabola)</h2>
+          <p class="text-slate-600 text-sm mt-1">Pantau penyelesaian modul, latihan hitungan, dan skor kuis setiap siswa.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="guru-export-csv" type="button" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50 transition shadow-sm">
+            Ekspor CSV
+          </button>
+          <button id="guru-export-xls" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition shadow-sm">
+            Ekspor XLS
+          </button>
+          <button id="guru-download-xls" type="button" class="px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition shadow-sm">
+            Download XLS
+          </button>
+          <button id="guru-preview-siswa" type="button" class="px-4 py-2 rounded-xl bg-violet-600 text-white text-sm font-semibold hover:bg-violet-700 transition shadow-sm">
+            Lihat Materi Siswa
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs text-slate-500 font-medium">Total Siswa</div>
+          <div id="guru-kpi-total" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs text-slate-500 font-medium">Rata-rata Progres</div>
+          <div id="guru-kpi-avg-prog" class="text-2xl font-bold text-violet-700 mt-1 tabular-nums">0%</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs text-slate-500 font-medium">Tuntas (7/7 Modul)</div>
+          <div id="guru-kpi-done" class="text-2xl font-bold text-emerald-700 mt-1 tabular-nums">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs text-slate-500 font-medium">Rata-rata Skor Kuis</div>
+          <div id="guru-kpi-avg-quiz" class="text-2xl font-bold text-indigo-700 mt-1 tabular-nums">—</div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-200 flex flex-wrap gap-3 items-center justify-between bg-slate-50/70">
+          <div class="flex flex-wrap gap-2 items-center flex-1 min-w-[200px]">
+            <input id="guru-search" type="text" placeholder="Cari nama atau NIS..." class="w-full sm:w-64 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <select id="guru-filter-kelas" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          </div>
+          <button id="guru-reset-demo" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-800 underline">
+            Muat ulang data contoh
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500 bg-slate-50">
+                <th class="py-3 px-4 font-semibold">Siswa</th>
+                <th class="py-3 px-4 font-semibold">Kelas</th>
+                <th class="py-3 px-4 font-semibold">Progres Modul</th>
+                <th class="py-3 px-4 font-semibold">Latihan</th>
+                <th class="py-3 px-4 font-semibold">Skor Kuis</th>
+                <th class="py-3 px-4 font-semibold">Aktivitas</th>
+                <th class="py-3 px-4 font-semibold text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="guru-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+        <div id="guru-empty-state" class="hidden p-8 text-center text-sm text-slate-500">
+          Tidak ada data siswa yang cocok dengan filter saat ini.
+        </div>
+      </div>
+
+      <!-- Modal Detail Siswa -->
+      <div id="guru-detail-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[1px]">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6">
+          <div class="flex items-start justify-between gap-3 mb-4">
+            <div>
+              <h3 id="modal-siswa-nama" class="text-lg font-bold text-slate-900"></h3>
+              <p id="modal-siswa-meta" class="text-xs text-slate-500 mt-0.5"></p>
+            </div>
+            <button id="modal-close-btn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold hover:bg-slate-200">Tutup</button>
+          </div>
+          <div id="modal-siswa-body" class="space-y-3 text-sm"></div>
+        </div>
+      </div>
+
+      <!-- Modal Ekspor CSV -->
+      <div id="guru-csv-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[1px]">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-lg w-full p-6">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Ekspor Data CSV</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Salin teks CSV atau unduh <code class="px-1 py-0.5 rounded bg-slate-100">progres_gerak_parabola.csv</code>.</p>
+            </div>
+            <button id="csv-close-btn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold hover:bg-slate-200">Tutup</button>
+          </div>
+          <textarea id="csv-preview-text" readonly rows="7" class="w-full p-3 rounded-xl border border-slate-300 bg-slate-50 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          <div id="csv-status-msg" class="hidden mt-2 text-xs font-medium text-emerald-700"></div>
+          <div class="mt-4 flex flex-wrap gap-2 justify-end">
+            <button id="csv-copy-btn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition">Salin CSV</button>
+            <button id="csv-download-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-800 text-sm font-medium hover:bg-slate-200 transition">Coba Unduh File</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Ekspor XLS -->
+      <div id="guru-xls-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[1px]">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-2xl w-full p-6">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Ekspor Laporan Excel (.xls)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Pratinjau tabel laporan siswa. Salin ke Excel/Sheets atau download <code class="px-1 py-0.5 rounded bg-slate-100">progres_gerak_parabola.xls</code>.</p>
+            </div>
+            <button id="xls-close-btn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold hover:bg-slate-200">Tutup</button>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-64">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-emerald-600 text-white">
+                  <th class="py-2 px-3 font-semibold">NIS</th>
+                  <th class="py-2 px-3 font-semibold">Nama</th>
+                  <th class="py-2 px-3 font-semibold">Kelas</th>
+                  <th class="py-2 px-3 font-semibold">Modul Selesai</th>
+                  <th class="py-2 px-3 font-semibold">Latihan Benar</th>
+                  <th class="py-2 px-3 font-semibold">Skor Kuis</th>
+                  <th class="py-2 px-3 font-semibold">Aktivitas Terakhir</th>
+                </tr>
+              </thead>
+              <tbody id="xls-preview-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+          <div id="xls-status-msg" class="hidden mt-2.5 text-xs font-medium text-emerald-700"></div>
+          <div class="mt-4 flex flex-wrap gap-2 justify-end">
+            <button id="xls-copy-btn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition">Salin Tabel untuk Excel</button>
+            <button id="xls-download-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-800 text-sm font-medium hover:bg-slate-200 transition">Download .xls</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white py-4 mt-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center text-xs text-slate-500">
+      Akademi Gerak Parabola · Semua perhitungan memakai asumsi g = 10 m/s² dan hambatan udara diabaikan.
+    </div>
+  </footer>
+
+  <script>
+    function fmtId(num, dec = 1) {
+      return Number(num).toFixed(dec).replace('.', ',');
+    }
+    function escHtml(str) {
+      return String(str).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
+    // Populate 30 classes (X 1-10, XI 1-10, XII 1-10)
+    const CLASSES = ['X', 'XI', 'XII'].flatMap(g => Array.from({ length: 10 }, (_, i) => `${g} ${i + 1}`));
+    document.getElementById('login-siswa-kelas').innerHTML = CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
+    document.getElementById('guru-filter-kelas').innerHTML = '<option value="ALL">Semua Kelas</option>' + CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
+
+    const MODULES = [
+      { id: 'konsep', num: '1', title: 'Konsep & Penurunan Rumus', desc: 'Perpaduan GLB (X) & GLBB (Y), penurunan rumus lengkap, serta penerapan sehari-hari.' },
+      { id: 'simulasi', num: '2', title: 'Simulasi Lintasan', desc: 'Ubah v₀ dan sudut elevasi α untuk mengamati puncak, waktu tempuh, dan jarak terjauh.' },
+      { id: 'latihan', num: '3', title: 'Latihan Soal Bertingkat', desc: '3 soal hitungan komponen kecepatan, tinggi maksimum, dan jarak jangkauan.' },
+      { id: 'analisis', num: '4', title: 'Analisis Posisi (t)', desc: 'Hitung posisi (x, y) serta kecepatan (vx, vy, v) benda pada tiap detik di udara.' },
+      { id: 'setengah', num: '5', title: 'Gerak Setengah Parabola', desc: 'Kasus lemparan mendatar (α = 0°) dari ketinggian h lengkap kalkulator & penurunan rumus.' },
+      { id: 'lintasan', num: '6', title: 'Sudut Pelengkap & Persamaan', desc: 'Bandingkan lintasan sudut pelengkap (α + β = 90°) dan penurunan persamaan y(x).' },
+      { id: 'kuis', num: '7', title: 'Kuis Pemahaman', desc: '6 soal konsep gerak parabola dengan umpan balik dan pembahasan instan.' }
+    ];
+
+    const STUDENTS_KEY = 'parabola_app_students_v1';
+    const SESSION_KEY = 'parabola_app_session_v1';
+    const DEFAULT_STUDENTS = [
+      {
+        nis: '102601', name: 'Zahra Aulia', kelas: 'X 1',
+        completed: { konsep: true, simulasi: true, latihan: true, analisis: true, setengah: true, lintasan: true, kuis: true },
+        practiceCorrect: { p1: true, p2: true, p3: true },
+        quizAnswers: { 0: 'B', 1: 'C', 2: 'A', 3: 'B', 4: 'C', 5: 'A' },
+        quizScore: 6, quizAnswered: 6, lastActive: 'Hari ini, 14:40'
+      },
+      {
+        nis: '102602', name: 'Ilham Saputra', kelas: 'X 2',
+        completed: { konsep: true, simulasi: true, latihan: true },
+        practiceCorrect: { p1: true, p2: true },
+        quizAnswers: { 0: 'B', 1: 'A', 2: 'A' },
+        quizScore: 2, quizAnswered: 3, lastActive: 'Hari ini, 12:15'
+      },
+      {
+        nis: '102603', name: 'Putri Lestari', kelas: 'XI 1',
+        completed: { konsep: true },
+        practiceCorrect: { p1: true },
+        quizAnswers: {},
+        quizScore: null, quizAnswered: 0, lastActive: 'Kemarin, 19:05'
+      }
+    ];
+
+    function cloneDefaults() { return JSON.parse(JSON.stringify(DEFAULT_STUDENTS)); }
+    let students = cloneDefaults();
+    try {
+      const raw = localStorage.getItem(STUDENTS_KEY);
+      if (raw) { const parsed = JSON.parse(raw); if (Array.isArray(parsed)) students = parsed; }
+    } catch (e) {}
+
+    let session = null;
+    try {
+      const rawSess = localStorage.getItem(SESSION_KEY);
+      if (rawSess) session = JSON.parse(rawSess);
+    } catch (e) {}
+
+    let completed = {}, practiceCorrect = {}, quizAnswers = {};
+
+    function nowStamp() {
+      const d = new Date();
+      return `Hari ini, ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+    function saveStudents() { try { localStorage.setItem(STUDENTS_KEY, JSON.stringify(students)); } catch (e) {} }
+    function saveSession() {
+      try { if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session)); else localStorage.removeItem(SESSION_KEY); } catch (e) {}
+    }
+
+    const QUIZ_DATA = [
+      {
+        q: 'Pada gerak parabola (tanpa hambatan udara), komponen kecepatan mendatar (vx) bersifat...',
+        opts: { A: 'Selalu bertambah besar', B: 'Tetap (konstan) sepanjang lintasan', C: 'Nol di titik tertinggi' },
+        ans: 'B', exp: 'Sumbu X adalah GLB (ax = 0), sehingga vx = v₀ cos α selalu tetap.'
+      },
+      {
+        q: 'Agar proyektil mencapai jarak mendatar terjauh (xmaks) dengan v₀ tetap, sudut elevasi optimalnya adalah...',
+        opts: { A: '30°', B: '60°', C: '45°' },
+        ans: 'C', exp: 'sin 2α bernilai maksimum (= 1) saat 2α = 90°, yaitu α = 45°.'
+      },
+      {
+        q: 'Di titik puncak tertinggi lintasan gerak parabola, pernyataan yang benar adalah...',
+        opts: { A: 'vy = 0, tetapi vx dan g tetap ada', B: 'Semua kecepatan (vx dan vy) bernilai nol', C: 'Percepatan gravitasi bernilai nol' },
+        ans: 'A', exp: 'Hanya komponen vertikal (vy) yang berhenti sesaat di puncak; vx dan g = 10 m/s² tetap ada.'
+      },
+      {
+        q: 'Pasangan sudut elevasi berikut yang menghasilkan jarak mendatar (xmaks) sama besar untuk v₀ sama adalah...',
+        opts: { A: '20° dan 50°', B: '30° dan 60°', C: '45° dan 90°' },
+        ans: 'B', exp: 'Sudut pelengkap yang jumlahnya 90° (30° + 60° = 90°) menghasilkan nilai sin 2α yang sama.'
+      },
+      {
+        q: 'Pada gerak sumbu vertikal (Y), gerak parabola mengikuti aturan...',
+        opts: { A: 'GLB (a = 0)', B: 'Gerak melingkar', C: 'GLBB dengan ay = −g' },
+        ans: 'C', exp: 'Gaya gravitasi selalu mengarah ke bawah dengan percepatan tetap g.'
+      },
+      {
+        q: 'Jika kecepatan awal (v₀) digandakan menjadi 2 kali semula dengan sudut sama, jarak maksimum (xmaks) menjadi...',
+        opts: { A: '4 kali semula', B: '2 kali semula', C: 'Tetap sama' },
+        ans: 'A', exp: 'Karena xmaks sebanding dengan kuadrat v₀ (xmaks = v₀² sin 2α / g), maka 2² = 4 kali.'
+      }
+    ];
+
+    function syncActiveStudent() {
+      if (!session || session.role !== 'siswa') return;
+      const idx = students.findIndex(st => st.nis === session.nis);
+      const qAnswered = Object.keys(quizAnswers).length;
+      let qScore = 0;
+      QUIZ_DATA.forEach((item, i) => { if (quizAnswers[i] === item.ans) qScore++; });
+      const updated = {
+        nis: session.nis, name: session.name, kelas: session.kelas,
+        completed: { ...completed }, practiceCorrect: { ...practiceCorrect }, quizAnswers: { ...quizAnswers },
+        quizScore: qAnswered > 0 ? qScore : null, quizAnswered: qAnswered, lastActive: nowStamp()
+      };
+      if (idx >= 0) students[idx] = updated; else students.unshift(updated);
+      saveStudents();
+    }
+
+    function saveProgress() { syncActiveStudent(); renderGuruDashboard(); }
+
+    function updateHeaderForSession() {
+      const deskNav = document.getElementById('desktop-nav');
+      const mobBtn = document.getElementById('mobile-menu-btn');
+      const progWrap = document.getElementById('header-progress-wrap');
+      const userWrap = document.getElementById('header-user-wrap');
+      const badge = document.getElementById('header-user-badge');
+      const navGuruD = document.getElementById('nav-guru-desktop');
+      const navGuruM = document.getElementById('nav-guru-mobile');
+
+      if (!session) {
+        deskNav.className = 'hidden items-center gap-1.5 pb-3 overflow-x-auto';
+        mobBtn.classList.add('hidden');
+        progWrap.className = 'hidden';
+        userWrap.className = 'hidden items-center gap-2';
+        return;
+      }
+      deskNav.className = 'hidden lg:flex items-center gap-1.5 pb-3 overflow-x-auto';
+      mobBtn.classList.remove('hidden');
+      userWrap.className = 'flex items-center gap-2';
+      if (session.role === 'guru') {
+        badge.textContent = `Guru · ${session.name}`;
+        badge.className = 'hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700';
+        progWrap.className = 'hidden';
+        navGuruD.classList.remove('hidden'); navGuruM.classList.remove('hidden');
+      } else {
+        badge.textContent = `${session.name} · ${session.kelas}`;
+        badge.className = 'hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-violet-50 text-violet-700';
+        progWrap.className = 'hidden md:flex items-center gap-2 text-xs font-medium text-slate-600';
+        navGuruD.classList.add('hidden'); navGuruM.classList.add('hidden');
+      }
+    }
+
+    function renderRoadmap() {
+      const doneCount = MODULES.filter(m => completed[m.id]).length;
+      document.getElementById('header-progress-text').textContent = `${doneCount}/${MODULES.length} selesai`;
+      document.getElementById('header-progress-bar').style.width = `${(doneCount / MODULES.length) * 100}%`;
+      const container = document.getElementById('roadmap-cards');
+      container.innerHTML = MODULES.map(m => {
+        const isDone = !!completed[m.id];
+        return `
+          <button type="button" data-goto="${m.id}" class="text-left bg-white border ${isDone ? 'border-emerald-200' : 'border-slate-200'} rounded-2xl p-5 shadow-sm hover:border-violet-400 hover:shadow transition flex flex-col gap-2">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-xs font-bold text-violet-600 uppercase tracking-wide">Modul ${m.num}</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${isDone ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${isDone ? 'Selesai' : 'Belum dimulai'}</span>
+            </div>
+            <h3 class="font-bold text-slate-900">${m.title}</h3>
+            <p class="text-xs text-slate-600 leading-relaxed flex-1">${m.desc}</p>
+            <span class="text-xs font-semibold text-violet-600 mt-1">Buka halaman →</span>
+          </button>
+        `;
+      }).join('');
+      container.querySelectorAll('[data-goto]').forEach(btn => btn.addEventListener('click', () => goToPage(btn.getAttribute('data-goto'))));
+    }
+
+    function goToPage(pageId) {
+      document.querySelectorAll('.page-section').forEach(sec => sec.classList.toggle('active', sec.id === `page-${pageId}`));
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-page') === pageId));
+      document.getElementById('mobile-nav').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => goToPage(btn.getAttribute('data-page'))));
+    document.querySelectorAll('[data-goto]').forEach(btn => btn.addEventListener('click', () => goToPage(btn.getAttribute('data-goto'))));
+    document.querySelectorAll('.complete-next-btn').forEach(btn => btn.addEventListener('click', () => {
+      completed[btn.getAttribute('data-complete')] = true;
+      saveProgress(); renderRoadmap(); goToPage(btn.getAttribute('data-next'));
+    }));
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => document.getElementById('mobile-nav').classList.toggle('hidden'));
+    document.getElementById('reset-progress-btn').addEventListener('click', () => {
+      completed = {}; practiceCorrect = {}; quizAnswers = {};
+      saveProgress(); renderRoadmap(); renderQuiz();
+    });
+
+    // -------- Simulasi Lintasan Parabola --------
+    (function initSim() {
+      const inV0 = document.getElementById('sim-in-v0');
+      const inAng = document.getElementById('sim-in-ang');
+      const playBtn = document.getElementById('sim-play');
+      const resetBtn = document.getElementById('sim-reset');
+      let t = 0, playing = false, raf = 0, lastTs = 0;
+
+      const x0 = 40, y0 = 225, scaleX = 560 / 160, scaleY = 195 / 80;
+
+      function getParams() {
+        const v0 = parseFloat(inV0.value);
+        const deg = parseFloat(inAng.value);
+        const rad = deg * Math.PI / 180;
+        const v0x = v0 * Math.cos(rad);
+        const v0y = v0 * Math.sin(rad);
+        const tp = v0y / 10;
+        const tt = 2 * tp;
+        const hm = (v0y * v0y) / 20;
+        const xm = v0x * tt;
+        return { v0, deg, v0x, v0y, tp, tt, hm, xm };
+      }
+
+      function render() {
+        const p = getParams();
+        document.getElementById('sim-val-v0').textContent = `${p.v0} m/s`;
+        document.getElementById('sim-val-ang').textContent = `${p.deg}°`;
+        document.getElementById('sim-out-tp').textContent = `${fmtId(p.tp)} s`;
+        document.getElementById('sim-out-tt').textContent = `${fmtId(p.tt)} s`;
+        document.getElementById('sim-out-hm').textContent = `${fmtId(p.hm)} m`;
+        document.getElementById('sim-out-xm').textContent = `${fmtId(p.xm)} m`;
+
+        const pts = [];
+        for (let i = 0; i <= 50; i++) {
+          const ti = (i / 50) * p.tt;
+          const xi = p.v0x * ti;
+          const yi = Math.max(0, p.v0y * ti - 5 * ti * ti);
+          pts.push(`${i === 0 ? 'M' : 'L'} ${(x0 + xi * scaleX).toFixed(1)} ${(y0 - yi * scaleY).toFixed(1)}`);
+        }
+        document.getElementById('sim-path').setAttribute('d', pts.join(' '));
+
+        const px = x0 + (p.xm / 2) * scaleX;
+        const py = y0 - p.hm * scaleY;
+        document.getElementById('sim-peak').setAttribute('cx', px.toFixed(1));
+        document.getElementById('sim-peak').setAttribute('cy', py.toFixed(1));
+        document.getElementById('sim-peak-lbl').setAttribute('x', px.toFixed(1));
+        document.getElementById('sim-peak-lbl').setAttribute('y', Math.max(18, py - 10).toFixed(1));
+        document.getElementById('sim-peak-lbl').textContent = `Puncak (${fmtId(p.hm)} m)`;
+
+        const bx = x0 + (p.v0x * t) * scaleX;
+        const by = y0 - Math.max(0, p.v0y * t - 5 * t * t) * scaleY;
+        document.getElementById('sim-ball').setAttribute('cx', bx.toFixed(1));
+        document.getElementById('sim-ball').setAttribute('cy', by.toFixed(1));
+
+        const tip = document.getElementById('sim-tip');
+        if (p.deg === 45) tip.textContent = 'Sudut 45° menghasilkan jangkauan mendatar terjauh!';
+        else if (p.deg < 45) tip.textContent = `Coba sudut pelengkap ${90 - p.deg}° — jarak xmaks-nya akan sama persis!`;
+        else tip.textContent = `Lintasan lebih tinggi, coba bandingkan dengan sudut pelengkap ${90 - p.deg}°!`;
+      }
+
+      function tick(ts) {
+        if (!playing) return;
+        const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 1 / 60;
+        lastTs = ts;
+        const p = getParams();
+        t += dt * 1.4;
+        if (t >= p.tt) { t = p.tt; playing = false; playBtn.textContent = 'Mulai Tembak'; }
+        render();
+        if (playing) raf = requestAnimationFrame(tick);
+      }
+
+      [inV0, inAng].forEach(el => el.addEventListener('input', () => {
+        t = 0; playing = false; cancelAnimationFrame(raf); playBtn.textContent = 'Mulai Tembak'; render();
+      }));
+      playBtn.addEventListener('click', () => {
+        const p = getParams();
+        if (t >= p.tt) t = 0;
+        playing = !playing;
+        playBtn.textContent = playing ? 'Jeda' : 'Mulai Tembak';
+        if (playing) { lastTs = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
+        else cancelAnimationFrame(raf);
+      });
+      resetBtn.addEventListener('click', () => { playing = false; cancelAnimationFrame(raf); playBtn.textContent = 'Mulai Tembak'; t = 0; render(); });
+      render();
+    })();
+
+    // -------- Latihan Soal --------
+    const PRACTICE_ITEMS = [
+      {
+        id: 'p1', level: 'Mudah · Komponen Kecepatan',
+        question: 'Sebuah bola ditendang dengan kecepatan awal 20 m/s pada sudut elevasi 37° (cos 37° = 0,8; sin 37° = 0,6). Berapa komponen kecepatan mendatar (v₀x) bola tersebut (m/s)?',
+        answer: 16, unit: 'm/s',
+        steps: ['Diketahui: v₀ = 20 m/s, cos 37° = 0,8.', 'Rumus: v₀x = v₀ · cos 37°.', 'Hitung: v₀x = 20 × 0,8 = 16 m/s.']
+      },
+      {
+        id: 'p2', level: 'Sedang · Tinggi Maksimum',
+        question: 'Sebuah peluru ditembakkan dengan v₀ = 20 m/s pada sudut elevasi 30° (sin 30° = 0,5). Dengan g = 10 m/s², berapa tinggi maksimum (hmaks) yang dicapai (m)?',
+        answer: 5, unit: 'm',
+        steps: ['Hitung v₀y = 20 × sin 30° = 20 × 0,5 = 10 m/s.', 'Rumus: hmaks = v₀y² / (2g).', 'Hitung: hmaks = 10² / 20 = 100 / 20 = 5 m.']
+      },
+      {
+        id: 'p3', level: 'Menengah · Jarak Terjauh',
+        question: 'Bola ditendang dengan kecepatan awal 20 m/s pada sudut elevasi 45° (sin 90° = 1). Dengan g = 10 m/s², berapa jarak mendatar terjauh (xmaks) yang dicapai bola (m)?',
+        answer: 40, unit: 'm',
+        steps: ['Rumus: xmaks = (v₀² · sin 2α) / g.', 'Karena α = 45°, maka 2α = 90° dan sin 90° = 1.', 'Hitung: xmaks = (20² × 1) / 10 = 400 / 10 = 40 m.']
+      }
+    ];
+
+    (function renderPractice() {
+      const container = document.getElementById('practice-list');
+      container.innerHTML = PRACTICE_ITEMS.map(item => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 mb-2">${item.level}</div>
+          <p class="text-sm text-slate-800 leading-relaxed mb-4">${item.question}</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5">
+              <input id="ans-${item.id}" type="number" step="any" placeholder="Jawaban" class="w-28 px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500">
+              <span class="text-sm text-slate-500 font-medium">${item.unit}</span>
+            </div>
+            <button type="button" data-check="${item.id}" class="px-4 py-2 rounded-xl bg-violet-600 text-white text-sm font-semibold hover:bg-violet-700 transition">Cek</button>
+            <button type="button" data-sol="${item.id}" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-medium hover:bg-slate-200 transition">Lihat Pembahasan</button>
+          </div>
+          <div id="fb-${item.id}" class="hidden mt-3 text-sm font-medium"></div>
+          <div id="sol-${item.id}" class="hidden mt-3 p-4 rounded-xl bg-violet-50/70 border border-violet-100 text-sm text-slate-700 space-y-1">
+            ${item.steps.map(s => `<p>• ${s}</p>`).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      PRACTICE_ITEMS.forEach(item => {
+        container.querySelector(`[data-check="${item.id}"]`).addEventListener('click', () => {
+          const val = parseFloat(document.getElementById(`ans-${item.id}`).value);
+          const fb = document.getElementById(`fb-${item.id}`);
+          fb.classList.remove('hidden', 'text-emerald-700', 'text-rose-700');
+          if (isNaN(val)) { fb.textContent = 'Masukkan angka terlebih dahulu.'; fb.classList.add('text-rose-700'); return; }
+          if (Math.abs(val - item.answer) < 0.05) {
+            fb.textContent = `Tepat sekali! Jawabannya adalah ${item.answer} ${item.unit}.`;
+            fb.classList.add('text-emerald-700');
+            practiceCorrect[item.id] = true;
+            saveProgress();
+          } else {
+            fb.textContent = 'Belum tepat. Coba periksa kembali atau buka pembahasan.';
+            fb.classList.add('text-rose-700');
+          }
+        });
+        container.querySelector(`[data-sol="${item.id}"]`).addEventListener('click', e => {
+          const box = document.getElementById(`sol-${item.id}`);
+          const hidden = box.classList.toggle('hidden');
+          e.currentTarget.textContent = hidden ? 'Lihat Pembahasan' : 'Tutup Pembahasan';
+        });
+      });
+    })();
+
+    // -------- Analisis Posisi --------
+    (function initAnalisis() {
+      const inT = document.getElementById('ana-in-t');
+      function update() {
+        const t = parseFloat(inT.value);
+        const vx = 18;
+        const vy = 24 - 10 * t;
+        const x = vx * t;
+        const y = Math.max(0, 24 * t - 5 * t * t);
+        const v = Math.sqrt(vx * vx + vy * vy);
+        document.getElementById('ana-val-t').textContent = `${fmtId(t)} s`;
+        document.getElementById('ana-out-x').textContent = `${fmtId(x)} m`;
+        document.getElementById('ana-out-y').textContent = `${fmtId(y)} m`;
+        document.getElementById('ana-out-vx').textContent = `${fmtId(vx)} m/s`;
+        document.getElementById('ana-out-vy').textContent = `${fmtId(vy)} m/s`;
+        document.getElementById('ana-out-v').textContent = `${fmtId(v)} m/s`;
+        const phase = document.getElementById('ana-phase');
+        if (Math.abs(vy) < 0.05) phase.textContent = 'Fase: Titik puncak tertinggi (vy = 0, laju total = vx = 18,0 m/s).';
+        else if (vy > 0) phase.textContent = 'Fase: Benda sedang bergerak naik (vy > 0).';
+        else phase.textContent = 'Fase: Benda sedang bergerak turun menuju tanah (vy < 0).';
+      }
+      inT.addEventListener('input', update);
+      update();
+    })();
+
+    // -------- Kuis --------
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      document.getElementById('quiz-total').textContent = QUIZ_DATA.length;
+      let score = 0;
+      container.innerHTML = QUIZ_DATA.map((item, idx) => {
+        const picked = quizAnswers[idx];
+        const isCorrect = picked === item.ans;
+        if (picked && isCorrect) score++;
+        const btns = Object.entries(item.opts).map(([k, txt]) => {
+          let cls = 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+          if (picked === k) cls = isCorrect ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-rose-600 text-white border-rose-600';
+          else if (picked && k === item.ans) cls = 'bg-emerald-50 text-emerald-700 border-emerald-300';
+          return `<button type="button" data-q="${idx}" data-opt="${k}" class="px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-medium text-left transition ${cls}"><strong>${k}.</strong> ${txt}</button>`;
+        }).join('');
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <p class="text-sm font-medium text-slate-800 mb-3">${idx + 1}. ${item.q}</p>
+            <div class="flex flex-col sm:flex-row flex-wrap gap-2">${btns}</div>
+            ${picked ? `<div class="mt-3 text-xs leading-relaxed p-3 rounded-xl ${isCorrect ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'}"><strong>${isCorrect ? 'Benar!' : `Kurang tepat (jawaban ${item.ans}).`}</strong> ${item.exp}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+      document.getElementById('quiz-score').textContent = score;
+      container.querySelectorAll('[data-q]').forEach(btn => btn.addEventListener('click', () => {
+        quizAnswers[parseInt(btn.getAttribute('data-q'), 10)] = btn.getAttribute('data-opt');
+        saveProgress(); renderQuiz();
+      }));
+    }
+    document.getElementById('quiz-reset-btn').addEventListener('click', () => { quizAnswers = {}; saveProgress(); renderQuiz(); });
+
+    // -------- Login & Logout --------
+    const tabSiswa = document.getElementById('tab-login-siswa');
+    const tabGuru = document.getElementById('tab-login-guru');
+    const formSiswa = document.getElementById('form-login-siswa');
+    const formGuru = document.getElementById('form-login-guru');
+
+    tabSiswa.addEventListener('click', () => {
+      tabSiswa.className = 'py-3 text-sm font-semibold border-b-2 border-violet-600 text-violet-700 bg-white transition';
+      tabGuru.className = 'py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition';
+      formSiswa.classList.remove('hidden'); formGuru.classList.add('hidden');
+    });
+    tabGuru.addEventListener('click', () => {
+      tabGuru.className = 'py-3 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-700 bg-white transition';
+      tabSiswa.className = 'py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition';
+      formGuru.classList.remove('hidden'); formSiswa.classList.add('hidden');
+    });
+
+    function loadStudentStateByNis(nis) {
+      const found = students.find(st => st.nis === nis);
+      completed = found ? { ...(found.completed || {}) } : {};
+      practiceCorrect = found ? { ...(found.practiceCorrect || {}) } : {};
+      quizAnswers = found ? { ...(found.quizAnswers || {}) } : {};
+      renderRoadmap(); renderQuiz();
+    }
+
+    formSiswa.addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('login-siswa-nama').value.trim();
+      const kelas = document.getElementById('login-siswa-kelas').value;
+      const nis = document.getElementById('login-siswa-nis').value.trim();
+      const err = document.getElementById('login-siswa-err');
+      if (!name || !nis) { err.textContent = 'Nama lengkap dan NIS wajib diisi.'; err.classList.remove('hidden'); return; }
+      err.classList.add('hidden');
+      session = { role: 'siswa', name, kelas, nis };
+      saveSession(); loadStudentStateByNis(nis); syncActiveStudent(); updateHeaderForSession(); goToPage('beranda');
+    });
+
+    formGuru.addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('login-guru-nama').value.trim() || 'Pak Khoir';
+      const pin = document.getElementById('login-guru-pin').value.trim();
+      const err = document.getElementById('login-guru-err');
+      if (pin !== 'GURU123') { err.textContent = 'Kode akses guru salah. Gunakan kode demo: GURU123'; err.classList.remove('hidden'); return; }
+      err.classList.add('hidden');
+      session = { role: 'guru', name };
+      saveSession(); updateHeaderForSession(); renderGuruDashboard(); goToPage('guru');
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      session = null; saveSession(); updateHeaderForSession(); goToPage('login');
+    });
+
+    // -------- Dashboard Guru + CSV + XLS --------
+    function renderGuruDashboard() {
+      const tbody = document.getElementById('guru-table-body');
+      const empty = document.getElementById('guru-empty-state');
+      const search = (document.getElementById('guru-search').value || '').trim().toLowerCase();
+      const filterKelas = document.getElementById('guru-filter-kelas').value;
+
+      const total = students.length;
+      const doneAll = students.filter(st => MODULES.every(m => st.completed && st.completed[m.id])).length;
+      const avgProg = total > 0 ? Math.round(students.reduce((sum, st) => sum + (MODULES.filter(m => st.completed && st.completed[m.id]).length / MODULES.length) * 100, 0) / total) : 0;
+      const qTaken = students.filter(st => st.quizScore !== null && st.quizScore !== undefined);
+      const avgQ = qTaken.length > 0 ? (qTaken.reduce((sum, st) => sum + st.quizScore, 0) / qTaken.length).toFixed(1).replace('.', ',') : '—';
+
+      document.getElementById('guru-kpi-total').textContent = total;
+      document.getElementById('guru-kpi-avg-prog').textContent = `${avgProg}%`;
+      document.getElementById('guru-kpi-done').textContent = doneAll;
+      document.getElementById('guru-kpi-avg-quiz').textContent = qTaken.length > 0 ? `${avgQ}/${QUIZ_DATA.length}` : '—';
+
+      const filtered = students.filter(st => (filterKelas === 'ALL' || st.kelas === filterKelas) && (!search || st.name.toLowerCase().includes(search) || st.nis.toLowerCase().includes(search)));
+      if (filtered.length === 0) { tbody.innerHTML = ''; empty.classList.remove('hidden'); return; }
+      empty.classList.add('hidden');
+
+      tbody.innerHTML = filtered.map(st => {
+        const count = MODULES.filter(m => st.completed && st.completed[m.id]).length;
+        const pct = Math.round((count / MODULES.length) * 100);
+        const prac = Object.keys(st.practiceCorrect || {}).filter(k => st.practiceCorrect[k]).length;
+        const qText = st.quizAnswered > 0 ? `${st.quizScore}/${QUIZ_DATA.length}` : '—';
+        const qCls = st.quizAnswered > 0 ? (st.quizScore >= 4 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700') : 'bg-slate-100 text-slate-500';
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-4"><div class="font-semibold text-slate-900">${escHtml(st.name)}</div><div class="text-xs text-slate-500">NIS: ${escHtml(st.nis)}</div></td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-700">${escHtml(st.kelas)}</span></td>
+            <td class="py-3 px-4 min-w-[160px]"><div class="flex items-center gap-2"><div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${pct === 100 ? 'bg-emerald-500' : 'bg-violet-600'}" style="width: ${pct}%;"></div></div><span class="text-xs font-semibold text-slate-700 tabular-nums">${count}/${MODULES.length}</span></div></td>
+            <td class="py-3 px-4 text-xs font-medium text-slate-700 tabular-nums">${prac}/3 benar</td>
+            <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold tabular-nums ${qCls}">${qText}</span></td>
+            <td class="py-3 px-4 text-xs text-slate-500 whitespace-nowrap">${escHtml(st.lastActive || '—')}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              <button type="button" data-detail-nis="${escHtml(st.nis)}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 mr-2.5">Detail</button>
+              <button type="button" data-del-nis="${escHtml(st.nis)}" class="text-xs font-medium text-rose-600 hover:text-rose-800">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('[data-detail-nis]').forEach(btn => btn.addEventListener('click', () => openDetailModal(btn.getAttribute('data-detail-nis'))));
+      tbody.querySelectorAll('[data-del-nis]').forEach(btn => btn.addEventListener('click', () => {
+        students = students.filter(st => st.nis !== btn.getAttribute('data-del-nis'));
+        saveStudents(); renderGuruDashboard();
+      }));
+    }
+
+    function openDetailModal(nis) {
+      const st = students.find(x => x.nis === nis);
+      if (!st) return;
+      document.getElementById('modal-siswa-nama').textContent = st.name;
+      document.getElementById('modal-siswa-meta').textContent = `NIS: ${st.nis} · Kelas ${st.kelas} · Aktivitas: ${st.lastActive || '—'}`;
+      const modRows = MODULES.map(m => {
+        const ok = st.completed && st.completed[m.id];
+        return `<div class="flex items-center justify-between py-1.5 border-b border-slate-100 last:border-0"><span class="text-slate-700">Modul ${m.num}: ${m.title}</span><span class="text-xs font-semibold px-2 py-0.5 rounded-full ${ok ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">${ok ? 'Selesai' : 'Belum'}</span></div>`;
+      }).join('');
+      const prac = Object.keys(st.practiceCorrect || {}).filter(k => st.practiceCorrect[k]).length;
+      const qText = st.quizAnswered > 0 ? `${st.quizScore}/${QUIZ_DATA.length} (${st.quizAnswered} dijawab)` : 'Belum dikerjakan';
+      document.getElementById('modal-siswa-body').innerHTML = `<div class="bg-slate-50 rounded-xl p-3">${modRows}</div><div class="grid grid-cols-2 gap-3 text-xs"><div class="bg-violet-50 rounded-xl p-3"><div class="text-violet-700 font-medium">Latihan Hitungan</div><div class="text-base font-bold text-violet-900 mt-0.5">${prac}/3 benar</div></div><div class="bg-indigo-50 rounded-xl p-3"><div class="text-indigo-700 font-medium">Skor Kuis Akhir</div><div class="text-base font-bold text-indigo-900 mt-0.5">${qText}</div></div></div>`;
+      document.getElementById('guru-detail-modal').classList.remove('hidden');
+    }
+
+    document.getElementById('modal-close-btn').addEventListener('click', () => document.getElementById('guru-detail-modal').classList.add('hidden'));
+    document.getElementById('guru-detail-modal').addEventListener('click', e => { if (e.target.id === 'guru-detail-modal') e.target.classList.add('hidden'); });
+    document.getElementById('guru-search').addEventListener('input', renderGuruDashboard);
+    document.getElementById('guru-filter-kelas').addEventListener('change', renderGuruDashboard);
+    document.getElementById('guru-preview-siswa').addEventListener('click', () => goToPage('beranda'));
+    document.getElementById('guru-reset-demo').addEventListener('click', () => { students = cloneDefaults(); saveStudents(); renderGuruDashboard(); });
+
+    const EXPORT_HEADER = ['NIS', 'Nama', 'Kelas', 'Modul Selesai', 'Latihan Benar', 'Skor Kuis', 'Aktivitas Terakhir'];
+    function getExportRows() {
+      return students.map(st => {
+        const count = MODULES.filter(m => st.completed && st.completed[m.id]).length;
+        const prac = Object.keys(st.practiceCorrect || {}).filter(k => st.practiceCorrect[k]).length;
+        const q = st.quizAnswered > 0 ? `${st.quizScore}/${QUIZ_DATA.length}` : '-';
+        return [st.nis, st.name, st.kelas, `${count}/${MODULES.length}`, `${prac}/3`, q, st.lastActive || '-'];
+      });
+    }
+
+    let latestCsvText = '';
+    function showCsvStatus(msg, isErr) {
+      const el = document.getElementById('csv-status-msg');
+      el.textContent = msg;
+      el.className = `mt-2 text-xs font-medium ${isErr ? 'text-rose-700' : 'text-emerald-700'}`;
+    }
+    document.getElementById('guru-export-csv').addEventListener('click', () => {
+      latestCsvText = [EXPORT_HEADER.join(','), ...getExportRows().map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))].join('\r\n');
+      document.getElementById('csv-preview-text').value = latestCsvText;
+      document.getElementById('csv-status-msg').classList.add('hidden');
+      document.getElementById('guru-csv-modal').classList.remove('hidden');
+    });
+    document.getElementById('csv-close-btn').addEventListener('click', () => document.getElementById('guru-csv-modal').classList.add('hidden'));
+    document.getElementById('guru-csv-modal').addEventListener('click', e => { if (e.target.id === 'guru-csv-modal') e.target.classList.add('hidden'); });
+    document.getElementById('csv-copy-btn').addEventListener('click', () => {
+      const ta = document.getElementById('csv-preview-text');
+      const done = () => showCsvStatus('CSV berhasil disalin.', false);
+      const fallback = () => { try { ta.select(); document.execCommand('copy'); done(); } catch (e) { showCsvStatus('Pilih teks lalu tekan Ctrl+C.', true); } };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(latestCsvText).then(done).catch(fallback);
+      else fallback();
+    });
+    document.getElementById('csv-download-btn').addEventListener('click', () => {
+      try {
+        const a = document.createElement('a');
+        a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent('\uFEFF' + latestCsvText);
+        a.setAttribute('download', 'progres_gerak_parabola.csv');
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        showCsvStatus('Permintaan unduh dikirim. Jika dibatasi, gunakan tombol Salin CSV.', false);
+      } catch (e) { showCsvStatus('Gunakan tombol Salin CSV.', true); }
+    });
+
+    let latestXlsHtml = '', latestTsvText = '';
+    function showXlsStatus(msg, isErr) {
+      const el = document.getElementById('xls-status-msg');
+      el.textContent = msg;
+      el.className = `mt-2.5 text-xs font-medium ${isErr ? 'text-rose-700' : 'text-emerald-700'}`;
+    }
+    function prepareXlsData() {
+      const rows = getExportRows();
+      document.getElementById('xls-preview-body').innerHTML = rows.map(r => `<tr class="odd:bg-white even:bg-slate-50">${r.map(v => `<td class="py-1.5 px-3 text-slate-700 whitespace-nowrap">${escHtml(v)}</td>`).join('')}</tr>`).join('');
+      latestTsvText = [EXPORT_HEADER.join('\t'), ...rows.map(r => r.join('\t'))].join('\r\n');
+      latestXlsHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"></head><body><table border="1" cellspacing="0" cellpadding="6"><thead><tr style="background:#059669;color:#ffffff;font-weight:bold;">${EXPORT_HEADER.map(h => `<th>${escHtml(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(v => `<td>${escHtml(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></body></html>`;
+    }
+    function triggerXlsDownload() {
+      prepareXlsData();
+      try {
+        const blob = new Blob(['\uFEFF' + latestXlsHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.setAttribute('download', 'progres_gerak_parabola.xls');
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showXlsStatus('Permintaan download progres_gerak_parabola.xls dikirim. Jika dibatasi, gunakan tombol Salin Tabel untuk Excel.', false);
+      } catch (e) { showXlsStatus('Gunakan tombol Salin Tabel untuk Excel.', true); }
+    }
+    document.getElementById('guru-export-xls').addEventListener('click', () => {
+      prepareXlsData();
+      document.getElementById('xls-status-msg').classList.add('hidden');
+      document.getElementById('guru-xls-modal').classList.remove('hidden');
+    });
+    document.getElementById('guru-download-xls').addEventListener('click', () => {
+      document.getElementById('guru-xls-modal').classList.remove('hidden');
+      triggerXlsDownload();
+    });
+    document.getElementById('xls-download-btn').addEventListener('click', triggerXlsDownload);
+    document.getElementById('xls-close-btn').addEventListener('click', () => document.getElementById('guru-xls-modal').classList.add('hidden'));
+    document.getElementById('guru-xls-modal').addEventListener('click', e => { if (e.target.id === 'guru-xls-modal') e.target.classList.add('hidden'); });
+    document.getElementById('xls-copy-btn').addEventListener('click', () => {
+      const done = () => showXlsStatus('Tabel berhasil disalin! Tempel (Ctrl+V) ke Excel atau Google Sheets.', false);
+      const fallback = () => {
+        try {
+          const temp = document.createElement('textarea'); temp.value = latestTsvText;
+          temp.style.position = 'fixed'; temp.style.left = '-9999px';
+          document.body.appendChild(temp); temp.select(); document.execCommand('copy'); document.body.removeChild(temp);
+          done();
+        } catch (e) { showXlsStatus('Blok tabel lalu tekan Ctrl+C.', true); }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(latestTsvText).then(done).catch(fallback);
+      else fallback();
+    });
+
+    // -------- Setengah Parabola --------
+    (function initHalf() {
+      const inH = document.getElementById('half-in-h');
+      const inV0 = document.getElementById('half-in-v0');
+      function update() {
+        const h = parseFloat(inH.value);
+        const v0 = parseFloat(inV0.value);
+        const t = Math.sqrt((2 * h) / 10);
+        const x = v0 * t;
+        const vy = 10 * t;
+        const v = Math.sqrt(v0 * v0 + vy * vy);
+
+        document.getElementById('half-val-h').textContent = `${h} m`;
+        document.getElementById('half-val-v0').textContent = `${v0} m/s`;
+        document.getElementById('half-out-t').textContent = `${fmtId(t)} s`;
+        document.getElementById('half-out-x').textContent = `${fmtId(x)} m`;
+        document.getElementById('half-out-v').textContent = `${fmtId(v)} m/s`;
+
+        const topY = 195 - (h / 125) * 145;
+        const endX = 72 + (Math.min(x, 200) / 200) * 245;
+        const pts = [];
+        for (let i = 0; i <= 30; i++) {
+          const ti = (i / 30) * t;
+          const xi = v0 * ti;
+          const yi = 5 * ti * ti;
+          const sx = 72 + (Math.min(xi, 200) / 200) * 245;
+          const sy = topY + (yi / 125) * 145;
+          pts.push(`${i === 0 ? 'M' : 'L'} ${sx.toFixed(1)} ${sy.toFixed(1)}`);
+        }
+        document.getElementById('half-path').setAttribute('d', pts.join(' '));
+        document.getElementById('half-land').setAttribute('cx', endX.toFixed(1));
+        document.getElementById('half-lbl-h').textContent = `h = ${h} m`;
+        document.getElementById('half-lbl-x').textContent = `x = ${fmtId(x)} m`;
+      }
+      inH.addEventListener('input', update);
+      inV0.addEventListener('input', update);
+      update();
+    })();
+
+    // -------- Sudut Pelengkap --------
+    (function initComp() {
+      const inAng = document.getElementById('comp-in-ang');
+      function update() {
+        const a = parseFloat(inAng.value);
+        const b = 90 - a;
+        const v0 = 30;
+        const x0 = 40, y0 = 195, scaleX = 540 / 95, scaleY = 165 / 45;
+
+        function build(deg) {
+          const rad = deg * Math.PI / 180;
+          const vx = v0 * Math.cos(rad);
+          const vy = v0 * Math.sin(rad);
+          const tt = (2 * vy) / 10;
+          const hm = (vy * vy) / 20;
+          const xm = vx * tt;
+          const pts = [];
+          for (let i = 0; i <= 40; i++) {
+            const ti = (i / 40) * tt;
+            const xi = vx * ti;
+            const yi = Math.max(0, vy * ti - 5 * ti * ti);
+            pts.push(`${i === 0 ? 'M' : 'L'} ${(x0 + xi * scaleX).toFixed(1)} ${(y0 - yi * scaleY).toFixed(1)}`);
+          }
+          return { d: pts.join(' '), hm, xm };
+        }
+
+        const pa = build(a);
+        const pb = build(b);
+        document.getElementById('comp-path-a').setAttribute('d', pa.d);
+        document.getElementById('comp-path-b').setAttribute('d', pb.d);
+        const lx = x0 + pa.xm * scaleX;
+        document.getElementById('comp-land').setAttribute('cx', lx.toFixed(1));
+        document.getElementById('comp-lbl-x').setAttribute('x', (x0 + (pa.xm * scaleX) / 2).toFixed(1));
+        document.getElementById('comp-lbl-x').textContent = `Jarak jatuh sama: xmaks = ${fmtId(pa.xm)} m`;
+
+        document.getElementById('comp-pair-badge').textContent = `α = ${a}° & β = ${b}°`;
+        document.getElementById('comp-val-ang').textContent = `${a}° & ${b}°`;
+        document.getElementById('comp-lbl-a').textContent = `Tinggi maks (${a}°)`;
+        document.getElementById('comp-lbl-b').textContent = `Tinggi maks (${b}°)`;
+        document.getElementById('comp-out-ha').textContent = `${fmtId(pa.hm)} m`;
+        document.getElementById('comp-out-hb').textContent = `${fmtId(pb.hm)} m`;
+        document.getElementById('comp-out-xm').textContent = `${fmtId(pa.xm)} m`;
+      }
+      inAng.addEventListener('input', update);
+      update();
+    })();
+
+    // -------- Initial Boot --------
+    renderRoadmap(); renderQuiz();
+    if (session && session.role === 'siswa') {
+      loadStudentStateByNis(session.nis); updateHeaderForSession(); goToPage('beranda');
+    } else if (session && session.role === 'guru') {
+      updateHeaderForSession(); renderGuruDashboard(); goToPage('guru');
+    } else {
+      updateHeaderForSession(); goToPage('login');
+    }
+  </script>
+</body>
+</html>
